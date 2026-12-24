@@ -41,7 +41,7 @@
     fist: [72, 86, 48, 76, 90, 50, 78, 90, 50, 78, 88, 48, 0, 46, 24, 42], loose: [44, 52, 30, 50, 60, 34, 56, 64, 36, 60, 66, 36, 1, 30, 14, 24], point: [4, 6, 3, 74, 88, 48, 78, 90, 50, 78, 88, 48, 0, 46, 24, 42],
     thumb: [74, 88, 48, 78, 90, 50, 78, 90, 50, 78, 88, 48, 0, -8, -30, -6], gun: [4, 6, 4, 70, 86, 46, 78, 90, 50, 78, 88, 48, 0, -6, -26, -4], two: [4, 6, 4, 4, 6, 4, 80, 92, 50, 82, 90, 50, 9, 52, 26, 46],
     shaka: [74, 88, 48, 78, 90, 50, 74, 84, 46, 6, 8, 5, 3, -8, -34, -6], cup: [30, 40, 22, 34, 44, 24, 38, 48, 26, 40, 50, 28, 2, 34, -4, 20], hold: [48, 58, 30, 52, 64, 34, 56, 68, 36, 58, 68, 36, 1, 40, 10, 30],
-    grip: [34, 58, 26, 44, 62, 30, 62, 70, 38, 68, 74, 40, 2, 44, 14, 28], pinch: [40, 46, 24, 58, 62, 34, 66, 72, 38, 70, 74, 40, 2, 46, 16, 24], release: [6, 14, 8, 10, 18, 10, 26, 34, 20, 34, 42, 24, 7, 6, -10, 6],
+    grip: [34, 58, 26, 44, 62, 30, 62, 70, 38, 68, 74, 40, 2, 44, 14, 28], pinch: [40, 46, 24, 58, 62, 34, 66, 72, 38, 70, 74, 40, 2, 46, 16, 24], release: [3, 7, 4, 5, 9, 5, 18, 26, 14, 26, 34, 18, 6, 8, -6, 6],
     claw: [18, 58, 40, 18, 60, 42, 22, 62, 42, 26, 62, 42, 7, 16, -12, 30], clap: [8, 12, 7, 8, 12, 7, 10, 14, 8, 12, 16, 9, 1, 10, 4, 8], shake: [26, 34, 20, 28, 36, 22, 30, 38, 24, 32, 40, 24, 1, 6, -18, 14], spares: [58, 74, 40, 62, 78, 42, 66, 80, 44, 68, 80, 44, 0, 42, 18, 34]
   }; const NS = 16;
   const FACES = ['neutral', 'happy', 'grin', 'shout', 'grit', 'gutted', 'wince', 'surprise', 'focus', 'smirk', 'talk', 'sad', 'angry', 'proud'];
@@ -102,7 +102,7 @@
     [['L', 0], ['R', 1]].forEach(([s, i]) => { if (src[s]) c.H[i] = vtrack(arr(src[s]).map(a => Object.assign({ t: 0 }, a)), dur, loop, handKey);
       const g = src['f' + s]; if (g) c.G[i] = vtrack((Array.isArray(g) && typeof g[0] === 'object' ? g : [[0, g]]).map(a => Array.isArray(a) ? { t: a[0], v: a[1], e: a[2] || 'io' } : a), dur, loop, a => { const x = shapeOf(a.v), o = new F(NS + 1); o.set(x); return o; });
       const f = src['foot' + s]; if (f) c.P[i] = footTrack(arr(f), dur, loop); });
-    c.slip = src.slip ? track(src.slip, dur, loop) : null; c.pit = src.pitch ? track(src.pitch, dur, loop) : null; c.glance = src.glance ? track(src.glance, dur, loop) : null;
+    c.slip = src.slip ? track(src.slip, dur, loop) : null; c.pit = src.pitch ? track(src.pitch, dur, loop) : null; c.glance = src.glance ? track(src.glance, dur, loop) : null; c.wl = src.wristMax ? [1, 2, 3].map(j => track(src.wristMax.map(k => [k[0], k[j], 'l']), dur, loop)) : null;
     c.dt = [src.dL || null, src.dR || null]; // what is in the hand: [[t, 'none'|'spares'|'grip'|'fist'|prop name]]
     return c;
   }
@@ -258,15 +258,17 @@
       qa(_t, 0, DF[0], DF[1], DF[2], m * tw * D); qv(_n, 0, _t, 0, _n, 0); for (let q = 0; q < 3; q++) _f[q] = DF[q]; if (fl || dv) { crs(_i, 0, _f, 0, _n, 0); qa(_t, 0, _i[0], _i[1], _i[2], fl * D); qv(_f, 0, _t, 0, _f, 0); qv(_n, 0, _t, 0, _n, 0); if (dv) { qa(_t, 0, _n[0], _n[1], _n[2], m * dv * D); qv(_f, 0, _t, 0, _f, 0); } }
       fr(_u, 0, _f, 0, _n, 0); if (it === 3) break; /* the last pass only settles the wrist against the body for the hand as it now is */ if (wa >= 1) for (let q = 0; q < 4; q++) AQ[q] = _u[q]; else if (wa <= 0) for (let q = 0; q < 4; q++) AQ[q] = HQ[q]; else qnl(AQ, 0, HQ, 0, _u, 0, wa);
       if (!tr && over.q) for (let q = 0; q < 4; q++) AQ[q] = over.q[q];
+      wristIn(AQ, DF); if (it === 2) { g.wpull = g.wpull || new F(2); g.wpull[i] = _wo[0]; } // how many degrees the wrist was held back from what the clip asked
     }
+    wristIn(AQ, DF);
     // wrist limits: the hand may not bend past what a wrist does; the rest of the turn goes to the forearm
     bone(g, S.Ar, S.fa, DU, POL); place(g, S.Fo); bone(g, S.Fo, S.ff, DF, POL); g.tw = g.tw || new F(2);
     // hand turn = AQ * inv(rest hand frame)
     _r[0] = -S.fh[0]; _r[1] = -S.fh[1]; _r[2] = -S.fh[2]; _r[3] = S.fh[3]; qm(_s, 0, AQ, 0, _r, 0); // delta of the hand
     qmc(_t, 0, g.dq, S.Fo * 4, _s, 0); // relative to the forearm: split into twist about the forearm and swing
-    const ax = S.df, d0 = _t[0] * ax[0] + _t[1] * ax[1] + _t[2] * ax[2]; let ta = 2 * Math.atan2(d0, _t[3]); if (ta > Math.PI) ta -= 2 * Math.PI; if (ta < -Math.PI) ta += 2 * Math.PI; const T0 = soft(ta / D, 112) * D; qa(_q, 0, ax[0], ax[1], ax[2], ta); _r[0] = -_q[0]; _r[1] = -_q[1]; _r[2] = -_q[2]; _r[3] = _q[3]; qm(_u, 0, _t, 0, _r, 0); // swing
-    let sa = 2 * Math.acos(cl(Math.abs(_u[3]), 0, 1)); g.wrist = g.wrist || new F(2); g.wrist[i] = sa / D; const sl = soft(sa / D, 78) * D; if (sa > 1e-4) { const s0 = Math.sin(sa / 2) * (_u[3] < 0 ? -1 : 1), kx = _u[0] / s0, ky = _u[1] / s0, kz = _u[2] / s0; qa(_u, 0, kx, ky, kz, sl); }
-    g.tw[i] = T0 / D; qa(_q, 0, ax[0], ax[1], ax[2], T0); qm(_t, 0, _u, 0, _q, 0); qm(_s, 0, g.dq, S.Fo * 4, _t, 0); setD(g, S.H, _s, 0);
+    const ax = S.df, d0 = _t[0] * ax[0] + _t[1] * ax[1] + _t[2] * ax[2]; let ta = 2 * Math.atan2(d0, _t[3]); if (ta > Math.PI) ta -= 2 * Math.PI; if (ta < -Math.PI) ta += 2 * Math.PI; const T0 = soft(ta / D, 112) * D; g.wrist = g.wrist || new F(2); g.wrist[i] = Math.acos(cl(dot(DF, 0, qv(_f, 0, AQ, 0, _fx, 0) || _f, 0), -1, 1)) / D;
+    qa(_q, 0, ax[0], ax[1], ax[2], T0 - ta); qm(_t, 0, _q, 0, _t, 0); // a forearm that is turned as far as it goes takes the hand round with it, the bend of the wrist stays
+    g.tw[i] = T0 / D; qm(_s, 0, g.dq, S.Fo * 4, _t, 0); setD(g, S.H, _s, 0);
     const tb = g.has[S.Ft]; if (tb) { qa(_q, 0, ax[0], ax[1], ax[2], T0 * .92); qm(_s, 0, g.dq, S.Fo * 4, _q, 0); place(g, S.Ft); setD(g, S.Ft, _s, 0); } else { qa(_q, 0, ax[0], ax[1], ax[2], T0 * .5); qm(_s, 0, g.dq, S.Fo * 4, _q, 0); setD(g, S.Fo, _s, 0); }
     if (g.has[S.At]) { // the sleeve side of the upper arm takes only part of the arm's roll
       qmc(_t, 0, g.dq, S.C * 4, g.dq, S.Ar * 4); const a2 = S.du, d2 = _t[0] * a2[0] + _t[1] * a2[1] + _t[2] * a2[2]; let tu = 2 * Math.atan2(d2, _t[3]); if (tu > Math.PI) tu -= 2 * Math.PI; if (tu < -Math.PI) tu += 2 * Math.PI; qa(_q, 0, a2[0], a2[1], a2[2], -tu * .7); qm(_s, 0, g.dq, S.Ar * 4, _q, 0); place(g, S.At); setD(g, S.At, _s, 0); }
@@ -274,6 +276,11 @@
     for (let q = 0; q < 4; q++) st.hq[i * 4 + q] = AQ[q];
     { const R = g.rec, o = i * 3; for (let q = 0; q < 3; q++) _b[q] = g.wp[S.H * 3 + q] - g.wp[9 + q]; qvi(R.p, o, g.dq, C, _b, 0); qmc(R.q, i * 4, g.dq, C, AQ, 0); R.s[i] = sw; }
   }
+  /* what a wrist can do: bend back WL[0], forward WL[1], to the side WL[2] degrees (a clip can set its own: wristMax). q = the hand frame wanted (x fingers, y palm), d = the way the forearm points. Past the limit the
+     fingers swing back toward the line of the forearm by the shortest turn; the last fifth of each range gets softer, so nothing stops dead */
+  const _wo = new F(1), WL = new F([45, 50, 20]), _wa = new F(3), _wb = new F(3), _wq = new F(4), _wr = new F(4);
+  function wristIn(q, d) { qvi(_wa, 0, q, 0, d, 0); const a = Math.atan2(-_wa[1], _wa[0]) / D, s = Math.asin(cl(_wa[2], -1, 1)) / D, a2 = soft(a, a < 0 ? WL[0] : WL[1]) * D, s2 = soft(s, WL[2]) * D; if (Math.abs(a2 / D - a) + Math.abs(s2 / D - s) < 1e-7) { _wo[0] = 0; return; } _wo[0] = Math.abs(a2 / D - a) + Math.abs(s2 / D - s); const c = Math.cos(s2); _wa[0] = c * Math.cos(a2); _wa[1] = -c * Math.sin(a2); _wa[2] = Math.sin(s2); qv(_wa, 0, q, 0, _wa, 0);
+    crs(_wb, 0, _wa, 0, d, 0); _wq[0] = _wb[0]; _wq[1] = _wb[1]; _wq[2] = _wb[2]; _wq[3] = Math.max(1e-4, 1 + dot(_wa, 0, d, 0)); qn(_wq, 0); qm(_wr, 0, _wq, 0, q, 0); for (let k = 0; k < 4; k++) q[k] = _wr[k]; qn(q, 0); }
   const _id = new Int32Array(4), _w4 = new F(4), _w5 = new F(4), _w6 = new F(3);
   /* where the elbow points (look-acting, 24 Dec). A fixed "down and out" direction lines up with an arm that hangs out and back, and the elbow flips there. Instead the elbow of a forward reach is
      carried round with the arm by the shortest turn: back when the arm hangs, down and back when it goes out, forward and out when it goes up. The one bad spot is behind and above his head */
@@ -305,7 +312,7 @@
   // world -> engine locals
   function locals(g) { for (let i = 0; i < N; i++) { if (!g.has[i]) continue; const p = PI[i]; if (p < 0) qmc(_q, 0, g.hipP, 0, g.wq, i * 4); else qmc(_q, 0, g.wq, p * 4, g.wq, i * 4); qn(_q, 0); for (let k = 0; k < 4; k++) g.lq[i * 4 + k] = _q[k]; } g.hip[0] = g.wp[0]; g.hip[1] = g.wp[1]; g.hip[2] = g.wp[2]; }
   function hands(g, st, pL, pR, p, t, t2, first, P0) {
-    for (let q = 0; q < 2; q++) { const i = q ? 1 - first : first, S = g.S[i]; arm(g, st, (i ? pR : pL).H[i] || REST[i], (i ? pR : pL) === p ? t : t2, i, q ? P0[1 - i] : null, null); for (let k = 0; k < 4; k++) _q[k] = st.hq[i * 4 + k]; ptOff(S, 0, _q, PO2); for (let k = 0; k < 3; k++) P0[i][k] = g.wp[S.H * 3 + k] + PO2[k]; fingers(g, st, i); } }
+    for (let q = 0; q < 2; q++) { const i = q ? 1 - first : first, S = g.S[i], cp_ = i ? pR : pL, ct = cp_ === p ? t : t2, wl = i ? cp_.wl : null; if (wl) for (let k = 0; k < 3; k++) WL[k] = ev(wl[k], ct); else { WL[0] = 45; WL[1] = 50; WL[2] = 20; } arm(g, st, (i ? pR : pL).H[i] || REST[i], (i ? pR : pL) === p ? t : t2, i, q ? P0[1 - i] : null, null); for (let k = 0; k < 4; k++) _q[k] = st.hq[i * 4 + k]; ptOff(S, 0, _q, PO2); for (let k = 0; k < 3; k++) P0[i][k] = g.wp[S.H * 3 + k] + PO2[k]; fingers(g, st, i); } }
   // everything, once: controls already in st (sample, plus whatever the player layered on top)
   function solve(g, st, p, t, ext, p2, t2, skip) { trunk(g, st, ext); for (let i = 0; i < 2; i++) if (st.grip[i] > .001) { const G = gripOf(g, g.S[i]).sh, w = cl(st.grip[i], 0, 1); for (let k = 0; k < NS; k++) st.fing[i * NS + k] += (G[k] - SHAPE.grip[k]) * w; } const pL = p2 && p2.H[0] && !(skip & 2) ? p2 : p, pR = p2 && p2.H[1] && !(skip & 4) ? p2 : p, a = pL.H[0]; let first = 0; if (a) for (let j = 0; j < a.n; j++) if (a.K[j].sp === 6) { first = 1; break; } for (let q = 0; q < 2 && !first; q++) { const b = q ? pR.H[1] : null; if (b) for (let j = 0; j < b.n; j++) if (b.K[j].sp === 10) first = 0; } const P0 = g.pal || (g.pal = [new F(3), new F(3)]);
     g.lend = 0; hands(g, st, pL, pR, p, t, t2, first, P0);
@@ -318,7 +325,7 @@
   function byJoints(S, a, we, W) { byJ(S, a, we, W); for (let q = 0; q < 3; q++) _js[q] = _jw[q]; }
   function byJ(S, a, we, W) { const li = a[0] / we * D, ou = a[1] / we * D * S.m, ph = a[2] / we * D; _ju[0] = Math.sin(ou) * Math.cos(li); _ju[1] = Math.sin(li); _ju[2] = Math.cos(ou) * Math.cos(li); _jf[0] = Math.sin(ou * .35) * Math.sin(ph) - Math.sin(ou) * .45 * Math.cos(ph); _jf[1] = Math.cos(ph); _jf[2] = Math.sin(ph); nrm(_jf, 0);
     let d = 0; for (let k = 0; k < 3; k++) { _jp[k] = _ju[k] * S.a1; _jw[k] = (SHJ[k] + _ju[k] * S.a1 + _jf[k] * S.a2) * we; W[k] += _jw[k]; } _b[0] = _ju[0] * S.a1 + _jf[0] * S.a2; _b[1] = _ju[1] * S.a1 + _jf[1] * S.a2; _b[2] = _ju[2] * S.a1 + _jf[2] * S.a2; nrm(_b, 0); d = dot(_jp, 0, _b, 0); for (let k = 0; k < 3; k++) _jp[k] -= _b[k] * d; if (len(_jp, 0) < .004) { _jp[0] = S.m * .35; _jp[1] = -.9; _jp[2] = 0; } nrm(_jp, 0); }
-  const AX = new F([.245, .935, -.257]); // the line of the dart in the gripping hand (fingers, palm, index side): the aim at the address pose, so nothing has to turn in his fingers
+  const AX = new F([.1, .57, -.8155]); // the line of the dart in the gripping hand (fingers, palm, index side): across the pads, leaving on the little finger side. The hand at the address is turned so that this is the aim
   /* the dart hand. gripOf: solved once a figure: thumb, index and middle pads on the barrel, ring and little finger tucked, from the hand's own bones. seat = the barrel's middle in the hand (x fingers, y palm, z across) */
   const BR = .0052;
   function tipIn(g, S, f, sh, o) { const st = GS, z = S.m > 0 ? 0 : NS; for (let k = 0; k < NS; k++) st.fing[z + k] = sh[k]; for (let k = 0; k < 4; k++) g.dq[S.H * 4 + k] = Q1[k]; g.wp[S.H * 3] = g.wp[S.H * 3 + 1] = g.wp[S.H * 3 + 2] = 0; fingers(g, st, S.m > 0 ? 0 : 1); const G = S.F[f], id = G.js[2], L = f === 4 ? S.tipT : S.tipL; qv(_a, 0, g.dq, id * 4, G.seg[2], 0); for (let k = 0; k < 3; k++) _a[k] = _a[k] * L + g.wp[id * 3 + k]; o[0] = dot(_a, 0, S.hf, 0); o[1] = dot(_a, 0, S.hn, 0); o[2] = -S.m * dot(_a, 0, S.lat, 0); } // z + = the index finger's side
@@ -326,7 +333,7 @@
   function gripOf(g, S) { if (S.grip) return S.grip; GS = GS || state(); const dq = g.dq.slice(), wp = g.wp.slice(), sh = SHAPE.grip.slice(), T = [new F(3), new F(3), new F(3)], wh = [4, 0, 1]; const fl = (n, d) => { const e = g.end && g.end[S.s + n]; return e ? e * .82 : d; }; S.tipL = fl('Index', Math.max(.012, (S.hlen - S.palm) * .24)); S.tipT = fl('Thumb', S.tipL * 1.05);
     // the barrel lies across the fingers (ax: out of the palm and away from the first finger), thumb pad under it, first and middle finger pads over it, 2 cm apart along it; everything else is free
     const ax = AX, pad = BR + .006, P = [S.palm + (S.hlen - S.palm) * .42, (S.hlen - S.palm) * .5, S.hwid * .55], base = sh.slice(), P0 = P.slice();
-    const err = () => { let e = 0; for (let j = 0; j < 3; j++) { tipIn(g, S, wh[j], sh, T[j]); const al = j === 0 ? -.002 : j === 1 ? -.009 : .011, up = j ? pad : -pad; for (let k = 0; k < 3; k++) { const d = T[j][k] - P[k] - ax[k] * al - (k ? 0 : up); e += d * d; } } let r = 0; for (let k = 0; k < NS; k++) r += (sh[k] - base[k]) * (sh[k] - base[k]); for (let k = 0; k < 3; k++) e += .02 * (P[k] - P0[k]) * (P[k] - P0[k]); return e + r * 1.2e-9; };
+    const err = () => { if (sh[2] > Math.min(58, sh[1] - 3) || sh[5] > Math.min(58, sh[4] - 3) || sh[15] > 58) return 1; /* a fingertip never bends more than the joint before it */ let e = 0; for (let j = 0; j < 3; j++) { tipIn(g, S, wh[j], sh, T[j]); const al = j === 0 ? -.002 : j === 1 ? -.009 : .011, up = j ? pad : -pad; for (let k = 0; k < 3; k++) { const d = T[j][k] - P[k] - ax[k] * al - (k ? 0 : up); e += d * d; } } let r = 0; for (let k = 0; k < NS; k++) r += (sh[k] - base[k]) * (sh[k] - base[k]); for (let k = 0; k < 3; k++) e += .02 * (P[k] - P0[k]) * (P[k] - P0[k]); return e + r * 1.2e-9; };
     const V = [13, 14, 15, 0, 1, 2, 3, 4, 5], lo = [-20, -30, 0, 10, 20, 8, 10, 20, 8], hi = [85, 60, 80, 80, 100, 65, 85, 100, 65]; let st = 1, e = err(); for (let it = 0; it < 220 && st > .02; it++) { let imp = false; for (let v = 0; v < V.length + 3; v++) for (let q = -1; q < 2; q += 2) { const A = v < V.length ? sh : P, i = v < V.length ? V[v] : v - V.length, o = A[i], n = v < V.length ? cl(o + q * st * 14, lo[v], hi[v]) : o + q * st * .012; A[i] = n; const e2 = err(); if (e2 < e - 1e-12) { e = e2; imp = true; } else A[i] = o; } if (!imp) st *= .5; }
     let w = 0; err(); for (let j = 0; j < 3; j++) { const al = j === 0 ? -.002 : j === 1 ? -.009 : .011, up = j ? pad : -pad; let d2 = 0; for (let k = 0; k < 3; k++) { const d = T[j][k] - P[k] - ax[k] * al - (k ? 0 : up); d2 += d * d; } w = Math.max(w, Math.sqrt(d2)); } g.dq.set(dq); g.wp.set(wp); return S.grip = { sh: new F(sh), seat: new F(P), err: w }; }
   function spareAt(g, st, n, P, V) { const L = g.S[0]; _dp[0] = -.16 - n * .2; _dp[1] = -.1 + n * .12; _dp[2] = L.m; qv(V, 0, st.hq, 0, _dp, 0); { const q = 1 / Math.sqrt(V[0] * V[0] + V[1] * V[1] + V[2] * V[2]); V[0] *= q; V[1] *= q; V[2] *= q; } _dp[0] = L.palm * (.98 + n * .1); _dp[1] = L.tp * (.6 - n * .06); _dp[2] = 0; qv(P, 0, st.hq, 0, _dp, 0); const up = L.hwid * .55 + .03; for (let k = 0; k < 3; k++) P[k] += g.wp[L.H * 3 + k] - V[k] * up; }
