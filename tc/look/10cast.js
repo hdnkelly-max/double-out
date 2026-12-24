@@ -15,7 +15,7 @@ window.TOPS_CASTFILE = (k, kind) => { const D = window.TOPS_CASTDATA; return D &
 window.TOPS_MEART = function (kind, cls) { const c = cls ? ` class="${cls}"` : ''; if (window.TOPS_CASTART) return `<img${c} alt="" data-cast="${kind}">`; let u = ''; try { u = kind === 'face' ? V.portrait(save.look, save.name || 'You', 0, 0) : V.heroShot(save.look, save.name || 'You', 0, save.flight); } catch (e) {} return u ? `<img${c} alt="" src="${u}">` : ''; };
 if (window.TOPS_LOOK) (function () {
   'use strict';
-  const D = window.TOPS_CASTDATA || { keys: {}, quad: {}, v: '0' }, DIR = 's4/look/cast/', LET = { bust: 'b', hero: 'h', win: 'w', face: 'f' };
+  const D = window.TOPS_CASTDATA || { keys: {}, quad: {}, v: '0' }, DIR = 's4/look/cast/', LET = { bust: 'b', hero: 'h', win: 'w', face: 'f', joy: 'j', roar: 'r', gut: 'g' };   /* joy, roar, gut: his face for the payoff screens (blender/jobs/moods.py), the four people who can be the player */
   const has = (k, kind) => !!(k && D.keys[k] && (!kind || D.keys[k].includes(LET[kind] || '?')));
   const file = n => DIR + n + '.webp?v=' + D.v;
   const url = (k, kind) => has(k, kind = LET[kind] ? kind : 'bust') ? file(k + '_' + kind) : '';

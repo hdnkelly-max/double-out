@@ -73,6 +73,7 @@ if (grp === 'feel') { srv.close(); const w = (process.argv[2] || '').replace(/^f
       for (const [i, oa] of seq.entries()) { await p.evaluate(oa => new Promise(r => { window.__vt += 1000 / 30; window.__oa = oa; if (S.cur) S.oppArm = oa; else window.GFX_OA = oa; requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))); }), oa); await p.screenshot({ path: path.join(out, `film_${n.replace(/\W+/g, '').toLowerCase()}_${String(i + 1).padStart(4, '0')}.jpg`), type: 'jpeg', quality: 82 }); }
       log.push(n + ' ' + await p.evaluate(() => { const L = TOPS_ANIM.LIVE.map(t => t.g.key + ':' + (t.base && t.base.name)); return 'live ' + L.join(' ') + ' err ' + (window.__tmE ? window.__tmE.stack : 0) + ' shot ' + JSON.stringify(TOPS_SHOT.last || null) + ' lit ' + JSON.stringify((window.TOPS_LIT_ERR || []).slice(0, 2)); })); });
   }
+  if (grp === 'moments') await require('./moments.js')({ open, boot, seed, shot, safe, log, arg });
   if (grp === 'hud' || grp === 'firstmatch') await require('./hud.js')({ grp, arg, open, boot, seed, shot, safe, log, out, root });
   /* features: a brand-new player's first hub and the name chip (390 and 360), the match intro with the opponent line, and the promotion card to the Opens, the Trans-Tasman and the Palace */
   if (grp === 'features') {

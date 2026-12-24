@@ -23,7 +23,7 @@
     /* the next one either side, so a swipe never waits */
     if (!own) setTimeout(() => { const K = keys(), i = K.indexOf(k); [1, -1].forEach(d => { const n = R.art('pick_' + K[(i + d + K.length) % K.length]); if (n) new Image().src = n; }); }, 600); }
   function figure(k) { const f = $id('lkcFig'); if (!f) return; if (!k) { f.innerHTML = ''; f.dataset.k = ''; return; }
-    const C = window.TOPS_CASTART, set = (u, sh, live) => { if (!u || f.dataset.k === u) return; f.dataset.k = u; f.classList.toggle('fb', !!live); f.innerHTML = `${sh ? `<img class="sh" src="${sh}" alt="">` : ''}<img src="${u}" alt="">`; };
+    const C = window.TOPS_CASTART, set = (u, sh, live) => { if (!u || f.dataset.k === u) return; f.dataset.k = u; f.classList.toggle('fb', !!live); f.innerHTML = `${sh ? `<img class="sh" src="${sh}" alt="">` : ''}${u ? `<img src="${u}" alt="">` : ''}`; };
     if (C && C.has(k, 'hero')) { C.draw(k, 'hero', save.look).then(u => set(u, C.shadow(k, 'hero')), () => {}); return; }
     let n = 0; const ask = () => { if ($id('creator').hidden) return; let u = ''; try { u = V.heroShot(save.look, save.name || 'You', 0, { stand: true, flight: save.flight || '' }) || ''; } catch (e) {} if (u) set(u, '', !/look\/cast/.test(u)); else if (n++ < 60) setTimeout(ask, 500); }; ask(); }
   function build() {
@@ -33,7 +33,7 @@
       st.appendChild(d); d.querySelector('.l').onclick = () => step(-1); d.querySelector('.r').onclick = () => step(1);
       let x0 = null; d.addEventListener('pointerdown', e => { x0 = e.clientX; }); d.addEventListener('pointerup', e => { if (x0 != null && Math.abs(e.clientX - x0) > 40) step(e.clientX < x0 ? 1 : -1); x0 = null; }); d.addEventListener('pointercancel', () => { x0 = null; });
       const look = cr.querySelector('.cx-sec[data-s="look"]'), row = document.createElement('div'); row.id = 'lkcRow'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Choose your player');
-      row.innerHTML = keys().map(k => { const C = window.TOPS_CASTART, u = C && C.has(k, 'face') ? C.url(k, 'face') : 's3/assets/ui/pl_' + k + '.webp'; return `<button type="button" data-k="${k}" aria-label="${R.esc(NAME[k] || k)}"><img src="${u}" alt=""></button>`; }).join(''); row.onclick = e => { const b = e.target.closest('[data-k]'); if (b) pick(b.dataset.k); };
+      row.innerHTML = keys().map(k => { const C = window.TOPS_CASTART, u = C && C.has(k, 'face') ? C.url(k, 'face') : '';   /* every pickable player has a face in the cast art; the old s3 pictures are gone */ return `<button type="button" data-k="${k}" aria-label="${R.esc(NAME[k] || k)}">${u ? `<img src="${u}" alt="">` : ''}</button>`; }).join(''); row.onclick = e => { const b = e.target.closest('[data-k]'); if (b) pick(b.dataset.k); };
       const nm = document.createElement('label'); nm.className = 'lkc-name'; nm.innerHTML = '<span>What do they call you?</span>'; look.prepend(row, nm); const p = document.createElement('p'); p.className = 'lkc-n'; p.textContent = 'Looks only. Nobody throws better than anybody else.'; nm.after(p); }
     const nm = cr.querySelector('.lkc-name'), i = $id('cName'); if (nm && i && i.parentNode !== nm) { nm.appendChild(i); i.placeholder = 'Your name'; }
     const h = $id('lkc').querySelector('h1'), x = $id('s4crX'), edit = !cr.classList.contains('s4c2-first'); h.textContent = edit ? 'Your look' : 'Choose your player'; if (x && x.parentNode.id !== 'lkc') $id('lkc').appendChild(x);
