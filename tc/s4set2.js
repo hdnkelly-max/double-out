@@ -113,8 +113,10 @@
     const fig = $id('s4crFig'); if (!fig) return; let u = '';
     try { V.preview(false); } catch (e) {}
     /* creator v2: no vinyl stand-in while the chosen Tripo model is still loading (it would be drawn, then swapped) */
-    let hold = false; if (window.__s4cr2 && window.TOPS_TRME && window.TOPS_RIGS) { try { const k = TOPS_TRME(); if (k && crTry < 20 && !TOPS_RIGS().ids.includes(k)) { hold = true; window.TOPS_LOADCHAR && TOPS_LOADCHAR(k); } } catch (e) {} }
-    if (!hold) try { let tier = 0; try { tier = (career() && career().tier) | 0; } catch (e) {} u = V.heroShot(save.look, crName(), tier, window.__s4cr2 ? { stand: true, flight: save.flight || '' } : save.flight) || ''; } catch (e) { u = ''; }
+    /* the look has a studio still of every player: it is there at once, whatever name is in the field (a typed 'Lee' used to fetch Lee, so the figure never changed and the red button stayed off for 18 s) */
+    if (window.TOPS_LOOK && window.__s4cr2) try { const A = window.TOPS_CASTART, k = window.TOPS_TRME && TOPS_TRME(); if (A && k && A.has(k, 'hero')) { u = A.me('hero') || A.url(k, 'hero'); if (window.TOPS_LOADCHAR && !(window.TOPS_RIGS && TOPS_RIGS().ids.includes(k))) TOPS_LOADCHAR(k); } } catch (e) {}
+    let hold = false; if (!u && window.__s4cr2 && window.TOPS_TRME && window.TOPS_RIGS) { try { const k = TOPS_TRME(); if (k && crTry < 20 && !TOPS_RIGS().ids.includes(k)) { hold = true; window.TOPS_LOADCHAR && TOPS_LOADCHAR(k); } } catch (e) {} }
+    if (!u && !hold) try { let tier = 0; try { tier = (career() && career().tier) | 0; } catch (e) {} u = V.heroShot(save.look, crName(), tier, window.__s4cr2 ? { stand: true, flight: save.flight || '' } : save.flight) || ''; } catch (e) { u = ''; }
     if (!u) { if (crTry++ < (window.__s4cr2 ? 90 : 20)) { clearTimeout(crFigure.t); crFigure.t = setTimeout(crFigure, 400); } return; } crTry = 0;
     const sh2 = window.__s4cr2 ? fig.clientHeight : 0, key2 = u + '|' + sh2;
     if (fig.dataset.u === key2) return; fig.dataset.u = key2;
