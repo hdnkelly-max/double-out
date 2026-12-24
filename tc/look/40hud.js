@@ -44,7 +44,7 @@
   const chips = (r, alt) => r.map((x, k) => `<b class="${k === r.length - 1 ? 'db' : ''}${alt ? ' a' : ''}">${esc(x === 'BULL' ? 'Bull' : x)}</b>`).join('');
   const wob = i => { try { const P = S.pub, d = P && P.p[i]; return d ? { lv: Math.min(8, d.lvl | 0), cards: (P.cards && P.cards.n[S.p[i].key]) | 0 } : null; } catch (e) { return null; } };   // Games night: how wobbly, how many cards
   window.TOPS_HUDVIEW = function (d) {
-    const S = d.S, z = d.z, bull = !!S.bull, act = bull ? -1 : S.cur, N = S.p.length; level(tierNo());
+    icons(); const S = d.S, z = d.z, bull = !!S.bull, act = bull ? -1 : S.cur, N = S.p.length; level(tierNo());
     const sides = S.teams ? [[0, 2], [1, 3]].map(a => a.filter(i => S.p[i])) : S.p.map((_, i) => [i]), many = sides.length > 2, on = sides.findIndex(a => a.includes(act));
     // a dart that landed since the last draw drops into its slot; a redraw of the same visit does not play it again
     const key = act + '|' + (S.turnN | 0), n = S.visit.length; if (key !== seenKey) { seenKey = key; seenDarts = 0; } const fresh = n > seenDarts ? n - 1 : -1; seenDarts = n;
@@ -108,6 +108,9 @@
     if ($id('huSplit') || !document.body) return;
     const s = document.createElement('div'); s.id = 'huSplit'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<i></i>'; document.body.appendChild(s);
   }
+  /* chat and rules lose their emoji and words and become two of the look's own icons beside the menu (the words stay for a screen reader) */
+  const IC = { btnChat: ['Quick chat', '<path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H11l-4.500 4v-4h0a2 2 0 0 1-2-2z"/>'], btnRules: ['Pub rules', '<path d="M6.500 8.500h9V18a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2z"/><path d="M15.500 10.500H17a2 2 0 0 1 2 2V14a2 2 0 0 1-2 2h-1.500M6.500 8.500a2.300 2.300 0 0 1 1-4.300 3.200 3.200 0 0 1 5.800-.200 2.300 2.300 0 0 1 2.200 4.500M9.500 12v4.500M12.500 12v4.500"/>'] };
+  const icons = () => { for (const id in IC) { const b = $id(id); if (b && !b.dataset.hu) { b.dataset.hu = 1; b.setAttribute('aria-label', IC[id][0]); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[id][1]}</svg>`; } } };
   if (document.body) furniture(); else document.addEventListener('DOMContentLoaded', furniture);
 
   /* ---------- 4 the face-off ---------- */

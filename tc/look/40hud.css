@@ -28,14 +28,14 @@ html.look:not(#_) body.lk-match .lk-menu .ghost+.ghost{border-top:1px solid rgba
 html.look:not(#_) body.lk-match .lk-menu .ghost[aria-pressed]::after{font:600 14px/1 var(--hu-b);color:var(--hu-grn)}html.look:not(#_) body.lk-match .lk-menu .ghost[aria-pressed="false"]::after{color:var(--hu-mut)}
 html.look:not(#_) body.lk-match .lk-menu #btnQuit{color:#FF7A78!important;font-weight:600}
 /* the bed you are on, at the right of the header: big word, small consequence */
-html.look:not(#_) .s4ck{left:auto;right:calc(100vw - var(--lk-bw,100vw) + 54px);top:var(--hu-top,0px)!important;transform:none;height:44px;box-sizing:border-box;padding:0;border:0;border-radius:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;color:var(--hu-ink);letter-spacing:0;overflow:visible;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+html.look:not(#_) .s4ck{left:auto;right:calc(100vw - var(--lk-bw,100vw) + 54px + var(--hu-ic,0px));top:var(--hu-top,0px)!important;transform:none;height:44px;box-sizing:border-box;padding:0;border:0;border-radius:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;color:var(--hu-ink);letter-spacing:0;overflow:visible;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 html.look .s4ck b{font:400 20px/1 var(--hu-d);letter-spacing:.04em}
 html.look .s4ck i{display:none}
 html.look .s4ck small{font:600 13px/1.1 var(--hu-b);color:rgba(244,240,232,.82);text-transform:lowercase}html.look .s4ck small::first-letter{text-transform:uppercase}
 html.look:not(#_) .s4ck.ck-x b{color:var(--hu-mut)}
 html.look:not(#_) .s4ck.ck-w small{color:var(--hu-grn)}html.look:not(#_) .s4ck.ck-b small{color:#FF8A84}
 /* a long venue gives way to the bed while you aim at a finish on a narrow phone */
-html.look body.s4m:has(.s4ck.ck-on) .s4m-ev{margin-right:92px!important}
+html.look body.s4m .s4m-ev{margin-right:var(--hu-ic,0px)!important}html.look body.s4m:has(.s4ck.ck-on) .s4m-ev{margin-right:calc(92px + var(--hu-ic,0px))!important}
 
 /* ================= the split line: the player's half sits under the board, so the board drops a shadow on it. The Palace alone gets a gold rule ================= */
 html.look #huSplit{display:none}
@@ -139,6 +139,9 @@ html.look #s4bug .hp-c u{position:absolute;left:8px;right:8px;bottom:1px;height:
 html.look:not(#_) body.s4m.lk-match .pa{z-index:31!important}
 html.look:not(#_) body.s4m.lk-match .pa #paLabel#paLabel,html.look:not(#_) body.s4m #s4Ft .pk,html.look:not(#_) body.s4m.lk-match .pa-ringhint{position:fixed!important;left:0!important;right:auto!important;top:auto!important;bottom:var(--lk-pull,0px)!important;transform:none!important;width:max-content!important;max-width:100vw!important;height:calc(var(--hu-strip) - 1px)!important;min-height:0!important;box-sizing:border-box;margin:0;padding:0 40px 0 14px!important;border:0!important;border-radius:0!important;background:linear-gradient(90deg,var(--hu-can) calc(100% - 34px),rgba(11,12,14,0))!important;box-shadow:none!important;color:var(--hu-ink)!important;font:600 14px/31px var(--hu-b)!important;letter-spacing:0!important;text-align:left!important;text-shadow:none!important;white-space:nowrap!important;text-transform:none!important;opacity:1!important}
 html.look:not(#_) body.s4m.lk-match .pa.opp #paLabel#paLabel{display:none!important}   /* the dock already says whose throw it is, in red */
+/* never two lines in one place: the bull, a finish and a match dart beat the resting hint; a live pull word beats everything */
+html.look:not(#_) body.s4m.lk-match:has(#s4bug .bft:is(.pr,.hh:not(.op),.bl)) .pa.ready #paLabel#paLabel{display:none!important}
+html.look body.s4m.lk-match.lk-phone:not(.tips-off):has(.pa.ready):not(:has(#s4bug .bft:is(.pr,.hh,.bl))) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:has(.pa:is(.pulling,.late)) #s4bug .bft>*{visibility:hidden}
 html.look:not(#_) body.s4m.lk-match .pa.off #paLabel#paLabel{color:var(--hu-mut)!important}
 html.look:not(#_) body.s4m.lk-match .pa.off.ptim #paLabel#paLabel{color:var(--hu-ink)!important;font-style:normal}
 html.look:not(#_) body.s4m.lk-match .pa.pulling.inwin #paLabel#paLabel{color:var(--hu-grn)!important}
@@ -167,10 +170,21 @@ html.look:not(#_) body.s4m.lk-match:not(.lk-phone) #banter{left:50%!important;ri
 
 /* ================= the other people's match: chat, rules, clock, cards ================= */
 html.look:not(#_) body.s4m #liveCam,html.look:not(#_) body.s4m #roomChip,html.look:not(#_) body.s4m #turnBan:not(.me),html.look:not(#_) body.s4m #mpBoard{display:none!important}   /* the dock says whose throw it is and what is left; the header has the room */
-html.look:not(#_) body.lk-match :is(.chat-btn,.rules-btn){left:calc(var(--lk-px,0px) + 6px);top:calc(var(--lk-py) + 6px);min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:10px;background:rgba(11,12,14,.62);color:var(--hu-ink);font:600 14px/1 var(--hu-b);letter-spacing:0;text-transform:none}
-html.look:not(#_) body.lk-match .rules-btn{top:calc(var(--lk-py) + 54px)}
+/* chat and rules: two plain icons beside the menu, 44 px each; the bed you are on moves along for them */
+html.look:not(#_) body.lk-match :is(.chat-btn,.rules-btn){left:auto;right:calc(100vw - var(--lk-bw,100vw) + max(6px,env(safe-area-inset-right,0px)) + 44px);top:var(--hu-top,0px);width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--hu-ink);font-size:0;letter-spacing:0;display:grid;place-items:center}
+html.look:not(#_) body.lk-match :is(.chat-btn,.rules-btn)[hidden]{display:none}html.look:not(#_) body.lk-match :is(.chat-btn,.rules-btn):active{background:rgba(255,255,255,.12)}
+html.look:not(#_) body.lk-match :is(.chat-btn,.rules-btn) svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 4px rgba(0,0,0,.8))}
+html.look body.lk-match{--hu-ic:0px}html.look body.lk-match:has(.chat-btn:not([hidden])),html.look body.lk-match:has(.rules-btn:not([hidden])){--hu-ic:44px}
+html.look body.lk-match:has(.chat-btn:not([hidden])):has(.rules-btn:not([hidden])){--hu-ic:88px}html.look:not(#_) body.lk-match:has(.chat-btn:not([hidden])) .rules-btn{right:calc(100vw - var(--lk-bw,100vw) + max(6px,env(safe-area-inset-right,0px)) + 88px)}
 html.look:not(#_) body.lk-match .chat-feed{left:calc(var(--lk-px,0px) + 70px);right:auto;top:calc(var(--lk-py) + 6px);align-items:flex-start;width:min(230px,56vw)}
-html.look:not(#_) body.lk-match #cardTray{left:calc(var(--lk-px,0px) + 6px);bottom:calc(var(--lk-sb) + var(--lk-pull,0px) + 6px)}
+/* ability cards: up to two small tiles standing on the dock's top edge, no glow, no tilt. The one you armed opens out and says what the next tap does */
+html.look:not(#_) body.lk-match #cardTray{left:var(--lk-px,0px);bottom:calc(var(--lk-sb) + var(--lk-pull,0px));gap:1px!important;align-items:flex-end}
+html.look:not(#_) body.lk-match #cardTray .ct-card{display:flex;flex-direction:row;align-items:center;gap:9px;min-width:0;width:auto;min-height:0;height:48px;padding:0 10px 0 0;transform:none!important;border:0!important;border-radius:0!important;background:var(--hu-can)!important;box-shadow:none!important;color:var(--hu-ink);animation:none!important;text-align:left}
+html.look:not(#_) body.lk-match #cardTray .ct-card::before,html.look:not(#_) body.lk-match #cardTray .ct-card::after{display:none!important}
+html.look:not(#_) body.lk-match #cardTray .ct-card span{display:grid;place-items:center;flex:none;width:48px;height:48px;overflow:hidden;filter:none;font-size:24px}html.look:not(#_) body.lk-match #cardTray .ct-card span :is(img,svg,i){width:48px;height:48px;object-fit:cover;border-radius:0;margin:0}
+html.look:not(#_) body.lk-match #cardTray .ct-card b{max-width:92px;font:400 18px/1 var(--hu-d);letter-spacing:.03em;color:var(--hu-ink);text-align:left;text-transform:uppercase;padding-top:2px}
+html.look:not(#_) body.lk-match #cardTray:has(.ct-card:nth-child(2)) .ct-card:not(.sel) b{display:none}html.look:not(#_) body.lk-match #cardTray:has(.ct-card:nth-child(2)) .ct-card:not(.sel){padding:0}
+html.look:not(#_) body.lk-match #cardTray .ct-card.sel{outline:0;box-shadow:inset 0 -3px 0 var(--hu-red)!important}html.look:not(#_) body.lk-match #cardTray .ct-card em{font:600 13px/1.1 var(--hu-b);font-style:normal;color:rgba(244,240,232,.82);max-width:96px}
 html.look:not(#_) #shotClk{left:0;top:auto;bottom:calc(100% - var(--hu-sy));transform:none;padding:7px 26px 3px 14px;border:0;border-radius:0;background:var(--hu-can);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 100%,0 100%);font:400 28px/1 var(--hu-d);letter-spacing:.02em;color:var(--hu-ink);z-index:44}html.look:not(#_) #shotClk.low{background:var(--hu-red);color:#fff;animation:none}
 html.look:not(#_) .pub-band,html.look:not(#_) #turnBan{left:0;right:auto;top:auto!important;bottom:calc(100% - var(--hu-sy));width:var(--lk-bw,100vw);box-sizing:border-box;min-height:0;text-align:left;padding:14px 16px 9px;gap:4px;border:0!important;border-radius:0;background:var(--hu-can)!important;box-shadow:none;z-index:45;animation:huRib0 .2s cubic-bezier(.2,.9,.2,1) both}
 html.look:not(#_) .pub-band .pb-t,html.look:not(#_) #turnBan b{display:block;padding:0;border:0;border-radius:0;background:none!important;font:400 44px/.92 var(--hu-d)!important;letter-spacing:.01em;color:var(--hu-ink)!important}html.look:not(#_) .pub-band.k-down{background:var(--hu-red)!important}html.look:not(#_) .pub-band.k-down :is(.pb-t,.pb-l,.pb-l em){color:#fff!important}
