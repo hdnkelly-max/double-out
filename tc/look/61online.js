@@ -85,7 +85,7 @@
       case 'lg': if (M && m.mid === M.mid) got(m.e); return;
       case 'lq': { if (!M && O.last && m.mid === O.last.mid && m.c < O.last.list.length) { raw('lg', { mid: m.mid, e: wire(O.last.list) }); return; } /* he missed the last darts of a match this phone has already closed */ if (!M || M.quit) return; if (m.mid !== M.mid) { if (!M.g.done && !(M.sent && now() - (M.sent[m.from] || 0) < 1500)) { M.sent = M.sent || {}; M.sent[m.from] = now(); raw('cf', { to: m.from, mid: M.mid, cfg: M.cfg, e: wire(M.list), pb: pubSnap() }); } return; }
         const c = M.list.length; if (m.c < c) { M.ask = M.ask || {}; const again = M.ask[m.from] === m.c; M.ask[m.from] = m.c; raw('lg', { mid: M.mid, e: wire(again ? M.list : M.list.slice(Math.max(0, m.c - 3))) }); } else if (m.c > c && now() - (M.qAt || 0) > 900) { M.qAt = now(); raw('lq', { mid: M.mid, c }); } return; }
-      case 'cf': if (m.to !== NET.myId || !m.cfg || (M && M.mid === m.mid)) return; if (O.no === m.mid) return; entered(m.cfg, m.e, m.pb); return;
+      case 'cf': if (m.to !== NET.myId || !m.cfg || (M && M.mid === m.mid)) return; if (O.no === m.mid) { /* he walked out of this one: he can watch the rest of it */ if (!live()) { O.W = { mid: m.mid, cfg: m.cfg, list: m.e || [] }; watchPaint(); } return; } entered(m.cfg, m.e, m.pb); return;
       case 'start': if (m.players && !(M && M.mid === m.mid)) entered(m, []); return;
       case 'quit': case 'kick': case 'snap': case 'sres': case 'sreq': case 'sync': case 'syncreq': case 'creq': case 'cres': return; }
     return _recv.apply(this, arguments); };
