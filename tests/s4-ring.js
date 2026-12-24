@@ -12,7 +12,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
   const closeIntro = async p => { await p.waitForFunction(() => document.getElementById('s4Intro'), null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(1500); await p.evaluate(() => { const e = document.getElementById('s4Intro'); if (e) { window.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' })); } }); await p.waitForFunction(() => !document.getElementById('s4Intro'), null, { timeout: 8000 }).catch(() => f.push('intro did not close')); await p.waitForFunction(() => S && !S.busy && S.bull !== undefined, null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(500); };
   // shared in-page helpers
   const shotDir = process.env.RING_SHOTS || ''; if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
-  const lime = c => /rgb\(198, ?243, ?107\)/.test(c);
+  const lime = c => /rgb\(198, ?243, ?107\)|rgb\(63, ?191, ?127\)/.test(c);   /* 24 Dec: the look's one green, #3FBF7F, replaces lime in the window */
   for (const vw of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
     const tag0 = `${vw.width}x${vw.height}`;
     for (const [qs, tt, mode] of [['?s3=1&s4=1', 0, 'on'], ['?s3=1&s4=1', 5, 'on5'], ['?s3=1&s4=1&ring=0', 0, 'off']]) {

@@ -7,7 +7,9 @@
 // Per screen and state it reports:
 //   BAND     a near-black strip at the top or bottom edge (8+ rows, median luminance <= 8, 8+ darker than the content next to it) that sits against brighter content: FAIL
 //   INSET    a button/link whose centre lies inside the 34 px home-indicator zone (cannot be tapped reliably on the phone): FAIL
-//   OVERLAP  (match in play) a tutorial pill or toast over the scoreboard (#s4bug): FAIL; over the player pane by more than 12 px: WARN
+//            (a Chromium without setSafeAreaInsetsOverride, such as Playwright 1.48's, gets the 34 px written into the page's env() calls instead: 24 Dec)
+//   OVERLAP  (match in play) a tutorial pill or toast over the scoreboard (#s4bug): FAIL, unless it sits in the dock's own last line (.bft, where hints live since
+//            24 Dec) and that line's words are away: two texts in one place is a FAIL; over the player pane by more than 12 px: WARN
 //   TAP      visible tap targets with a side under 44 px: WARN (listed, smallest first); STRICT_TAPS=1 makes them FAIL
 //   DOCK     (match in play) the scoreboard must run to the very bottom edge of the screen: FAIL otherwise
 // Screenshots go to $SHOTS (default /tmp/iphone-checklist). Known limits: it cannot reproduce Safari's real 100vh/100dvh
@@ -38,7 +40,8 @@ const probe = (inset) => {   // runs in the page
   const bug = document.getElementById('s4bug'), br = bug && vis(bug) ? bug.getBoundingClientRect() : null, pa = document.getElementById('pullArea'), pr = pa ? pa.getBoundingClientRect() : null;
   const ov = (a, b) => Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) * Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) > 0 ? Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) : 0;
   const prompts = [...document.querySelectorAll('#s4Ft .pk, #toast, .tc-toast, .s4-toast, .rw-toast, #banter')].filter(vis).map(e => ({ n: name(e), r: e.getBoundingClientRect() }));
-  const onBug = br ? prompts.filter(p => ov(p.r, br) > 0 ).map(p => p.n + ' over scoreboard by ' + Math.round(ov(p.r, br)) + 'px') : [];
+  const ft = bug && bug.querySelector('.bft'), fr = ft && ft.getBoundingClientRect(), words = ft && [...ft.children].some(vis), inLine = p => fr && p.r.top >= fr.top - 2 && p.r.bottom <= fr.bottom + 2 && !words;
+  const onBug = br ? prompts.filter(p => ov(p.r, br) > 0 && !inLine(p)).map(p => p.n + ' over scoreboard by ' + Math.round(ov(p.r, br)) + 'px') : [];
   const onPlayer = pr ? prompts.filter(p => true).map(p => ({ n: p.n, d: Math.round(ov(p.r, pr)) })).filter(x => x.d > 12).map(x => x.n + ' into player pane ' + x.d + 'px') : [];
   return { prompts: prompts.length, all: taps, H, W, taps: taps.length, small: small.slice(0, 6), nsmall: small.length, inzone, bug: br ? [Math.round(br.top), Math.round(br.bottom)] : null, onBug, onPlayer };
 };
@@ -49,7 +52,7 @@ const probe = (inset) => {   // runs in the page
   if (!sharp) warns.push('sharp not installed: pixel band checks skipped');
   for (const [W, H] of SIZES) {
     const sz = W + 'x' + H, ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true }), p = await ctx.newPage(), pe = []; p.on('pageerror', e => pe.push(e.message));
-    const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: INSET } });
+    const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: INSET } }).catch(() => p.route(/\.(html|css|js)(\?|$)/, async r => { const f = path.join(dir, decodeURIComponent(new URL(r.request().url()).pathname)); if (!fs.existsSync(f)) return r.fallback(); r.fulfill({ body: fs.readFileSync(f, 'utf8').replace(/env\(\s*safe-area-inset-bottom\s*(,[^()]*)?\)/g, INSET + 'px'), contentType: /css$/.test(f) ? 'text/css' : /js$/.test(f) ? 'text/javascript' : 'text/html' }); }));
     await p.addInitScript(() => { try { const A = EventTarget.prototype.addEventListener; EventTarget.prototype.addEventListener = function (t, f, o) { try { if (this.nodeType === 1 && /^(click|pointerdown|pointerup|touchstart|touchend|mousedown)$/.test(t)) this.__tap = 1; } catch (e) {} return A.call(this, t, f, o); }; } catch (e) {} try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); } catch (e) {} });
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort());
     const clear = () => p.evaluate(() => { try { delete TC_API.st().welPend; } catch (e) {} document.querySelectorAll('#s3Wel,.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,.s3x-sheet').forEach(e => e.remove()); }).catch(() => {});
