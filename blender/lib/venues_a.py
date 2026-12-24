@@ -128,15 +128,16 @@ def floor(m, dark, mid, light, path=None, gloss=1.):
     m.pbr(Base_Color=c, Roughness=ro, Normal=nm, Coat_Weight=m.math('MULTIPLY', m.math('SUBTRACT', 1., wr), .3*gloss), Coat_Roughness=.16, Specular_IOR_Level=.45)
 
 @reg
-def paint(m, col, rough=.45, var=.25, orange=.6, grime=.5, scale=1., low=None):
+def paint(m, col, rough=.45, var=.25, orange=.6, grime=.5, scale=1., low=None, brush=1.):
     W = m.pos(); a = m.noise(W, 1.3*scale, 6., .62); b = m.noise(W, 14*scale, 5., .6)
     c = m.mix(m.rng(a, .3, .75), lin(col, 1+var), lin(col, 1-var)); c = m.mix(m.math('MULTIPLY', m.rng(b, .55, .8), .25), c, lin(col, .5))
     dr = m.noise(m.scale(W, (22., 22., 1.1)), 1., 4., .6); c = m.mix(m.math('MULTIPLY', m.rng(dr, .55, .8), .3*grime), c, lin(col, .35))
     if low is not None:   # scuffing and dirt that gathers near a height
         z = m.xyz(W, 2); c = m.mix(m.math('MULTIPLY', m.rng(z, low, low+.35, 1., 0., True), .4*grime), c, lin(col, .3))
     e = m.attr('edge'); c = m.mix(m.math('MULTIPLY', e, m.rng(m.noise(W, 40., 3., .6), .5, .6)), c, lin('#8a7558', .7))
-    h = m.math('ADD', m.math('MULTIPLY', m.noise(W, 210., 2., .5), .5*orange), m.math('MULTIPLY', m.noise(W, 9., 4., .55), 1.4))
-    m.pbr(Base_Color=c, Roughness=m.rng(b, .3, .7, rough-.1, rough+.12), Normal=m.bump(h, .0016, .6))
+    br = m.noise(m.scale(m.add(W, m.comb(m.math('MULTIPLY', a, .05), m.math('MULTIPLY', a, .05), 0.)), (150., 150., 5.)), 1., 3., .55); lap = m.noise(m.scale(W, (7., 7., 1.6)), 1., 2., .5)   # hand brushed: bristle lines and lap marks
+    h = m.math('ADD', m.math('MULTIPLY', br, 1.1*brush), m.math('ADD', m.math('MULTIPLY', m.noise(W, 210., 2., .5), .4*orange), m.math('MULTIPLY', m.noise(W, 9., 4., .55), 1.4))); c = m.mix(m.math('MULTIPLY', m.rng(lap, .45, .6), .16), c, lin(col, 1.5))
+    m.pbr(Base_Color=c, Roughness=m.math('ADD', m.rng(b, .3, .7, rough-.1, rough+.12), m.math('MULTIPLY', m.math('SUBTRACT', br, .5), .25*brush)), Normal=m.bump(h, .0018, .7))
 
 @reg
 def metal(m, col='#c08a3a', rough=.22, tarnish='#3b2410', amt=.55, brushed=0.):
@@ -537,10 +538,25 @@ def pint(W, x, y, z, fill=.6, beer_m='beer_ale', foam=True, jug=False):
 def coaster(W, x, y, z, m='coaster'):
     simple('coaster', '#9c7a4a', .9); W.lathe(m, [(0, 0), (.047, 0), (.047, .002), (0, .0022)], (x, y, z), (0, 0, W.rs.uniform(0, 6)), 28)
 
+LABELS = [('KAURI GOLD', 'SINGLE BARREL', '#e6d6a8', '#2a1a10', '#a8792c'), ('OLD TREBLE', 'DARK RUM', '#15110e', '#e0b45a', '#b01c1c'), ('SOUTHERLY', 'DRY GIN', '#eef0ea', '#1d3f66', '#1d3f66'), ('MADHOUSE', 'WHISKEY', '#8a1a18', '#f0e2c0', '#e0b45a'), ('TWO TOPS', 'BLENDED', '#1f4a30', '#ecd9a0', '#ecd9a0'), ('BIG FISH', 'VODKA', '#dfe6ea', '#b01c1c', '#20242a'), ('SHANGHAI', 'SPICED', '#d98a2a', '#1b1410', '#1b1410'), ('ROBIN HOOD', 'BRANDY', '#efe3c4', '#4a1c14', '#3b5a30')]
+def labels():
+    from PIL import Image, ImageDraw, ImageFont
+    r = random.Random(2)
+    for i, (a, b, bg, fg, ac) in enumerate(LABELS):
+        def d_(im, d):
+            W_, H_ = im.size; F = lambda f, z: ImageFont.truetype(FONT(f), z); d.rectangle([0, 0, W_, H_], fill=bg); d.rectangle([8, 8, W_-8, H_-8], outline=ac, width=5); d.rectangle([18, 18, W_-18, H_-18], outline=fg, width=2); fs = 74
+            f1 = ['Cinzel.ttf', 'BebasNeue-Regular.ttf', 'OldStandard-Bold.ttf'][i % 3]
+            while d.textlength(a, font=F(f1, fs)) > W_-60: fs -= 3
+            d.text((W_/2, H_*.46), a, font=F(f1, fs), fill=fg, anchor='mm'); d.text((W_/2, H_*.70), b, font=F('BarlowCondensed-SemiBold.ttf', 30), fill=ac if ac != bg else fg, anchor='mm'); d.text((W_/2, H_*.86), '40%  700ml', font=F('BarlowCondensed-SemiBold.ttf', 20), fill=fg, anchor='mm')
+            cx, cy = W_/2, H_*.20; [d.polygon([(cx, cy), (cx+26*math.cos(t-.15), cy+26*math.sin(t-.15)), (cx+26*math.cos(t+.15), cy+26*math.sin(t+.15))], fill=ac) for t in np.linspace(0, 2*pi, 11)[:-1]]
+        image('lab_%d' % i, crate_img((420, 300), d_, 'lab%d' % i), .55, bump=.15)
+
 BOT = {   # body r, body h, neck r, total h
  'whisky': [(0, 0), (.036, 0), (.039, .004), (.039, .165), (.036, .185), (.020, .205), (.0145, .222), (.0145, .275), (.0165, .277), (.0165, .290), (.013, .291)],
  'gin': [(0, 0), (.034, 0), (.036, .003), (.037, .19), (.034, .205), (.016, .225), (.014, .24), (.014, .27), (.017, .272), (.017, .285), (.012, .286)],
  'wine': [(0, .01), (.034, 0), (.0375, .004), (.0375, .18), (.034, .205), (.020, .232), (.0145, .25), (.0140, .30), (.0155, .302), (.0155, .318), (.012, .319)],
+ 'tall': [(0, 0), (.030, 0), (.032, .003), (.032, .235), (.028, .25), (.014, .272), (.0135, .335), (.016, .337), (.016, .35), (.012, .351)],
+ 'flask': [(0, 0), (.040, 0), (.043, .005), (.045, .10), (.040, .13), (.018, .148), (.0135, .16), (.0135, .185), (.016, .187), (.016, .198), (.012, .199)],
  'squat': [(0, 0), (.046, 0), (.050, .006), (.052, .09), (.046, .125), (.022, .155), (.017, .17), (.017, .205), (.020, .207), (.020, .218), (.014, .219)]}
 def bottle(W, x, y, z, kind=None, m=None, lab=None, sc=1.):
     for n, c in (('bt_amber', '#7a3206'), ('bt_green', '#12401c'), ('bt_clear', '#dfeee6'), ('bt_brown', '#3a1605'), ('bt_blue', '#123a6b')): glass(n, c, .01, 1.5, smudge=.3)
@@ -551,6 +567,7 @@ def bottle(W, x, y, z, kind=None, m=None, lab=None, sc=1.):
         W.lathe(m, p, seg=20); H = p[-1][1]; nr = p[-2][0]; W.lathe(r.choice(['cap_gold', 'cap_red', 'cap_blk', 'cap_blk']), [(nr+.0008, H-.022*sc), (nr+.0012, H), (nr, H+.004), (0, H+.0045)], seg=16)
         if m in ('bt_clear', 'bt_amber'): f = r.uniform(.25, .8); q = [(max(0, a-.003), max(.004, b)) for a, b in p if b < H*.62*f+.02]; W.lathe('sp_amber', q+[(q[-1][0], H*.62*f+.02), (0, H*.62*f+.02)], seg=16) if len(q) > 2 else None
         rb = max(a for a, b in p)+.0006; lm = lab or r.choice(['lb_cream', 'lb_black', 'lb_red', 'lb_green', 'lb_white']); z0, z1 = H*.16, H*r.uniform(.36, .46); a = r.uniform(1.0, 1.7)
+        if lab and lab.startswith('lab_'): a = .95; z1 = z0+rb*2*a*.72; W.grid(lab, lambda u, v: (rb*math.sin((u-.5)*2*a), -rb*math.cos((u-.5)*2*a), z0+(z1-z0)*v), 14, 2); return
         W.grid(lm, lambda u, v: (rb*math.sin((u-.5)*2*a), -rb*math.cos((u-.5)*2*a), z0+(z1-z0)*v), 14, 2); l2 = 'cap_gold' if lm != 'lb_cream' else 'lb_red'
         for t in (.16, .5, .84): W.grid(l2, lambda u, v: ((rb+.0004)*math.sin((u-.5)*1.4*a), -(rb+.0004)*math.cos((u-.5)*1.4*a), z0+(z1-z0)*(t+(.03 if t != .5 else .10)*(v-.5))), 10, 2)
 
@@ -626,14 +643,29 @@ def pool_table(W, x, y, rz=0., wd='wd_dark', felt='felt_green'):
         for i, (a, b) in enumerate(pos): W.lathe(['ball_r', 'ball_y', 'ball_r', 'ball_y', 'ball_k', 'ball_r', 'ball_y', 'ball_r', 'ball_w', 'ball_y'][i], [(.0254*math.sin(t), -.0254*math.cos(t)) for t in np.linspace(0, pi, 15)], (a, b, H-.030+.0254), seg=24)
         W.tube('wd_cue', [(-.85, -.42, H+.02), (.35, -.14, H-.002)], [.014, .006], 12)
 
+def plate(W, txt, sub, w=.24, h=.075):
+    """little engraved brass maker's plate, front -y"""
+    metal('brass_pol', '#d09a45', .1, amt=.25); simple('engr', '#1a120a', .7); W.box('brass_pol', (w, .004, h), (0, -.002, 0), r=.0018, seg=3); W.text('engr', txt, h*.40, (0, -.0045, h*.13), font='Cinzel.ttf', ex=.0002); W.text('engr', sub, h*.24, (0, -.0045, -h*.22), font='BarlowCondensed-SemiBold.ttf', ex=.0002)
+    for sx in (-1, 1): W.lathe('brass_pol', [(.0035, 0), (.003, .0015), (0, .002)], (sx*(w/2-.010), -.004, 0), (pi/2, 0, 0), 12)
+
+def till(W, x, y, z, rz=0.):
+    """Old brass cash register"""
+    metal('brass_pol', '#d09a45', .1, amt=.25); simple('key_w', '#e8e0c8', .3, coat=.5, bump=0.); wood('till_w', '#1d0f08', '#4a2a14', '#7a4a24', coat=.7)
+    with W.at(x, y, z, rz):
+        W.box('till_w', (.46, .42, .13), (0, 0, .065), r=.01, seg=3); W.box('brass_pol', (.40, .006, .085), (0, -.212, .065), r=.003); W.lathe('brass_pol', [(.012, 0), (.014, .015), (0, .022)], (0, -.215, .065), (pi/2, 0, 0), 16)
+        W.grid('brass_pol', lambda u, v: ((u-.5)*.40, -.19+.36*v, .13+.30*math.sin(min(1, v*1.25)*pi/2)**1.3), 24, 24); [W._put('brass_pol', [(sx*.2, -.19+.36*v, .13) for v in np.linspace(0, 1, 13)]+[(sx*.2, -.19+.36*v, .13+.30*math.sin(min(1, v*1.25)*pi/2)**1.3) for v in np.linspace(1, 0, 13)], [(sx, 0, 0)]*26, [list(range(26))]) for sx in (-1, 1)]
+        for i in range(6):
+            for j in range(4): v = .16+j*.13; W.lathe('key_w', [(.0115, 0), (.0115, .007), (0, .009)], ((i-2.5)*.055, -.19+.36*v-.012, .13+.30*math.sin(min(1, v*1.25)*pi/2)**1.3+.014), (.5, 0, 0), 16)
+        W.box('brass_pol', (.34, .10, .15), (0, .10, .50), r=.012, seg=3); W.box('key_w', (.27, .004, .07), (0, .048, .51), r=.002); W.text('engr' if simple('engr', '#1a120a', .7) else '', '$ 6.50', .055, (0, .0445, .508), font='OldStandard-Bold.ttf', ex=.0004); W.tube('brass_pol', [(.21, 0, .2), (.26, -.02, .2), (.27, -.03, .28)], .008, 10); W.lathe('till_w', [(.014, 0), (.018, .02), (.012, .045), (0, .05)], (.27, -.03, .275), seg=16)
+
 def crate_img(size, draw, name):
     from PIL import Image, ImageDraw
     im = Image.new('RGB', size); draw(im, ImageDraw.Draw(im)); p = os.path.join(TMP, name+'.png'); im.save(p); return p
 
 # ------------------------------------------------------------------ camera and render
-def camera(loc, look, vfov, w, h, shift=(0, 0), level=True, focus=None, fstop=None, blades=9):
+def camera(loc, look, vfov, w, h, shift=(0, 0), level=True, pitch=0., focus=None, fstop=None, blades=9):
     c = bpy.data.cameras.new('cam'); o = bpy.data.objects.new('cam', c); bpy.context.scene.collection.objects.link(o); L = Vector(look)
-    if level: L.z = loc[2]
+    if level: L.z = loc[2]+math.tan(math.radians(pitch))*(Vector((L.x, L.y))-Vector((loc[0], loc[1]))).length
     o.location = loc; o.rotation_euler = (L-Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); c.sensor_fit = 'VERTICAL'; c.sensor_height = 24; c.lens = 12/math.tan(math.radians(vfov)/2); c.shift_x, c.shift_y = shift; c.clip_start = .03
     if fstop: c.dof.use_dof = True; c.dof.focus_distance = focus; c.dof.aperture_fstop = fstop; c.dof.aperture_blades = blades; c.dof.aperture_rotation = .3
     s = bpy.context.scene; s.camera = o; s.render.resolution_x = w; s.render.resolution_y = h; s.render.resolution_percentage = 100; return o

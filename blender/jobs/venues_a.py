@@ -20,7 +20,7 @@ nm = 'pane' if view in ('fig', 'white') else view[:-1] if fgv else view
 SZ = dict(walk=(1290, 2293), oche=(1290, 2293), pane=(1290, 1130), card=(1200, 675), env=(1024, 512))[nm]; CAP = dict(walk=420, oche=420, pane=420, card=160, env=40)[nm]
 w, h = int(SZ[0]*scale), int(SZ[1]*scale); c = R['cams'][nm]
 setup(samples, R.get('exposure', 0.), 'AgX - Medium High Contrast', R.get('world', (.01, .012, .02)), R.get('wk', 1.))
-cam = camera(c['loc'], c['look'], c.get('vfov', 60), w, h, c.get('shift', (0, 0)), True, c.get('focus'), c.get('fstop')); cam.data.clip_start = c.get('clip', .03)
+cam = camera(c['loc'], c['look'], c.get('vfov', 60), w, h, c.get('shift', (0, 0)), True, c.get('pitch', 0.), c.get('focus'), c.get('fstop')); cam.data.clip_start = c.get('clip', .03)
 if nm == 'env':
     cam.data.type = 'PANO'
     try: cam.data.panorama_type = 'EQUIRECTANGULAR'

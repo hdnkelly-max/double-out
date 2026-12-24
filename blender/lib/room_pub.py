@@ -46,6 +46,7 @@ def art():
     return A
 
 def mats():
+    simple('shell', '#6d5b45', .8, bump=.6); labels()
     wood('wd_dado', '#1b110a', '#4a3019', '#80592f', rough=(.2, .42), coat=.5, wear=.55, dirt=.6); wood('wd_bar', '#2d1b0c', '#754b22', '#b58446', rough=(.14, .34), coat=.8, wear=.7, dirt=.35, tone=.2); wood('wd_top', '#33200e', '#86592a', '#c08c4a', rough=(.1, .3), coat=1., wear=.6, dirt=.25, tone=.12); wood('wd_dark', '#130c07', '#372213', '#654526', rough=(.24, .45), coat=.4, wear=.9)
     wood('wd_beam', '#0f0a07', '#2b1d12', '#503820', rough=(.5, .75), coat=0., wear=.8, dirt=.6, rings=18, raw='#7a5a38'); wood('fr_dark', '#170e08', '#40281a', '#6b492b', rough=(.2, .4), coat=.6, wear=.5); wood('wd_table', '#26180c', '#664423', '#a1743f', rough=(.14, .38), coat=.7, wear=.9, dirt=.45, tone=.25); wood('wd_ceil', '#5d5440', '#8a7e60', '#a89c78', rough=(.5, .7), coat=0., wear=.3, dirt=.55, tone=.12)
     floor('fl_pub', '#140d08', '#3d2817', '#6d4c2c', (YB, 1.2), 1.1); paint('wl_green', '#2c5340', .42, .25, .5, .8, low=1.0); paint('wl_cream', '#b79f70', .6, .2, .6, .7)
@@ -57,7 +58,7 @@ def wall(W, m, L, zt, holes=(), z0=0., th=.12):
     for a, b in zip(xs, xs[1:]):
         hs = [q for q in holes if q[0]-q[2]/2 < (a+b)/2 < q[0]+q[2]/2]
         segs = [(z0, zt)] if not hs else [(z0, hs[0][1]-hs[0][3]/2), (hs[0][1]+hs[0][3]/2, zt)]
-        for p, q in segs: W._put(m, [(a, 0, p), (b, 0, p), (b, 0, q), (a, 0, q)], [(0, -1, 0)]*4, [[0, 1, 2, 3]])
+        for p, q in segs: W._put(m, [(a, 0, p), (b, 0, p), (b, 0, q), (a, 0, q)], [(0, -1, 0)]*4, [[0, 1, 2, 3]]); W.box('shell', (b-a, th, q-p), ((a+b)/2, .004+th/2, (p+q)/2), r=.001)      # a real thickness: the room can be lifted out as a model
 
 def table(W, x, y, rz=0., r=.40, h=.75):
     with W.at(x, y, 0, rz):
@@ -76,11 +77,12 @@ def build(view):
     MGRP.update({'win_dusk0.png': 'b', 'win_dusk1.png': 'b'})
     W = World(11); mats(); A = art(); r = W.rs
     boards_floor(W, 'fl_pub', 0, X1, Y0, Y1, .128)
+    W.box('shell', (X1+.24, Y1-Y0+.24, .26), (X1/2, (Y0+Y1)/2, -.175), r=.006)
     # ---- ceiling: cream boards between low hewn beams
     n = int((Y1-Y0)/.14); 
     for i in range(n): w = (Y1-Y0)/n; W.box('wd_ceil', (X1, w-.002, .02), (X1/2, Y0+(i+.5)*w, ZC+.01), r=.004)
     for i, x in enumerate((.55, 2.15, 3.75, 5.35, 6.95, 8.55, 10.15, 11.75)): W.beam('wd_beam', (Y1-Y0, .17, .22), (x, (Y0+Y1)/2, ZC-.10+W.jit(.008)), (0, 0, pi/2), .007)
-    W.beam('wd_beam', (X1, .2, .24), (X1/2, BARY+.12, ZC-.25), (0, 0, 0), .007); W.beam('wd_beam', (X1, .18, .2), (X1/2, -3.1, ZC-.27), (0, 0, 0), .007)
+    enamel('beam_gr', '#17352a', .4, '#8a6a42', 1.3, coat=.15); W.box('beam_gr', (X1, .24, .26), (X1/2, BARY+.12, ZC-.25), r=.034, seg=5); W.text('brass_pol' if metal('brass_pol', '#d09a45', .1, amt=.25) else '', 'KAURI ARMS HOTEL   EST 1893', .10, (3.05, BARY-.003, ZC-.25), font='Cinzel.ttf', ex=.003); W.beam('wd_beam', (X1, .18, .2), (X1/2, -3.1, ZC-.27), (0, 0, 0), .007)
     for x in (BAR0+.02, 5.35, 9.0): W.beam('wd_beam', (2.4, .16, .16), (x, BARY+.12, 1.2), (0, -pi/2, 0), .006, .016)
     for x, sg in ((BAR0+.02, 1), (5.35, 1), (5.35, -1), (9.0, -1)): W.beam('wd_beam', (.72, .09, .11), (x+sg*.25, BARY+.12, 2.13), (0, -sg*pi/4, 0), .004, .012)
     # ---- walls
@@ -120,14 +122,14 @@ def build(view):
     PH = lambda n: TEX(n) if os.path.exists(TEX(n)) else A['menu']
     def hang(m, w, h, x, z, **k):
         with W.at(x, -.0, z): frame_pic(W, image('ph_'+m, PH(m+'.jpg'), .55), w, h, **k)
-    with W.at(.012, 0, 0, pi/2): hang('team', .56, .38, 1.72, 1.70, fw=.045); hang('fish', .24, .30, 1.05, 1.62); hang('lake', .30, .21, 2.55, 1.83); hang('scrum', .30, .21, 2.55, 1.46); hang('boat', .30, .22, -2.05, 1.72, tilt=.01); hang('lake', .4, .28, -2.9, 1.7)
+    with W.at(.012, 0, 0, pi/2): hang('team', .56, .38, 1.76, 1.70, fw=.045); hang('fish', .24, .30, 1.05, 1.62); hang('lake', .30, .21, 2.55, 1.83); hang('scrum', .30, .21, 2.55, 1.46); hang('boat', .30, .22, -2.05, 1.72, tilt=.01); hang('lake', .4, .28, -2.9, 1.7)
     # telly on a bracket: the cricket, the one cold light in the corner
     m = image('telly', A['telly'], 0., 5.5)
     for tx, ty, rz in ((.36, Y1-.55, pi/3-.1), (X1-.42, 2.95, -pi/4-.2)):
         with W.at(tx, ty, 2.14, rz, .16, 0, .8): W.box('blk_paint', (.74, .05, .44), (0, .03, 0), r=.008, seg=3); W.pic(m, .70, .395, (0, .003, .006)); W.tube('blk_paint', [(0, .05, 0), (0, .30, .06)], .022, 10); light('AREA', W.M @ Vector((0, -.02, 0)), 7, (.55, .85, 1.), .68, W.M @ Vector((0, -2, 0)), size_y=.38, name='tv', grp='b')
     # corner: high round table, stools, pint, fern above
     with W.at(.62, 1.30, 0, .3): W.lathe('wd_table', [(0, 1.0), (.27, 1.0), (.285, 1.01), (.285, 1.026), (.275, 1.036), (0, 1.036)], seg=48, grain=True); W.lathe('blk_paint', [(.21, 0), (.215, .012), (.16, .03), (.04, .05), (.032, .1), (.030, .9), (.05, .97), (.14, 1.0)], seg=40)
-    bar_stool(W, .78, .66, .4); bar_stool(W, 1.12, 1.62, 1.1)
+    bar_stool(W, .84, .60, .4); bar_stool(W, 1.12, 1.62, 1.1)
     coaster(W, .56, 1.20, 1.036); pint(W, .56, 1.20, 1.039, .55, 'beer_ale'); coaster(W, .75, 1.42, 1.036); pint(W, .75, 1.42, 1.039, .82, 'beer_lager'); candle(W, .50, 1.40, 1.036)
     simple('jug', '#d8d2c2', .22, coat=.6); simple('poh', '#b3121a', .7, bump=0.); leaf('gleaf', '#1f3d22', '#48603a'); W.lathe('jug', [(0, 0), (.036, 0), (.05, .03), (.048, .07), (.034, .11), (.04, .135), (.037, .135), (.031, .11), (0, .10)], (.72, 1.18, 1.036), seg=28)   # pohutukawa in a milk jug: it is December
     for i in range(11):
@@ -181,9 +183,18 @@ def build(view):
         for i in range(nb):
             x = bx0+i*bw+.085; run = 0
             while x < bx0+(i+1)*bw-.08:
-                if run <= 0: k = r.choice(list(BOT)); mm = r.choice(['bt_amber', 'bt_amber', 'bt_amber', 'bt_green', 'bt_clear', 'bt_clear', 'bt_brown', 'bt_blue']); lb = r.choice(['lb_cream', 'lb_black', 'lb_red', 'lb_green', 'lb_white']); run = r.choice([1, 2, 2, 3, 4])
-                if r.random() > .07: bottle(W, x, Y1-.15+W.jit(.025), z, k, mm, lb, r.uniform(.86, .93))
+                if run <= 0: k = r.choice(list(BOT)); mm = r.choice(['bt_amber', 'bt_amber', 'bt_amber', 'bt_green', 'bt_clear', 'bt_clear', 'bt_brown', 'bt_blue']); lb = r.choice(['lab_%d' % q for q in range(8)]*2+['lb_cream', 'lb_black', 'lb_green']); run = r.choice([1, 1, 2, 2, 3])
+                gap = (lv, i) in ((1, 1), (2, 4), (3, 2)) and .35 < (x-bx0-i*bw)/bw < .75
+                if not gap and r.random() > .05: bottle(W, x, Y1-.15+W.jit(.03), z, k, mm, lb, min(.93, r.uniform(.78, 1.02)*(1. if k not in ('tall', 'wine') else .84)))
                 x += .108 if k == 'squat' else .086; x += abs(W.jit(.012)); run -= 1
+    # things that are not bottles, in the gaps: a cup, a stack of tumblers, a little framed print; a painted mirror sign
+    from room_club import cup
+    metal('silver', '#e4e2dc', .10, '#6b5f4c', .4); cup(W, bx0+1.55*bw, Y1-.15, 1.282, .62); [W.lathe('gl_clear', [(0, 0), (.032, 0), (.036, .085), (.034, .085), (.030, .006), (0, .006)], (bx0+(4.45+.09*q)*bw, Y1-.15, 1.592+.03*t), seg=24) for q in range(3) for t in range(3)]
+    with W.at(bx0+2.55*bw, Y1-.10, 2.02, 0, -.12): frame_pic(W, image('ph_boat', PH('boat.jpg'), .55), .17, .125, fw=.016, mount=.012, tilt=0)
+    till(W, 2.15, Y1-.30, .957, .12); till_ = 0
+    # ---- craft clues: a maker's plate on the kickboard, a beer mat someone dropped
+    with W.at(BAR0+.62, BARY-.022, .078): plate(W, 'THE KAURI ARMS', 'SCALE 1:12', .25, .078)
+    coaster(W, 1.72, YB-.92, .0012)
     # pendants over the bar and the tables
     hz = view in ('walk', 'oche', 'card')
     for x in (2.55, 4.15, 5.95, 7.75): pendant(W, x, BARY-.02, ZC-.36, 1.86, 95, .15, haze=hz, drop=.8)
@@ -239,24 +250,27 @@ def build(view):
     # light linking: the board and the bottles get their own light without lifting the room
     link_to(light('AREA', (1.1, YB-.5, 2.35), 26, kelvin(3600), .25, (0, YB, 1.70), name='boardkey', grp='a'), ('sis_', 'bd_', 'dt_', 'fl_r', 'fl_b'), 'lk_board'); link_to(light('AREA', (5.4, 2.35, 2.3), 60, kelvin(3300), 6., (5.4, Y1-.1, 1.5), size_y=.12, name='bottles', grp='rest'), ('bt_', 'lb_', 'cap_', 'sp_'), 'lk_bottles')
     J = dict(envGain=1.15, key=dict(dir=ps(keyp), color='#ffc98a', intensity=2.6), rim=dict(dir=ps(rimp), color='#8fb6ff', intensity=1.9), rim2=dict(dir=ps(rim2), color='#ffab5c', intensity=1.1), fill=dict(dir=ps(fillp), color='#ffdcb4', intensity=.35), shadow=dict(color='#0a0503', opacity=.62), exposure=1.0, haze=dict(color='#3a2614', amount=.10))
-    cams = dict(walk=dict(loc=(10.2, YB-.62, 1.46), look=(0, YB+.62, 0), vfov=52, shift=(0, -.10), focus=6.5, fstop=2.8, clip=.3),
-        oche=dict(loc=(2.0, YB-5.2, 1.44), look=(1.08, 3.6, 0), vfov=54, shift=(0, -.10), focus=5.4, fstop=4., clip=1.45),
+    cams = dict(walk=dict(loc=(9.3, YB-.72, 1.12), look=(0, YB+.95, 0), vfov=58.7, pitch=4., focus=5.6, fstop=2., clip=.25),
+        oche=dict(loc=(2.0, YB-5.2, 1.44), look=(1.08, 3.6, 0), vfov=54, shift=(0, -.07), focus=5.4, fstop=4., clip=1.45),
         pane=dict(loc=tuple(pc), look=tuple(fx), vfov=20.9, focus=3.5, fstop=1.7, clip=1.2),
         card=dict(loc=(10.0, -3.75, 1.62), look=(.6, 1.1, 0), vfov=40, shift=(0, -.02), focus=5., fstop=4.), env=dict(loc=(OCHE+.18, YB, 1.42), look=tuple(fx+fw*5)))
     J['camera'] = {k: dict(height=v['loc'][2], vfov=v.get('vfov'), lensEq=round(12/math.tan(math.radians(v['vfov'])/2)) if v.get('vfov') else None, shiftY=v.get('shift', (0, 0))[1]) for k, v in cams.items()}
+    J['floor'] = dict(y=0., player=[round(OCHE+.18, 3), YB], toPane=3.5); J['palette'] = 'walnut, bottle green, amber'
     return dict(cams=cams, json=J, exposure=.75, veil=(.007, .0052, .0038), glow=.10, fig=dict(loc=(OCHE+.18, YB, 0), yaw=-pi/2), world=(.012, .014, .022))
 
 def people(view):
+    """yaw 0 looks at -y (away from the bar); + turns towards +x"""
     S = lambda k, x, y, yaw, **q: figure(k, (x, y, 0), yaw, **q)
-    pn = view in ('pane', 'fig', 'env', 'white'); elbow = dict(A=dict(R=(.25, .75, -.55)), F=dict(R=(-.35, .55, .75)))
-    S('tgraham', 5.05, 2.72, -.25, look=-.3, arms=dict(F=dict(R=(-.3, .9, .25), L=(-.2, .9, .1))))        # the publican, pouring
-    if not pn: S('ttane', 2.72, BARY-.42, pi-.45, pose='stool', seat=.74, look=-.7, arms=elbow)
-    if not pn: S('tmaree', 4.42, BARY-.40, pi+.45, pose='stool', seat=.74, look=.8, height=1.66)
+    pn = view in ('pane', 'fig', 'env', 'white'); elbow = dict(A=dict(R=(.25, .75, -.55)), F=dict(R=(-.35, .55, .75))); barL = dict(A=dict(L=(.75, .1, -.45), R=(.25, .55, -.7)), F=dict(L=(.5, .55, .35), R=(-.3, .9, .3))); barR = dict(A=dict(R=(.75, .1, -.45), L=(.25, .55, -.7)), F=dict(R=(.5, .55, .35), L=(-.3, .9, .3)))
+    S('taroha', 3.55, 2.70, -.35, height=1.64, look=-.35, arms=dict(F=dict(R=(-.3, .9, .25), L=(-.2, .9, .1)))); S('tgraham', 5.75, 2.72, .1, look=-.4, arms=dict(F=dict(R=(-.3, .9, .25), L=(-.2, .9, .1))))
+    if not pn:      # two mates turned to each other at the bar, faces to the room; one at the high table watching the board
+        S('tbigmal', 2.45, BARY-.52, 1.05, pose='stool', seat=.74, look=-.25, arms=barL); S('tpita', 3.42, BARY-.55, -.95, pose='stool', seat=.74, look=.25, arms=barR); S('tmatt', .84, .60, -.62, pose='stool', seat=.74, look=.1, arms=dict(F=dict(R=(-.2, .8, .5))))
     if view != 'oche':
-        S('tgaz', 7.05, BARY-.42, pi-.3, pose='stool', seat=.74, look=-.6, arms=elbow); S('trangi', 8.05, BARY-.50, pi+.8, pose='stool', seat=.74, look=.5, height=1.68)
-        S('tshazza', 3.90, -2.36, pi/2+.1, pose='sit', look=-.3, height=1.62); S('tpita', 5.18, -2.22, -pi/2+.1, pose='sit', look=.2, arms=elbow)
-        S('tbigmal', 6.2, -2.5, pi/2, pose='sit', look=.3); S('tpriya', 7.5, -2.38, -pi/2, pose='sit', height=1.6, look=-.2); S('tmatt', 6.9, -3.12, pi, pose='sit', look=.25)
-        if pn: S('taroha', 9.9, .55, pi/2+.9, height=1.64, look=.3); S('ttane', 10.35, 1.05, -.6, look=.2)
+        S('tgaz', 7.05, BARY-.45, 1.2, pose='stool', seat=.74, look=-.3, arms=barL); S('trangi', 7.95, BARY-.50, -1.2, pose='stool', seat=.74, look=.2, height=1.68, arms=barR)
+        S('tshazza', 3.90, -2.36, pi/2+.1, pose='sit', look=-.3, height=1.62); S('ttane', 5.18, -2.22, -pi/2+.1, pose='sit', look=.2, arms=elbow)
+        S('tscott', 6.2, -2.5, pi/2, pose='sit', look=.3); S('tpriya', 7.5, -2.38, -pi/2, pose='sit', height=1.6, look=-.2); S('tcody', 6.9, -3.12, pi, pose='sit', look=.25)
+        if pn: S('tmaree', 9.9, .55, pi/2+.9, height=1.64, look=.3); S('tfallon', 10.35, 1.05, -.6, look=.2, height=1.64)
+    if view == 'walk': S('tkane', 7.95, YB-1.55, -pi/2-.25, look=-.2); S('tjonny', 7.75, YB+.72, -pi/2+.5, look=.3)      # shoulders close to the lens, out of focus
 
 def foreground(W, view):
     """Close to the lens, out of focus. Local frame: x right, y into the room, origin under the camera"""

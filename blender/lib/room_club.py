@@ -36,11 +36,11 @@ def art():
     from PIL import Image, ImageDraw, ImageFilter, ImageChops
     r = random.Random(9); A = {}; S = 1024
     # ---- carpet tile: burgundy ground, navy lattice, gold and cream motifs, drawn wrapped so it repeats
-    im = Image.new('RGB', (S, S), (15, 21, 42)); d = ImageDraw.Draw(im)
+    im = Image.new('RGB', (S, S), (52, 12, 20)); d = ImageDraw.Draw(im)
     def wrap(f):
         for ox in (-S, 0, S):
             for oy in (-S, 0, S): f(ox, oy)
-    NV, GD, CR, RD, GN = (30, 42, 76), (158, 112, 46), (186, 164, 122), (112, 20, 30), (92, 18, 28)
+    NV, GD, CR, RD, GN = (22, 26, 48), (150, 108, 46), (182, 160, 118), (112, 22, 32), (34, 48, 44)
     def motif(cx, cy, s, a, b, c2):
         def f(ox, oy):
             x, y = cx+ox, cy+oy; q = lambda R, n, ph, k: [(x+R*(1+k*math.cos(n*t))*math.cos(t+ph), y+R*(1+k*math.cos(n*t))*math.sin(t+ph)) for t in np.linspace(0, 2*pi, 160)[:-1]]
@@ -102,6 +102,7 @@ def art():
     return A
 
 def mats(A):
+    simple('shell', '#6d5b45', .8, bump=.6); labels()
     wood('ven', '#3a2413', '#6b4726', '#94683a', rough=(.28, .5), coat=.35, wear=.4, dirt=.35, rings=9., tone=.13, spread=.05); wood('ven_d', '#1a100a', '#3b2616', '#5f4129', rough=(.25, .45), coat=.4, wear=.6, dirt=.4); wood('hon', '#1d0f08', '#45260f', '#6d421e', rough=(.2, .4), coat=.7, wear=.5, tone=.1); wood('fr_dark', '#170e08', '#40281a', '#6b492b', rough=(.2, .4), coat=.6, wear=.5)
     carpet('crp', A['carpet']); actile('act'); simple('tbar', '#d6d2c6', .4, bump=.2); paint('wl_cream', '#a79f86', .55, .16, .5, .7, low=.3); paint('wl_blue', '#24364e', .5, .2, .5, .6, low=.3); metal('chrome', '#d8dadc', .12, '#5a5a5c', .35); metal('brass', '#b8863b', .2); metal('silver', '#e4e2dc', .10, '#6b5f4c', .4); metal('alu', '#b4b6b8', .35, '#6a6a6a', .3, brushed=1.)
     vinyl('v_blue', '#1c3350'); vinyl('v_burg', '#4c1420'); simple('lam', '#b9a27c', .28, var=.12, bump=.1, coat=.3); simple('lam_edge', '#1b1512', .4); simple('blk_paint', '#0d0c0b', .45, bump=.5); simple('void', '#020202', 1., spec=0., bump=0.); simple('rubber', '#141414', .8, bump=.6); simple('whitepl', '#d9d7cf', .35, coat=.3, bump=0.); cloth('baize', '#17402c', '#0f2f20'); cloth('baize_d', '#0d2a22', '#081c17'); simple('mount_w', '#e9e6dc', .9); glass('cab_gl', '#f4f8f6', .0, 1.45, smudge=.0)
@@ -200,6 +201,7 @@ def stand_flag(W, m, x, y, rz=0., H=2.35):
 def build(view):
     A = art(); W = World(23); mats(A); r = W.rs; MGRP.clear(); MGRP.update({'win_dusk0.png': 'b', 'win_dusk1.png': 'b', 'telly': 'b', 'exit': 'b', 'fridge': 'b', 'bulb': 'rest'})
     W._put('crp', [(0, Y0, 0), (X1, Y0, 0), (X1, Y1, 0), (0, Y1, 0)], [(0, 0, 1)]*4, [[0, 1, 2, 3]])
+    W.box('shell', (X1+.24, Y1-Y0+.24, .26), (X1/2, (Y0+Y1)/2, -.15), r=.006)
     # ---- suspended ceiling: real grid, tiles a hair out of level, one missing, one sagging
     nx, ny = int(X1/.6), int((Y1-Y0)/.6); on = {(2, 6): .0, (2, 11): .9, (7, 6): 1., (7, 11): 0., (7, 2): .85, (12, 6): 0., (12, 10): .8, (12, 2): 0., (17, 6): .55, (17, 11): 0., (17, 2): .8, (21, 6): 0.}
     skip = {(i+k, j) for i, j in on for k in (0, 1)}
@@ -289,6 +291,7 @@ def build(view):
     with W.at(1.18, Y1-.02, 2.46): poppy_wreath(W, .15)
     with W.at(1.18, Y1-.24, 0): w, d, H = 1.7, .42, 2.05
     with W.at(7.02, Y1-.004, 2.44): W.lathe('hon', [(.175, 0), (.178, .02), (.165, .04), (.150, .045), (.150, .03)], (0, 0, 0), (pi/2, 0, 0), 48); W.pic(image('clockf', A['clock'], .4), .212, .212, (0, -.03, 0)); W.lathe('cab_gl', [(.150, .042), (.08, .048), (0, .05)], (0, 0, 0), (pi/2, 0, 0), 40)
+    with W.at(3.75, Y1-.062, .16) if False else W.at(5.0, Y1-.060, .16): plate(W, 'RETURNED SERVICES CLUB', 'SCALE 1:12', .30, .085)
     # telly over the hatch, exit sign
     m = image('telly', A['telly'], 0., 4.6)
     with W.at(6.72, Y1-.25, 2.32, -.5, .14): W.box('blk_paint', (.80, .05, .47), (0, .03, 0), r=.008, seg=3); W.pic(m, .76, .43, (0, .003, .004)); W.tube('blk_paint', [(0, .05, 0), (0, .28, .04)], .022, 10); light('AREA', W.M @ Vector((0, -.02, 0)), 9, (.6, .85, 1.), .74, W.M @ Vector((0, -2, 0)), size_y=.41, name='tv', grp='b')
@@ -327,17 +330,20 @@ def build(view):
         with W.at(0, 0, .078*k): stack_chair(W, 12.9+.012*k, 3.2-.0*k, .3, 'v_blue' if k % 3 else 'v_burg')
     cloth('blazer', '#141c33', '#0c1122'); drape(W, 'blazer', 5.02, -2.02, .895, .44, .42, .5, W.jit(.1)); cloth('cardi', '#6a4a3a', '#4a3226'); drape(W, 'cardi', 7.7, 2.62, .895, .42, .38, .46, .1)
     W.build(); people(view)
+    link_to(light('AREA', (X1/2, (Y0+Y1)/2, 1.2), 95, (1., .93, .82), 13., (X1/2, (Y0+Y1)/2, 4.), size_y=8., name='ceilfill', grp='a'), ('act', 'tbar', 'whitepl'), 'lk_ceil')
+    link_to(light('AREA', (1.2, 1.1, 2.4), 60, kelvin(3800), 3.6, (0, 1.1, 1.7), size_y=.2, name='boardkey', grp='rest'), ('sis_', 'bd_', 'dt_', 'fl_r'), 'lk_board')
     fx = Vector((OCHE+.18, YB, 1.35)); keyp = Vector((1.30, YB-1.15, 2.55)); rimp = Vector((4.0, YB-1.5, 2.2)); rim2 = Vector((3.9, YB+1.25, 2.3)); fillp = Vector((.4, YB+1.4, 1.5))
     if view in ('pane', 'fig', 'env', 'white'):
         light('AREA', keyp, 40, kelvin(4000), .6, fx, name='key'); light('AREA', rimp, 26, (.45, .64, 1.), .5, fx, name='rim'); light('AREA', rim2, 22, kelvin(2900), .4, fx, name='rim2'); light('AREA', fillp, 6, kelvin(3600), 1.2, fx, name='fill')
     pc = Vector((OCHE+.18-3.5*math.cos(PY), YB-3.5*math.sin(PY), 1.27)); fw = (Vector((fx.x, fx.y, 1.27))-pc).normalized(); rt = fw.cross(Vector((0, 0, 1)))
     ps = lambda p: [round(float(v), 3) for v in (lambda d: (d.dot(rt), d.z, -d.dot(fw)))((p-fx).normalized())]
     J = dict(envGain=1.1, key=dict(dir=ps(keyp), color='#ffe6c8', intensity=2.6, kelvin=4000), rim=dict(dir=ps(rimp), color='#9dbcff', intensity=1.6), rim2=dict(dir=ps(rim2), color='#ffc98e', intensity=1.2), fill=dict(dir=ps(fillp), color='#ffe9d0', intensity=.5), shadow=dict(color='#07060a', opacity=.55), exposure=1.0, haze=dict(color='#2b2a2a', amount=.05))
-    cams = dict(walk=dict(loc=(12.2, YB-.55, 1.46), look=(0, YB+.75, 0), vfov=52, shift=(0, -.08), focus=8., fstop=2.8, clip=.5),
-        oche=dict(loc=(2.0, YB-5.1, 1.46), look=(1.08, 4.2, 0), vfov=54, shift=(0, -.10), focus=5.4, fstop=4., clip=.95),
+    cams = dict(walk=dict(loc=(9.6, YB-.70, 1.12), look=(0, YB+1.15, 0), vfov=58.7, pitch=4., focus=6.5, fstop=2., clip=.25),
+        oche=dict(loc=(2.0, YB-5.1, 1.46), look=(1.08, 4.2, 0), vfov=54, shift=(0, -.07), focus=5.4, fstop=4., clip=.95),
         pane=dict(loc=tuple(pc), look=tuple(fx), vfov=20.9, focus=3.5, fstop=1.7, clip=1.2),
         card=dict(loc=(11.4, -3.9, 1.55), look=(.4, 1.6, 0), vfov=38, shift=(0, .02), focus=7., fstop=5.6), env=dict(loc=(OCHE+.18, YB, 1.42), look=tuple(fx+fw*5)))
     J['camera'] = {k: dict(height=v['loc'][2], vfov=v.get('vfov'), lensEq=round(12/math.tan(math.radians(v['vfov'])/2)) if v.get('vfov') else None, shiftY=v.get('shift', (0, 0))[1]) for k, v in cams.items()}; J['groupNames'] = dict(a='tubes', b='windows and telly')
+    J['floor'] = dict(y=0., player=[round(OCHE+.18, 3), YB], toPane=3.5); J['palette'] = 'burgundy, aged brass, warm white'
     return dict(cams=cams, json=J, exposure=.7, veil=(.0035, .0036, .0042), glow=.08, fig=dict(loc=(OCHE+.18, YB, 0), yaw=-pi/2), world=(.012, .013, .016))
 
 def people(view):
@@ -345,6 +351,7 @@ def people(view):
     pn = view in ('pane', 'fig', 'env', 'white')
     S('tdave', 3.98, 3.50, pi-.35, look=-.5); S('tfallon', 4.66, 3.62, pi+.45, height=1.62, look=.4)
     S('tjonny', 4.95, 5.35, .1, look=-.2, arms=dict(F=dict(R=(-.3, .9, .25), L=(-.2, .9, .1))))
+    if view == 'walk': S('tgraham', 8.0, YB-1.45, -pi/2-.25, look=-.2); S('tmatt', 7.85, YB+.85, -pi/2+.5, look=.3)
     if view != 'oche':
         if not pn: S('tscott', 4.45, 2.42, .05, pose='sit', seat=.47, look=-.3, arms=elbow); S('taroha', 5.36, 1.12, pi-.1, pose='sit', seat=.47, look=.4, height=1.62)
         S('tcody', 6.85, 2.45, 0, pose='sit', seat=.47, look=.3); S('ttama', 7.75, 1.16, pi+.1, pose='sit', seat=.47, arms=elbow); S('tpita', 7.0, 1.12, pi-.1, pose='sit', seat=.47, look=-.3)

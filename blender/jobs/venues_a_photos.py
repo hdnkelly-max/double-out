@@ -19,7 +19,7 @@ def hills(W, y, h, amp, seed, col):
     W.grid('hill%d' % seed, f, 160, 40)
 def shoot(name, cam, look, vf, w, h, tone='sepia', fst=4., sun=(3, -4, 5), sk=1.):
     setup(SP, 0.); s = bpy.context.scene; s.world.node_tree.nodes['Background'].inputs[0].default_value = (.62, .68, .75, 1); s.world.node_tree.nodes['Background'].inputs[1].default_value = .9*sk
-    l = light('SUN', sun, 3.2, (1, .95, .88), .03, (0, 0, 0)); camera(cam, look, vf, w, h, (0, 0), False, (Vector(look)-Vector(cam)).length, fst); s.render.filepath = os.path.join(TMP, name+'.png'); s.view_settings.view_transform = 'AgX'; bpy.ops.render.render(write_still=True)
+    l = light('SUN', sun, 3.2, (1, .95, .88), .03, (0, 0, 0)); camera(cam, look, vf, w, h, (0, 0), False, 0., (Vector(look)-Vector(cam)).length, fst); s.render.filepath = os.path.join(TMP, name+'.png'); s.view_settings.view_transform = 'AgX'; bpy.ops.render.render(write_still=True)
     a = np.asarray(Image.open(s.render.filepath).convert('RGB')).astype('f')/255; g = np.random.default_rng(5); n = g.normal(0, 1, a.shape[:2])
     if tone == 'sepia': L = a@np.array([.35, .5, .15]); L = np.clip((L-.08)*1.12, 0, 1)**.95+n*.022; a = np.stack([.10+.80*L, .085+.72*L, .06+.56*L], 2)
     elif tone == 'bw': L = a@np.array([.3, .55, .15])+n*.02; a = np.stack([.06+.84*L]*3, 2)*np.array([1, .985, .94])
