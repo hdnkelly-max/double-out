@@ -1,0 +1,11 @@
+/* LOOK 30 FEEL: no blank frames between the parts of a match */
+/* the old card between legs is not drawn under Season 4, but it still switched the scoreboard and the pad off while it was 'up' */
+html.look.s4in #intro.show~#hud .s4bug{opacity:1}
+/* the reward card is held with the result while a cut is up, so it cannot flash before it */
+html.look.bs-hold .c3rw{visibility:hidden!important}
+/* screens arrive, they do not blink in */
+@keyframes feelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes feelFade{from{opacity:0}to{opacity:1}}
+html.look #rbApp.rb-resmode:not([hidden]){animation:feelFade .28s ease-out both}
+html.look #rbApp.rb-resmode:not([hidden]) #rbMain{animation:feelIn .42s cubic-bezier(.2,.8,.3,1) both}
+@media (prefers-reduced-motion:reduce){html.look #rbApp.rb-resmode:not([hidden]),html.look #rbApp.rb-resmode:not([hidden]) #rbMain{animation:none}}
