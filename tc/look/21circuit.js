@@ -30,7 +30,7 @@
     const chip = e.card ? 'Tour Card on the line' : e.jump ? 'Win it and move up' : e.invite ? 'Invitation' : e.id === rec ? 'Best pick this week' : '';
     return shell(e.card ? 'assets/cards/art/rd_qschool.webp' : night(e.level), { title: esc(t), over: esc(over || (e.where && e.where !== t ? e.where : '')), chip, gold: e.card || e.jump, body:
       (why ? `<p class="lk-note">${esc(why)}</p>` : '') + pairs(c, e) +
-      facts([e.card ? ['Tour Card', C.cardBar ? esc(C.cardBar().short) + ' or better' : 'semi-final or better'] : [money(win), 'to the winner', 'is-green'], pts ? [pts, 'points'] : null, [e.size, e.kind === 'groupko' ? 'players, in groups' : 'players'], [L.legs, 'legs, best of']]) +
+      facts([e.card ? ['Tour Card', C.cardBar ? esc(C.cardBar().short) + ' or better' : 'semi-final or better'] : [money(win), 'to the winner', 'is-green'], pts ? [pts, 'points'] : null, [e.size, e.kind === 'groupko' ? 'players, in groups' : 'players'], ['Best of ' + L.legs, 'legs']]) +
       (e.canAfford ? `<button class="lk-btn" type="button" data-s3book="${esc(e.id)}"><span>Enter${e.cost ? ' · ' + money(e.cost) : ''}</span><small>${e.funded && !e.cost ? 'Your trip is paid' : `${e.travel ? 'Travel included. ' : ''}Leaves ${money(c.bank - e.cost)}`}</small></button>`
         : `<button class="lk-btn" type="button" disabled><span>Need ${money(e.cost)}</span><small>You have ${money(c.bank)}</small></button>`) });
   }
@@ -69,7 +69,7 @@
     const all = (c.history || []).slice(); if (!all.length) return `<div class="lk-empty">${IC('calendar')}<b>No nights yet</b><p>Every event you play is drawn here: how far you got and what it paid.</p><button type="button" class="lk-btn" data-s4p="now">See this week</button></div>`;
     const W = all.filter(x => x.fin === 'W').length, prize = all.reduce((s, x) => s + (x.prize || 0), 0), L = all.slice(-14);
     return facts([[all.length, 'nights'], [W, W === 1 ? 'title' : 'titles', W ? 'is-gold' : ''], [all.filter(x => /^(W|F|SF)$/.test(x.fin)).length, 'semis or better'], [money(prize), 'won', 'is-green']]) +
-      `<div class="lk-cols" role="img" aria-label="How far you got in your last ${L.length} events, oldest first: ${L.map(x => SH[x.fin] || x.fin).join(', ')}">${L.map(x => `<span class="${x.fin === 'W' ? 'w' : x.fin === 'F' ? 'f' : ''}"><i style="height:${(DEEP[x.fin] || 1) / 7 * 100}%"></i><small>${x.week}</small></span>`).join('')}</div><div class="lk-cols-x"><span>Week by week</span><span class="k"><i class="w"></i>Won<i class="f"></i>Final</span></div>` + '\u0001' +
+      `<div class="lk-cols" role="img" aria-label="How far you got in your last ${L.length} events, oldest first: ${L.map(x => SH[x.fin] || x.fin).join(', ')}">${L.map(x => `<span class="${x.fin === 'W' ? 'w' : x.fin === 'F' ? 'f' : ''}"><u><i style="height:${((DEEP[x.fin] || 1) / 7 * 100).toFixed(0)}%"></i></u><small>${x.week}</small></span>`).join('')}</div><div class="lk-cols-x"><span>Week by week</span><span class="k"><i class="w"></i>Won<i class="f"></i>Final</span></div>` + '\u0001' +
       `<ol class="lk-list lk-res">${all.reverse().slice(0, 20).map(x => { const [t, over] = split(x.n); return `<li class="lk-row"><b class="fin ${x.fin === 'W' ? 'w' : ''}">${SH[x.fin] || esc(x.fin)}</b><span class="lk-row-t"><b>${esc(t)}</b><small>Week ${x.week}, ${esc(over || C.LEVELS[x.level].n)}</small></span><span class="lk-row-e"><span><b>${x.prize ? money(x.prize) : '$0'}</b>${x.pts ? `<small>${x.pts} pts</small>` : ''}</span></span></li>`; }).join('')}</ol>`;
   }
   /* ---------- table ---------- */
