@@ -1,4 +1,2 @@
-board_bake.py face 2048 128
-board_bake.py tile 1024 256
-board_bake.py sur_pub 1024 384
-board_bake.py sur_pu 1024 384
+board_beauty.py 1080 256 pub
+board_beauty.py 1080 256 pu

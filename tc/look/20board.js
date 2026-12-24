@@ -1,6 +1,6 @@
 /* LOOK BOARD (24 Dec): the dartboard and the darts as real objects. Presentation only: scoreAt, aim and throw are untouched, and every radius and the
    bed order here come from engine.js (R, ORDER) through TOPS_B5, so what you see is what scores (tests/look-board.js proves it on both sides of every wire).
-   Baked in Blender by blender/jobs/board_bake.py: s4/look/board/{face,normal,mask,sisal,sur_pub,sur_pu}.webp. If any of them fails to load, the old drawn board is used.
+   Baked in Blender by blender/jobs/board_bake.py: s4/look/board/{face,normal,holes,ao,sisal,sur_pub,sur_pu}.webp. If any of them fails to load, the old drawn board is used.
    ?look=0 = none of this. Knobs for other look branches: TOPS_BOARD5.tiers (light and wear per venue), TOPS_BOARD5.frame (suggested framing), TOPS_DARTP (stuck pitch). */
 (function () {
   'use strict';
@@ -30,7 +30,7 @@
     { L: [[-460, 600, 600, .66, 1, .94, .84], [520, 560, 760, .24, .76, .87, 1]], amb: [.13, .135, .16], ring: .75, wear: .06, fade: 0, sat: 1.06, soft: .18, sur: 'pu', tint: [.95, .95, 1.05], brand: 'WORLD CHAMPIONSHIP', maker: 'WINMAU', marks: ['WINMAU', 'TARGET'], ink: '#f6f1e4', inkA: .95, line: '#e8b84a' }
   ];
   const v3 = a => new T.Vector3(a[0], a[1], a[2]), v4 = () => new T.Vector4();
-  const ND = 4, U = { tA: { value: null }, tN: { value: null }, tM: { value: null }, tD: { value: null }, tS: { value: null }, uL: { value: [v4(), v4()] }, uC: { value: [new T.Vector3(), new T.Vector3()] }, uAmb: { value: new T.Vector3() }, uRing: { value: 0 },
+  const ND = 4, U = { tA: { value: null }, tN: { value: null }, tM: { value: null }, tO: { value: null }, tD: { value: null }, tS: { value: null }, uL: { value: [v4(), v4()] }, uC: { value: [new T.Vector3(), new T.Vector3()] }, uAmb: { value: new T.Vector3() }, uRing: { value: 0 },
     uWear: { value: 0 }, uFade: { value: 0 }, uSat: { value: 1 }, uSoft: { value: .2 }, uTint: { value: new T.Vector3(1, 1, 1) }, uDa: { value: Array.from({ length: ND }, v4) }, uDb: { value: Array.from({ length: ND }, v4) },
     uR: { value: new T.Vector3(R.bull, R.obull, R.tIn) }, uR2: { value: new T.Vector3(R.tOut, R.dIn, R.dOut) }, uWire: { value: new T.Vector2(NUM.wire.w, NUM.wire.h) }, uLed: { value: new T.Vector2(264, 269) }, uLin: { value: 0 } };
   /* shared light: positions in board mm (x right, y up, z out of the face), linear light in, one filmic curve and sRGB out (so the board looks the same whatever the room's exposure is) */
@@ -50,8 +50,8 @@
   float wireSh(vec2 p,vec2 k){vec2 q=p+k*uWire.y;float a=length(p),b=length(q);float s=max(max(st(a-uR.x,b-uR.x),st(a-uR.y,b-uR.y)),max(max(st(a-uR.z,b-uR.z),st(a-uR2.x,b-uR2.x)),max(st(a-uR2.y,b-uR2.y),st(a-uR2.z,b-uR2.z))));
     if(a>uR.y&&a<uR2.z){float D=.314159265,g=(floor(atan(p.x,p.y)/D)+.5)*D;vec2 n=vec2(cos(g),-sin(g));s=max(s,st(dot(p,n),dot(q,n)));}return 1.-.78*s;}`;
   const FACE_V = 'attribute vec2 dv;attribute vec2 rv;varying vec2 vUv,vD,vR;varying vec3 vP;void main(){vUv=uv;vD=dv;vR=rv;vP=position*1000.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-  const FACE_F = LIGHT + WIRESH + `uniform sampler2D tA,tN,tM,tD;uniform float uWear,uFade,uSat;varying vec2 vUv,vD,vR;varying vec3 vP;
-  void main(){vec2 p=vP.xy;vec3 a=lin(texture2D(tA,vUv).rgb),m=texture2D(tM,vUv).rbg,d=texture2D(tD,vD,-.7).rbg;vec2 n=texture2D(tN,vUv).rg*2.-1.;vec2 t=d.rg*2.-1.;t=vec2(vR.x*t.x+vR.y*t.y,-vR.y*t.x+vR.x*t.y);
+  const FACE_F = LIGHT + WIRESH + `uniform sampler2D tA,tN,tM,tO,tD;uniform float uWear,uFade,uSat;varying vec2 vUv,vD,vR;varying vec3 vP;
+  void main(){vec2 p=vP.xy;vec3 a=lin(texture2D(tA,vUv).rgb),m=vec3(min(texture2D(tO,vUv).r*1.111,1.),0.,texture2D(tM,vUv).r),d=texture2D(tD,vD,-.7).rbg;vec2 n=texture2D(tN,vUv).rg*2.-1.;vec2 t=d.rg*2.-1.;t=vec2(vR.x*t.x+vR.y*t.y,-vR.y*t.x+vR.x*t.y);
     float lum=dot(a,vec3(.3,.6,.1));
     /* fibre: each cut end takes the dye and the light a little differently; on the black it shows as pale tips, never as flat ink */
     float g=d.b*2.;a*=mix(1.,g,.62);a+=vec3(.030,.026,.021)*smoothstep(1.02,1.5,g)*(1.-smoothstep(.02,.25,lum));
@@ -113,7 +113,7 @@
   /* ---------- build and swap in once every picture is here */
   const S5 = window.TOPS_BOARD5 = { on: false, failed: false, tier: 0, tiers: TIERS, uniforms: U, num: NUM, frame: { zoom: 1.08 }, cost: null };
   const url = p => { const h = (window.TOPS_S3V || {})[p]; return p + (h ? '?v=' + h : ''); };
-  const load = (n, o) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const t = new T.Texture(im); t.anisotropy = Math.min(4, B.renderer.capabilities.getMaxAnisotropy()); if (o) t.wrapS = t.wrapT = T.RepeatWrapping; t.needsUpdate = true; B.KEEP.add(t); ok(t); }; im.onerror = () => no(new Error(n)); im.src = url('s4/look/board/' + n + '.webp'); });
+  const load = (n, o, grey) => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const t = new T.Texture(im); t.anisotropy = Math.min(4, B.renderer.capabilities.getMaxAnisotropy()); if (o) t.wrapS = t.wrapT = T.RepeatWrapping; if (grey) t.format = T.LuminanceFormat; t.needsUpdate = true; B.KEEP.add(t); ok(t); }; im.onerror = () => no(new Error(n)); im.src = url('s4/look/board/' + n + '.webp'); });
   const SURT = {}; let G5 = null, sur = null, ink = null, legacy = window.TOPS_BOARD, wantG = null;
   function surTex(k) { if (SURT[k]) return Promise.resolve(SURT[k]); return load('sur_' + k).then(t => (SURT[k] = t)); }
   function setTier(t) { t = Math.max(0, Math.min(6, t | 0)); S5.tier = t; const D = TIERS[t]; D.L.forEach((l, i) => { const p = new T.Vector3(l[0], l[1], l[2]), q = p.clone().sub(new T.Vector3(0, 95, 0)), d2 = q.lengthSq(); U.uL.value[i].set(l[0], l[1], l[2], l[3] * d2 / (q.z / Math.sqrt(d2))); U.uC.value[i].set(l[4], l[5], l[6]); });
@@ -124,7 +124,7 @@
   function dartsNow() { const L = [], st = B.stuck(), fl = B.flights(); for (let i = Math.max(0, st.length - ND); i < st.length; i++) { const d = st[i].children[0]; if (d) L.push([st[i].position, _q.copy(st[i].quaternion).multiply(d.quaternion), d, null]), put(L.length - 1, L[L.length - 1]); }
     let n = L.length; for (const f of fl) { const d = f.d, tz = d.userData.tipZ || -.07; _w.set(0, 0, tz).applyQuaternion(d.quaternion).add(d.position); if (_w.z - C0.z > .5) continue; const k = n < ND ? n++ : ND - 1; put(k, [_w, d.quaternion, d]); } for (let i = n; i < ND; i++) U.uDa.value[i].w = 0; }
   function put(i, e) { const d = e[2], len = d.userData.len || .16; _v.set(0, 0, 1).applyQuaternion(e[1]).multiplyScalar(len * 1000); U.uDa.value[i].set((e[0].x - C0.x) * 1000, (e[0].y - C0.y) * 1000, (e[0].z - C0.z) * 1000, 1); U.uDb.value[i].set(_v.x, _v.y, _v.z, 0); }
-  function build(tx) { U.tA.value = tx[0]; U.tN.value = tx[1]; U.tM.value = tx[2]; U.tD.value = tx[3]; const g = new T.Group(); g.name = 'board5'; g.position.copy(C0);
+  function build(tx) { U.tA.value = tx[0]; U.tN.value = tx[1]; U.tM.value = tx[2]; U.tD.value = tx[3]; U.tO.value = tx[4]; const g = new T.Group(); g.name = 'board5'; g.position.copy(C0);
     const face = new T.Mesh(faceGeo(), mat(FACE_V, FACE_F)); face.name = 'board5 face'; face.onBeforeRender = () => { try { dartsNow(); } catch (e) {} }; const steel = new T.Mesh(steelGeo(), mat(STEEL_V, STEEL_F)); steel.name = 'board5 steel';
     const sg = new T.PlaneGeometry(.77, .77); sur = new T.Mesh(sg, mat(SUR_V, SUR_F)); sur.material.uniforms.uCut = { value: 360 }; sur.material.uniforms.uZ = { value: -9 }; sur.position.z = -.009; sur.visible = false; sur.name = 'board5 surround'; ink = inkMesh(); ink.name = 'board5 print';
     g.add(sur, face, steel, ink); [face, steel, sur, ink].forEach(m => { m.frustumCulled = false; B.KEEP.add(m.geometry); B.KEEP.add(m.material); }); B.scene.add(g); G5 = g; [B.board, B.surround, B.sring, B.lring, B.spider()].forEach(o => { if (o) o.visible = false; });
@@ -133,7 +133,7 @@
   function paintOld(im) { try { const c = B.boardTex.image, x = c.getContext('2d'), W = c.width, k = W / 451; x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(im, 0, 0, W, W); x.translate(W / 2, W / 2); x.strokeStyle = '#b9bdc2'; x.lineWidth = Math.max(1, k * .8); [R.bull, R.obull, R.tIn, R.tOut, R.dIn, R.dOut, NUM.hoop].forEach(r => { x.beginPath(); x.arc(0, 0, r * k, 0, 7); x.stroke(); });
     for (let i = 0; i < 20; i++) { const a = ang(i) - Math.PI / 20; x.beginPath(); x.moveTo(Math.cos(a) * R.obull * k, -Math.sin(a) * R.obull * k); x.lineTo(Math.cos(a) * R.dOut * k, -Math.sin(a) * R.dOut * k); x.stroke(); } x.fillStyle = '#e8e9e6'; x.font = `${22 * k}px "Bebas Neue","Saira Condensed",Arial`; x.textAlign = 'center'; x.textBaseline = 'middle'; ORDER.forEach((n, i) => x.fillText(n, Math.cos(ang(i)) * NUM.r * k, -Math.sin(ang(i)) * NUM.r * k)); B.boardTex.needsUpdate = true; } catch (e) {} }
   window.TOPS_BOARD = function (t, G) { wantG = G; if (S5.failed) return legacy && legacy(t, G); setTier(t); };
-  const boot = () => Promise.all([load('face'), load('normal'), load('mask'), load('sisal', 1)]).then(build);
+  const boot = () => Promise.all([load('face'), load('normal'), load('holes', 0, 1), load('sisal', 1), load('ao', 0, 1)]).then(build);
   boot().catch(() => new Promise(r => setTimeout(r, 2500)).then(boot)).catch(e => { console.warn('look board: art missing, using the drawn board', e && e.message); S5.failed = true; try { const c = B.boardTex.image; c.width = c.height = 2048; c.getContext('2d').drawImage(B.boardTexture().image, 0, 0); B.boardTex.needsUpdate = true; if (wantG && legacy) legacy(S5.tier, wantG); } catch (x) {} });
 
   /* ==================== DARTS ==================== four draws each: point, barrel, shaft, flights. */

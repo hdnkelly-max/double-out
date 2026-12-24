@@ -12,6 +12,8 @@ what = sys.argv[1]; SIZE = int(sys.argv[2]) if len(sys.argv) > 2 else 2048; SPP 
 eng = open(os.path.join(ROOT, 'engine.js')).read()
 ORDER = json.loads(re.search(r'const ORDER=(\[[^\]]+\])', eng).group(1))
 R = {k: float(v) for k, v in re.findall(r'(\w+):([\d.]+)', re.search(r'const R=\{([^}]+)\}', eng).group(1))}
+sys.path.insert(0, os.path.join(HERE, '..', 'lib'))
+from board import ring_blade, spoke_blade, catmull, numeral_paths, tube   # one set of steel shapes for the bake and for every room
 NUM = json.loads(re.search(r'/\*NUM\*/(.*?)/\*END\*/', open(os.path.join(ROOT, 'tc', 'look', '20board.js')).read(), re.S).group(1))
 print('ORDER', ORDER, 'R', R)
 MM = .01  # 1 Blender unit = 100 mm
@@ -97,36 +99,6 @@ def passes(tag, objs, albedo_mats, ao_spp):
     render(f'{OUT}/{tag}_ao.png', bw=True)
 
 # ---------------------------------------------------------------- steel shapes shared with the game mesh
-def ring_blade(rad, w, h, n=720):
-    a = np.linspace(0, 2 * np.pi, n, endpoint=False); prof = [(-w / 2, 0), (-w * .12, h), (w * .12, h), (w / 2, 0)]
-    V = np.concatenate([np.stack([(rad + p) * np.cos(a), (rad + p) * np.sin(a), np.full(n, z)], 1) for p, z in prof]); i = np.arange(n); j = (i + 1) % n
-    return V, np.concatenate([np.stack([k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i], 1) for k in range(3)])
-def spoke_blade(ang, r0, r1, w, h):
-    d = np.array([math.cos(ang), math.sin(ang)]); q = np.array([-d[1], d[0]]); V = []
-    for r in (r0, r1):
-        for p, z in [(-w / 2, 0), (-w * .12, h), (w * .12, h), (w / 2, 0)]: v = d * r + q * p; V.append((v[0], v[1], z))
-    return np.array(V), np.array([[k, k + 1, k + 5, k + 4] for k in range(3)])
-def catmull(P, n):
-    P = np.array(P, float); Q = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]]); out = []
-    for i in range(1, len(Q) - 2):
-        for t in np.linspace(0, 1, n, endpoint=False): p0, p1, p2, p3 = Q[i - 1:i + 3]; out.append(.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
-    out.append(P[-1]); return np.array(out)
-def numeral_paths():
-    H, G, RN = NUM['h'], NUM['gap'], NUM['r']; res = []
-    for i, n in enumerate(ORDER):
-        ds = [NUM['d'][c] for c in str(n)]; W = sum(d['w'] for d in ds) * H + G * (len(ds) - 1); a = math.radians(90 - i * 18); cx, cy = RN * math.cos(a), RN * math.sin(a); x = -W / 2
-        for d in ds:
-            for s in d['s']:
-                P = np.array(s[1:]).reshape(-1, 2) * H; P[:, 0] += x + cx; P[:, 1] += cy - H / 2; res.append(catmull(P, 8) if s[0] else P)
-            x += d['w'] * H + G
-    return res
-def tube(P, rad, z, sides=8):
-    P = np.asarray(P, float); V = []; F = []; n = len(P); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None] + 1e-9; Q = np.stack([-T[:, 1], T[:, 0]], 1)
-    for k in range(n):
-        for s in range(sides): a = 2 * np.pi * s / sides; V.append((P[k, 0] + Q[k, 0] * rad * math.cos(a), P[k, 1] + Q[k, 1] * rad * math.cos(a), z + rad * math.sin(a)))
-    for k in range(n - 1):
-        for s in range(sides): F.append((k * sides + s, k * sides + (s + 1) % sides, (k + 1) * sides + (s + 1) % sides, (k + 1) * sides + s))
-    return np.array(V), np.array(F)
 def steel(vis):
     V, F, b = [], [], 0; W = NUM['wire']
     def put(v, f):
