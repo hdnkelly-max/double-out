@@ -39,7 +39,7 @@ html.look body.lk-match:not(.lk-phone) #huSplit{width:100vw}html.look body.lk-ma
 html.look body.lk-match:not(.lk-phone) #huSplit b{top:auto;right:20px;bottom:calc(100% - 0px);transform:translateY(calc(var(--hu-sy) * -1 + 100% + 18px));font-size:28px}
 
 /* ================= the dock ================= */
-html.look:not(#_) body.s4m #s4bug#s4bug{--hu-pull:var(--lk-pull,env(safe-area-inset-bottom,0px));left:0!important;right:0!important;bottom:0!important;height:calc(var(--lk-sb,132px) + var(--hu-pull))!important;padding:0 0 var(--hu-pull)!important;box-sizing:border-box!important;border-radius:0!important;background:var(--hu-can)!important;box-shadow:none!important;color:var(--hu-ink);font-family:var(--hu-b);overflow:hidden!important}
+html.look:not(#_) body.s4m #s4bug#s4bug{--hu-pull:var(--lk-pull,env(safe-area-inset-bottom,0px));left:0!important;right:0!important;bottom:0!important;height:calc(var(--lk-sb,132px) + var(--hu-pull))!important;padding:0 0 var(--hu-pull)!important;box-sizing:border-box!important;border-radius:0!important;background:rgba(11,12,14,.996)!important;box-shadow:none!important;color:var(--hu-ink);font-family:var(--hu-b);overflow:hidden!important}
 html.look #s4bug .hp{position:relative;height:100%;display:grid;grid-template-rows:minmax(0,64fr) minmax(0,35fr) var(--hu-strip);font-variant-numeric:tabular-nums}
 html.look #s4bug .hp:has(.brow.op.on){grid-template-rows:minmax(0,35fr) minmax(0,64fr) var(--hu-strip)}
 html.look #s4bug .hp.bull{grid-template-rows:1fr 1fr var(--hu-strip)}
