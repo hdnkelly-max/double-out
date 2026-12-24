@@ -377,8 +377,8 @@ def point():
     for q in range(4): a = q * math.pi / 2 + .6; bm.faces.new([bm.verts.new((p[0] * math.cos(a), p[0] * math.sin(a), z + p[1])) for p in [(0, 0), (.02, 0), (.17, .12), (.19, .18), (.19, .33), (.14, .41), (0, .41)]])
     me = bpy.data.meshes.new('f'); bm.to_mesh(me); f = obj('f', me); me.materials.append(fm); f.modifiers.new('s', 'SOLIDIFY').thickness = .005; L.append(f)
     for o in L: o.parent = e
-    e.rotation_euler = (math.radians(68), 0, math.radians(-24)); e.location = (0, -.0, 0)
-    rig(1.2); cam((-1.5, -3.3, .8), (.03, -.18, .04), 74); render('point'); finish(['point'], min(SIZE, 400))
+    e.rotation_euler = (math.radians(74), 0, math.radians(26)); e.location = (0, -.0, 0)
+    rig(1.2); cam((-1.7, -3.3, .7), (0, -.05, .0), 60); render('point'); finish(['point'], min(SIZE, 400))
 
 def cel():
     reset(); red = mat('r', (.62, .02, .025), .3, .2, Coat_Weight=.6); gold = mat('g', (.86, .60, .22), .22, 1); blk = mat('k', (.02, .02, .022), .5); cols = [red, gold, mat('w', (.85, .84, .8), .5), mat('gn', (.02, .35, .13), .4)]
@@ -395,11 +395,11 @@ def cel():
         cu = bpy.data.curves.new('s', 'CURVE'); cu.dimensions = '3D'; cu.extrude = .011; sp = cu.splines.new('POLY'); n = 60; sp.points.add(n); a = i * .7 + .2; tilt = .15 + (i % 3) * .16
         for k in range(n + 1): t = k / n; r = .035 + .02 * t; sp.points[k].co = (math.cos(a) * tilt * t * 1.2 + r * math.cos(t * 26 + i), math.sin(a) * tilt * t + r * math.sin(t * 26 + i), .06 + t * (.55 + .12 * (i % 3)), 1)
         cu.materials.append(cols[i % 3]); q = obj('s', cu); q.parent = e
-    e.rotation_euler = (math.radians(6), math.radians(20), 0); rig(1.25); cam((-.6, -3.5, .7), (.06, 0, .06), 78); render('cel'); finish(['cel'], min(SIZE, 400))
+    e.rotation_euler = (math.radians(6), math.radians(20), 0); rig(1.25); cam((-.6, -3.5, .7), (.06, 0, .10), 68); render('cel'); finish(['cel'], min(SIZE, 400))
 
 def boxx():
     """the closed presentation case a reward arrives in"""
-    reset(); m = mat('k', (.018, .018, .021), .42, 0, Coat_Weight=.25, Coat_Roughness=.35); nbump(m, 190, .16, 3, .003); rb = mat('r', (.55, .012, .018), .36, 0, Coat_Weight=.3); gd = mat('g', (.80, .78, .74), .22, 1)
+    reset(); m = mat('k', (.018, .018, .021), .42, 0, Coat_Weight=.25, Coat_Roughness=.35); nbump(m, 190, .16, 3, .003); rb = mat('r', (.46, .008, .012), .42, 0, Coat_Weight=.15); gd = mat('g', (.80, .78, .74), .22, 1)
     box('b', (1.20, .86, .40), (0, 0, -.17), m, .02); box('l', (1.25, .91, .20), (0, 0, .13), m, .022)
     box('r1', (.20, .918, .206), (-.28, 0, .13), rb, .004); box('r2', (.20, .868, .41), (-.28, 0, -.17), rb, .004)
     im = Image.new('L', (900, 420), 0); wm = Image.open(BR + 'tops_wordmark_on_dark@3x.png').convert('RGBA').resize((840, 382)); im.paste(255, (30, 19), wm.getchannel('A')); im.save(TMP + '/em.png')
@@ -409,7 +409,7 @@ def boxx():
         for lp, c in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): lp[q].uv = c
         me = bpy.data.meshes.new('dc'); bm.to_mesh(me); o = obj('dc', me); me.materials.append(e); o.location = loc; o.rotation_euler = rot
     dec((.56, .26), (.23, .0, .2315), (0, 0, 0)); dec((.40, .186), (.21, -.4315, -.20), (math.radians(90), 0, 0))
-    rig(1.5); area((.6, -1.6, 2.6), (0, 0, .2), 1.6, 60); cam((-1.5, -3.2, 2.3), (0, 0, -.03), 78); render('box'); finish(['box'], min(SIZE, 400))
+    rig(1.25); area((.6, -1.6, 2.6), (0, 0, .2), 1.6, 60); cam((-1.5, -3.2, 2.3), (0, 0, -.03), 78); render('box'); finish(['box'], min(SIZE, 400))
 
 OBJ = {'shirt': shirt, 'darts': darts, 'pack': pack, 'cards': cards, 'cash': cash, 'bee': bee, 'title': title, 'point': point, 'cel': cel, 'box': boxx}
 import traceback
