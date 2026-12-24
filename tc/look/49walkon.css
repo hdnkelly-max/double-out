@@ -1,0 +1,8 @@
+/* TOPS LOOK · 49: the walk-on in tc/core.js. The name is on screen only while he is: until his figure is walking (.wait) a plain cover hides the room, never an empty walkway with a name on it. */
+html.look #tcWalk .tc-wk-room{position:fixed;inset:0;z-index:2;display:grid;place-items:center;background:#0B0C0E;opacity:0;pointer-events:none;transition:opacity .3s;font:400 40px/1 var(--lk-disp);letter-spacing:.02em;text-transform:uppercase;text-align:center;padding:0 24px;color:var(--lk-text)}
+html.look #tcWalk.wait .tc-wk-room{opacity:1;transition:none}
+html.look:not(#_) #tcWalk.wait :is(.tc-wk-ban,.tc-wk-bars){opacity:0;transition:none}
+html.look:not(#_) #tcWalk.wait::before,html.look:not(#_) #tcWalk.wait::after{opacity:0}
+html.look:not(#_) #tcWalk:not(.wait)[data-shot] .tc-wk-ban{opacity:1;transform:none;transition:opacity .3s .15s}
+html.look #tcWalk .tc-wk-skip{z-index:3}
+@media (prefers-reduced-motion:reduce){html.look #tcWalk .tc-wk-room{transition:none}}

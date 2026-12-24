@@ -228,7 +228,7 @@ window.TOPS_S4FLAG = window.TOPS_LAUNCH ? TOPS_LAUNCH.s4 : (() => { try { const 
   if (typeof introCard === 'function') {
     const _ic = introCard; introCard = function (p0, p1, opts) {
       const r = _ic.apply(this, arguments);
-      try { if ((save.walkon === 'yt' || save.walkon === 'venue') && opts && opts.mode === 'career' && !opts.practice && (opts.tier | 0) >= 1 && AU.on) walkStart(myPick(), null); } catch (e) { console.warn('s4 walk', e); }
+      try { if ((save.walkon === 'yt' || save.walkon === 'venue') && opts && opts.mode === 'career' && !opts.practice && (opts.tier | 0) >= 1 && AU.on && !window.TOPS_ENTRANCE) walkStart(myPick(), null); } catch (e) { console.warn('s4 walk', e); }
       return r;
     };
   }
@@ -246,7 +246,7 @@ window.TOPS_S4FLAG = window.TOPS_LAUNCH ? TOPS_LAUNCH.s4 : (() => { try { const 
     TOPS_walk.playWalk = function (id) {
       const m = /^yt:([\w-]{11}):(\d+)(?::(\w+))?$/.exec(String(id || ''));
       if (!m && id !== 'venue' && id !== 'yt') return _pw.apply(this, arguments);
-      const online = typeof S !== 'undefined' && S && S.online; if (!online) return;   // your Career walk-on starts from introCard
+      const online = typeof S !== 'undefined' && S && S.online; if (!online || window.TOPS_ENTRANCE) return;   // your Career walk-on starts from introCard
       try { _sw(); } catch (e) {}
       try { const who = S.cur !== 0 && S.p && S.p[S.cur] ? (S.p[S.cur].disp || S.p[S.cur].name) : null; const known = m && SONGS.find(s => s.id === m[1]); const mine = !who && myPick();
         const pk = m ? { id: m[1], t: +m[2], mood: m[3] || (known && known.mood) || 'arena', title: known ? known.title : (mine ? mine.title : 'Their song'), artist: known ? known.artist : (mine ? mine.artist : '') } : (id === 'yt' ? mine : null);

@@ -27,7 +27,7 @@ function walkPrefetch(){try{const id=save&&save.walkon;if(id&&id!=='off'&&!walkB
  out.gain.setValueAtTime(.5,t0+14*b);out.gain.linearRampToValueAtTime(0,t0+16*b);setTimeout(()=>{if(window.__walkOut===out)window.__walkOut=null;},(16*b+.3)*1000);}catch(e){}}
 window.TOPS_walk={WALK,playWalk,stopWalk,walkLoad,ready:id=>!!walkBuf[id]};
 {const _sh=showHub;showHub=function(){const r=_sh.apply(this,arguments);setTimeout(walkPrefetch,800);/* after the hub has drawn */return r;};}
-const _ic=introCard;introCard=function(p0,p1,opts,t){const r=_ic.apply(this,arguments);try{if(opts&&opts.mode==='career'&&!opts.practice&&(opts.tier|0)>=1&&save.walkon&&save.walkon!=='off')playWalk(save.walkon);}catch(e){}return r;};
+const _ic=introCard;introCard=function(p0,p1,opts,t){const r=_ic.apply(this,arguments);try{if(opts&&opts.mode==='career'&&!opts.practice&&(opts.tier|0)>=1&&save.walkon&&save.walkon!=='off'&&!window.TOPS_ENTRANCE)playWalk(save.walkon);}catch(e){}return r;};
 // picker in the Player tab
 const _sp=showPlayer;showPlayer=function(){const r=_sp.apply(this,arguments);try{const host=$('plPerks');if(!host)return r;let sec=$('walkSec');if(!sec){sec=document.createElement('section');sec.id='walkSec';sec.className='walk-sec';host.parentNode.insertBefore(sec,host);}
  const cur=save.walkon||'off';sec.innerHTML=`<div class="c3x-sh"><b>Walk-on music</b><span>Career Club and up, and online when you throw first</span></div><div class="walk-row">${WALK.map(w=>`<button type="button" class="walk-b${w.id===cur?' on':''}" data-id="${w.id}" aria-pressed="${w.id===cur}">${w.n}</button>`).join('')}</div>`;

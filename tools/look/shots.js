@@ -17,6 +17,8 @@ if (grp === 'test') { const [, fs_, ...rest] = process.argv[2].split(' '); for (
 /* "sim [old]": the player sim (win rate per level, Lee's real darts, the Circuit field) with and without the feel layer */
 if (grp === 'sim') { srv.close(); const o = arg === 'old', r = require('child_process').spawnSync('node', [path.join(root, 'tests/sim-player.js'), '400'], { env: Object.assign({}, process.env, { CI: '', S4: '1', CIRC: '1', JOINT: '1', PROFILES: path.join(root, 'tests/sim-player-qa-row1.json'), QS: o ? '?s3=1&s4=1&feel=0' : '?s3=1&s4=1' }), encoding: 'utf8' }); fs.writeFileSync(path.join(out, 'sim' + (o ? '_old' : '') + '.txt'), r.stdout + r.stderr); process.exit(r.status || 0); }
 if (grp === 'feel') { srv.close(); const w = (process.argv[2] || '').replace(/^feel /, '').split(' '); let bad = 0; for (const sc of w[0].split(',')) { const r = require('child_process').spawnSync('node', [path.join(__dirname, 'feel.js'), [sc].concat(w.slice(1)).join(' '), out], { stdio: 'inherit' }); bad = bad || r.status; } process.exit(bad || 0); }
+/* "studio <scene>": the walk-on studio, flight studio and TV presentation, tools/look/studio.js */
+if (grp === 'studio') { srv.close(); const r = require('child_process').spawnSync('node', [path.join(__dirname, 'studio.js'), (process.argv[2] || '').replace(/^studio /, ''), out], { stdio: 'inherit' }); process.exit(r.status || 0); }
 (async () => {
   await new Promise(r => srv.listen(0, r)); const url = `http://127.0.0.1:${srv.address().port}/index.html?s3=1&s4=1&dev=0${QS}`; const log = [];
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

@@ -915,6 +915,7 @@
   // Hook in the viewer's frame loop calls TOPS_WALKFX each frame; we own the camera while walking.
   let WK = null; const WA = .5;   // walk arrives at half time
   function walkOnStart(opts) {
+    if (window.TOPS_ENTRANCE && TOPS_ENTRANCE.takes(opts)) return;   // Season 5: the walk-on studio plays the entrance (tc/look/50studio4_walk.js); ?look=0 keeps this one
     if (!opts || opts.practice || opts.money) return;
     if (window.TOPS_q20has && TOPS_q20has('nowalk')) return;   // #20 test switch: no walk-on at all
     const stage = opts.online || (opts.mode === 'career' && (opts.tier | 0) >= 1) || opts.tcExh;
@@ -938,9 +939,18 @@
     ov.onclick = () => { if (WK) { WK.t0 = performance.now() - WK.dur; WK.holdSkip = true; WK.hold0 = 0; } };   // EXP-1d: a tap during the hold lands straight on the end (k = 1), never on an unposed frame
     document.body.appendChild(ov);
     WK.ov = ov;
+    /* S5 look (25 Dec: 'Now walking on HAYDEN' over an empty walkway): his model or the walk itself can still be on its way. Until he is really walking the room is covered and the name waits;
+       after WALK_WAIT ms of that the walk-on is dropped and the match-up card comes up. The clock on the wall decides, so a page that draws no frames cannot hold it either. */
+    if (window.TOPS_LOOK) { ov.classList.add('wait'); const r = document.createElement('div'); r.className = 'tc-wk-room'; r.textContent = (S && S.tier && S.tier.venue) || ''; ov.appendChild(r); const w = WK; setTimeout(() => { if (WK === w && !w.ever && !w.holdSkip) walkDrop(); }, WALK_WAIT); }
   }
+  const WALK_WAIT = 3000;
+  /* no walker in time: straight to the match-up. A dropped walk-on does not count as seen, the next match gets it */
+  function walkDrop() { walkAbort(); try { sessionStorage.removeItem('tcWalkSeen'); } catch (e) {} }
+  /* his own model, drawn: not the stand-in body, not a figure held back while its file loads */
+  function walkReady(me) { const u = me && me.userData; return !window.TOPS_LOOK || !!(u && u.ck && u.ck !== 'remy' && !u.stand && !u.waiting && !u.fxHold); }
   // online: your mate's equipped walk-on plays on your screen too (banner + their effect), before yours
   function oppWalk(opts) {
+    if (window.TOPS_ENTRANCE && TOPS_ENTRANCE.takes(opts)) return 0;
     if (!opts || !opts.online || !S || !S.p || !S.p[1]) return 0;
     if (window.TOPS_q20has && TOPS_q20has('nowalk')) return 0;   // #20 test switch
     const P = S.p[1], L = P.look || {}, cel = L.cel || {};
@@ -1001,13 +1011,15 @@
     if (WK.me && WK.me !== v.me) { WK.walking = false; WK.arrived = false; WK.me = v.me; }   // the figure was rebuilt mid-walk (models landing): its clip starts again before it's shown (ChatGPT P1)
     if (!WK.walking && !WK.holdSkip && (k < WA || WK.hold0)) {   // once holding, the timeline is paused: a slow frame mustn't carry k past the walk and show an unposed figure
       if (WK.vis0 === undefined) WK.vis0 = !!v.me.visible;
-      const a = clipOn(v, v.me, 'walk', false);
+      const a = walkReady(v.me) ? clipOn(v, v.me, 'walk', false) : null;
+      if (!a && WK.ov && window.TOPS_LOOK) WK.ov.classList.add('wait');
       if (a) { WK.walking = true; WK.ever = true; WK.me = v.me; if (WK.hold0) { const d = now - WK.hold0; WK.held = (WK.held || 0) + d; WK.t0 += d; WK.hold0 = 0; } WK.holding = false; k = (now - WK.t0) / WK.dur; }
       else {
         /* HARD RULE (Hayden's iPhone, 8 Dec): never show an empty stage. If the walk clip file is not in at the very first frame, skip the walk-on
            cleanly (the match start gate in v16 already waited for it, 6 s) instead of holding an establishing shot with no character. */
-        if (!WK.ever && window.TOPS_ANIMSLOADED && !TOPS_ANIMSLOADED()) {   /* not in yet, or failed for good (blocked, offline): either way no walk clip, so no walk-on */ try { walkAbort(); sessionStorage.removeItem('tcWalkSeen'); } catch (e) {} return null; }   /* a skipped walk-on doesn't count as seen: the next match gets it */
+        if (!window.TOPS_LOOK && !WK.ever && window.TOPS_ANIMSLOADED && !TOPS_ANIMSLOADED()) {   /* not in yet, or failed for good (blocked, offline): either way no walk clip, so no walk-on */ try { walkAbort(); sessionStorage.removeItem('tcWalkSeen'); } catch (e) {} return null; }   /* a skipped walk-on doesn't count as seen: the next match gets it */
         if (!WK.hold0) WK.hold0 = now;
+        if (window.TOPS_LOOK && (WK.held || 0) + now - WK.hold0 >= WALK_WAIT) { walkDrop(); return null; }
         if ((WK.held || 0) + now - WK.hold0 < 4000) {
           WK.holding = true; v.me.visible = false; if (v.fpFig) v.fpFig.visible = false;
           const OZ = typeof OCHE_Z !== 'undefined' ? OCHE_Z : 2.37; v.pos.set(.6, 1.55, OZ + .08 + 3.4); v.look.set(0, 1.6, 0);   // 3.4 m behind the oche, 0.6 m to the side, on the board
@@ -1031,7 +1043,7 @@
       WK.start = WK.home.clone().addScaledVector(fwd, -2.4).addScaledVector(side, 1.0);   // walk in from the room behind the oche
       WK.cam = WK.home.clone().addScaledVector(fwd, .15).addScaledVector(side, 1.3); WK.cam.y = 1.5;   // beside the oche, facing back at you
     }
-    me.visible = true; if (v.fpFig) { v.fpFig.visible = false; WK.fp = v.fpFig; }
+    me.visible = true; if (WK.ov) WK.ov.classList.remove('wait'); /* the cover lifts on the frame he is drawn */ if (v.fpFig) { v.fpFig.visible = false; WK.fp = v.fpFig; }
     // clear the stage: other figures (opponent, crowd) near the walk path hide until the walk-on ends
     if (me.parent && (!WK.hidAt || now - WK.hidAt > 500)) {
       WK.hidAt = now; WK.hid = WK.hid || new Set(); let root = me; while (root.parent) root = root.parent; const wp = new T3();
@@ -1069,7 +1081,7 @@
     const atOche = Math.atan2(WK.fwd.x, WK.fwd.z) + Math.PI;   // square to the board for the hero shot; the game's own stance returns at the end
     me.rotation.y = k < WA ? face : face + (atOche - face) * Math.min(1, (k - WA) / .08);
     if (k >= WA && !WK.arrived) { WK.arrived = true; clipOn(v, me, WK.fx ? 'pump' : 'idle', !!WK.fx); }
-    if (k >= .8 && !WK.hero) { WK.hero = true; clipOn(v, me, window.TC_HERO_CLIP || 'cheer', true); }
+    if (k >= .8 && !WK.hero) { WK.hero = true; clipOn(v, me, window.TC_HERO_CLIP || (window.TOPS_LOOK ? 'pump' : 'cheer'), true); /* the look's cheer turns him round to the crowd: his back to this camera */ }
     if (!(me.userData && me.userData.mixer)) me.visible = false;   // EXP-1d: a figure with no animation is never shown (a rebuild after the walk, before its arrival clip lands)   // hero pose for the final hold: arms up to the crowd (ChatGPT review 5)
     if (k >= .645 && !WK.fired && WK.fx) { WK.fired = true; WK.flash = now; window.TC_FX_ANCHOR = WK.anchor || null; try { FX.run(WK.fx, WK.name); } finally { window.TC_FX_ANCHOR = null; } }
     walkLights(v, me, now);
@@ -1112,7 +1124,7 @@
     // lightning shake: 2–3 px for a quarter second
     if (WK.flash && now - WK.flash < 260) { const a = (1 - (now - WK.flash) / 260) * .012; cam.x += (Math.random() - .5) * a; cam.y += (Math.random() - .5) * a; }
     const shot = k < .29 ? 0 : k < WA ? 1 : 2; if (WK.shot !== shot) { WK.shot = shot; if (WK.ov) WK.ov.dataset.shot = shot; }
-    const blend = k < .94 ? 1 : 1 - (k - .94) / .06;
+    const blend = k < .94 || window.TOPS_LOOK ? 1 : 1 - (k - .94) / .06;   /* S5 look: a cut to the match-up card, he never slides out of the picture */
     v.pos.lerp(cam, blend); v.look.lerp(tgt, blend);
     return { fov: fov + (1 - blend) * 4 };
   };
