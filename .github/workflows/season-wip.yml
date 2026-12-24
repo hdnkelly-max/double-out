@@ -2,7 +2,7 @@
 name: season-wip
 on: { push: { branches: ['look-season-wip'] } }
 permissions: { contents: read }
-concurrency: { group: season-wip, cancel-in-progress: true }
+concurrency: { group: season-wip-b, cancel-in-progress: true }
 jobs:
   plan:
     runs-on: ubuntu-latest
