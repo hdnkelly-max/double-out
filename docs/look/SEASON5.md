@@ -54,6 +54,12 @@ About 45 minutes from the first closing step to Hayden's first match.
 | **Delivery QA** | Builds and releases the pinned commit and the maintenance build. Checks the version on a phone |
 | **Anyone** | May run the pause (block X) when data is at risk |
 
+## Before the release is pinned
+1. Merge order: `look-season` goes in before or after the others, it doesn't matter. After the last merge run every `s5-*` test again on the merged head.
+2. The opening's third card promises a rival, a list and a wrap (branch `look-career`). If any of them doesn't ship, change that line in `tc/look/65season.js`.
+3. No other branch may type a season by hand. Check: `git grep -nE "doubleout_s[45]|tops_(saves|players)_s[45]|born[45]" -- tc rb game4.js` shows only comments and `tc/launch.js`.
+4. The opening uses the newest room pictures in the build. When `s4/look/diorama/palace_r000.webp` and on are there (branch `look-diorama`), the hall reveal plays them by itself.
+
 ## Day before
 1. **CI green** on the pinned commit, with every `s5-launch-*` test, `s5-opening`, `s4-launch-sql` and the save tests in the run. ChatGPT review of `sql/s5/` and `tc/rollover.js` (project rule: saves get a second opinion).
 2. **Block P** (read only). Anything unexpected stops here: it means live differs from what the files were tested on.
