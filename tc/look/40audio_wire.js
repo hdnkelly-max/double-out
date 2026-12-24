@@ -27,7 +27,7 @@
   function voiceQueue() {   /* at a match: the lines most likely first, three at a time, bytes only */
     if (vq.length || vrun || !AU.caller) return; const first = ['gameon', 'gl1', 'gl2', 'gl3', 'gsm', 'bust', 'lee_180', 's180', 's26', 's41', 's45', 's60', 's81', 's85', 's100', 's140', 's0']; const all = safe(() => TOPS_voiceNames(), []);
     vq = first.concat(all.filter(k => !first.includes(k))).filter(k => !VAB.has(k)); const step = () => { const s = s0(); if (!vq.length || !s || s.done || document.hidden) { vq = []; vrun--; return; } vget(vq.shift()).finally(() => setTimeout(step, 30)); };
-    for (let i = 0; i < 3; i++) { vrun++; step(); }
+    vrun = 1; step(); setTimeout(() => { for (let i = 0; i < 2; i++) { vrun++; step(); } }, 9000);   /* one at a time while the walk-on and the room are still loading */
   }
 
   /* ---------------- the graph ---------------- */
@@ -139,7 +139,7 @@
   const LOOSE = { leerap: 1 };   /* no clear kick in the recording: the grid is a best fit */
   let WK = null, OWN = null; const clk = new WeakMap(), subs = new Set(); let subT = 0, lastBeat = null;
   /* a media element's clock moves in steps (up to a quarter second on iPhone): run a smooth one beside it and only correct a real drift */
-  function elTime(a) { const n = now(), t = a.currentTime; let c = clk.get(a); const g = c ? c.t + (n - c.n) / 1000 : 0; if (!c || a.paused || Math.abs(g - t) > .28) { c = { t, n }; clk.set(a, c); return t; } if (t !== c.last) { c.last = t; const e = t - g; if (Math.abs(e) > .02) { c.t = g + e * .15; c.n = n; } } return c.t + (n - c.n) / 1000; }
+  function elTime(a) { const n = now(), t = a.currentTime; let c = clk.get(a); const g = c ? c.t + (n - c.n) / 1000 : 0; if (!c || a.paused || Math.abs(g - t) > .28) { c = { t, n }; clk.set(a, c); return t; } if (t !== c.last) { c.last = t; const e = t - g; if (Math.abs(e) > .02) { c.t = g + e * .15; c.n = n; } } return c.out = Math.max(c.out || 0, c.t + (n - c.n) / 1000); }   /* never runs backwards */
   const keyOf = u => { const m = /s3\/music\/(walkon\/)?([a-z]+)\.mp3/.exec(u || ''); return m ? (m[1] && m[2] === 'rock' ? 'riff' : m[2]) : null; };
   function beatOf(key, t, src) { const lat = E ? (E.ctx.outputLatency || E.ctx.baseLatency || 0) : 0, b = BEAT[key]; t = Math.max(0, t - Math.min(.35, lat)); if (!b) return { src, key, playing: true, sure: false, bpm: null, t, beat: null, phase: null, bar: null, inBar: null, next: null, hook: null };
     const f = (t - b[1]) * b[0] / 60, i = Math.floor(f); return { src, key, playing: true, sure: !LOOSE[key], bpm: b[0], t, beat: i, phase: f - i, bar: Math.floor(i / b[2]), inBar: ((i % b[2]) + b[2]) % b[2], next: (1 - (f - i)) * 60000 / b[0], hook: b[3] }; }
@@ -150,7 +150,7 @@
     const w = window.TOPS_WALKON_API; if (w) { const st = w.state(); if (st.src && !st.paused && st.vol > .02) return beatOf(keyOf(st.src), elTime(w._el()), 'walk'); if (st.yt) return beatOf(null, (st.ms || 0) / 1000, 'walk'); }
     const m = window.TOPS_MUSIC_API; if (m) { const st = m.state(); if (st.track && !st.paused) return beatOf(st.track, elTime(m._el()), 'menu'); } return null; }, null); }
   /* fn({beat, bar, inBar, bpm, key, late}) as each beat is heard; returns the function that stops it. Runs only while someone listens */
-  function onBeat(fn) { subs.add(fn); if (!subT) subT = setInterval(() => { const b = document.hidden ? null : beat(); if (!b || b.beat == null || b.beat < 0) { lastBeat = null; return; } const id = b.key + ':' + b.beat; if (id === lastBeat) return; const first = lastBeat == null; lastBeat = id; if (first && b.phase > .3) return; subs.forEach(f => safe(() => f({ beat: b.beat, bar: b.bar, inBar: b.inBar, bpm: b.bpm, key: b.key, late: b.phase * 60000 / b.bpm }))); }, 20); return () => { subs.delete(fn); if (!subs.size && subT) { clearInterval(subT); subT = 0; lastBeat = null; } }; }
+  function onBeat(fn) { subs.add(fn); if (!subT) subT = setInterval(() => { const b = document.hidden ? null : beat(); if (!b || b.beat == null || b.beat < 0) { lastBeat = null; return; } if (lastBeat && lastBeat.k === b.key && b.beat <= lastBeat.b && b.beat > lastBeat.b - 4) return; const first = !lastBeat; lastBeat = { k: b.key, b: b.beat }; if (first && b.phase > .3) return; subs.forEach(f => safe(() => f({ beat: b.beat, bar: b.bar, inBar: b.inBar, bpm: b.bpm, key: b.key, late: b.phase * 60000 / b.bpm }))); }, 20); return () => { subs.delete(fn); if (!subs.size && subT) { clearInterval(subT); subT = 0; lastBeat = null; } }; }
   /* the walk-on bus: any screen can start a track on it. walk.play('arena' | a venue | 'energy' ..., {at s into the track (default its big section), gain dB, fade s, bpm, offset}) */
   const URLS = { energy: 'assets/voice/walk_energy.mp3', lounge: 'assets/voice/walk_lounge.mp3', leerap: 'assets/voice/walk_lee.mp3' }; const s3v = p => { const h = (window.TOPS_S3V || {})[p]; return p + (h ? '?v=' + h : ''); };
   let own = null; function ownEl() { if (own) return own; own = new Audio(); own.preload = 'auto'; own.volume = 0; own.playsInline = true; return own; }
