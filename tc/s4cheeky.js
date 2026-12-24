@@ -138,7 +138,7 @@
     const s = st(); if (!on() || document.getElementById('s4Hm') || busy()) return false;
     if (!force && (s.hmDay === today() || firstWeek() || !roll())) return false;
     const nt = !!(window.TOPS_NOTOY && TOPS_NOTOY.on());   /* s4notoy: no toy art: no hm_telly, no Boys' Trip crew card; a moment without a picture is the written gag with its icon */
-    let pool = MOMENTS.filter(m => (window.TOPS_S4CHEEKY_ALL || /^(sugar|telly)$/.test(m.id)) && (m.id !== s.hmLast || nt) && !(nt && m.id === 'telly')), m = pool[(Math.random() * pool.length) | 0], img = await load('hm_' + m.id + '.webp'), src = ART + 'hm_' + m.id + '.webp', kick = 'Meanwhile, at your place';
+    let pool = MOMENTS.filter(m => m.id !== s.hmLast && !(nt && m.id === 'telly')), m = pool[(Math.random() * pool.length) | 0], img = await load('hm_' + m.id + '.webp'), src = ART + 'hm_' + m.id + '.webp', kick = 'Meanwhile, at your place';
     /* Producer 21:16: until Director's hm_*.webp land, the Boys' Trip crew (Director's own S4 card set: its art, name and line) turn up
        at your place instead: a real card's picture and words, nothing invented */
     let icon = '';

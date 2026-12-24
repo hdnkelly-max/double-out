@@ -36,7 +36,6 @@
   const _dr = drillResult; drillResult = function (D) { const d = drillDef(D.id); if (!d || !d.score) return _dr.apply(this, arguments); const v = d.score(D), r = d.res(D, v); return { score: v, keys: r.keys, obs: r.obs, fmt: d.fmt(v) }; };
   let lastD = null; const _ed = endDrill; endDrill = function () { const D = D0(), was = D && !D.bench && sv(D.id) ? sv(D.id).best : null; lastD = D && !D.bench ? { id: D.id, darts: D.darts.slice(), was, tgt: D.tgt } : null; const r = _ed.apply(this, arguments); return r; };
   const _sh = showHub; showHub = function (tab) { const r = _sh.apply(this, arguments); if (tab === 'practice') { try { room(); } catch (e) { console.warn('practice', e); } } else later(); return r; };
-  if (window.TOPS_RB && TOPS_RB.open) { const _o = TOPS_RB.open; TOPS_RB.open = function (t) { if (t === 'practice') { list(); return; } return _o.apply(this, arguments); }; }
   { const b = el('btnThrow'), f = b && b.onclick; if (b) b.onclick = function () { try { if (typeof isRun === 'function' && isRun()) switchSlot('career'); const c = career(); if (c && !c.run && !window.__noGL && save.lessonDone) { try { audioInit(); } catch (e) {} fromTitle = 1; return list(); } } catch (e) {} return f.apply(this, arguments); }; }
   const _bm = beginMatch; beginMatch = function () { hide(); const r = _bm.apply(this, arguments); try { dockTick(); } catch (e) {} return r; }; const _st = showTitle; showTitle = function () { later(); return _st.apply(this, arguments); };
 
@@ -45,7 +44,7 @@
   function show(v, html) { box = el('prS'); if (!box) { box = document.createElement('div'); box.id = 'prS'; document.body.appendChild(box); } box.dataset.v = v; box.hidden = false; box.innerHTML = `<div class="pr-in">${html}</div>`; box.scrollTop = 0; upAt = performance.now(); document.body.classList.add('pr-up'); return box; }
   const on = (s, f) => box.querySelectorAll(s).forEach(b => { b.onclick = () => f(b); }); const head = (t, a) => `<div class="pr-top"><button type="button" class="rn-x" data-x aria-label="Back">${ic('back')}</button><span>${esc(t)}</span><span class="pr-a">${a || ''}</span></div>`;
   function room() { if (typeof PR !== 'undefined') { if (PR.pending) { const p = PR.pending; PR.pending = null; return drill(p); } const v = PR.view; if (v && v.kind === 'result') return result(v.r); if (v && v.kind === 'brief') return drill(v.id); } list(); }
-  const back = () => { hide(); if (fromTitle) { fromTitle = 0; return showTitle(); } };
+  const back = () => { hide(); if (fromTitle) { fromTitle = 0; return showTitle(); } try { showHub(); } catch (e) {} };
   /* one list, two places: its own page from the title and after a drill, and the career's Practice tab */
   const plate = () => { const fb = 's3/plates/pub_walk.webp', h = (window.TOPS_S3V || {})[fb], o = h ? fb + '?v=' + h : fb; return window.TOPS_ART ? TOPS_ART('venues/pub_walk.webp', o) : o; };
   function room1() { const c = career(), can = !!(c && !c.run), rec = can ? recommendDrill(c) : { id: null, ev: '', why: '' }, rd = drillDef(rec.id || 'scoring'), pays = can && drillRewardOpen(c), all = DRILLS.filter(d => !d.soon), got = all.reduce((a, d) => a + marks(d, sv(d.id) && sv(d.id).best), 0);
