@@ -9,7 +9,7 @@ R0 = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import rigs, gl, moderngl
 from PIL import Image
 from scipy.ndimage import gaussian_filter, map_coordinates
-NAMES = ['blinkL', 'blinkR', 'squint', 'wideEye', 'lookL', 'lookR', 'lookU', 'lookD', 'browUp', 'browDown', 'browSad', 'smile', 'frown', 'wide', 'pucker', 'open', 'teeth', 'cheeks', 'tongue']
+NAMES = ['blinkL', 'blinkR', 'squint', 'wideEye', 'lookL', 'lookR', 'lookU', 'lookD', 'browUp', 'browDown', 'browSad', 'smileL', 'smileR', 'frown', 'wide', 'pucker', 'open', 'teeth', 'cheeks', 'tongue']
 REU = [33, 246, 161, 160, 159, 158, 157, 173, 133]; REL = [33, 7, 163, 144, 145, 153, 154, 155, 133]; LEU = [263, 466, 388, 387, 386, 385, 384, 398, 362]; LEL = [263, 249, 390, 373, 374, 380, 381, 382, 362]
 RB = [70, 63, 105, 66, 107]; LB = [300, 293, 334, 296, 336]; RBL = [46, 53, 52, 65, 55]; LBL = [276, 283, 282, 295, 285]
 INU = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308]; INL = [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308]
@@ -106,7 +106,7 @@ class Face:
         for sd_, U, Lw in (('R', REU, REL), ('L', LEU, LEL)):
             u, l = s.L[U], s.L[Lw]; u, l = u[np.argsort(u[:, 0])], l[np.argsort(l[:, 0])]; e0, e1 = u[0, 0], u[-1, 0]; ew = e1 - e0; X = np.linspace(e0 - .0015 * q, e1 + .0015 * q, nx); yu, yd = np.interp(X, u[:, 0], u[:, 1]), np.interp(X, l[:, 0], l[:, 1]); yu, yd = np.maximum(yu, yd), np.minimum(yu, yd); op = yu - yd
             # what the lid is painted with: a small seam-free window of his own skin, in a tone between the cheek and the shaded socket, and the darkest spot of the lash band for its edge
-            lum = lambda xy: float(map_coordinates(s.alb @ np.array([.3, .6, .1]), s.px(np.atleast_2d(xy)), order=1)[0]); mx = (e0 + e1) / 2; ck = np.mean([lum((mx + d * q, yd.min() - .016 * q)) for d in (-.012, 0, .012)]); sk = np.mean([lum((mx + d * q, yu.max() + .011 * q)) for d in (-.012, 0, .012)]); want = s.tune.get('lidtone', .5) * sk + (1 - s.tune.get('lidtone', .5)) * ck; best = None; uvat = lambda m: (s.U[m[0]] * m[1][:, None]).sum(0)
+            lum = lambda xy: float(map_coordinates(s.alb @ np.array([.3, .6, .1]), s.px(np.atleast_2d(xy)), order=1)[0]); mx = (e0 + e1) / 2; ck = np.mean([lum((mx + d * q, yd.min() - .016 * q)) for d in (-.012, 0, .012)]); sk = np.mean([lum((mx + d * q, yu.max() + .011 * q)) for d in (-.012, 0, .012)]); want = s.tune.get('lidtone', .8) * sk + (1 - s.tune.get('lidtone', .8)) * ck; best = None; uvat = lambda m: (s.U[m[0]] * m[1][:, None]).sum(0)
             for px_ in np.linspace(e0, e1, 13):
                 for py_ in np.linspace(yd.min() - .040 * q, yu.max() + .016 * q, 20):
                     if yd.min() - .004 * q < py_ < yu.max() + .007 * q: continue
@@ -115,7 +115,7 @@ class Face:
             best = (0, [[at((best[1] + (a / (nx - 1) * 2 - 1) * .006 * q, best[2] + (.5 - b / (ny - 1)) * .006 * q)) for a in range(nx)] for b in range(ny - 1, -1, -1)]); cand = [(a, h_) for a in np.linspace(e0 + ew * .15, e1 - ew * .15, 25) for h_ in (.001, .002, .003, .004, .005)]; dk = min(cand, key=lambda c: lum((c[0], np.interp(c[0], X, yu) + c[1] * q))); dk = at((dk[0], np.interp(dk[0], X, yu) + dk[1] * q)); dk = (dk[0], np.array([.34, .33, .33]) * .3 + dk[1] * .7)
             ids = []
             def put(m, rest, nrm): s.mix.append(m); s.np_.append(rest); Nn.append(nrm); s.lid = np.r_[s.lid, True]; return base + len(s.np_) - 1
-            rows, clo, sq = [], [], []; band = s.tune.get('lash', .0060) * q; yt = yu + band * (.35 + .65 * np.sqrt(np.maximum(0, 1 - ((X - (e0 + e1) / 2) / (ew * .54)) ** 2))); yr = yt + .0008 * q; zr = s.zat(np.c_[X, yr]) - .0014 * q; line = yd + .03 * op; dome = np.sqrt(np.maximum(0, 1 - ((X - (e0 + e1) / 2) / (ew * .53)) ** 2)); cover = lambda bot, v, up, lz=0.: (lambda Y: np.c_[X, Y, np.maximum(s.zat(np.c_[X, Y], 3), s.zat(np.c_[X, Y])) + np.where(Y > yt - .0003 * q, -.0016 * q, (up * dome + .0009 + lz) * q * ss((yt - Y) / (.0040 * q) + .30))])(yr * (1 - v) + bot * v)
+            rows, clo, sq = [], [], []; band = s.tune.get('lash', .0060) * q; yt = yu + band * (.35 + .65 * np.sqrt(np.maximum(0, 1 - ((X - (e0 + e1) / 2) / (ew * .54)) ** 2))); yr = yt + .0008 * q; zr = s.zat(np.c_[X, yr]) - .0014 * q; line = yd + .03 * op; dome = np.sqrt(np.maximum(0, 1 - ((X - (e0 + e1) / 2) / (ew * .53)) ** 2)); cover = lambda bot, v, up, lz=0.: (lambda Y: np.c_[X, Y, np.maximum(s.zat(np.c_[X, Y], 3), s.zat(np.c_[X, Y])) + np.where(Y > yt - .0003 * q, -.0016 * q, (up * dome * .7 + .0007 + lz) * q * ss((yt - Y) / (.0040 * q) + .30))])(yr * (1 - v) + bot * v)
             for b in range(ny + 2):
                 v = min(1, b / (ny - 1)); lash = b >= ny; dy = (.0030 if b == ny else -.0006) * q * np.minimum(1, .35 + dome) if lash else 0; lz = .0005 if lash else 0.; c = cover(line + dy, v, .0042, lz); sqv = cover(yu - .30 * op + dy, v, .0030, lz); r_ = []
                 for a in range(nx):
@@ -123,7 +123,7 @@ class Face:
                     else: t, w = best[1][ny - 1 - b][a]; m = {}
                     for i, wi in zip(t, w):
                         for k_, z_ in s.mix[i].items(): m[k_] = m.get(k_, 0) + z_ * wi
-                    nr = np.array([(X[a] - (e0 + e1) / 2) / ew * .8, -1.05 + .95 * v, 1.]); r_.append(put(m, np.array([X[a], yr[a] - .0002 * b * q, zr[a] - .0001 * b * q]), nr / np.linalg.norm(nr)))
+                    nr = np.array([(X[a] - (e0 + e1) / 2) / ew * .8, -1.5 + 1.2 * v, 1.]); r_.append(put(m, np.array([X[a], yr[a] - .0002 * b * q, zr[a] - .0001 * b * q]), nr / np.linalg.norm(nr)))
                 rows.append(r_); clo.append(c); sq.append(sqv)
             for b in range(ny + 1):
                 if b == ny - 1: continue
@@ -132,7 +132,7 @@ class Face:
         P0 = np.array(s.np_); s.commit(); s.N[base:] = np.array(Nn); s.P[base:] = P0; s.I = np.vstack([s.I, T]); s.prim = np.r_[s.prim, pr]; s.side = np.r_[s.side, np.ones(len(P0), int)]; s.lid0 = base; return s
     # ---------- 3. the shapes. each is a move of every point (metres); amounts are for weight 1 and may be driven to about 1.3
     def shapes(s):
-        P = s.P; x, y, z = P.T; q = s.q; n = len(P); cx, cy = s.mc; h = s.yl(np.clip(x, s.x0, s.x1)) - y; dx = np.abs(x - cx) - s.mh; sx = np.sign(x - cx); hw = ss((s.hw - .55) / .35); fz = ss((z - (s.HB[2] + .0)) / (.07 * q)); O = s.D = {k: np.zeros((n, 3)) for k in NAMES}; T = s.tune
+        P = s.P; x, y, z = P.T; q = s.q; n = len(P); cx, cy = s.mc; h = s.yl(np.clip(x, s.x0, s.x1)) - y; dx = np.abs(x - cx) - s.mh; sx = np.sign(x - cx); hw = ss((s.hw - .55) / .35); fz = ss((z - (s.HB[2] + .0)) / (.07 * q)); O = s.D = {k: np.zeros((n, 3)) for k in NAMES + ['smile']}; T = s.tune
         low = s.side < 0; top = ~low; c = np.clip(-dx / s.mh, 0, 1); prof = np.sqrt(np.maximum(0, 1 - (1 - c) ** 2)); ins = dx < 0
         # JAW: chin, lower lip and beard turn as one piece about an axis by the ears; above the corners it dies away into the cheek
         hinge = np.array([s.L[2][1] + .010 * q, s.HB[2] + .035 * q]); r = .026 * q + .75 * np.maximum(0, dx); slope = np.maximum(0, dx) * .30; H = h + slope; Lg = 1 / (1 + np.exp(-4 * (H / r - .12))); L0 = 1 / (1 + np.exp(.48)); g = (Lg - L0) / (1 - L0); w = np.where(ins & low, prof + (1 - prof) * np.maximum(g, 0) + (1 - prof) * L0 * (1 - np.maximum(g, 0)), np.where(ins, Lg * (1 - prof), Lg))
@@ -143,6 +143,7 @@ class Face:
         d = np.maximum(0, np.abs(h)); fu, fl = G(d, .030 * q), G(d, .028 * q); O['teeth'][:, 1] += np.where(top, .0135 * q * prof * fu, -.0135 * q * prof * fl) * ins * fz * hw; O['teeth'][:, 2] -= .003 * q * prof * G(d, .012 * q) * ins * hw; cr = G(np.hypot(dx, h), .036 * q) * fz * hw; O['teeth'][:, 0] += sx * cr * .010 * q; nl = G(np.hypot((np.abs(x - s.L[1][0]) - .040 * q) / 1.1, y - (cy + .040 * q)), .026 * q) * fz * hw; O['teeth'][:, 1] += nl * .006 * q; O['teeth'][:, 2] += nl * .004 * q
         # SMILE: corners up, out and back into the cheek; the cheek rises and rounds; middle of the lips goes flatter
         cr = G(np.hypot(dx / 1.15, h), .042 * q) * fz * hw; O['smile'] += np.c_[sx * cr * .0135 * q, cr * .0165 * q, -cr * .007 * q]; ap = G(np.hypot((np.abs(x - s.L[1][0]) - .070 * q) / 1.15, y - (cy + .064 * q)), .034 * q) * fz * hw; O['smile'] += s.N * (ap * .0085 * q)[:, None]; O['smile'][:, 1] += ap * .007 * q - .0025 * q * prof * G(d, .02 * q) * ins * fz * hw
+        sm = O.pop('smile'); hl = ss(.5 + (x - cx) / (.05 * q)); O['smileL'], O['smileR'] = sm * hl[:, None], sm * (1 - hl)[:, None]
         cr = G(np.hypot(dx, h), .036 * q) * fz * hw; O['frown'] += np.c_[sx * cr * .002 * q, -cr * .0165 * q, -cr * .002 * q]; mid = G(np.hypot((x - cx) / 1.8, h - .022 * q), .022 * q) * fz * hw; O['frown'][:, 1] += mid * .005 * q; O['frown'][:, 2] += mid * .003 * q
         cr = G(np.hypot(dx / 1.3, h), .042 * q) * fz * hw; O['wide'] += np.c_[sx * cr * .0165 * q, cr * 0, -cr * .006 * q]; sq = G(d, .016 * q) * prof * ins * fz * hw; O['wide'][:, 1] += np.where(top, -.0015, .0015) * q * sq * 0
         pk = G(np.hypot(np.maximum(0, dx + s.mh * .9) / 1.25, h / .9), .062 * q) * fz * hw; O['pucker'] += np.c_[-(x - cx) * .42 * pk, h * .05 * pk, .0175 * q * pk * G(np.hypot((x - cx) / 1.5, h), .034 * q)]
@@ -180,7 +181,7 @@ class Face:
         for dep, sc, col in ((-.0006, 1., GUM), (.0205, 1.06, GUM * .45), (.040, .95, DARK), (.066, .6, DARK * .5)):
             r = []
             for i, u in zip(ring, isup):
-                p = s.P[i]; b = np.array([cx + (p[0] - cx) * sc, s.mc[1] + (p[1] - s.mc[1]) * sc, p[2] - dep * q]); f = np.exp(-dep / .02); mv = {k: s.D[k][i] * (1 if dep < .001 else f) for k in NAMES}; mv['open'] = s.D['open'][i] * (1. if dep < .03 else .85 if dep < .05 else .5); mv['teeth'] = s.D['teeth'][i] * (1. if dep < .001 else 1.15 if dep < .03 else .5); mv['smile'] = s.D['smile'][i] * (1. if dep < .03 else .4); r.append(put(b, col, mv))
+                p = s.P[i]; b = np.array([cx + (p[0] - cx) * sc, s.mc[1] + (p[1] - s.mc[1]) * sc, p[2] - dep * q]); f = np.exp(-dep / .02); mv = {k: s.D[k][i] * (1 if dep < .001 else f) for k in NAMES}; mv['open'] = s.D['open'][i] * (1. if dep < .03 else .85 if dep < .05 else .5); mv['teeth'] = s.D['teeth'][i] * (1. if dep < .001 else 1.15 if dep < .03 else .5); mv.update({a_: s.D[a_][i] * (1. if dep < .03 else .4) for a_ in ('smileL', 'smileR')}); r.append(put(b, col, mv))
             R.append(r)
         m = len(ring)
         for a, b in zip(R[:-1], R[1:]): I += [[a[i], b[i], a[(i + 1) % m]] for i in range(m)] + [[a[(i + 1) % m], b[i], b[(i + 1) % m]] for i in range(m)]
@@ -209,7 +210,7 @@ class Face:
     # ---------- look at it
     def posed(s, mix):
         P = s.P.copy(); m = s.mV.copy()
-        mix = dict(mix); b = max(mix.get('blinkL', 0), mix.get('blinkR', 0)); mix['squint'] = mix.get('squint', 0) * (1 - min(1, b)); mix['wideEye'] = mix.get('wideEye', 0) * (1 - min(1, b)) # a shut eye is shut
+        mix = dict(mix); sm = mix.pop('smile', 0); mix['smileL'] = mix.get('smileL', 0) + sm; mix['smileR'] = mix.get('smileR', 0) + sm; b = max(mix.get('blinkL', 0), mix.get('blinkR', 0)); mix['squint'] = mix.get('squint', 0) * (1 - min(1, b)); mix['wideEye'] = mix.get('wideEye', 0) * (1 - min(1, b)) # a shut eye is shut
         for k, a in mix.items(): P += s.D[k] * a; m += s.mD[k] * a
         return P, m
     def normals(s, P):
@@ -272,4 +273,4 @@ class Face:
         for me in j['meshes']: me['extras'] = dict(targetNames=NAMES); me['weights'] = [0] * len(NAMES)
         b.extend(b'\0' * (-len(b) % 4)); j['buffers'] = [dict(byteLength=len(b))]; h = json.dumps(j, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(h) + len(b)) + struct.pack('<I4s', len(h), b'JSON') + h + struct.pack('<I4s', len(b), b'BIN\0') + bytes(b)); return s.fit_err
 EXPR = { # the shared expressions as mixes (docs/look/ANIM.md names)
-    'neutral': {}, 'happy': dict(smile=.75, squint=.25, browUp=.15), 'grin': dict(smile=1.1, teeth=.55, open=.10, squint=.45, browUp=.2), 'shout': dict(open=1.05, teeth=.45, browDown=.75, squint=.45, wide=.25), 'grit': dict(teeth=1.0, wide=.45, browDown=1., squint=.6), 'gutted': dict(browSad=1., frown=.8, squint=.25, lookD=.7, open=.08), 'wince': dict(blinkL=.96, blinkR=.96, teeth=.75, browDown=.8, wide=.5, smile=.15), 'surprise': dict(browUp=1.1, wideEye=1., open=.45, pucker=.25), 'focus': dict(browDown=.45, squint=.42), 'smirk': dict(smile=.55, squint=.2, browUp=.35), 'proud': dict(smile=.5, frown=.15, browUp=.35, squint=.3), 'sad': dict(browSad=.8, frown=.6, lookD=.4), 'angry': dict(browDown=1.1, squint=.35, frown=.45, teeth=.15), 'talk': dict(open=.3, wide=.15), 'tongue': dict(tongue=1., open=.42, smile=.7, squint=.4, browUp=.4), 'puff': dict(cheeks=1., pucker=.25, browUp=.6), 'blow': dict(pucker=1., open=.08, browUp=.3), 'blink': dict(blinkL=1., blinkR=1.)}
+    'neutral': {}, 'happy': dict(smile=.75, squint=.25, browUp=.15), 'grin': dict(smile=1.1, teeth=.55, open=.10, squint=.45, browUp=.2), 'shout': dict(open=1.05, teeth=.45, browDown=.75, squint=.45, wide=.25), 'grit': dict(teeth=1.0, wide=.45, browDown=1., squint=.6), 'gutted': dict(browSad=1., frown=.8, squint=.25, lookD=.7, open=.08), 'wince': dict(blinkL=.96, blinkR=.96, teeth=.75, browDown=.8, wide=.5, smile=.15), 'surprise': dict(browUp=1.1, wideEye=1., open=.45, pucker=.25), 'focus': dict(browDown=.85, squint=.75, frown=.22), 'smirk': dict(smileL=1.15, smileR=.1, squint=.3, browUp=.35), 'proud': dict(smile=.5, frown=.15, browUp=.35, squint=.3), 'sad': dict(browSad=.8, frown=.6, lookD=.4), 'angry': dict(browDown=1.1, squint=.35, frown=.45, teeth=.15), 'talk': dict(open=.3, wide=.15), 'tongue': dict(tongue=1., open=.42, smile=.7, squint=.4, browUp=.4), 'puff': dict(cheeks=1., pucker=.25, browUp=.6), 'blow': dict(pucker=1., open=.08, browUp=.3), 'blink': dict(blinkL=1., blinkR=1.)}
