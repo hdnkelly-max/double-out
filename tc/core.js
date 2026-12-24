@@ -1098,6 +1098,8 @@
         const q = Math.min(1, (k - WA) / (.9 - WA)), qe = q * q * (3 - 2 * q);
         cam = up(WK.home.clone().addScaledVector(F, 2.5 - qe * .35).addScaledVector(Sd, -1.2 + qe * .15), 1.56); tgt = up(WK.home.clone().addScaledVector(F, .2), 1.24); fov = 44 - qe * 2;
         WK.anchor = null; } }   /* the board is behind this camera: the walk-on effect plays at its default spot */
+    /* S5 look: frame the body, not the figure's origin (the walk and cheer clips stand him up to half a metre off it, which cut his arm at the edge). Smoothed, so a clip change is a drift, not a jump */
+    if (window.TOPS_LOOK && window.TOPS_S4FLAG) { const B = me.userData && me.userData.B, h = B && B.Hips; if (h) { h.updateWorldMatrix(true, false); const q = WK._hq || (WK._hq = new T3()); q.setFromMatrixPosition(h.matrixWorld).sub(me.position); q.y = 0; if (q.length() < 1.2) { const o = WK._ho || (WK._ho = q.clone()); o.lerp(q, .08); cam.add(o); tgt.add(o); } } if (k >= WA) { cam.y -= .06; fov += 3; } }
     // doc 76 (Director, for Experience): v3 walk-on cameras. TOPS_WALK76=1 (or ?walk76=1) pulls the tracking shot back: v3 heads are about
     // twice the old rig's, so today's tracking camera sits inside the head. =2 also cuts to a 0.55 s darts-in-hand insert at k .30-.42 (taken
     // from the start of the tracking beat, so the walk-on stays 4.8 s). v3 only; off or v2 = today's walk-on exactly.
