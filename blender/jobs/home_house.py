@@ -16,7 +16,7 @@ from home_rooms import bottle, pint, tumbler, notes, boots, carton, mug, plant, 
 OUT = os.environ.get('OUT', '.'); SITE = os.environ.get('SITE', '/tmp/art'); R = random.Random(5)
 ROOMS = ['up', 'yard', 'cards', 'trophy', 'lounge', 'oche', 'bar', 'workshop', 'stage']
 PRE = {'start': dict(oche=1), 'third': dict({r: 1 for r in ROOMS}, oche=2), 'twothirds': {r: 2 for r in ROOMS}, 'done': {r: 3 for r in ROOMS}}
-LV = PRE.get(BUILD) or {a.split(':')[0]: int(a.split(':')[1]) for a in BUILD.split(',')}
+LV = PRE.get(BUILD) or {a.split(':')[0]: int(a.split(':')[1]) for a in BUILD.split(',') if ':' in a}
 DP, WTH, SLAB = 2.4, .12, .16
 CELL = dict(oche=(-4.7, -1.5, 0, 2.18), bar=(-1.5, 2.1, 0, 2.34), workshop=(2.1, 4.7, 0, 2.34), cards=(-4.7, -1.5, 2.5, 4.84), trophy=(-1.5, 2.1, 2.5, 4.84), lounge=(2.1, 4.7, 2.5, 4.84), up=(-1.5, 4.7, 5.0, 7.0), stage=(-4.7, 4.7, -2.35, -.22), yard=(-4.7, -1.62, 5.0, 7.0))
 M = {}
@@ -29,16 +29,31 @@ def mats():
 def grass():
     m, nt, b = K._mat('grass'); v = K._map(nt, (1, 1, 1), False); n = K._noise(nt, v, 3.2, 8, .65); c = K._ramp(nt, n, [(.3, '#2c3514'), (.55, '#4f5a20'), (.75, '#7a7a34')]); nt.links.new(c, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .95; b.inputs['Sheen Weight'].default_value = .4; K._bump(nt, b, K._noise(nt, v, 120, 4), 1., .02); return m
 W1, W2 = (1, .70, .42), (1, .60, .30)
+ROOMC = dict(oche='#1d6479', bar='#a8521c', cards='#1f5c3c', trophy='#6d1a26', workshop='#d2b24a', stage='#7a1018', lounge='#27407e', up='#b98a80', yard='#c98a3a')
+ROOML = dict(oche=(1, .76, .50), bar=(1, .56, .22), cards=(1, .80, .50), trophy=(1, .72, .34), workshop=(.92, .95, 1), stage=(1, .30, .22), lounge=(.86, .80, 1), up=(1, .68, .50), yard=(1, .64, .32))
+def rwall(room, L, st):
+    """the room's own colour: brushed on rough in the shed, panelled in the lodge, lacquered in the penthouse"""
+    c = ROOMC[room]; k = 'w_' + room
+    if k not in M: M[k] = K.painted(k, c, '#a5794a', {1: .42, 2: .12, 3: .0}[L] if st == 'rough' else 0, .55 if st != 'pent' else .22)
+    if st == 'pent': M[k].node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = .4
+    return M[k]
+CUR = ['bar', 1]
 def shell(r, wall, floor, side, edge, lid=None, L=1, wallfn=None):
-    """a room you can lift out: back wall, two side walls, a floor with a thick front edge, a lid"""
-    x0, x1, z0, z1 = CELL[r]; box(x0, x1, 0, DP + WTH, z0 - SLAB, z0, edge, .012); 
+    """a room you can lift out: back wall in the room's colour, side walls, a floor with a thick front edge, a lid. The front edges are what the street sees: logs and stone, or steel and marble"""
+    st = STYLE; x0, x1, z0, z1 = CELL[r]; CUR[:] = [r, L]; box(x0, x1, 0, DP + WTH, z0 - SLAB, z0, edge, .012)
     if floor is not None:
         n = int((x1 - x0 - .1) / .16); wd = (x1 - x0 - .1) / n
         if floor in (M['conc'], M['marb'], M['marw']): box(x0 + .05, x1 - .05, .02, DP, z0, z0 + .012, floor, .002)
         else: [box(x0 + .05 + k * wd + .001, x0 + .05 + (k + 1) * wd - .001, .02, DP, z0, z0 + .012, floor, .002) for k in range(n)]
-    if wall is M['ply'] and L >= 2: wall = M['paint']; box(x0 + WTH, x1 - WTH, DP - .016, DP, z0, z0 + .66, M['dado'], .002); box(x0 + WTH, x1 - WTH, DP - .03, DP, z0 + .66, z0 + .70, M['pine'], .003)
-    (wallfn or (lambda: box(x0, x1, DP, DP + WTH, z0, z1, wall, .004)))(); box(x0, x0 + WTH, .0, DP, z0, z1, side, .008); box(x1 - WTH, x1, .0, DP, z0, z1, side, .008)
+    if wallfn: wallfn()
+    else:
+        w = rwall(r, L, st) if (L > 1 or st != 'rough') else M['ply']; n = {'rough': 3, 'lodge': int((x1 - x0) / .30), 'pent': 3}[st]; [box(x0 + (x1 - x0) * k / n + .003, x0 + (x1 - x0) * (k + 1) / n - .003, DP, DP + WTH, z0, z1, w, .006) for k in range(n)]
+        if L > 1 or st != 'rough': d = {'rough': M['pine'], 'lodge': M['dark'], 'pent': M['brass']}[st]; box(x0 + WTH, x1 - WTH, DP - .03, DP, z0, z0 + .10, d, .004); box(x0 + WTH, x1 - WTH, DP - .03, DP, z1 - .12, z1 - .06, d, .004)
+    box(x0, x0 + WTH, .0, DP, z0, z1, side, .008); box(x1 - WTH, x1, .0, DP, z0, z1, side, .008)
     if lid: box(x0 - .02, x1 + .02, -.02, DP + WTH, z1, z1 + .14, lid, .01)
+    if st == 'lodge' and r != 'oche':
+        schist(x0 - .01, x0 + .17, z0, z1, .02, M['st'], (.07, .15), (.09, .20), .07, 7 + int(x0 * 3)); schist(x1 - .17, x1 + .01, z0, z1, .02, M['st'], (.07, .15), (.09, .20), .07, 9 + int(x0 * 3)); cyl((x0 - .06, -.03, z0 - .08), (x1 + .06, -.03, z0 - .08), .095, M['oak'], 20); [cyl((x, -.16, z0 - .08), (x, .10, z0 - .08), .075, M['oaky'], 18) for x in (x0 + .09, x1 - .09)]
+    if st == 'pent' and r != 'oche': box(x0, x1, -.05, .0, z0 - SLAB - .02, z0 + .02, M['marw'], .006); box(x0, x1, -.056, -.05, z0 - .04, z0 - .015, emis('edge', (1, .78, .50), 5), 0)
     return x0, x1, z0, z1, (x0 + x1) / 2
 def corr(x0, x1, y0, y1, z0, z1, mat, name='cor'):
     """corrugated iron sheet, ribs down the slope (y)"""
@@ -55,7 +70,7 @@ def board(x, z, y, r=.30, ring=None, halo=None):
     mesh('bf', v, [(0, k + 1, (k + 1) % n + 1) for k in range(n)], m, uvs=[(.5, .5)] + [(.5 + .5 * math.cos(2 * math.pi * k / n), .5 + .5 * math.sin(2 * math.pi * k / n)) for k in range(n)]).data.flip_normals()
     if halo: lathe([(r * 1.04, .0), (r * 1.10, .0), (r * 1.10, .03), (r * 1.04, .03), (r * 1.04, 0)], (x, y, z), emis('halo', halo, 12), 64, 'y')
 def lampy(x, y, z, top, p=14, col=W1, shade=None, r=.03): bulb(x, y, z, top, p, col, shade, None, r, 22)
-def fill(x0, x1, z1, p, col=W1, d=.7): a = area(((x0 + x1) / 2, d, z1 - .10), ((x0 + x1) / 2, 1.5, z1 - 2), (x1 - x0) * .7, p * 3.2, col, .7, 165); b = area(((x0 + x1) / 2, -.6, z1 - .5), ((x0 + x1) / 2, 2.2, z1 - 1.4), (x1 - x0) * .7, p * 1.3, col, .5, 120); return a
+def fill(x0, x1, z1, p, col=None, d=.7): col = ROOML[CUR[0]]; p = p * 1.35; a = area(((x0 + x1) / 2, d, z1 - .10), ((x0 + x1) / 2, 1.5, z1 - 2), (x1 - x0) * .7, p * 3.2, col, .7, 165); b = area(((x0 + x1) / 2, -.6, z1 - .5), ((x0 + x1) / 2, 2.2, z1 - 1.4), (x1 - x0) * .7, p * 1.3, col, .5, 120); return a
 def festoon(x0, x1, y, z, n, sag=.12, p=.8):
     pts = []; k = n * 4
     for i in range(k + 1): u = i / k; f = (u * max(1, n // 4)) % 1; pts.append((x0 + (x1 - x0) * u, y, z - sag * 4 * f * (1 - f)))
@@ -89,7 +104,7 @@ def rugm(kind, x0, x1, y0, y1, z): HR.rug(kind, x0, x1, y1, y0, z + .014)
 
 # ------------------------------------------------------------------ people: the same bobbleheads, posed by hand
 SRC = {}
-def person(key, x, y, z, rot=0, pose='stand', h=1.42):
+def person(key, x, y, z, rot=0, pose='stand', h=1.55):
     p = next((q for q in (os.path.join(SITE, 'assets/chars', key + '.glb'), os.path.join(SITE, 'chars', key + '.glb')) if os.path.exists(q)), None)
     if not p: return None
     before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=p); new = [o for o in bpy.data.objects if o not in before]; arm = next(o for o in new if o.type == 'ARMATURE'); [bpy.data.objects.remove(o) for o in new if o.type == 'MESH' and 'cosphere' in o.name]
@@ -113,15 +128,15 @@ def person(key, x, y, z, rot=0, pose='stand', h=1.42):
 # ------------------------------------------------------------------ the rooms
 def oche(L):
     st = STYLE if L == 3 else 'rough'; x0, x1, z0, z1 = CELL['oche']; cx = (x0 + x1) / 2
-    wall = {1: M['ply'], 2: M['ply'], 3: M['marb'] if st == 'pent' else M['oakz']}[L]
+    CUR[:] = ['oche', L]; wall = M['ply'] if L == 1 else rwall('oche', L, 'rough')
     def wf():
-        if L == 3 and st == 'lodge': schist(x0 + .1, x1 - .1, z0, z1, DP, M['st'], (.06, .16), (.14, .42), .06, 4); box(x0, x1, DP, DP + WTH, z0, z1, M['conc'], 0)
+        if False: schist(x0 + .1, x1 - .1, z0, z1, DP, M['st'], (.06, .16), (.14, .42), .06, 4); box(x0, x1, DP, DP + WTH, z0, z1, M['conc'], 0)
         else: n = 3; [box(x0 + (x1 - x0) * k / n + .002, x0 + (x1 - x0) * (k + 1) / n - .002, DP, DP + WTH, z0, z1, wall, .003) for k in range(n)]
     shell('oche', wall, M['conc'] if L < 3 or st == 'pent' else M['oaky'], M['oldz'], M['old'], None, L, wf); corrw(x0 - .012, 0, DP + .1, 0, z1, M['iron'])   # the shed's own iron stays for good
     if 'cards' not in LV or True:   # the lean-to roof
         corr(x0 - .16, x1 + (.12 if 'bar' not in LV else -.02), -.22, DP + .2, z1 + .02, z1 + .26 if 'cards' not in LV else z1 + .10, M['iron']); [box(x0 - .1, x1, y - .03, y + .03, z1 - .10, z1 - .01, M['old'], .004) for y in (.05, 1.2, 2.3)]
     if L >= 2: box(x0 + .12, x1 - .12, DP - .014, DP, z0, .62, M['dado'], .002) if L == 2 else None; box(x0 + .12, x1 - .12, DP - .03, DP, .62, .66, M['pine'] if L == 2 else M['brass'], .003)
-    bz = 1.10; bxx = cx + .25; board(bxx, bz, DP - (.06 if (L == 3 and st == 'lodge') else .0), .30 if L < 3 else .34, halo=(1, .74, .46) if L == 3 else None); bk = R
+    bz = 1.10; bxx = cx + .25; board(bxx, bz, DP, .30 if L < 3 else .34, halo=(1, .74, .46) if L == 3 else None); bk = R
     lampy(bxx, 1.5, 1.92 if L < 3 else 2.0, z1, 16, W1, K.painted('shd', '#24493a', '#222', .1, .3) if L > 1 else None); spot((bxx, .6, 2.0), (bxx, DP, bz), 26, (1, .80, .58), 36, .8)
     box(bxx - .26, bxx + .26, .30, .33, z0, z0 + .03, M['brass'] if L == 3 else M['pine'], .003); 
     if L >= 2: rugm('worn' if L == 2 else ('club' if st == 'lodge' else 'black'), bxx - .28, bxx + .28, .36, 2.1, z0)
@@ -167,11 +182,11 @@ def shop(L):
     if L >= 2: px_ = cx - .75; box(px_ - .16, px_ + .16, 1.75, 2.1, tz, tz + .06, M['blk'], .008); cyl((px_, 1.95, tz), (px_, 1.95, tz + .42), .022, M['steel'], 14); box(px_ - .15, px_ + .15, 1.78, 2.05, tz + .22, tz + .27, M['red'], .01); tube([(px_, 1.9, tz + .40), (px_ + .10, 1.8, tz + .46), (px_ + .24, 1.7, tz + .44)], .012, M['steel'])
     if L == 3:
         gx = x1 - .62; box(gx - .30, gx + .30, .45, .85, z0, z0 + .62, M['walz'] if st == 'pent' else M['dark'], .006); g = K.glass('dg', '#f4f7f7', .02); [quad(q, g) for q in ([(gx - .29, .46, z0 + .95), (gx + .29, .46, z0 + .95), (gx + .29, .46, z0 + .62), (gx - .29, .46, z0 + .62)],)]; [cyl((gx - .2 + k * .1, .62, z0 + .66), (gx - .2 + k * .1, .62, z0 + .84), .012, M['brass'] if k % 2 else M['steel'], 14) for k in range(5)]; area((gx, .6, z0 + .94), (gx, .65, z0 + .6), .5, 4, (1, .9, .8), .1); sign(cx, 2.14, 1.2, .18, DP, (('FLIGHT STUDIO', 1),), '#0d0d0f', '#9fd8ff', None, 0, 2.4)
-    lampy(cx - .5, 1.3, 1.85, z1, 12, W1 if st != 'pent' else (1, .86, .70), M['steel'] if L > 1 else None); fill(x0, x1, z1, {1: 6, 2: 12, 3: 17}[L], (1, .80, .60))
+    lampy(cx - .5, 1.3, 1.85, z1, 12, W1 if st != 'pent' else (1, .86, .70), M['steel'] if L > 1 else None); fill(x0, x1, z1, {1: 6, 2: 12, 3: 17}[L])
 def troph(L):
     st = STYLE
     def wf():
-        x0, x1, z0, z1 = CELL['trophy']; box(x0, x1, DP, DP + WTH, z0, z1, {'rough': M['ply'], 'lodge': M['oakz'], 'pent': M['marb']}[st], .003)
+        x0, x1, z0, z1 = CELL['trophy']; n = 6; w = rwall('trophy', L, st) if (L > 1 or st != 'rough') else M['ply']; [box(x0 + (x1 - x0) * k / n + .003, x0 + (x1 - x0) * (k + 1) / n - .003, DP, DP + WTH, z0, z1, w, .006) for k in range(n)]
     x0, x1, z0, z1, cx = shell('trophy', None, {'rough': M['pine'], 'lodge': M['oaky'], 'pent': M['marb']}[st], {'rough': M['oldz'], 'lodge': M['oakz'], 'pent': M['blkm']}[st], {'rough': M['pine'], 'lodge': M['dark'], 'pent': M['marw']}[st], {'rough': M['old'], 'lodge': M['dark'], 'pent': M['white']}[st], L, wf)
     gold, silv, brz = K.metal('gold', '#d9a743', .18, .1), K.metal('silv', '#c9ccd0', .16, .1), K.metal('brz', '#a86a38', .25, .1); ms = (gold, silv, brz)
     if L == 1:
@@ -207,6 +222,7 @@ def lounge(L):
         sofa(cx - .1, 1.62, z0 + .012, M['leather'] if st == 'lodge' else M['cream'], 1.6); table(cx - .1, 1.0, z0, .7, .4, .28, M['dark'] if st == 'lodge' else M['marb'], M['brass'] if st == 'pent' else M['blk']); tumbler(cx - .25, 1.0, z0 + .28); tumbler(cx + .05, .95, z0 + .28); rugm('wool' if st == 'lodge' else 'silk', cx - .95, cx + .75, .5, 1.95, z0); plant(x1 - .35, 1.9, M['blk'], .85, 14, 4)
         if L == 3: lathe([(0, 0), (.08, 0), (.10, .16), (.092, .16), (.07, .01), (0, .01)], (cx + .22, 1.05, z0 + .28), M['steel'], 28); bottle(cx + .22, 1.05, z0 + .33, '#16341a', '#d9a743')
         lampy(cx - .1, 1.2, z0 + 1.72, z1, 14, W1, M['brass'] if st == 'pent' else M['cream'])
+        if st == 'pent': box(x1, x1 + .55, .0, DP, z0 - SLAB, z0, M['marw'], .012); box(x1, x1 + .56, -.056, -.05, z0 - .04, z0 - .015, emis('edge', (1, .78, .50), 5), 0); [quad(q, K.glass('gc', '#e4eef4', 0)) for q in ([(x1 + .02, .02, z0 + .5), (x1 + .53, .02, z0 + .5), (x1 + .53, .02, z0), (x1 + .02, .02, z0)],)]; rg = random.Random(8); box(x1 + .12, x1 + .46, .35, 2.1, z0, z0 + .22, M['blkm'], .008); [tree(x1 + .29, .55 + k * .45, z0 + .22, rg.uniform(.6, .9), rg) for k in range(4)]
     fill(x0, x1, z1, {1: 5, 2: 11, 3: 14}[L])
 _TOWN = []; CITYIMG = []
 def town_img():
@@ -216,17 +232,34 @@ def town_img():
         for _ in range(260): x, q = int(rng.uniform(0, w - 2)), int(rng.uniform(hz, h - 2)); a[q:q + 2, x:x + 2] = np.array((1, .6, .26)) * rng.uniform(.4, 2.)
         _TOWN.append(lin_image('town', disc_blur(a, 2.2).astype(np.float32)))
     return _TOWN[0]
+def tree(x, y, z, h, rg):
+    """a clipped olive in a planter: a real crown of leaves, not a ball"""
+    cyl((x, y, z), (x, y, z + h * .5), .014, M['oldz'], 8); lf = bpy.data.materials.get('olive') or K.plain('olive', '#4d6436', .55, sheen=.2); v, f = [], []; R_ = h * .30
+    for _ in range(420):
+        d = Vector((rg.gauss(0, 1), rg.gauss(0, 1), rg.gauss(0, 1))).normalized() * R_ * rg.uniform(.55, 1.05); c = Vector((x, y, z + h * .68)) + d; a = Vector((rg.gauss(0, 1), rg.gauss(0, 1), rg.gauss(0, 1))).normalized() * .030; b = a.cross(Vector((rg.random(), rg.random(), 1))).normalized() * .012; n = len(v); v += [c - a, c + b, c + a, c - b]; f.append((n, n + 1, n + 2, n + 3))
+    mesh('crown', v, f, lf)
+def cat(x, y, z, col='#c87a2e', rot=0):
+    c = K.fabric('cat' + col, col, col, 1, .3); p = bpy.data.objects.new('cat', None); link(p); o = [sphere((0, 0, .07), .10, c, 14, (1.35, .85, .7)), sphere((.14, 0, .13), .062, c, 14)] + [cyl((.14, e * .034, .17), (.14, e * .040, .215), .020, c, 6, .002) for e in (-1, 1)] + [tube([(-.12, 0, .06), (-.20, .05, .05), (-.16, .13, .05)], .018, c, 6)]
+    for q in o: q.parent = p
+    p.location = (x, y, z); p.rotation_euler = (0, 0, rot)
 def bed(L):
     st = STYLE; x0, x1, z0, z1 = CELL['up']; cx = (x0 + x1) / 2; edge = {'rough': M['pine'], 'lodge': M['dark'], 'pent': M['marw']}[st]; box(x0, x1, 0, DP + WTH, z0 - SLAB, z0, edge, .012); fm = M['pine'] if st == 'rough' else M['oaky']; n = 28; [box(x0 + .05 + (x1 - x0 - .1) * k / n + .001, x0 + .05 + (x1 - x0 - .1) * (k + 1) / n - .001, .02, DP, z0, z0 + .012, fm, .002) for k in range(n)]
     if st == 'pent':   # a glass box on the roof
         box(x0, x1, DP, DP + .06, z0, z1, M['walz'], .003); g = K.glass('bg', '#e9f0f6', 0); [box(x - .02, x + .02, y - .02, y + .02, z0, z1, M['blkm'], .004) for x in (x0 + .02, x1 - .02) for y in (.03, DP)]; box(x0 - .25, x1 + .35, -.30, DP + .2, z1, z1 + .12, M['white'], .01); box(x0 - .24, x1 + .34, -.31, -.29, z1 + .03, z1 + .06, emis('rf', (1, .76, .48), 6), 0); mesh('gl', [(x0, 0, z0), (x0, DP, z0), (x0, DP, z1), (x0, 0, z1)], [(0, 1, 2, 3)], g); mesh('gl', [(x1, 0, z0), (x1, DP, z0), (x1, DP, z1), (x1, 0, z1)], [(0, 1, 2, 3)], g); wallz = z1
+        gz = z1 + .12; [box(x0 - .10 + k * 1.52, x0 + 1.0 + k * 1.52, .25, .75, gz, gz + .22, M['blkm'], .01) for k in range(4) if L >= 2]; rg = random.Random(4)
+        if L >= 2:
+            for k in range(4): [tree(x0 + .15 + k * 1.52 + q * .34, .5, gz + .22, rg.uniform(.45, .85), rg) for q in range(3)]
+        if L == 3: box(x0 + .3, x1 - .4, 1.15, 2.25, gz, gz + .16, M['marw'], .01); w_ = K.plain('pool', '#0f6f86', .05, spec=.8, coat=1); w_.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (.04, .55, .70, 1); w_.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = .9; box(x0 + .40, x1 - .5, 1.25, 2.15, gz + .10, gz + .165, w_, 0); [cyl((x1 - .3, y, gz), (x1 - .3, y, gz + .5), .012, M['brass'], 8) for y in (1.5, 1.7)]
     else:   # under the gable
-        pk = z0 + 2.75; ev = z0 + .85; wm = M['ply'] if L == 1 and st == 'rough' else M['paint'] if st == 'rough' else M['oakz']; v = [(x0, DP, z0), (x1, DP, z0), (x1, DP, ev), (cx, DP, pk), (x0, DP, ev)]; o = mesh('gb', v, [(0, 1, 2, 3, 4)], wm); q = o.modifiers.new('s', 'SOLIDIFY'); q.thickness = .1; [box(x, x + WTH, 0, DP, z0, ev, M['oldz'] if L == 1 else M['oakz'], .006) for x in (x0, x1 - WTH)]
+        pk = z0 + 2.75; ev = z0 + .85; CUR[:] = ['up', L]; wm = M['ply'] if L == 1 and st == 'rough' else rwall('up', L, st); v = [(x0, DP, z0), (x1, DP, z0), (x1, DP, ev), (cx, DP, pk), (x0, DP, ev)]; o = mesh('gb', v, [(0, 1, 2, 3, 4)], wm); q = o.modifiers.new('s', 'SOLIDIFY'); q.thickness = .1; [box(x, x + WTH, 0, DP, z0, ev, M['oldz'] if L == 1 else M['oakz'], .006) for x in (x0, x1 - WTH)]
         rf = M['iron'] if st == 'rough' else M['dark']; an = math.atan2(pk - ev, cx - x0); Ls = math.hypot(pk - ev, cx - x0) + .32
         for sg in (-1, 1):
             nb = 9
             for k in range(nb): a = (k + .5) * Ls / nb; o = box(-Ls / nb / 2 - .012, Ls / nb / 2 + .012, -.22, DP + .2, -.018, .018, rf, .006); o.location = (cx + sg * a * math.cos(an), (DP - .02) / 2, pk + .07 - a * math.sin(an) + .012 * (k % 2)); o.rotation_euler = (0, sg * an, 0)
             for y in (.03, 1.25): o = box(-Ls / 2, Ls / 2, y - .03, y + .03, -.05, .03, M['pine'] if L == 1 else M['dark'], .005); o.location = (cx + sg * Ls / 2 * math.cos(an), y, pk - Ls / 2 * math.sin(an) - .01); o.rotation_euler = (0, sg * an, 0)
+        if st == 'lodge':
+            chx = x1 - .75; schist(chx - .24, chx + .24, z0 + .9, pk + .35, 1.25, M['st'], (.08, .16), (.12, .30), .08, 31); box(chx - .28, chx + .28, .95, 1.55, pk + .33, pk + .42, M['conc'], .012); [box(chx - .22, chx + .22, 1.02, 1.5, z0 + 1.0, pk + .33, M['conc'], .01)]; cyl((chx, 1.25, pk + .42), (chx, 1.25, pk + .62), .08, M['blkm'], 18)
+        for sg in (-1, 1): [sphere((cx + sg * (k + .5) * Ls / 12 * math.cos(an), -.25, pk + .02 - (k + .5) * Ls / 12 * math.sin(an)), .032, emis('barge', (1, .62, .26), 14), 10) for k in range(12)] if L >= 2 else None
         wallz = z0 + 1.7
         if L >= 2: quad([(cx - .5, DP - .06, z0 + 2.15), (cx + .5, DP - .06, z0 + 2.15), (cx + .5, DP - .06, z0 + 1.45), (cx - .5, DP - .06, z0 + 1.45)], K.picture('bw', town_img(), emit=1.5)); [box(cx + e - .02, cx + e + .02, DP - .09, DP - .05, z0 + 1.42, z0 + 2.18, M['dark'], .003) for e in (-.5, 0, .5)]
     bx = cx - .75; 
@@ -235,6 +268,7 @@ def bed(L):
     sx = cx + 1.05; nz_ = z0 + 1.28; cyl((sx - .65, 2.1, nz_), (sx + .65, 2.1, nz_), .012, M['steel'] if L == 1 else M['brass'], 12); [cyl((sx + e, 2.1, z0), (sx + e, 2.1, nz_), .012, M['steel'] if L == 1 else M['brass'], 12) for e in (-.65, .65)]
     kit = (('#16382c', '#e2b23f'), ('#8a1a20', '#f0ebe2'), ('#15171c', '#c9a052'), ('#1a2f5a', '#e9e6df'), ('#4a2f6a', '#e9c46a'), ('#d8d3c9', '#8a1a20'))
     for k in range({1: 2, 2: 4, 3: 6}[L]): HR.shirt(sx - .5 + k * (1.0 / max(1, {1: 1, 2: 3, 3: 5}[L])), 2.08 - .01 * k, nz_ - .06, kit[k][0], kit[k][1], 'TOPS', .36, .46).rotation_euler = (0, 0, 0)
+    if L >= 2: cat(bx + .15, 1.25, z0 + .455, '#c87a2e', 2.4)
     if L == 3: bw = K.plain('bath', '#e9e6df', .12, coat=.8); o = lathe([(.30, .02), (.36, .10), (.41, .34), (.43, .38), (.40, .38), (.34, .12), (0, .10)], (x0 + .85, 1.15, z0), bw, 48); o.scale = (1.5, .85, 1); o = lathe([(0, .33), (.38, .33)], (x0 + .85, 1.15, z0), K.plain('suds', '#eef3f5', .5, bump=.8, bscale=40), 40); o.scale = (1.5, .85, 1); cyl((x0 + .30, 1.15, z0 + .30), (x0 + .30, 1.15, z0 + .62), .014, M['brass'], 12); cyl((x0 + .30, 1.15, z0 + .60), (x0 + .44, 1.15, z0 + .56), .012, M['brass'], 12)
     if L == 3: tube([(x1 - .55, .8, z0), (x1 - .5, .8, z0 + .7)], .012, M['brass'], 2); cyl((x1 - .72, .8, z0 + .62), (x1 - .32, .8, z0 + .92), .045, M['brass'], 20, .06); sofa(cx + .95, .95, z0 + .012, M['leather'] if st == 'lodge' else M['grey'], .95, .5, .9)
     lampy(cx - 1.75 if st != 'pent' else cx - 1.9, 1.9, z0 + .80, z0 + .82, 8, W2); point((cx, 1.2, z0 + 1.75), {1: 10, 2: 20, 3: 26}[L], W1, .10); sphere((cx, 1.2, z0 + 1.75), .05, emis('bb', (1, .72, .42), 12), 16) if st != 'pent' else HR.ring_light(cx, 1.2, z0 + 1.62, .34, z1, 14, M['brass'], .1)
@@ -287,7 +321,7 @@ def ground():
     else: box(x0, x1, y0, y1, -2.52, -.06, M['soil'], .02)
     rr = random.Random(9); [bevel(sphere((rr.uniform(x0, x1), y0 - .01, rr.uniform(-2.3, -.4)), rr.uniform(.05, .16), M['st'][k % 3], 12, (1, .35, .7)), .001) for k in range(0 if dug else 40)]
     for z, c in ((-.55, '#3a2718'), (-1.35, '#4c3826')): pass
-    box(x0 - .16, x1 + .16, y0 - .16, y1 + .1, -2.92, -2.52, M['wal'], .04); box(-.75, .75, y0 - .172, y0 - .158, -2.82, -2.62, M['brass'], .004)
+    box(x0 - .16, x1 + .16, y0 - .16, y1 + .1, -2.92, -2.52, M['wal'], .04); box(-.75, .75, y0 - .172, y0 - .158, -2.82, -2.62, M['brass'], .004); q = np_image('nm', text_img(((KV.get('name', 'HAYDEN') + '\u2019S PLACE', 1),), 900, 120, (190, 146, 70), (52, 34, 12), .12, (120, 88, 36))); quad([(-.74, y0 - .1735, -2.63), (.74, y0 - .1735, -2.63), (.74, y0 - .1735, -2.81), (-.74, y0 - .1735, -2.81)], K.picture('nmp', q, .35)) if KV.get('name') != '-' else None
     # grass tufts, a fence, the back of the Tui Tavern
     tv, tf = [], []
     for k in range(9000):
@@ -297,32 +331,57 @@ def ground():
     [box(-3.0 + .12 * math.sin(k * 2), -2.5 + .12 * math.sin(k * 2), -.38 - k * .33, -.10 - k * .33, .002, .03, M['conc'], .02) for k in range(3)]; [(lathe([(0, 0), (.018, 0), (.018, .30), (0, .30)], (x, -1.12, 0), M['blk'], 10), sphere((x, -1.12, .33), .045, emis('gl', (1, .72, .42), 12), 12), point((x, -1.12, .40), 3, W1, .05)) for x in ((-4.4, -1.2) if len(LV) < 3 else (-4.4, -1.2, 1.4, 4.4))]
     if len(LV) < 4: [cyl((x, 1.0, 0), (x, 1.0, 1.5), .03, M['oldz'], 10) for x in (-.6, 1.5)]; tube([(-.6, 1.0, 1.45), (.45, 1.0, 1.34), (1.5, 1.0, 1.45)], .006, M['blk'], 4); [HR.shirt(k * .62 - .1, 1.0, 1.37, *c, 'TOPS', .42, .54) for k, c in enumerate((('#8a1a20', '#f0ebe2'), ('#1a2f5a', '#e9e6df')))]
     mesh('tuft', tv, tf, M['grass']); n = int((x1 - x0) / .17); [box(x0 + .08 + k * .17, x0 + .08 + k * .17 + .14, 3.4, 3.43, 0, .95 + rr.uniform(-.04, .04), M['oldz'], .004) for k in range(n)]
-    br = K.painted('brick', '#5a2f22', '#3a1f18', .4, .85); box(-5.1, 1.4, 4.0, 5.2, 0, 3.9, br, .02); box(-5.3, 1.6, 3.8, 5.3, 3.9, 4.05, M['dark'], .02); [quad([(x - .34, 3.985, z + .45), (x + .34, 3.985, z + .45), (x + .34, 3.985, z - .45), (x - .34, 3.985, z - .45)], emis('tw', (1, .62, .28), 2.6)) for x in (-4.2, -2.9, -1.6, -.3, .9) for z in ((1.5, 3.0) if x > -5 else ())]; [box(x - .02, x + .02, 3.96, 3.985, z - .45, z + .45, M['dark'], 0) for x in (-4.2, -2.9, -1.6, -.3, .9) for z in (1.5, 3.0)]; sign(-2.0, 4.42, 2.6, .5, 4.0, (('TUI TAVERN', 1),), '#12384a', '#f0c65a', '#f0c65a', 0, 1.6)
-    lf = K.plain('leafb', '#1c2e18', .8, sheen=.3); bk = M['oldz']
-    for x, y, h in ((3.0, 4.7, 3.8), (4.3, 4.2, 3.0)): cyl((x, y, 0), (x, y, h * .6), .09, bk, 12, .05); [sphere((x + rr.uniform(-.7, .7), y + rr.uniform(-.4, .4), h * .6 + rr.uniform(-.1, h * .42)), rr.uniform(.28, .5), lf, 10) for _ in range(26)]
+    br = K.painted('brick', '#5a2f22', '#3a1f18', .4, .85); box(-5.1, 1.4, 4.0, 5.2, 0, 3.9, br, .02); box(-5.3, 1.6, 3.8, 5.3, 3.9, 4.05, M['dark'], .02); [quad([(x - .34, 3.985, z + .45), (x + .34, 3.985, z + .45), (x + .34, 3.985, z - .45), (x - .34, 3.985, z - .45)], emis('tw', (1, .52, .20), .62)) for x in (-4.2, -2.9, -1.6, -.3, .9) for z in ((1.5, 3.0) if x > -5 else ())]; [box(x - .02, x + .02, 3.96, 3.985, z - .45, z + .45, M['dark'], 0) for x in (-4.2, -2.9, -1.6, -.3, .9) for z in (1.5, 3.0)]; sign(-2.0, 4.42, 2.6, .5, 4.0, (('TUI TAVERN', 1),), '#12384a', '#f0c65a', '#f0c65a', 0, .9)
+    # two cabbage trees, a letterbox, and what the ground is hiding
+    lf = K.plain('ti', '#3f5226', .5, sheen=.2); lf2 = K.plain('tid', '#7a6a3a', .7)
+    def ti(x, y, h, heads):
+        cyl((x, y, 0), (x + .05, y, h * .62), .10, M['oldz'], 14, .075)
+        for hx, hy, hz in heads:
+            tube([(x + .05, y, h * .60), (x + hx * .5, y + hy * .5, h * .60 + (hz - h * .6) * .6), (x + hx, y + hy, hz)], .045, M['oldz'], 4)
+            for k in range(64):
+                t = rr.uniform(0, 6.283); el = rr.uniform(-.75, 1.4); L = rr.uniform(.55, .85); d = Vector((math.cos(t) * math.cos(el), math.sin(t) * math.cos(el), math.sin(el))); sd = Vector((-math.sin(t), math.cos(t), 0)) * .028; b_ = Vector((x + hx, y + hy, hz)); v = []
+                for q in range(6): u = q / 5; c = b_ + d * L * u + Vector((0, 0, -.38 * u * u * L)); w = max(.08, 1 - u ** 1.6); v += [c - sd * w, c + sd * w]
+                mesh('tl', v, [(2 * q, 2 * q + 1, 2 * q + 3, 2 * q + 2) for q in range(5)], lf2 if el < -.45 else lf, True)
+    ti(3.1, 4.6, 3.7, ((-.5, .1, 3.3), (.35, -.1, 3.9), (.75, .2, 3.1))); ti(4.35, 4.2, 2.7, ((-.25, 0, 2.6), (.35, .1, 2.35)))
+    if not dug:
+        bone = K.plain('bone', '#cfc3a4', .7); [cyl((-3.6 + k * .13, y0 - .02, -1.75 + .05 * math.sin(k * .7)), (-3.6 + k * .13, y0 - .02, -1.45 + .05 * math.sin(k * .7)), .020, bone, 8) for k in range(7)]; tube([(-3.75, y0 - .02, -1.6), (-3.2, y0 - .02, -1.56), (-2.6, y0 - .02, -1.64), (-2.25, y0 - .02, -1.42), (-2.0, y0 - .02, -1.30)], .030, bone, 6); sphere((-1.92, y0 - .02, -1.26), .085, bone, 14, (1.5, .6, .8))
+        HR.dart3d((2.6, y0 - .03, -1.0), 1.35, -.5, '#c3202a'); box(3.2, 3.75, y0 - .05, y0 + .02, -1.95, -1.62, M['old'], .01); box(3.18, 3.77, y0 - .06, y0 + .02, -1.62, -1.52, M['brass'], .01)
+    box(-.18, .18, -1.18, -.98, .62, .86, M['red'], .02); cyl((0, -1.08, 0), (0, -1.08, .64), .028, M['oldz'], 10)
+CAST = dict(oche={2: [('tpete', -2.02, .55, 0, 'pint')], 3: [('tpete', -2.02, .50, .1, 'pint'), ('tgraham', -4.05, .62, 2.7, 'cheer'), ('tpriya', -3.72, .60, 3.3, 'pint')]},
+    bar={1: [('tbigmal', .55, 1.86, .05, 'talk'), ('tshazza', -.42, .46, .45, 'pint')], 2: [('tbigmal', .55, 1.86, .05, 'talk'), ('tshazza', -.85, .40, .5, 'pint'), ('ttama', .15, .48, -.4, 'talk'), ('tmatt', 1.45, .42, -.3, 'pint')], 3: [('tbigmal', .75, 1.86, .05, 'talk'), ('tblair', -.55, 1.88, .1, 'pint'), ('tshazza', -1.02, .36, .5, 'pint'), ('ttama', -.32, .34, -.2, 'cheer'), ('tmatt', .42, .32, .2, 'cheer'), ('taroha', 1.10, .36, -.35, 'pint'), ('tscott', 1.68, .60, -.5, 'talk')]},
+    cards={2: [('tcody', -2.35, .95, -.6, 'talk')], 3: [('tcody', -2.30, .80, -.5, 'talk'), ('ttane', -3.95, .85, .6, 'pint')]}, trophy={2: [('tkane', 1.35, .55, -.4, 'pint')], 3: [('tkane', 1.40, .55, -.4, 'pint'), ('tfallon', -.75, .60, .4, 'cheer')]},
+    workshop={2: [('tgaz', 3.95, .95, -.5, 'talk')], 3: [('tgaz', 2.62, .95, .35, 'talk')]}, stage={1: [('tkayden', .3, .25, 0, 'fist')], 2: [('tkayden', 0, .20, 0, 'fist'), ('tjosh', -2.35, -.35, 1.7, 'cheer'), ('tmaree', 2.4, -.35, -1.7, 'pint')], 3: [('tkayden', 0, -.45, 0, 'cheer'), ('tjosh', -1.45, -.55, 1.3, 'cheer'), ('tmaree', 1.5, -.55, -1.3, 'cheer'), ('trangi', -2.35, -.30, 1.5, 'cheer'), ('tjonny', 2.45, -.30, -1.5, 'pint'), ('thaupai', -3.35, -.55, 1.4, 'pint'), ('tbenrobb', 3.4, -.55, -1.4, 'cheer')]},
+    lounge={2: [('tscott', 4.05, .75, -.5, 'talk')], 3: [('tpita', 4.15, .62, -.5, 'pint'), ('thone', 2.62, .60, .5, 'talk')]}, up={}, yard={1: [('tdave', -3.55, .85, .5, 'pint')], 2: [('tdave', -3.55, .55, .4, 'pint'), ('ttane', -1.95, .55, -.4, 'talk')], 3: [('tdave', -3.72, .42, .4, 'talk'), ('tbenrobb', -2.72, 1.25, .1, 'cheer'), ('tjonny', -2.05, .60, -.5, 'pint')]})
+ZF = dict(stage={1: .16, 2: .28, 3: .10})
+SPARE = ['taroha', 'tbigmal', 'tmatt', 'tshazza']
+def crowd(r, L):
+    """the people who belong to a room, lit by it"""
+    z0 = CELL[r][2] + (.045 if r == 'yard' else .015)
+    for k, (key, x, y, rot, pose) in enumerate(CAST.get(r, {}).get(L, [])):
+        z = CELL['stage'][2] + (ZF['stage'][L] if k == 0 else 0) if r == 'stage' else z0; key = key if os.path.exists(os.path.join(SITE, 'assets/chars', key + '.glb')) else SPARE[(k + L + len(r)) % 4]; person(key, x, y, z, rot, pose)
+def mess(r, L):
+    rr = random.Random(len(r) * 7 + L); x0, x1, z0, z1 = CELL[r]; z = z0 + (.045 if r == 'yard' else .015)
+    if r in ('bar', 'yard', 'stage') and L >= 2: [pint(rr.uniform(x0 + .4, x1 - .4), (rr.uniform(.12, .35) if r != 'stage' else -1.05), z, .3) for _ in range(2)]
+    if r == 'cards' and L >= 2: [box(-3.4 + k * .11, -3.33 + k * .11, .3 + .05 * (k % 2), .40 + .05 * (k % 2), z, z + .004, K.plain('fc%d' % k, ('#7a1f26', '#1f4a66', '#c08a2c')[k % 3], .3), 0) for k in range(4)]
+    if r == 'workshop': [box(rr.uniform(x0 + .4, x1 - .5), 0, 0, 0, 0, 0, M['pine'], 0) for _ in range(0)]; [bevel(box(q, q + .06, .35, .41, z, z + .01, K.plain('of%d' % k, ('#c12a2a', '#d7b13c', '#1d6a8a')[k % 3], .5), 0), .002) for k, q in enumerate((2.7, 2.95, 3.3, 3.42, 3.7))]
+    if r == 'lounge' and L == 3: cat(2.75, 1.45, z + .33, '#2a2622', .4)
 def people():
-    s = LV; H_ = lambda r: s.get(r, 0); me = 'hayden'; F = .015
-    person(me, -3.12, .55, F, math.pi - .55, 'throw')
-    if BUILD == 'start': return
-    if H_('bar'): person('tbigmal', .35, 1.86, F, .1, 'talk'); person('tshazza', -.55, .42, F, .5, 'pint'); (person('taroha', 1.30, .40, F, -.5, 'pint') if H_('bar') > 1 else None); (person('tmatt', .42, .30, F, .1, 'cheer') if H_('bar') > 2 else None)
-    if H_('yard'): f = 5.045; person('tdave', -2.35, .8, f, -.3, 'pint'); (person('tpita', -3.7, 1.0, f, .5, 'cheer') if H_('yard') == 3 else None); (person('tgaz', -3.05, .75, f, .1, 'cheer') if H_('yard') == 3 else None)
-    if H_('stage') > 1: person('tjosh', .0, .1, -2.07 if H_('stage') == 2 else -2.25, 0, 'cheer' if H_('stage') == 3 else 'fist'); person('tkane', -2.1, -.3, -2.35, 1.9, 'cheer'); person('tfallon', 2.1, -.3, -2.35, -1.9, 'cheer')
-    if H_('stage') == 3: person('tcody', -3.3, -.45, -2.35, 1.5, 'cheer'); person('tmaree', 3.3, -.45, -2.35, -1.5, 'pint')
-    if H_('lounge') > 1: person('tpriya', 3.75, .75, 2.515, -.4, 'talk')
-    if H_('trophy') > 1: person('tdavid', -.62, .6, 2.515, .7, 'pint')
-    if H_('cards') > 1: person('tlee', -3.85, .75, 2.515, .5, 'talk')
-    if H_('workshop') > 1: person('tgene', 3.85, .8, F, -.4, 'talk')
+    person('hayden', -3.12, .55, .015, math.pi - .55, 'throw')
+    for r, L in LV.items(): crowd(r, L); mess(r, L)
+    if LV.get('lounge', 0) > 1: person('tgene', 3.35, .55, 2.515, .1, 'pint')
+    if LV.get('bar', 0) > 2: person('tlee', -1.0, .30, .015, .4, 'pint') if False else None
+    if LV.get('trophy', 0) > 2: person('tdavid', .55, .42, 2.515, .1, 'cheer')
 def light(sc, table_=True):
-    world(sc, (.16, .24, .5), .14); area((-10, -8, 13), (0, 0, 2), 6, 1500, (.50, .66, 1)); area((9, 8, 10), (1, 2, 4), 4, 1500, (.38, .55, 1)); area((4, -14, 4), (0, 0, 1), 6, 260, (1, .80, .62))
+    world(sc, (.16, .24, .5), .14); area((-10, -8, 13), (0, 0, 2), 6, 1500, (.50, .66, 1)); area((9, 8, 10), (1, 2, 4), 4, 1500, (.38, .55, 1)); area((4, -14, 4), (0, 0, 1), 6, 420, (1, .82, .64)); area((-7, -11, 7), (0, 0, 2), 3, 420, (.62, .74, 1))
     if not table_: return
     box(-60, 60, -30, 30, -3.0, -2.93, K.plain('tb', '#0c0d10', .35), 0); glo = area((0, 13, 3), (0, 20, 5), 9, 500, (.22, .34, .75), 5); box(-60, 60, 20, 20.1, -10, 40, K.plain('bd', '#1a2132', 1), 0)
 def cam(sc, width, box_=(0, 0, 1, 1)):
     """THE camera. The stage box is 1 x 1.2; box_ renders a window of it (or more than it, for the base)"""
-    c = bpy.data.cameras.new('c'); co = link(bpy.data.objects.new('c', c)); sc.camera = co; tgt = Vector((0, 0, 2.62)); co.location = (0, -19.5, 7.6); co.rotation_euler = (tgt - co.location).to_track_quat('-Z', 'Y').to_euler(); x0, y0, x1, y1 = box_; w = x1 - x0; c.sensor_fit = 'HORIZONTAL'; c.sensor_width = 36; c.lens = 63 / w; c.shift_x = ((x0 + x1) / 2 - .5) / w; c.shift_y = -((y0 + y1) / 2 - .5) * 1.2 / w; c.dof.use_dof = True; c.dof.focus_distance = 19.8; c.dof.aperture_fstop = .35; c.clip_end = 200
+    c = bpy.data.cameras.new('c'); co = link(bpy.data.objects.new('c', c)); sc.camera = co; tgt = Vector((0, 0, 2.62)); co.location = (0, -19.5, 7.6); co.rotation_euler = (tgt - co.location).to_track_quat('-Z', 'Y').to_euler(); x0, y0, x1, y1 = box_; w = x1 - x0; c.sensor_fit = 'HORIZONTAL'; c.sensor_width = 36; c.lens = 60.5 / w; c.shift_x = ((x0 + x1) / 2 - .5) / w; c.shift_y = -((y0 + y1) / 2 - .5) * 1.2 / w; c.dof.use_dof = True; c.dof.focus_distance = 19.8; c.dof.aperture_fstop = .35; c.clip_end = 200
     sc.render.resolution_x = round(width * w); sc.render.resolution_y = round(width * 1.2 * (y1 - y0)); sc.render.resolution_percentage = 100; return co
 def prj(v):
     """world to stage box 0..1"""
-    c = Vector((0, -19.5, 7.6)); f = (Vector((0, 0, 2.62)) - c).normalized(); rt = Vector((1, 0, 0)); up = rt.cross(f); d = Vector(v) - c; z = d.dot(f); k = 63 / 36; return (round(.5 + d.dot(rt) / z * k, 4), round(.5 - d.dot(up) / z * k / 1.2, 4))
+    c = Vector((0, -19.5, 7.6)); f = (Vector((0, 0, 2.62)) - c).normalized(); rt = Vector((1, 0, 0)); up = rt.cross(f); d = Vector(v) - c; z = d.dot(f); k = 60.5 / 36; return (round(.5 + d.dot(rt) / z * k, 4), round(.5 - d.dot(up) / z * k / 1.2, 4))
 FN = lambda: dict(oche=oche, bar=bar, workshop=shop, trophy=troph, cards=cardr, lounge=lounge, up=bed, stage=stage, yard=yard)
 EXPO = 1.9
 def bounds(r):
@@ -342,7 +401,7 @@ def modules():
     meta = {}
     for r in KV['rooms'].split(','):
         for L in [int(x) for x in KV.get('levels', '1,2,3').split(',')]:
-            sc = reset(); mats(); K.grp('a'); FN()[r](L); K.grp('r'); light(sc, False); (lawn_holdout() if r == 'stage' else None); b = bounds(r); cam(sc, WIDTH, b); finish(sc, SAMP); sc.cycles.max_bounces = 6; sc.render.film_transparent = True
+            sc = reset(); mats(); _TOWN.clear(); K.grp('a'); FN()[r](L); crowd(r, L); mess(r, L); K.grp('r'); light(sc, False); (lawn_holdout() if r == 'stage' else None); b = bounds(r); cam(sc, WIDTH, b); finish(sc, SAMP); sc.cycles.max_bounces = 6; sc.render.film_transparent = True
             if WIDTH == 0: print('built', r, L); continue
             os.makedirs(os.path.join(OUT, KV.get('as', A_[2])), exist_ok=True); pre = os.path.join(OUT, KV.get('as', A_[2]), '%s_%d' % (r, L)); full = shoot(sc, pre + '.exr'); K.only('r'); sc.render.resolution_percentage = 50; sc.cycles.samples = max(32, SAMP // 3); off = shoot(sc, pre + '.exr'); K.only(None)
             im, q = rgba_webp(full, pre + '.webp', 95000); _, q2 = rgba_webp(off, pre + '_off.webp', 26000, 80); meta['%s_%d' % (r, L)] = [round(v, 4) for v in b]; bg = Image.new('RGB', im.size, (22, 24, 32)); bg.paste(im, (0, 0), im); bg.save(pre + '_look.jpg', quality=88); print(r, L, im.size, q, q2, os.path.getsize(pre + '.webp'), os.path.getsize(pre + '_off.webp'), flush=True)
