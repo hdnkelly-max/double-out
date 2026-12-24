@@ -12,7 +12,7 @@ html.look:not(#_) #login::after{display:none!important}
 /* ---- the mark ---- */
 html.look:not(#_) #title .tl .hero{position:absolute!important;left:0!important;right:0!important;top:calc(14px + env(safe-area-inset-top,0px))!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;padding:0!important;margin:0!important;z-index:2}
 html.look:not(#_) #title .tl .hero .wm img{display:block;width:clamp(150px,44vw,196px)!important;height:auto!important;max-width:none!important;filter:drop-shadow(0 6px 18px rgba(0,0,0,.65))!important}
-.lkt-season{display:flex!important;align-items:center;gap:8px;margin:0!important;font:600 13px/1 var(--t-b)!important;letter-spacing:.01em!important;text-transform:none!important;color:var(--t-ink)!important;text-shadow:0 1px 8px rgba(0,0,0,.9)!important}
+html.look:not(#_) :is(#title,#login) .lkt-season{display:flex!important;align-items:center;gap:8px;margin:0!important;font:600 13px/1 var(--t-b)!important;letter-spacing:0!important;word-spacing:normal!important;text-transform:none!important;color:var(--t-ink)!important;text-shadow:0 1px 8px rgba(0,0,0,.9)!important}
 .lkt-season b{color:var(--t-gold);font-weight:600}
 /* ---- icon buttons ---- */
 html.look:not(#_) #title .s4r-top{left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:5;pointer-events:none}
@@ -21,11 +21,10 @@ html.look:not(#_) #title .s4r-ib.off{color:var(--t-mut)}
 /* ---- the low block ---- */
 html.look:not(#_) #title .tl{z-index:3}
 html.look:not(#_) #title .s4r-low{position:absolute;left:16px;right:16px;bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:12px;display:flex;flex-direction:column;z-index:4}
-.lkt-who{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;order:0;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.lkt-who{display:flex;flex-direction:column;align-items:flex-start;gap:4px;order:0;text-shadow:0 2px 12px rgba(0,0,0,.8)}
 .lkt-who[hidden]{display:none}
 .lkt-who b{display:block;min-width:0;font:400 48px/.86 var(--t-d);letter-spacing:.01em;text-transform:uppercase;color:var(--t-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:3px}
-.lkt-who span{flex:none;text-align:right;font:500 14px/1.3 var(--t-b);color:var(--t-ink)}
-.lkt-who span i{display:block;font-style:normal;color:var(--t-mut)}
+.lkt-who span{flex:none;font:500 14px/1.2 var(--t-b);color:var(--t-ink)}
 html.look:not(#_) #title :is(#btnContinue,#btnNewCareer):not([hidden]):not(#zz){position:relative;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;width:100%!important;height:auto!important;min-height:66px!important;margin:0!important;padding:10px 52px 10px 18px!important;border:0!important;border-radius:10px!important;background:var(--t-red)!important;color:#fff!important;font:400 29px/1 var(--t-d)!important;letter-spacing:.025em!important;text-transform:uppercase!important;text-align:left!important;box-shadow:0 10px 34px rgba(226,35,42,.28)!important;overflow:hidden!important;transition:transform .15s,background .15s}
 html.look:not(#_) #title :is(#btnContinue,#btnNewCareer):not(#zz):active{transform:scale(.985);background:#B9161D!important}
 html.look:not(#_) #title :is(#btnContinue,#btnNewCareer):not(#zz)::before{display:none!important}
@@ -49,23 +48,23 @@ html.look:not(#_) #title .s4r-tile :is(.mm-ic,.mm-art,.s4r-fan){display:none!imp
 html.look:not(#_) #title .s4r-tile .mm-live{top:8px!important;right:8px!important;font:600 12px/1 var(--t-b)!important;letter-spacing:0!important;text-transform:none!important;color:var(--t-ink)!important}
 html.look:not(#_) #title .s4r-tile .mm-live i{background:#3FBF7F!important;box-shadow:none!important}
 /* ---- footer ---- */
-html.look:not(#_) #title .s4r-foot{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:0 20px!important;min-height:44px;margin:-4px 0 0!important}
+html.look:not(#_) #title .s4r-foot{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:0 20px!important;min-height:44px;margin:-6px 0 0!important;padding:0!important;border:0!important}
 html.look:not(#_) #title .s4r-foot :is(.tl-link,#btnRestoreCareer):not(#zz){order:2!important;flex:none!important;min-height:44px!important;margin:0!important;padding:0 2px!important;border:0!important;background:none!important;font:500 14px/1 var(--t-b)!important;color:var(--t-ink)!important;text-decoration:none!important;letter-spacing:0!important;text-transform:none!important}
 html.look:not(#_) #title .s4r-foot #btnNewCareer.lkt-quiet{order:2!important}
-html.look:not(#_) #title #tlAuth{order:3!important;flex:0 0 100%!important;min-height:0!important;margin:0!important;text-align:center!important;font:500 13px/1.4 var(--t-b)!important;color:var(--t-mut)!important}
+html.look:not(#_) #title #tlAuth{order:3!important;flex:0 0 100%!important;min-height:0!important;margin:-12px 0 0!important;padding:0!important;border:0!important;text-align:center!important;font:500 13px/1.4 var(--t-b)!important;color:var(--t-mut)!important}
 html.look:not(#_) #title #tlAuth b{color:var(--t-mut);font-weight:500}
 html.look:not(#_) #title #tlAuth::before{display:none!important}
 html.look:not(#_) #title #tlAuth a{min-height:44px;padding:0 0 0 4px!important;border:0!important;background:none!important;font:600 13px/1 var(--t-b)!important;color:var(--t-ink)!important;text-decoration:underline!important;text-underline-offset:3px}
 html.look:not(#_) #title #tlVer{display:none!important}
 @media (max-width:374px){html.look:not(#_) #title .s4r-foot{gap:0 14px!important}html.look:not(#_) #title .s4r-tile b{font-size:19px!important}}
-@media (max-height:700px) and (max-aspect-ratio:4/5){html.look:not(#_) #title .tl .hero .wm img{width:132px!important}html.look:not(#_) #title .s4r-low{gap:9px}.lkt-who b{font-size:38px}html.look:not(#_) #title :is(#btnContinue,#btnNewCareer):not([hidden]):not(#zz){min-height:58px!important;font-size:26px!important}html.look:not(#_) #title .s4r-tile:not(#zz){height:78px!important}}
+@media (max-height:700px) and (max-aspect-ratio:4/5){html.look:not(#_) #title .tl .hero .wm img{width:132px!important}html.look:not(#_) #title .s4r-low{gap:9px}.lkt-who b{font-size:38px}html.look:not(#_) #title :is(#btnContinue,#btnNewCareer):not([hidden]):not(#zz){min-height:58px!important;font-size:26px!important}html.look:not(#_) #title .s4r-tile:not(#zz){height:76px!important}html.look:not(#_) #login .s4r-h{font-size:36px!important}html.look:not(#_) #login .lgn-wrap{gap:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}}
 /* ---- sign-in ---- */
 html.look:not(#_) #login .lgn-wrap{position:absolute!important;inset:auto 16px calc(18px + env(safe-area-inset-bottom,0px)) 16px!important;z-index:3;display:flex!important;flex-direction:column!important;gap:14px!important;max-width:none!important;width:auto!important;margin:0!important;padding:0!important;transform:none!important}
-html.look:not(#_) #login .lgn-wm{position:fixed!important;left:0!important;right:0!important;top:calc(26px + env(safe-area-inset-top,0px))!important;margin:0!important;display:flex!important;flex-direction:column;align-items:center;gap:10px;align-self:auto!important}
-html.look:not(#_) #login .lgn-wm img{width:clamp(170px,50vw,220px)!important;height:auto!important;filter:drop-shadow(0 6px 18px rgba(0,0,0,.65))!important}
-html.look:not(#_) #login .s4r-h{margin:0!important;font:400 clamp(38px,11.6vw,50px)/.92 var(--t-d)!important;letter-spacing:.01em!important;text-align:left!important;text-transform:uppercase!important;color:var(--t-ink)!important;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+html.look:not(#_) #login .lgn-wm{position:fixed!important;left:0!important;right:0!important;top:calc(14px + env(safe-area-inset-top,0px))!important;margin:0!important;display:flex!important;flex-direction:column;align-items:center;gap:8px;align-self:auto!important}
+html.look:not(#_) #login .lgn-wm img{width:clamp(150px,44vw,196px)!important;height:auto!important;filter:drop-shadow(0 6px 18px rgba(0,0,0,.65))!important}
+html.look:not(#_) #login .s4r-h{margin:0!important;font:400 clamp(38px,11.6vw,50px)/.92 var(--t-d)!important;letter-spacing:.01em!important;align-self:stretch!important;width:100%!important;padding:0!important;text-align:left!important;text-transform:uppercase!important;color:var(--t-ink)!important;text-shadow:0 2px 16px rgba(0,0,0,.7)}
 html.look:not(#_) #login .s4r-h em{font-style:normal!important;color:var(--t-ink)!important}
-html.look:not(#_) #login .lgn-stack{gap:12px!important;width:100%!important;max-width:none!important}
+html.look:not(#_) #login .lgn-stack{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important}
 html.look:not(#_) #login #btnGoogle{height:58px!important;width:100%!important;border-radius:10px!important;background:#fff!important;color:#1f1f1f!important;font:600 17px/1 var(--t-b)!important;box-shadow:0 10px 34px rgba(0,0,0,.5)!important}
 html.look:not(#_) #login .lgn-help{margin:0!important;text-align:left!important;font:500 14px/1.4 var(--t-b)!important;color:#C9C8C6!important}
 /* no signal: said once, plainly, with the one thing to do. The Google button steps back because it can't work yet */
@@ -74,7 +73,7 @@ html.look:not(#_) #login .lgn-status:empty{display:none!important}
 html.look:not(#_) #login.lkt-off .lgn-status{order:-1;padding-left:16px!important;border-left:3px solid var(--t-gold)}
 html.look:not(#_) #login.lkt-off #btnGoogle{order:2;background:transparent!important;color:var(--t-ink)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)!important;height:48px!important;font-size:15px!important}
 html.look:not(#_) #login.lkt-off .lgn-help{display:none!important}
-html.look:not(#_) #login #btnRetry:not([hidden]){display:block!important;width:100%!important;min-height:58px!important;margin:0!important;border:0!important;border-radius:10px!important;background:var(--t-red)!important;color:#fff!important;font:400 27px/1 var(--t-d)!important;letter-spacing:.025em!important;text-transform:uppercase!important;order:1}
+html.look:not(#_) #login #btnRetry:not([hidden]){display:block!important;width:100%!important;max-width:none!important;align-self:stretch!important;min-height:58px!important;margin:0!important;border:0!important;border-radius:10px!important;background:var(--t-red)!important;color:#fff!important;font:400 27px/1 var(--t-d)!important;letter-spacing:.025em!important;text-transform:uppercase!important;order:1}
 html.look:not(#_) #login #btnRetry:disabled{background:#1D2025!important;color:var(--t-mut)!important}
 html.look:not(#_) #login .s4p-iab{border:0!important;border-radius:10px!important;background:rgba(21,23,27,.96)!important;font-family:var(--t-b)}
 html.look:not(#_) #login .s4p-iab :is(p,ol,button){font-family:var(--t-b)!important}

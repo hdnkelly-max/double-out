@@ -12,7 +12,7 @@
   /* what the red button does next, in one line: tonight's match when there is one */
   function nextLine() { try { const H = window.TOPS_S4HOUSE, t = H && H.tonight && H.tonight(); if (t) { if (t.live) return t.line + (t.where ? ', ' + t.where : ''); if (t.ev) return 'Tonight: ' + String(t.ev).replace(/ · /g, ', '); if (t.rest) return t.next ? 'Rest week. Next up: ' + (t.next.n || t.next.ev || t.next) : 'Rest week'; } } catch (e) {}
     try { const n = career().next; if (n && n.oppName) return 'Next: ' + n.oppName; } catch (e) {} return 'Back to your career'; }
-  function whoLine() { try { const v = window.TOPS_S3 && TOPS_S3.on && TOPS_S3.on() && TOPS_S3.view(); if (v) return `${esc(v.level.n)}<i>Week ${v.week}</i>`; } catch (e) {} return ''; }
+  function whoLine() { try { const v = window.TOPS_S3 && TOPS_S3.on && TOPS_S3.on() && TOPS_S3.view(); if (v) return `${esc(v.level.n)}, week ${v.week}`; } catch (e) {} return ''; }
 
   function title() { const t = $id('title'); if (!t || t.hidden || !t.classList.contains('s4r')) return; shade(t); mark(t.querySelector('.hero .wm img'));
     const ws = t.querySelector('.wm-sub'); if (ws && !ws.dataset.lk) { ws.dataset.lk = '1'; ws.className = 'wm-sub lkt-season'; ws.innerHTML = SEASON; }

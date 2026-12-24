@@ -37,7 +37,8 @@ const QS = process.env.QS || '';
     const V6 = [['390', 390, 844, 2, true], ['360', 360, 640, 2, true], ['1568', 1568, 778, 1, false]].concat(arg === 'all' ? [['430', 430, 932, 3, true], ['land', 844, 390, 2, true], ['1280', 1280, 800, 1, false]] : []);
     for (const [n, w, h, d, m] of V6) await safe('title ' + n, async () => { const p = await open(w, h, d, m);
       const nav = p.goto(url, { waitUntil: 'commit', timeout: 240000 }).catch(() => {}); await nav; for (const t of [150, 1500]) { await p.waitForTimeout(t); await shot(p, `t_${n}_0_loader_${t}`); }
-      await boot(p); await p.waitForTimeout(5000); await shot(p, `t_${n}_1_signin`);
+      await boot(p); await p.evaluate(() => { const L = document.getElementById('loading'); L.style.transition = 'none'; L.classList.remove('gone', 'ld-done'); L.style.setProperty('--p', '.62'); $('ldBar').style.width = '62%'; $('ldTip').textContent = 'Getting the players ready\u2026'; }); await p.waitForTimeout(700); await shot(p, `t_${n}_0_loader`); await p.evaluate(() => { document.getElementById('loading').classList.add('gone'); });
+      await p.waitForTimeout(5000); await shot(p, `t_${n}_1_signin`);
       await p.evaluate(() => { save.authSeen = true; save.name = ''; save.career = null; $('login').hidden = true; showTitle(); }); await p.waitForTimeout(5500); await shot(p, `t_${n}_2_new`);
       await seed(p); await p.evaluate(() => { showTitle(); }); await p.waitForTimeout(5500); await shot(p, `t_${n}_3_title`);
       log.push(n + ' stage ' + JSON.stringify(await p.evaluate(() => window.TOPS_STAGE && TOPS_STAGE.state())) + ' wide ' + JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('#title *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('.lkt-stage') && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1); }).map(e => e.id || e.className).slice(0, 6))));

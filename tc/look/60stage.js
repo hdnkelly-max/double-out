@@ -8,7 +8,7 @@
   if (!window.TOPS_LOOK) return;
   const D = 's4/look/title/', DIST = 2.7, CAMZ = 1, CAMX = .36;
   /* frames in metres on the figure's plane: [width, top z, bottom z, centre x] (FR in title_palace.py) */
-  const FR = { tall: [1.12, 2.24, -.19, .03], wide: [3.45, 2.06, 0, -.80], hero: [1.20, 1.95, -.05, -.06], group: [2.6, 1.98, -.05, .02] };
+  const FR = { tall: [1.12, 2.24, -.19, -.02], wide: [3.45, 2.06, 0, -.80], hero: [1.20, 1.95, -.05, -.06], group: [2.6, 1.98, -.05, .02] };
   const ASSET = p => { const h = (window.TOPS_S3V || {})[p]; return p + (h ? '?v=' + h : ''); };
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const img = src => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => i.naturalWidth > 8 ? ok(i) : no(new Error(src)); i.onerror = () => no(new Error(src)); i.src = ASSET(D + src); });
@@ -85,8 +85,8 @@ precision mediump float;in float a;out vec4 o;void main(){vec2 c=gl_PointCoord-.
   function measure() { const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return null; const f = W / H < .8 ? 'tall' : 'wide', F = FR[f], w = F[0], h = F[1] - F[2], s = Math.max(W / w, H / h);
     /* px per metre; hung from the top; on a wide screen the figure keeps to the right-hand 68% */
     const vw = W / s, vh = H / s; let x0 = F[3] - vw / 2; if (f === 'wide') x0 = Math.min(F[3] + w / 2 - vw, Math.max(F[3] - w / 2, -vw * (o && o.at || .70))); const top = F[1]; return { f, F, s, W, H, v: [x0, x0 + vw, top, top - vh] }; }
-  const kOf = () => o.k || (o.who === 'group' ? (geo.f === 'tall' ? .50 : .92) : 1);
-  function hf() { const F = FR[o.who === 'group' ? 'group' : 'hero'], k = kOf(); /* a smaller k is the same figure standing further back on the walkway */ const X = x => CAMX + (x - CAMX) * k, Z = z => CAMZ + (z - CAMZ) * k; return [X(F[3] - F[0] / 2), Z(F[1]), F[0] * k, (F[1] - F[2]) * k]; }
+  const kOf = () => o.k || (o.who === 'group' ? (geo.f === 'tall' ? .47 : .90) : 1);
+  function hf() { const F = FR[o.who === 'group' ? 'group' : 'hero'], k = kOf(); /* a smaller k is the same figure standing further back on the walkway */ const dx = o.who === 'group' ? (geo.f === 'tall' ? -.215 : -.06) : 0, X = x => CAMX + (x - CAMX) * k + dx, Z = z => CAMZ + (z - CAMZ) * k; return [X(F[3] - F[0] / 2), Z(F[1]), F[0] * k, (F[1] - F[2]) * k]; }
   function plain() { const g = geo, F = g.F, px = (x, z) => [(x - g.v[0]) * g.s, (g.v[2] - z) * g.s]; let a = px(F[3] - F[0] / 2, F[1]); bg.style.cssText = `left:${a[0].toFixed(1)}px;top:${a[1].toFixed(1)}px;width:${(F[0] * g.s).toFixed(1)}px;height:${((F[1] - F[2]) * g.s).toFixed(1)}px`;
     if (o.who) { const h = hf(); a = px(h[0], h[1]); fig.style.cssText = `left:${a[0].toFixed(1)}px;top:${a[1].toFixed(1)}px;width:${(h[2] * g.s).toFixed(1)}px;height:${(h[3] * g.s).toFixed(1)}px`; } }
   function make() { if (el) return; el = document.createElement('div'); el.className = 'lkt-stage'; el.setAttribute('aria-hidden', 'true'); bg = new Image(); bg.alt = ''; fig = new Image(); fig.alt = ''; fig.className = 'lkt-fig'; cv = document.createElement('canvas'); el.append(bg, fig, cv);
@@ -108,7 +108,7 @@ precision mediump float;in float a;out vec4 o;void main(){vec2 c=gl_PointCoord-.
     const hit = lit < 1 ? Math.sin(Math.PI * lit) * .9 : 0, ka = (.42 + .34 * Math.sin(t * .47)) * e + hit, kb = (.42 + .34 * Math.sin(t * .39 + 2.4)) * e + hit * .7;
     gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, P.buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     [['B', 'uB'], ['F', 'uF'], ['H', 'uH'], ['R', 'uR'], ['N', 'uN']].forEach(([k, u], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, T[k]); gl.uniform1i(U[u], i); });
-    gl.uniform4f(U.uFr, ...geo.F); gl.uniform4f(U.uHf, ...(o.who ? hf() : [0, 0, 1, 1])); gl.uniform4f(U.uV, ...g); gl.uniform2f(U.uP, par[0], par[1]); gl.uniform3f(U.uK, ka, kb, .55 + .45 * e); gl.uniform3f(U.uC, ...(K ? [1, .56, .24] : [.80, .90, 1])); gl.uniform1f(U.uW, K ? 0 : 1); gl.uniform1f(U.uT, t); gl.uniform1f(U.uL, e); gl.uniform1f(U.uS, CAMZ); gl.uniform1f(U.uHas, T.has ? 1 : 0); gl.uniform1f(U.uFx, T.fx ? 1 : 0); gl.uniform1f(U.uA, K ? 0 : e * (o.walk == null ? 1 : o.walk));
+    gl.uniform4f(U.uFr, ...geo.F); gl.uniform4f(U.uHf, ...(o.who ? hf() : [0, 0, 1, 1])); gl.uniform4f(U.uV, ...g); const pk = K ? .3 : 1; /* the pub is sharp from front to back: a big shift would tear its edges */ gl.uniform2f(U.uP, par[0] * pk, par[1] * pk); gl.uniform3f(U.uK, ka, kb, .55 + .45 * e); gl.uniform3f(U.uC, ...(K ? [1, .56, .24] : [.80, .90, 1])); gl.uniform1f(U.uW, K ? 0 : 1); gl.uniform1f(U.uT, t); gl.uniform1f(U.uL, e); gl.uniform1f(U.uS, CAMZ); gl.uniform1f(U.uHas, T.has ? 1 : 0); gl.uniform1f(U.uFx, T.fx ? 1 : 0); gl.uniform1f(U.uA, K ? 0 : e * (o.walk == null ? 1 : o.walk));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(Q); gl.bindBuffer(gl.ARRAY_BUFFER, dust); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.uniform4f(UQ.uV, ...g); gl.uniform2f(UQ.uP, par[0], par[1]); gl.uniform1f(UQ.uT, t); gl.uniform1f(UQ.uD, cv.width / geo.W); gl.drawArrays(gl.POINTS, 0, dust.n);
     if (cv.style.opacity !== '1') cv.style.opacity = 1; }
