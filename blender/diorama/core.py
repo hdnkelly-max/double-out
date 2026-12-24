@@ -105,7 +105,7 @@ def plate_brass(m, s=22., axis=0):
 class Set:
     """box = (x0, y0, x1, y1) of the sawn room in the room's own coordinates, floor z, front = heading of the plate face ('+x', '-y' ...)"""
     def __init__(s, box, z, front, U=None):
-        x0, y0, x1, y1 = box; s.rz = {'-y': 0., '+x': pi/2, '+y': pi, '-x': -pi/2}[front]; s.F = Matrix.Translation(((x0+x1)/2, (y0+y1)/2, z)) @ Matrix.Rotation(s.rz, 4, 'Z'); s.I = s.F.inverted(); a, b = x1-x0, y1-y0; s.W, s.D = (a, b) if front[1] == 'y' else (b, a); s.U = U or max(1., ((s.W+.79)*math.cos(math.radians(18))+(s.D+.79)*math.sin(math.radians(18)))/7.9); s.occ = []
+        x0, y0, x1, y1 = box; s.rz = {'-y': 0., '+x': pi/2, '+y': pi, '-x': -pi/2}[front]; s.F = Matrix.Translation(((x0+x1)/2, (y0+y1)/2, z)) @ Matrix.Rotation(s.rz, 4, 'Z'); s.I = s.F.inverted(); a, b = x1-x0, y1-y0; s.W, s.D = (a, b) if front[1] == 'y' else (b, a); s.U = U or max(1., ((s.W+.79)*math.cos(math.radians(24))+(s.D+.79)*math.sin(math.radians(24)))/7.9); s.occ = []
     def world(s): W = World(77); W.st = [s.F.copy()]; return W
     def p(s, x, y, z): return s.F @ V3((x, y, z))
     def loc(s, p): return s.I @ V3(p)
