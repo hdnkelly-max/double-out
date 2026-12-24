@@ -51,6 +51,8 @@
   function nextStop(c, C, i) {
     try {
       if (!c || !C || typeof C.calendar !== 'function' || (c.level | 0) !== i) return null;
+      /* the Palace: the card is about the World Championship, so that stage is named (as 'The stage'), not whichever floor event is on this week */
+      if (i === 6 && C.eventOf) { const e = C.eventOf('worlds'); if (e && e.where) return { where: local(e.where), ev: e.n, label: 'The stage' }; }
       const w = typeof C.nextEventWeek === 'function' ? C.nextEventWeek(c) : c.week; if (w == null) return null;
       const e = C.calendar(Object.assign({}, c, { week: w })).filter(x => x && x.where && !x.invite)[0]; if (!e) return null;
       const where = local(e.where), ev = String(e.n || '').split(' · ')[0]; return where ? { where, ev: ev === where ? '' : ev } : null;
@@ -58,12 +60,12 @@
   }
   function venueOf(i, T) { try { const v = T && T[i] && T[i].venue; return v ? String(v) : ''; } catch (e) { return ''; } }
 
-  function rowsHtml(o) {   // o: { tier, venue, ev, facts[] }
+  function rowsHtml(o) {   // o: { tier, venue, ev, label, facts[] }
     const t = o.tier, name = o.venue;
     let h = '';
     if (name) {
       h += '<div class="p45-row p45-v" data-tier="' + t + '"><span class="p45-img" aria-hidden="true"></span><div class="p45-tx">'
-        + '<span class="p45-tag p45-' + tagClass(t) + '">Next venue</span><b>' + esc(name) + '</b>' + (o.ev ? '<small class="p45-ev">' + esc(o.ev) + '</small>' : '') + '</div></div>';
+        + '<span class="p45-tag p45-' + tagClass(t) + '">' + esc(o.label || 'Next venue') + '</span><b>' + esc(name) + '</b>' + (o.ev ? '<small class="p45-ev">' + esc(o.ev) + '</small>' : '') + '</div></div>';
     }
     if (o.facts && o.facts.length) h += '<p class="p45-rec"><small>Milestone</small>' + o.facts.map(esc).join(' <i>&middot;</i> ') + '</p>';
     return h;
@@ -83,7 +85,7 @@
       let hist = null; try { const k = env.circuit && env.circuit(); hist = k && k.history; } catch (e) {}
       let stop = null; try { stop = env.nextStop ? env.nextStop(to) : null; } catch (e) {}
       const venue = stop ? stop.where : venueOf(to, env.tiers); const facts = record(hist, to, to - 1, env.tiers, env.levels, !!card.querySelector('.s4pm-crest'));
-      const html = rowsHtml({ tier: to, venue, ev: stop && stop.ev, facts }); if (!html) { card.dataset.p45 = 'empty'; return 'empty'; }
+      const html = rowsHtml({ tier: to, venue, ev: stop && stop.ev, label: stop && stop.label, facts }); if (!html) { card.dataset.p45 = 'empty'; return 'empty'; }
       card.dataset.p45 = '1';
       const wait = !env.reduce && card.classList.contains('s4pm') && !card.classList.contains('s4pm-end');
       card.classList.add('p45');

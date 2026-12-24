@@ -39,7 +39,10 @@ const mkSess = (id, name) => ({ user: { id, email: name + '@b.c', user_metadata:
   const settle = (p, ms) => p.waitForTimeout(ms || 700);
 
   // sign out (back to the guest slot) and clear the account slot's unsent mark: a clean, synced account slot (base 5) for the next sign-in
-  const signOutClean = async p => { await p.evaluate(() => { window.__SESS = null; window.__cb('SIGNED_OUT', null); }); await p.waitForFunction(() => TOPS_LAUNCH.who() === 'guest', null, { timeout: 60000 });
+  const signOutClean = async p => { await p.evaluate(() => { window.__SESS = null; window.__cb('SIGNED_OUT', null); });
+    /* the game waits with a signed-out switch while a full screen is up (its own 'Your guest career is safe' note can open late on a slow box): back to the title, as the player's Continue would, until it has switched */
+    for (let i = 0; i < 120 && !(await p.evaluate(() => TOPS_LAUNCH.who() === 'guest')); i++) { if (await p.evaluate(() => !!(NET.playerOn && NET.playerOn()))) await goTitle(p); await p.waitForTimeout(500); }
+    await p.waitForFunction(() => TOPS_LAUNCH.who() === 'guest', null, { timeout: 5000 }).catch(async () => { throw new Error('signed-out switch never ran: ' + JSON.stringify(await p.evaluate(() => ({ playerOn: !!NET.playerOn(), user: !!NET.user, fail: NET.soFail, signedOut: NET.signedOut, up: ['login', 'title', 'hub', 'creator', 'lesson', 'friends', 'shop', 'skills', 'result', 'perk', 'msg', 'rbApp'].filter(i => { const e = document.getElementById(i); return e && !e.hidden; }), msg: (document.getElementById('msg') || {}).innerText }))).slice(0, 500)); });
     await p.evaluate(u => { const k = 'doubleout_s5:' + u, a = JSON.parse(localStorage.getItem(k)); a.unsent = false; a.base = 5; a.sv = 5; localStorage.setItem(k, JSON.stringify(a)); }, UID); };
   // sign in again with the server read held: resolves when switchSlot has run (who === account) and the read is outstanding. window.__relRead(row) answers it.
   const signInHeld = async p => { await p.evaluate(() => { window.__relRead = null; window.__READ = () => new Promise(r => { window.__relRead = row => r({ data: row, error: null }); }); window.__SESS = window.__SESS1; window.__cb('SIGNED_IN', window.__SESS1); });
@@ -57,10 +60,11 @@ const mkSess = (id, name) => ({ user: { id, email: name + '@b.c', user_metadata:
     await p.waitForFunction(() => TOPS_S4SAVE.state().ready, null, { timeout: 60000 }).catch(() => {}); const rdy = await p.evaluate(() => TOPS_S4SAVE.state().ready);
     ok(rdy === true, 'setup: the sign-in finished (ready) with no adoption', rdy);
     const r1 = await p.evaluate(async () => { save.name = 'Edited'; save.career.bank = 4321; delete save.career.next; return TOPS_S4SAVE._keepOnce(JSON.parse(JSON.stringify(save)), 'test', 6); }); const n1 = (await copies(p)).length;
-    const r2 = await p.evaluate(async () => { save.career.next = { id: 'chosen after the window' }; return TOPS_S4SAVE._keepOnce(JSON.parse(JSON.stringify(save)), 'test', 6); }); const cs = await copies(p);
+    const r2 = await p.evaluate(async () => { save.career.next = { id: 'chosen after the window' }; window.__keep2 = JSON.stringify(save); return TOPS_S4SAVE._keepOnce(JSON.parse(window.__keep2), 'test', 6); }); const cs = await copies(p);
     ok(r1 === true && n1 === 1, 'the first keep stores a copy', { r1, n1 });
     ok(r2 === true && cs.length === 2 && cs.some(c => c && c.career && c.career.next && c.career.next.id === 'chosen after the window'), 'a change made after the window to a key the baseline lacked is kept in a NEW copy (not deduped away)', { r2, n: cs.length, nexts: cs.map(c => c && c.career && c.career.next && c.career.next.id) });
-    const r3 = await p.evaluate(async () => TOPS_S4SAVE._keepOnce(JSON.parse(JSON.stringify(save)), 'test', 6)); const n3 = (await copies(p)).length;
+    /* the very same state (the saved text of the second keep): the game may fill something in on the live save between two test steps, and that is a new state, rightly stored again */
+    const r3 = await p.evaluate(async () => TOPS_S4SAVE._keepOnce(JSON.parse(window.__keep2), 'test', 6)); const n3 = (await copies(p)).length;
     ok(r3 === true && n3 === 2, 'the identical state is still stored once (full comparison dedupe)', { r3, n3 }); await ctx.close(); }
 
   // 2. hub-free deterministic adoption: edits made in the window, player at the title when the reply lands: kept copy, then the cloud copy is adopted (ending A, exactly)

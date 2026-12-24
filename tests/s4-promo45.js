@@ -32,6 +32,7 @@ ck(M.record([], 2, 1, null, null, true).length === 0 && M.record([{ level: 1, fi
   ck(!!(API && API.LEVELS && API.calendar), 'circuit rules load in node');
   if (API && API.newCareer) { for (let i = 1; i < 7; i++) { const c = Object.assign(API.newCareer(), { level: i, week: 11, bank: 9000 }), before = JSON.stringify(c), s = M.nextStop(c, API, i);
       ck(s && s.where && API.LEVELS[i].events.some(e => e.where.replace('Henderson RSA', 'Tūī Downs RSA') === s.where), 'level ' + i + ' next stop is one of its own events: ' + JSON.stringify(s)); ck(JSON.stringify(c) === before, 'level ' + i + ': the circuit is not written'); ck(!s || !/Henderson RSA|Super League/.test(s.where + s.ev), 'no old venue names'); } }
+  { const s = M.nextStop(Object.assign(API.newCareer(), { level: 6, week: 11, bank: 9000 }), API, 6); ck(s && /Palace/.test(s.where) && s.label === 'The stage', 'the Palace card names the Palace: ' + JSON.stringify(s)); }
   ck(M.nextStop({ level: 1 }, API, 3) === null && M.nextStop(null, API, 1) === null && M.nextStop({ level: 1 }, null, 1) === null, 'unknown next stop: null, never thrown'); }
 ck(/p45-ev">Northland Open</.test(M.rowsHtml({ tier: 2, venue: 'Whangārei', ev: 'Northland Open', facts: [] })), 'event name under the venue');
 
