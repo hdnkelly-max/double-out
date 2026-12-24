@@ -69,14 +69,14 @@
       const chips = (labels || []).slice(0, 3).map((l, i) => `<em style="animation-delay:${(.32 + i * .12).toFixed(2)}s">${esc(l)}</em>`).join('');
       d.innerHTML = mine ? `<i class="mx-fl"></i><div class="mx-up"><i class="mx-rg"></i>${SPARKS.map(([x, y, lg]) => `<i class="mx-sp${lg ? ' mx-lg' : ''}" style="--dx:${x.toFixed(1)}vmin;--dy:${y.toFixed(1)}vmin"></i>`).join('')}</div>${g.pad ? '<i class="mx-pf"></i>' : ''}<div class="mx-nm"><small class="mx-tg">${tag}</small><b>${n | 0}</b>${chips ? `<span class="mx-ch">${chips}</span>` : ''}</div>`
         : `<div class="mx-bn"><b>${n | 0}</b><small>${esc(String(who || '').split(' ')[0].toUpperCase())} · ${n >= 170 ? 'BIG FISH' : 'OUT'}</small></div>`;
-      place(d, g); const LK = mine && window.TOPS_MO && TOPS_MO.big ? TOPS_MO.big(d, { n: n | 0, kind: n >= 170 ? 'fish' : 'out', tag, labels, g }) : 0; document.body.appendChild(d); d._t0 = performance.now(); document.body.classList.add('s4maxon'); live = d; hud(false); sup(3400); coAt = performance.now();
+      place(d, g); document.body.appendChild(d); d._t0 = performance.now(); document.body.classList.add('s4maxon'); live = d; hud(false); sup(3400); coAt = performance.now();
       if (mine) setTimeout(() => beat('checkout', mine, n >= 140, g), 480);
       setTimeout(() => {
         try { if (typeof thump === 'function') thump(70, .18, mine ? .45 : .22); if (mine && typeof sfxPerfect === 'function') sfxPerfect(n >= 140 ? 7 : 4); } catch (e) {}
         try { if (mine && !still() && navigator.vibrate) navigator.vibrate(n >= 170 ? [40, 60, 40] : 40); } catch (e) {}
-      }, LK ? 440 : 170);
+      }, 170);
       const done = () => { if (live === d && !window.__s4maxHold) { d.remove(); live = null; document.body.classList.remove('s4maxon'); afterMoment(); } };
-      { const e0 = d.querySelector('.mx-nm') || d.querySelector('.mx-bn'); if (e0) e0.addEventListener('animationend', ev => { if (ev.target === ev.currentTarget) done(); }); } setTimeout(done, LK || 2600);
+      (d.querySelector('.mx-nm') || d.querySelector('.mx-bn')).addEventListener('animationend', ev => { if (ev.target === ev.currentTarget) done(); }); setTimeout(done, 2600);
       try { window.LOG && LOG('s4_checkout', { mine: !!mine, n }); } catch (e) {}
     } catch (e) {}
   }
@@ -93,7 +93,7 @@
       const g = geo(); clearInterval(nineT); document.querySelectorAll('.s4nine').forEach(e => e.remove()); NINE = true;
       const me = S.p[tc], start = me.score, leg = S.legSeq ? S.legSeq.length : 0;
       /* it follows the second 180's own moment (back-to-back = the full 1.6 s), never cuts it short */
-      const wait = live ? (window.TOPS_180 ? 1950 : 1650) : 0;
+      const wait = live ? (window.TOPS_180 ? 1950 : 1650) : 0;   /* the look's 180 runs 1.85 s */
       if (mine) setTimeout(() => { if (live) { live.remove(); live = null; }
         const d = document.createElement('div'); d.className = 's4max s4n9 mx-big'; d.setAttribute('aria-hidden', 'true');
         d.innerHTML = `<i class="mx-fl"></i><div class="mx-up"><i class="mx-rg"></i></div><div class="mx-nm"><small class="mx-tg">PERFECT LEG</small><b>9-DARTER ON</b><small class="mx-lf">${start} in 3</small></div>`;

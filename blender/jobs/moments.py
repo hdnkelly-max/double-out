@@ -14,7 +14,7 @@ random.seed(4); np.random.seed(4)
 S = bpy.context.scene
 
 def font(px):
-    t = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bebas.ttf')
+    t = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'bebas.ttf')
     return ImageFont.truetype(t, px)
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -320,7 +320,7 @@ def cash():
     gold = mat('g', (.86, .60, .22), .24, 1); silv = mat('s', (.76, .77, .78), .22, 1)
     def coin(loc, rot, m, r=.13):
         o = lathe('co', [(0, -.012), (r * .98, -.012), (r, -.008), (r, .008), (r * .98, .012), (r * .86, .012), (r * .84, .006), (0, .006)], m, 64); o.location = loc; o.rotation_euler = [math.radians(q) for q in rot]
-        t = bpy.data.curves.new('t', 'FONT'); t.body = '20'; t.size = r * 1.15; t.align_x = 'CENTER'; t.align_y = 'CENTER'; t.extrude = .004; t.font = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bebas.ttf')); q = obj('t', t); t.materials.append(m); q.parent = o; q.location = (0, 0, .008)
+        t = bpy.data.curves.new('t', 'FONT'); t.body = '20'; t.size = r * 1.15; t.align_x = 'CENTER'; t.align_y = 'CENTER'; t.extrude = .004; t.font = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'bebas.ttf')); q = obj('t', t); t.materials.append(m); q.parent = o; q.location = (0, 0, .008)
     font(10)
     for i in range(5): coin((-.60 + .008 * (i % 2), -.30, -.05 + i * .026), (0, 0, i * 40), gold)
     coin((-.28, -.42, -.05), (0, 0, 20), silv); coin((.52, -.34, .0), (62, 0, 28), gold, .14); coin((.30, -.44, -.05), (0, 0, -14), gold)
@@ -433,7 +433,7 @@ def digits():
         area((-1.9, -2.4, 2.6), (0, 0, .1), 1.5, 210, (1, .95, .88)); area((0, -1.6, 3.4), (0, 0, 0), 2.2, 120); area((2.6, -.6, .4), (0, 0, 0), .8, 130, (.86, .92, 1)); area((-2.6, .2, -.6), (0, 0, 0), .7, 90, (1, .42, .34)); area((.3, -4.4, -1.6), (0, 0, 0), 2.0, 34)
         w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.30, .32, .36, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .30
         cam((-.30, -6, -.42), (0, 0, 0), 80, round(SIZE * .56), round(SIZE * .92)); S.camera.data.type = 'PERSP'; S.camera.data.lens = 152
-        f = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bebas.ttf')); prev = None
+        f = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'bebas.ttf')); prev = None
         for d in '0123456789':
             if prev: bpy.data.objects.remove(prev)
             cu = bpy.data.curves.new('d', 'FONT'); cu.body = d; cu.font = f; cu.size = 1.62; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = .11; cu.bevel_depth = .016; cu.bevel_resolution = 3; cu.offset = -.012; o = obj('d', cu); prev = o

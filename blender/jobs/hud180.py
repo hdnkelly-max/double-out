@@ -10,7 +10,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 sc.render.engine = 'CYCLES'; sc.cycles.samples = 256 if FINAL else 20; sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.max_bounces = 6; sc.cycles.caustics_reflective = False
 sc.render.resolution_x, sc.render.resolution_y = W, H; sc.render.film_transparent = True; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
-font = bpy.data.fonts.load(os.path.join(HERE, 'bebas.ttf'))
+font = bpy.data.fonts.load(os.path.join(HERE, '..', 'assets', 'bebas.ttf'))
 
 def metal():
     m = bpy.data.materials.new('brass'); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']

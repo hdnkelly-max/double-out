@@ -107,6 +107,7 @@
     if (o.get) figure(st.querySelector('.mo-fig'), o.get);
     if (o.cup) first(cupURLs(o.cup)).then(u => { const c = st.querySelector('.mo-cup'); if (!u || !c) return; c.querySelector('img').src = u; c.style.setProperty('--c', `url("${u}")`); c.classList.add('on'); });
     const fx = FX(st); if (!RM()) fx.dust(o.mood === 'loss' ? 14 : 26, WARM[t]); st._fx = fx; requestAnimationFrame(() => requestAnimationFrame(() => st.classList.add('go')));
+    try { let w0 = 0; new ResizeObserver(() => { const k = st.offsetWidth * 1e4 + st.offsetHeight; if (k !== w0 && st.offsetHeight) { w0 = k; fx.size(); } }).observe(st); } catch (e) {}   /* the picture grows to the full screen after it is built: the pieces must follow, or they stretch */
     return st; }
   const cue = (st, name, ms) => { st.classList.remove('c-' + name); void st.offsetWidth; st.classList.add('c-' + name); setTimeout(() => st.classList.remove('c-' + name), ms || 1600); };
 
@@ -200,15 +201,6 @@
     /* a rare pull gets the room: flashes for a rare, the lot for a legendary */
     new MutationObserver(() => { const b = ov.querySelector('.tc.is-hero.is-flipped'); if (!b || b.dataset.moR) return; b.dataset.moR = 1; const r = b.dataset.r; if (RM()) return; if (r === 'legendary') { st._fx.confetti(90, true, { delay: .5 }); st._fx.flashes(90, .04, .5, 2.2); cue(st, 'title', 3600); } else if (r === 'epic' || r === 'rare') { st._fx.flashes(r === 'epic' ? 36 : 12, .04, .5, 1.2); cue(st, 'win', 1600); } }).observe(ov, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
 
-  /* ================= THE BIG THROWS: a ton-plus out, the big fish (your 180 is look-hud's TOPS_180; tc/s4max.js keeps the queue, the sound and the clean-up) =================
-     100 ms freeze · 250 ms push in 4% · 300 ms the number lands, in metal · 900 ms hold, the crowd's phones go off · 300 ms out. 1.85 s. Under the darts, never over them. */
-  function big(d, o) { const k = o.kind; d.classList.add('mo-big', 'k-' + k); d.setAttribute('role', 'presentation');
-    d.innerHTML = `<span class="vh">${esc([o.tag, o.n].concat((o.labels || []).slice(0, 3)).filter(Boolean).join(' '))}</span>${o.g && o.g.pad ? '<i class="mx-pf"></i>' : ''}<i class="hush"></i><i class="wash"></i><i class="fl"></i><div class="nb">${dg(o.n)}<i class="run"></i></div>${o.tag ? `<div class="tg" aria-hidden="true"><b>${esc(o.tag)}</b>${(o.labels || []).slice(0, 3).map(l => `<em>${esc(l)}</em>`).join('')}</div>` : ''}`;
-    try { window.dispatchEvent(new CustomEvent('tops:lightcue', { detail: { cue: k === 'fish' ? 'fish' : 'out', at: 350, ms: 1200, freeze: 100, push: 250 } })); } catch (e) {}
-    if (!RM()) { const sc = $id('scene'); if (sc && !window.TOPS_FEEL_PUMP) { sc.classList.add('mo-push'); setTimeout(() => sc.classList.remove('mo-push'), 1550); }
-      setTimeout(() => { if (d.isConnected) { const f = FX(d); f.flashes(k === 'out' ? 24 : 70, .06, .46, 1.1); } }, 330); }
-    return 1880; }
-
   /* ================= 5. A MESSAGE (#msg, showMsg) ================= */
   const ORG = /^(DPNZ|PDC|Entry desk|Travel|TOPS|Season|The )/i;
   function message() { const m = $id('msg'); if (!m || m.hidden) return; const from = ($id('msgFrom') || {}).textContent || ''; if (m.dataset.mo === from && m.querySelector('.mo-st')) return; m.dataset.mo = from; m.querySelectorAll('.mo-st').forEach(e => e.remove());
@@ -220,9 +212,10 @@
   /* ---------- wiring ---------- */
   const app0 = () => { const a = $id('rbApp'), main = $id('rbMain'); if (!a || !main) return setTimeout(app0, 400); const go = () => { try { result(); } catch (e) { console.warn('look result', e); } }; new MutationObserver(go).observe(main, { childList: true }); new MutationObserver(go).observe(a, { attributes: true, attributeFilter: ['class'] }); go(); };
   app0();
-  const kid = n => { if (n.nodeType !== 1) return; try { if (n.classList.contains('tcpk')) setTimeout(() => pack(n), 0); if (n.id === 's3Sheet') setTimeout(() => promo(n), 0); } catch (e) { console.warn('look moment', e); } };
+  const kid = n => { if (n.nodeType !== 1) return; try { if (n.classList.contains('s4co') && !n.classList.contains('mx-opp') && window.TOPS_ROOM && !RM()) { TOPS_ROOM.pulse('b', 2.2, 900); }   /* your big out: the crowd's lights go (the strap itself is look-hud's) */
+    if (n.classList.contains('tcpk')) setTimeout(() => pack(n), 0); if (n.id === 's3Sheet') setTimeout(() => promo(n), 0); } catch (e) { console.warn('look moment', e); } };
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(kid))).observe(document.body, { childList: true, subtree: true });
   const mw = () => { const m = $id('msg'); if (!m) return setTimeout(mw, 400); const go = () => { try { message(); } catch (e) { console.warn('look message', e); } }; new MutationObserver(go).observe(m, { attributes: true, attributeFilter: ['hidden'] }); const f = $id('msgFrom'); f && new MutationObserver(go).observe(f, { childList: true, characterData: true, subtree: true }); go(); };
   mw();
-  window.TOPS_MO = { art, level, burst, big, dg, stage, cue, meShot, oppShot, result, promo, pack, message };
+  window.TOPS_MO = { art, level, burst, dg, stage, cue, meShot, oppShot, result, promo, pack, message };
 })();
