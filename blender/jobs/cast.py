@@ -112,7 +112,7 @@ def load(key):
             for g in v.groups:
                 nm = names.get(g.group, '')
                 if nm.startswith('Head'): wh[i] += g.weight
-                elif nm.startswith(('Spine', 'LeftShoulder', 'RightShoulder', 'Hips', 'Neck')) or nm in ('LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm'): ws[i] += g.weight
+                elif nm.startswith(('Spine', 'LeftShoulder', 'RightShoulder', 'Hips', 'Neck')) or nm in ('LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftUpLeg', 'RightUpLeg'): ws[i] += g.weight
                 if 'Arm' in nm or 'Hand' in nm: wa[i] += g.weight
         tq = r[(wa < .25) & (wh < .2) & (r[:, 2] > .50) & (r[:, 2] < .60)]; F.W = float(np.percentile(np.abs(tq[:, 0]), 97)) if len(tq) else .11; F.neck = float((F.arm.matrix_world @ F.B['Neck'].head).z / F.S if 0 else ((F.arm.matrix_world @ F.B['Neck'].head).z - z0) / H)
         for nm, w in (('whead', wh), ('wshirt', ws), ('warm', wa)): a = me.attributes.new(nm, 'FLOAT', 'POINT'); a.data.foreach_set('value', w)
@@ -184,9 +184,13 @@ def build(nt, img, nimg, key, F):
     # masks
     warm = M('MULTIPLY', ramp(M('ABSOLUTE', M('SUBTRACT', M('FRACT', M('ADD', hu, .5)), .56)), .085, .05), 1.)    # hue around .06
     skin = M('MULTIPLY', M('MULTIPLY', warm, ramp(sa, .16, .27)), ramp(va, .20, .36), clamp=True)
-    hem = HEM.get(key, .345 if key in ('taroha', 'tgraham', 'tpriya', 'tmatt', 'ttane') else .355)
+    hem = HEM.get(key, .325); lit = key not in HEM and key not in ('tgaz', 'ttama', 'tdave')      # grey polo over darker trousers: near the hem the cloth's own brightness says which is which
+    if key in ('tgaz', 'ttama', 'tdave'): hem = dict(tgaz=.352, ttama=.352, tdave=.355)[key]
     grey = ramp(sa, .34, .22) if key not in ('tgaz', 'ttama') else M('SUBTRACT', 1., skin, clamp=True)
     body = M('MULTIPLY', M('MULTIPLY', ramp(ws, .35, .55), ramp(wh, .55, .35)), ramp(rz, hem - .002, hem + .002))
+    if lit: body = M('MULTIPLY', body, M('MAXIMUM', ramp(va, .37, .43), ramp(rz, .42, .44)))
+    if key == 'tgaz': body = M('MULTIPLY', body, M('MAXIMUM', ramp(sa, .30, .42), ramp(rz, .42, .44)))
+    if key == 'ttama': body = M('MULTIPLY', body, M('MAXIMUM', ramp(sa, .38, .50), ramp(rz, .42, .44)))
     shirt = M('MULTIPLY', M('MULTIPLY', body, grey), M('SUBTRACT', 1., M('MULTIPLY', skin, .999), clamp=True), clamp=True)
     # colour
     c = col
@@ -252,7 +256,7 @@ def build(nt, img, nimg, key, F):
     p.subsurface_method = 'RANDOM_WALK'; put(p.inputs['Subsurface Weight'], M('MULTIPLY', skin, .55)); p.inputs['Subsurface Radius'].default_value = (1., .36, .2); p.inputs['Subsurface Scale'].default_value = .011
     cloth = M('MULTIPLY', M('SUBTRACT', 1., skin, clamp=True), M('SUBTRACT', 1., wh, clamp=True), clamp=True)
     put(p.inputs['Sheen Weight'], M('MULTIPLY', cloth, .13)); p.inputs['Sheen Roughness'].default_value = .42; p.inputs['Sheen Tint'].default_value = (.92, .95, 1, 1)
-    put(p.inputs['Coat Weight'], M('MULTIPLY', eyeball, .9)); p.inputs['Coat Roughness'].default_value = .06
+    put(p.inputs['Coat Weight'], M('MULTIPLY', eyeball, .35)); p.inputs['Coat Roughness'].default_value = .16
     # relief: the baked normal map, then a pique knit on the shirt and pores on skin
     nrm = None
     if nimg:
@@ -264,7 +268,7 @@ def build(nt, img, nimg, key, F):
     if nrm is not None: K.new(nrm, bp.inputs['Normal'])
     K.new(bp.outputs[0], p.inputs['Normal'])
     # catchlight, on the dark of the eye only
-    put(p.inputs['Emission Color'], (1, .97, .92, 1)); put(p.inputs['Emission Strength'], M('MULTIPLY', em, .95))
+    put(p.inputs['Emission Color'], (1, .97, .92, 1)); put(p.inputs['Emission Strength'], M('MULTIPLY', em, .95 if key in ('hayden', 'tdavid', 'tlee', 'tgene') else .45))
     # shirt mask output: switched on by 'MASK'
     ms = new('Emission'); put(ms.inputs[0], (1, 1, 1, 1)); put(ms.inputs[1], shirt); mv = new('Value'); mv.name = 'MASK'; mv.outputs[0].default_value = 0.
     mx = new('MixShader'); K.new(mv.outputs[0], mx.inputs[0]); K.new(p.outputs[0], mx.inputs[1]); K.new(ms.outputs[0], mx.inputs[2]); o = new('OutputMaterial'); K.new(mx.outputs[0], o.inputs[0])
@@ -458,7 +462,7 @@ def studio(F):
     area('fill', (.5, -3.4, .7), (0, 0, 1.0), 2.4, 16, (.90, .94, 1.))
     for nm, x, y0, y1 in (('cardR', .95, -1.5, .35),):      # negative fill: a black card just out of frame on the shadow side gives the face its shape
         m = bpy.data.meshes.new(nm); m.from_pydata([(x, y0, .3), (x + .25, y1, .3), (x + .25, y1, 2.6), (x, y0, 2.6)], [], [(0, 1, 2, 3)]); m.materials.append(mat('card', (4, 4, 4), 1.)); c = bpy.data.objects.new(nm, m); sc.collection.objects.link(c); c.visible_camera = False; c.visible_shadow = False
-    area('rimL', (-1.9, 1.55, 2.1), (0, 0, 1.15), .5, 95, (.66, .80, 1.), 1.9); area('rimR', (1.7, 1.75, 2.2), (0, 0, 1.2), .5, 125, (.70, .83, 1.), 1.9)
+    area('rimL', (-1.9, 1.55, 2.1), (0, 0, 1.15), .5, 95, (.66, .80, 1.), 1.9); area('rimR', (1.7, 1.75, 2.2), (0, 0, 1.2), .5, 100, (.70, .83, 1.), 1.9)
     area('hair', (.2, .9, 3.2), (0, 0, 1.5), .9, 30, (1., .95, .88))
     cd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.lens = 85; cd.sensor_width = 36; F.cam = cam
     fl = bpy.data.meshes.new('floor'); fl.from_pydata([(-6, -6, 0), (6, -6, 0), (6, 6, 0), (-6, 6, 0)], [], [(0, 1, 2, 3)]); F.floor = bpy.data.objects.new('floor', fl); sc.collection.objects.link(F.floor)
