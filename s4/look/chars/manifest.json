@@ -1,0 +1,59 @@
+{
+ "version": 1,
+ "updated": "2026-12-24",
+ "note": "A changed sha means the file and its pictures changed. Skeleton, weights, UVs, clips and heights are identical to assets/chars.",
+ "textures": {
+  "color": "sRGB. Shirt colour, trim and a light cavity shade are in the picture; no runtime tint.",
+  "orm": {
+   "R": "ambient occlusion, open 1",
+   "G": "roughness: eyes .08, lips .38, nails .34, T-zone .42, skin .55, hair .62, cloth .86",
+   "B": "eye mask (metalness is always 0)"
+  },
+  "normal": "OpenGL, green up; pores, knit, nails and creases are in it",
+  "mask": {
+   "R": "skin 1, cloth hair eyes 0",
+   "G": "surface curvature / 80 for a figure of height 1 (nose tip about 1, cheek about .1). Multiply by 80 / figure height for 1/m",
+   "B": "thinness exp(-thickness/0.02 height), skin only: ears, nostrils and fingers near 1, the body 0"
+  }
+ },
+ "runtime": {
+  "maps": "window.TOPS_LC.maps[key] = {color, orm, normal, mask} (THREE.Texture, flipY false; sample orm, normal and mask as raw linear values). key = fig.userData.ck",
+  "mask": "also material.emissiveMap of the loaded template with emissive black",
+  "glsl": "vec3 k=texture2D(uMask,vUv).rgb; float skin=k.r, curv=k.g*80./1.78, thin=k.b; vec3 orm=texture2D(uOrm,vUv).rgb; float ao=orm.r, rough=orm.g, eye=orm.b;"
+ },
+ "throw": "window.TOPS_THROW and window.TOPS_LP (tc/look/20charpose.js)",
+ "sizes": {
+  "desktop": {
+   "color": 2048,
+   "normal": 2048,
+   "orm": 1024,
+   "mask": 1024
+  },
+  "mobile": {
+   "color": 1536,
+   "normal": 1024,
+   "orm": 1024,
+   "mask": 512
+  }
+ },
+ "files": {
+  "hayden": {
+   "bytes": 1510688,
+   "sha": "3db0e55da2",
+   "m_bytes": 1043912,
+   "m_sha": "c04184a7c5"
+  },
+  "tdavid": {
+   "bytes": 1687312,
+   "sha": "e7a8f93971",
+   "m_bytes": 1189032,
+   "m_sha": "2fd965ec85"
+  },
+  "tpita": {
+   "bytes": 1574592,
+   "sha": "17b05898e1",
+   "m_bytes": 963684,
+   "m_sha": "badba9348a"
+  }
+ }
+}

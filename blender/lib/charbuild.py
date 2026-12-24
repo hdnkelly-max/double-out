@@ -8,7 +8,7 @@ S = 2048
 def hx(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], 'f4') / 255
 # shirt: the figure's polo colour (None = keep the baked one). trim: collar / sleeve band. skin: [L, C, h] of the face in Lab, None = own value. hair/beard fixes by name
 CFG = {
- 'hayden': dict(iris=(43, -3, -2), shirt='#22252a', trim=None, skin=[70, 27, 53], beard='chin'), 'tdavid': dict(iris=(42, -6, -15), shirt='#1f2227', trim=None, skin=[69, 26, 53], beard='neutral'), 'tlee': dict(iris=(42, -8, -5), shirt='#22252a', trim=None, skin=[67, 29, 51]), 'tgene': dict(iris=(23, 7, 12), shirt='#1e2125', trim=None, skin=[70, 26, 50]),
+ 'hayden': dict(iris=(42, -2, 1), shirt='#22252a', trim=None, skin=[70, 27, 53], beard='chin'), 'tdavid': dict(iris=(41, -4, -9), shirt='#1f2227', trim=None, skin=[69, 26, 53], beard='neutral'), 'tlee': dict(iris=(41, -6, -2), shirt='#22252a', trim=None, skin=[67, 29, 51]), 'tgene': dict(iris=(23, 7, 12), shirt='#1e2125', trim=None, skin=[70, 26, 50]),
  'tbigmal': dict(shirt='#24303a', trim='#c8a24a'), 'tshazza': dict(iris=(38, -3, 9), shirt='#8e2a4c', trim='#f0e6e8'), 'tpete': dict(iris=(44, -3, -6), shirt='#1f5a55', trim='#e9dcc0'), 'tdave': dict(iris=(24, 9, 14), shirt=None, trim=None, skin=[59, 37, 52]), 'tgaz': dict(iris=(42, -5, 4), shirt=None, trim='#e7dfcb', skin=[66, 35, 48]), 'ttama': dict(shirt=None, trim='#e7dfcb', skin=[49, 32, 55]),
  'tbenrobb': dict(iris=(38, -4, 1), shirt='#22365e', trim='#e8e4da'), 'thaupai': dict(shirt='#1d5c66', trim='#0f1518'), 'tkayden': dict(iris=(42, -3, -7), shirt='#26272b', trim='#d8d24a'), 'tjonny': dict(shirt='#c08a1e', trim='#17181c'), 'thone': dict(shirt='#6b3f22', trim='#ead9b8'), 'tblair': dict(iris=(42, -6, 10), shirt='#7a2320', trim='#e9dccb'),
  'tpita': dict(shirt='#8c1f27', trim='#f2ede2'), 'tscott': dict(iris=(28, 7, 12), shirt='#46525f', trim='#b9c0c8', skin=[62, 30, 49]), 'trangi': dict(shirt='#5b2550', trim='#e6b9a0'), 'tjosh': dict(shirt='#1d49a0', trim='#f2f2ee'), 'tcody': dict(iris=(38, -4, 2), shirt='#4f5a2c', trim='#e2d7b4'), 'tkane': dict(shirt='#5d82a3', trim='#f2f2ee'),
@@ -152,7 +152,7 @@ class Build:
                 L[q] = Lq; b.hgt[q] = hq
                 if f != 'Thumb':      # knuckle and tendon on the back of the hand
                     q = (s.g[..., 2] > .5) & (s.skin > .5) & (s.nor @ dor > .15) & (np.sign(P[..., 0]) == (-1 if sd == 'Right' else 1)); X = P[q]; k1 = J[0]; v = k1 - (h + ax * .012); lv = np.linalg.norm(v); v = v / lv; t = np.clip((X - k1) @ v, -lv, 0); dist = np.linalg.norm((X - k1 - t[:, None] * v) - dor * ((X - k1 - t[:, None] * v) @ dor)[:, None], axis=1); r = np.linalg.norm(X - k1, axis=1)
-                    kn = np.exp(-(r / .0062) ** 2); td = np.exp(-(dist / .0016) ** 2) * ss(-lv, -lv * .6, t) * (1 - kn); b.hgt[q] += 2.4 * kn + 1.0 * td; Lq = L[q]; Lq[:, 1] += 4 * kn; Lq[:, 0] -= 1.5 * kn - 1.0 * td; L[q] = Lq
+                    kn = np.exp(-(r / .0062) ** 2); td = np.exp(-(dist / .0016) ** 2) * ss(-lv, -lv * .6, t) * (1 - kn); b.hgt[q] += 2.2 * kn + .45 * td; Lq = L[q]; Lq[:, 1] += 4 * kn; Lq[:, 0] -= 1.5 * kn - 1.0 * td; L[q] = Lq
         b.hgt = blur(b.hgt, .9)
     def trim(b, L, hexc, T):
         """team-shirt trim: a band round each sleeve and along the collar edge"""
