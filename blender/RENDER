@@ -1,0 +1,3 @@
+home_house.py base shed 2000 96 extra=scaffold
+home_house.py plates lodge 2000 96 rooms=bar levels=3
+home_house.py plates penthouse 2000 96 rooms=bar levels=3
