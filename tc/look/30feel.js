@@ -16,26 +16,26 @@
 
   /* ---------- 1. the numbers (ms) ---------- */
   const F = window.TOPS_FEEL = {
-    REL: 90,          // press released -> the dart leaves the hand (was 150)
-    FLY: 300,         // hand to board (was 380; opponent 340)
-    OPPFLY: 290,
-    T: { bullMe: 700, bullOpp: 350, bullDone: 850, bullCard: 60, legWin: 1000, legCard: 160, cineHold: 1000, get result() { const s = cur(); return s && s.s3 ? 30 : 800; } },   // bull-up and match end (were 1200, 900, 1300, 1500, 300, 600, 1500, 800)
+    REL: 100,         // press released -> the dart leaves the hand (was 150)
+    FLY: 240,         // hand to board (was 380; opponent 340)
+    OPPFLY: 240,
+    T: { bullMe: 700, bullOpp: 350, bullDone: 850, bullCard: 60, legWin: 1500, legCard: 160, cineHold: 1000, get result() { const s = cur(); return s && s.s3 ? 30 : 800; } },   // bull-up and match end (were 1200, 900, 1300, 1500, 300, 600, 1500, 800)
     FREEZE: 34        // two frames of nothing at the hit, then the camera and the dart react
   };
-  const AI = [['pull', 400], ['throw', 120], ['follow', 260], ['reset', 180]];      // the opponent's throw (was 480, 130, 320, 220)
+  const AI = [['pull', 480], ['throw', 110], ['follow', 260], ['reset', 180]];      // the opponent's throw (was 480, 130, 320, 220)
   if (window.TOPS_THROW) AI.forEach(([k, v]) => { TOPS_THROW[k] = v; });               // the figure's own pose reads the same numbers (20charpose)
   /* a visit is held for what it is worth: routine ones go, a big one gets its moment. Any of these ends on a tap. [yours, theirs] */
-  const HOLD = g => g >= 180 ? [1900, 1300] : g >= 140 ? [1050, 850] : g >= 100 ? [800, 650] : g >= 60 ? [520, 460] : [420, 420];
+  const HOLD = g => g >= 180 ? [2350, 1500] : g >= 140 ? [1450, 1250] : g >= 120 ? [1250, 700] : g >= 100 ? [750, 620] : g >= 60 ? [520, 460] : [420, 420];
 
   /* ---------- 2. pacing ---------- */
   let hurry = 1;      // > 1 while the player has tapped to speed the opponent's visit up
   /* what just happened, for the layers that act on it (body and head motion, room light, sound): window event 'tops:feel' with detail
-     { kind: 'throw' | 'hit' | 'visit' | 'bust' | 'leg' | 'match' | 'pull' , who: 0 you, 1 them, score, big, at: ms until the moment shows, hold: ms it is held }. Nothing waits for a reply */
+     { kind: 'throw' | 'hit' | 'visit' | 'bust' | 'leg' | 'match' | 'pull' | 'react' (the close-up starts: mood 'ton' | 'ton40' | 'max' | 'bust' | 'missdbl' | 'leg' | 'match', ms), who: 0 you, 1 them, score, big, at: ms until the moment shows, hold: ms it is held }. Nothing waits for a reply */
   const tell = (kind, d) => safe(() => window.dispatchEvent(new CustomEvent('tops:feel', { detail: Object.assign({ kind, at: 0 }, d) })));
   const slowPace = () => { try { return LOOK.quick() ? 1 : 1.5; } catch (e) { return 1; } };   // the player's own Pace setting still counts
   const _pause = LOOK.pause;
   LOOK.pause = (kind, gained) => { const s = cur(), q = slowPace(); if (!s || s.online) return _pause(kind, gained); const ai = !!(s.p[s.cur] && (s.p[s.cur].ai || s.mateTurn)); let ms;
-    if (kind === 'visit') ms = HOLD(gained | 0)[ai ? 1 : 0]; else if (kind === 'bust') ms = 750; else if (kind === 'ai') ms = 190; else if (kind === 'aiFirst') ms = 380; else if (kind === 'checkout') ms = 2300; else return _pause(kind, gained);
+    if (kind === 'visit') { ms = HOLD(gained | 0)[ai ? 1 : 0]; if (missed(s, s.p[s.cur])) ms = Math.max(ms, 1250); } else if (kind === 'bust') ms = 1200; else if (kind === 'ai') ms = 190; else if (kind === 'aiFirst') ms = 380; else if (kind === 'checkout') ms = 2300; else return _pause(kind, gained);
     ms *= q; if (hurry > 1 && ai) ms = kind === 'visit' && gained < 100 ? 200 : Math.max(60, ms / hurry); return Math.round(ms); };
   let seqLive = null;
   F.aiSeq = s => { const k = (s && s.online) ? 1 : 1 / hurry, q = (s && s.online) ? 1 : (hurry > 1 ? 1 : (slowPace() > 1 ? 1.2 : 1)); return (seqLive = AI.map(([p, d]) => [p, Math.round(d * k * q)])); };
@@ -64,7 +64,7 @@
   let hints = 0, hintS = null;
   function hint(t) { F.oppHint = t; }
   if (typeof feelPadSet === 'function') { const _ps = feelPadSet; feelPadSet = function (st, label) { if (st === 'opp' && F.oppHint && label === 'Opponent throwing') label = F.oppHint; return _ps.call(this, st, label); }; }
-  if (typeof startTurn === 'function') { const _st = startTurn; startTurn = function () { hurry = 1; wait = null; const r = _st.apply(this, arguments); safe(() => { const s = cur(); if (!s) return; if (s !== hintS) { hintS = s; hints = 0; } release_hold(); lastTurn = now();
+  if (typeof startTurn === 'function') { const _st = startTurn; startTurn = function () { hurry = 1; wait = null; const r = _st.apply(this, arguments); safe(() => { const s = cur(); if (!s) return; if (s !== hintS) { hintS = s; hints = 0; } release_hold(); lastTurn = now(); re = null; co0 = (s.p[s.cur] && s.p[s.cur].coAtt) || 0;
       const ai = s.view === 1 && !s.online; hint(ai && ++hints <= 3 ? 'Opponent throwing. Tap to speed up' : ''); }); return r; }; }
 
   /* ---------- 4. the flight ---------- */
@@ -141,21 +141,35 @@
   function release_hold() { hold.to = 0; document.body.classList.remove('feel-hold'); }
   F.holdPan = () => false;
   const centre = () => { const l = X.stuck; if (!l.length) return null; let x = 0, y = 0; l.forEach(d => { x += d.position.x; y += d.position.y; }); return { x: x / l.length, y: y / l.length }; };
-  F.visit = (g, o, me) => { const s0 = cur(); if (s0) tell(o === 'won' ? (me && me.legs >= Math.ceil(s0.bestOf / 2) ? 'match' : 'leg') : o === 'bust' ? 'bust' : 'visit', { who: s0.cur === 0 && !s0.mateTurn ? 0 : 1, score: g, big: style === 'cine', at: style === 'cine' ? F.T.cineHold : 0 }); document.body.classList.add('feel-hold'); const c = centre(); if (!c || RM) return; hold.x = c.x; hold.y = c.y; hold.z = o === 'won' ? .34 : o === 'bust' ? -.06 : g >= 180 ? .42 : g >= 140 ? .3 : g >= 100 ? .2 : g >= 60 ? .07 : 0; hold.to = 1; hold.t = now(); };
+  const moodOf = (g, o, s, me) => o === 'won' ? (me.legs >= Math.ceil(s.bestOf / 2) ? 'match' : 'leg') : o === 'bust' ? 'bust' : g >= 180 ? 'max' : g >= 140 ? 'ton40' : missed(s, me) ? 'missdbl' : g >= 120 && !me.ai ? 'ton' : '';
+  let co0 = 0; const missed = (s, me) => { const need = Math.ceil(s.bestOf / 2); return me.legs + 1 >= need && (me.coAtt || 0) > co0; };   // had a dart at the match and it is still going
+  F.visit = (g, o, me) => { const s1 = cur(); if (s1 && me && !s1.practice) { const m = moodOf(g, o, s1, me); if (m) react(s1.cur === 0 && !s1.mateTurn ? 0 : 1, m, style === 'cine' ? F.T.cineHold : m === 'leg' || m === 'match' ? 420 : 260); }
+     const s0 = cur(); if (s0) tell(o === 'won' ? (me && me.legs >= Math.ceil(s0.bestOf / 2) ? 'match' : 'leg') : o === 'bust' ? 'bust' : 'visit', { who: s0.cur === 0 && !s0.mateTurn ? 0 : 1, score: g, big: style === 'cine', at: style === 'cine' ? F.T.cineHold : 0 }); document.body.classList.add('feel-hold'); const c = centre(); if (!c || RM) return; hold.x = c.x; hold.y = c.y; hold.z = o === 'won' ? .34 : o === 'bust' ? -.06 : g >= 180 ? .42 : g >= 140 ? .3 : g >= 100 ? .2 : g >= 60 ? .07 : 0; hold.to = 1; hold.t = now(); };
   F.board = (t, st, cx, cy, fov) => { const dt = Math.min(.05, Math.max(.001, (t - (pT || t)) / 1000)); pT = t; const me = st.p[st.cur], pulling = st.pulling || st.anim || st.flyingOwn || st.aiFlying; let r = 0;
     let want = 0; if (!st.bull && !st.practice && me && !st.done && !(st.busy && !st.aiFlying && st.view !== 1) && typeof oneDart === 'function' && me.score <= 50 && oneDart(me.score)) { const need = Math.ceil(st.bestOf / 2); want = me.legs + 1 >= need ? 1 : .55; }
     if (!pulling && !RM) push += (want - push) * Math.min(1, dt * (want > push ? 2.2 : 5)); if (push > .002) fov /= 1 + .16 * push;
     hold.k += (hold.to - hold.k) * Math.min(1, dt * (hold.to ? 7 : 11)); if (hold.k > .003) { const e = hold.k, z = hold.z + (hold.z > .1 ? .02 * clamp((t - hold.t) / 1500, 0, 1) : 0), f = hold.z > 0 ? .75 : 0; cx += (hold.x - cx) * e * f; cy += (hold.y - cy) * e * f; fov /= 1 + z * e; }
     const s = (t - kick.t0) / 1000; if (s >= 0 && s < .5) { const env = Math.exp(-s * 11), osc = Math.cos(s * 2 * Math.PI * 5.2), a = kick.a; fov /= 1 + .03 * a * env * osc; cy -= .0011 * a * env * Math.sin(s * 2 * Math.PI * 6.5); cx += (kick.x - cx) * .02 * a * env; r = kick.r * env * osc; }
     return { x: cx, y: cy, fov, r }; };
-  /* the thrower's pane: a cut between the two players settles in instead of just changing */
-  let fk = '', fT = -1e9; F.face = (t, key) => { if (RM) return 1; if (key !== fk) { fk = key; fT = t; } return 1 + .085 * (1 - out3((t - fT) / 420)); };
+  /* the thrower's pane. The side-on throw camera is the motion system's (TOPS_SHOT); two things happen on top of it, neither while anyone aims, draws or throws:
+     a cut between the two players settles 2.5 % over 300 ms, and a visit worth a look gets ONE reaction shot after the third dart: a cut to a 3/4 front close-up, 0.8 to 1.4 s, and back */
+  let fk = '', fT = -1e9, re = null; const w1 = new T.Vector3(), w2 = new T.Vector3();
+  const MOODMS = { ton: 900, ton40: 1050, max: 1250, bust: 850, missdbl: 900, leg: 1100, match: 1250 };
+  function react(who, mood, at) { if (cur() && cur().online) return; re = { S: cur(), who, mood, t0: now() + at, ms: MOODMS[mood] || 900, told: 0 }; }
+  F.react = react;
+  F.pane = (cam, fig, t, key, st, board, hid) => { if (key !== fk) { fk = key; fT = t; } const lock = st.pulling || st.anim || st.flyingOwn; if (!lock && !RM) { const k = (t - fT) / 300; if (k < 1) cam.fov *= 1 + .025 * (1 - out3(k)); }
+    if (!re) return; const k = (t - re.t0) / re.ms; if (k < 0) return; const mine = st.cur === 0 && !st.mateTurn; if (k >= 1 || re.S !== st || st.pulling || (re.who === 0) !== mine) { re = null; return; }
+    const B = fig && fig.userData && fig.userData.B, H = B && B.Head; if (!H) return; if (!re.told) { re.told = 1; tell('react', { who: re.who, mood: re.mood, ms: re.ms }); }
+    H.updateWorldMatrix(true, false); w1.setFromMatrixPosition(H.matrixWorld); if (!re.h) re.h = { y: w1.y, off: (fig.userData.bpl && fig.userData.bpl.off) || .4 }; const off = re.h.off, y0 = re.h.y;   // the frame is set on the cut and stays: the head moves in it
+    let bx = board.x - w1.x, bz = board.z - w1.z; const l = Math.hypot(bx, bz) || 1; bx /= l; bz /= l; if (!re.x) re.x = { x: w1.x, z: w1.z }; const a = 50 * Math.PI / 180, dx = bz * Math.cos(a) + bx * Math.sin(a), dz = -bx * Math.cos(a) + bz * Math.sin(a);   // 50 degrees round from square, toward the board: his face, 3/4
+    const push = 1 - .05 * ease(k), full = off * 2.15 / (1 - (hid || 0)) * push, fov = 24, dist = full / 2 / Math.tan(fov * Math.PI / 360), cy = y0 + off + off * .17 - full / 2;
+    cam.position.set(re.x.x + dx * dist, cy - .05, re.x.z + dz * dist); cam.up.set(0, 1, 0); cam.lookAt(w2.set(re.x.x, cy, re.x.z)); cam.fov = fov; };
   /* the cross fades up when it is your dart again */
   let rT = 0, r0 = 0; F.retOp = (t, st) => { if (t - rT > 70) r0 = t; rT = t; const k = (t - r0) / 150; return st.pulling || k >= 1 ? undefined : clamp(.15 + k, 0, 1); };
   { const _vf = V.frame; V.frame = function (t, st) { safe(() => { stepBits(t); stepRing(t); stepLeaving(t); }); return _vf.apply(this, arguments); }; }
   /* what the visit was worth, once the game has scored it */
   if (typeof land === 'function') { const _l = land; land = function (x, y, far) { const s = cur(), me = s && !s.bull ? s.p[s.cur] : null, L0 = me ? me.legs : 0, d0 = s ? s.dart : 0, vs = s ? s.visitStart : 0; const r = _l.apply(this, arguments);
-    safe(() => { if (!me || cur() !== s) return; const v = s.visit[s.visit.length - 1]; if (me.legs > L0) { F.visit(0, 'won', me); if (!me.ai && s.cur === 0 && style === 'cine') setTimeout(() => { if (cur() === s && !s.done) myCelebrate(); }, F.T.cineHold); const need = Math.ceil(s.bestOf / 2); if (typeof persHold === 'function') persHold(me, me.legs >= need ? 'sig' : 'celebrate', me.legs >= need ? 4000 : 1500); } else if (v && v.bust) F.visit(0, 'bust', me); else if (d0 === 3) { const g = vs - me.score; F.visit(g); if (g >= 100 && g < 140 && !me.ai) LOOK.vib([12, 40, 12]); } }); return r; }; }
+    safe(() => { if (!me || cur() !== s) return; const v = s.visit[s.visit.length - 1]; if (me.legs > L0) { F.visit(0, 'won', me); if (!me.ai && s.cur === 0 && style === 'cine') setTimeout(() => { if (cur() === s && !s.done) myCelebrate(); }, F.T.cineHold); const need = Math.ceil(s.bestOf / 2); if (typeof persHold === 'function') persHold(me, me.legs >= need ? 'sig' : 'celebrate', me.legs >= need ? 4000 : 1500); } else if (v && v.bust) F.visit(0, 'bust', me); else if (d0 === 3) { const g = vs - me.score; F.visit(g, '', me); if (g >= 100 && g < 140 && !me.ai) LOOK.vib([12, 40, 12]); } }); return r; }; }
 
   /* ---------- 9. aiming ---------- */
   /* tap a bed to aim at it. A drag moves the aim by as much as the finger moves, from where the aim is, so the thumb never has to sit on top of the target. (Before, every move

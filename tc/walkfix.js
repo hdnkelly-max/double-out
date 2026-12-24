@@ -73,6 +73,7 @@
       const samp = {}; for (const n in tr) { const t = tr[n]; if (t.times.length === F) samp[n] = t.values; else { const it = t.createInterpolant(), v = new Float32Array(F * 4); for (let f = 0; f < F; f++) { v.set(it.evaluate(times[f]), f * 4); } samp[n] = v; } }
       const pos = {}, up = new T.Vector3(0, 0, 1), ro = [new T.Quaternion(), new T.Quaternion()], v3 = new T.Vector3(), hv = new T.Vector3(), sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
       R.order.forEach(n => { pos[n] = new T.Vector3(); W[n] = { m: new T.Quaternion(), t: new T.Quaternion(), a: new T.Quaternion() }; });
+      const LK = [0, 1].map(() => ({ q: new T.Quaternion(), e: new T.Quaternion(), g: 0, fist: 0 })), XA = new T.Vector3(1, 0, 0), LQ = new T.Quaternion(), FI = { Index: 0, Middle: 1, Ring: 2, Pinky: 3, Thumb: 4 }, RELAX = [[.30, .42, .26], [.38, .52, .32], [.46, .60, .36], [.52, .66, .40]], FIST = [[1.0, 1.25, .7], [1.1, 1.3, .7], [1.15, 1.3, .75], [1.15, 1.3, .75]];
       for (let f = 0; f < F; f++) {
         R.order.forEach(n => { const x = R.B[n];
           const loc = samp[n] ? qa.fromArray(samp[n], f * 4) : qa.copy(x.mloc);
@@ -85,7 +86,13 @@
             // and a hand that comes near the head at any height (a pump to the chin): opened out by how far inside 0.55 m of the head's centre (0.19 m above the Head bone) it is
             const hc = pos.Head ? v3.copy(pos.Head).add(hv.set(0, .19 / R.k, 0)) : null; if (hc) k = Math.max(k, sm((.55 - pos[sd + 'Hand'].distanceTo(hc) * R.k) / .25)); }
           ro[i].setFromAxisAngle(up, (sd === 'Left' ? -1 : 1) * ARM_OUT * k); });
-        R.order.forEach(n => { const x = R.B[n]; W[n].a.copy(W[n].t); if (x.side) W[n].a.premultiply(ro[x.side === 'Left' ? 0 : 1]);
+        // LOOK (24 Dec, critic: arms hang out like a mannequin, open claw hands): a hand that is down comes in to the body, the elbow bends, and the fingers curl from the model's own rest; ?look=0 = as before
+        if (root.TOPS_LOOK) ['Left', 'Right'].forEach((sd, i) => { const a = R.B[sd + 'Arm']; LK[i].g = 0; if (!a || !a.armLen || !pos[sd + 'ForeArm'] || !pos[sd + 'Hand']) return; const s = sd === 'Left' ? 1 : -1, up_ = sm(((pos[sd + 'Hand'].y - pos[sd + 'Arm'].y) / a.armLen + .55) / .45), g = 1 - up_;
+          v3.subVectors(pos[sd + 'ForeArm'], pos[sd + 'Arm']); const outA = Math.atan2(v3.x * s, -v3.y), want = .20; LK[i].g = g; LK[i].fist = up_; ro[i].premultiply(LK[i].q.setFromAxisAngle(up, -s * Math.max(0, outA - want) * g));
+          v3.subVectors(pos[sd + 'Hand'], pos[sd + 'ForeArm']).applyQuaternion(ro[i]).normalize(); const flex = Math.atan2(v3.z, -v3.y), add = Math.max(0, .52 - flex) * g, inA = Math.max(0, Math.atan2(v3.x * s, -v3.y) - .02) * g; LK[i].e.setFromAxisAngle(XA, -add).premultiply(LK[i].q.setFromAxisAngle(up, -s * inA)); });
+        R.order.forEach(n => { const x = R.B[n]; W[n].a.copy(W[n].t); if (x.side) W[n].a.premultiply(ro[x.side === 'Left' ? 0 : 1]); if (root.TOPS_LOOK && x.side && x.par) { const L = LK[x.side === 'Left' ? 0 : 1], fm = /Hand(Index|Middle|Ring|Pinky|Thumb)([123])$/.exec(n); if (!/Arm$/.test(n) || /ForeArm$/.test(n)) W[n].a.premultiply(L.e);
+            if (fm) { const sg = x.side === 'Left' ? -1 : 1, fi = FI[fm[1]], j = +fm[2] - 1; if (!x.lr) { x.lr = R.B[x.par].q.clone().invert().multiply(x.q); const w = x.lr.w < 0 ? -1 : 1; x.tw = 2 * Math.atan2(w * x.lr.x, w * x.lr.w); if (Math.abs(x.tw) > .7) x.tw = 0; } const c = fi < 4 ? RELAX[fi][j] + (FIST[fi][j] - RELAX[fi][j]) * Math.max(L.fist, x.side === 'Left' ? .75 : 0) : 0;
+              W[n].a.copy(W[x.par].a).multiply(x.lr); if (fi < 4) W[n].a.multiply(LQ.setFromAxisAngle(XA, sg * c - x.tw)); } }
           qc.copy(x.par ? W[x.par].a : R.root).invert().multiply(W[n].a);
           if (f > 0) { const o = (f - 1) * 4, d = out[n][o] * qc.x + out[n][o + 1] * qc.y + out[n][o + 2] * qc.z + out[n][o + 3] * qc.w; if (d < 0) qc.set(-qc.x, -qc.y, -qc.z, -qc.w); }
           qc.toArray(out[n], f * 4); });

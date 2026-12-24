@@ -1,9 +1,2 @@
-menus
-desktop
-ui 390
-result
-features
-match 0
-match 3
-match 6
-perf static
+feel throw,ton,match,opp
+test look-feel.js dart-arc.js dart-landing.js dart-free.js s4-throwanim.js s4-payoff.js cine-still-plays.js
