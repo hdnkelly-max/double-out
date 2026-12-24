@@ -4,7 +4,8 @@
           their first dart as fast as before (tc/s4first.js, tc/s4firstdart.js).
    DATA   the standings are the server's (tops_history, season N-1, written once when the season closed; sql/s5/A_close_s4.sql). Nothing is worked out or invented here:
           no answer = the player's own last season from their save; neither = the four pictures and the pub.
-   ART    s4/look/season/<n>.webp when it is in the build, else the newest room plate there is (s4/look/venues, then s3/plates) with the painted cast standing in it.
+   ART    s4/look/season: the hall, the pub, DPNZ and the seven cabinet pictures, cut from the finished venue renders (look-venues a, b, c), 270 KB. People: the painted cast (look-cast).
+          The Worlds cup: look-props. The hall's pull-back plays rendered frames (s4/look/diorama/palace_r000.webp ...) when branch look-diorama brings them.
    It replaces the old season welcome, the 'New look' card and the 'goes on the wall' plaque (rb/s4living.js), which is what ?look=0 still shows.
    TOPS_S5OPEN: { open(force), due(), standings() } */
 (function () {
@@ -40,8 +41,8 @@
   const isMe = r => { const s = sum(); if (s && s.pid) return r.pid === s.pid; try { return r.who === lbName(); } catch (e) { return false; } };
 
   /* ---------- pictures ---------- */
-  const have = new Set(Object.keys(window.TOPS_S3V || {})), files = new Set(window.TOPS_LOOK_FILES || []);
-  const room = (t, kind) => { const k = ['pub', 'club', 'opens', 'dpnz', 'tt', 'tc', 'palace'][t]; for (const x of kind ? [kind, 'walk'] : ['walk', 'card']) if (files.has(`venues/${k}_${x}.webp`)) return `s4/look/venues/${k}_${x}.webp`; const p = `s3/plates/${k}_${kind || 'walk'}.webp`; if (t === 6 && files.has('title/palace_tall.webp')) return 's4/look/title/palace_tall.webp'; return have.has(p) ? p + '?v=' + window.TOPS_S3V[p] : p; };
+  const files = new Set(window.TOPS_LOOK_FILES || []);
+  const KEY = ['pub', 'club', 'opens', 'dpnz', 'tt', 'tc', 'palace'], art = n => 's4/look/season/' + n + '.webp', room = t => files.has(`venues/${KEY[t]}_walk.webp`) ? `s4/look/venues/${KEY[t]}_walk.webp` : art('r_' + KEY[t]);
   /* people: the painted cast (TOPS_CASTART, 900 x 1350, head to feet) first, the game's own live figure while that art is not in the build */
   const C = () => window.TOPS_CASTART, myKey = () => { try { return (window.TOPS_TRME && TOPS_TRME()) || null; } catch (e) { return null; } };
   const cast = async (k, kind, look) => { try { const c = C(); if (!k || !c || !c.draw || !c.has(k, kind)) return null; const u = await c.draw(k, kind, look || null); return u ? { url: u, full: 1, sh: c.shadow ? c.shadow(k, kind) : '' } : null; } catch (e) { return null; } };
@@ -66,9 +67,9 @@
     box.appendChild(el('so-bench')); const S = el('so-set', `<div class="so-box"><i class="sd l"></i><i class="sd r"></i><i class="tp"></i><div class="im"><b></b><u></u></div><i class="fr"></i></div><div class="so-pl"><div class="so-br"><b>${esc(ROOMS[o.tier][1])}</b><small>Alexandra Palace · Season ${N}</small></div></div><i class="gs"></i>`); S.querySelector('.im b').style.backgroundImage = `url("${o.img}")`; box.appendChild(S); }
   /* THE SEVEN ROOMS in one cabinet, the pub at the bottom and the hall across the top. Their lights come on one at a time, in the order you'll get there. You are standing in the first one */
   function cabinet(box) {
-    const c = el('so-cab'); [6, 5, 4, 3, 2, 1, 0].forEach(t => { const r = el('so-cell' + (t === 6 ? ' top' : ''), `<div class="im"><b></b></div><span>${esc(ROOMS[t][1])}</span>`, `--n:${t}`); r.querySelector('b').style.backgroundImage = `url("${room(t)}")`; if (!t) person(r.querySelector('.im'), me('hero'), 'sm'); c.appendChild(r); }); box.appendChild(el('so-bench')); box.appendChild(c); }
+    const c = el('so-cab'); [6, 5, 4, 3, 2, 1, 0].forEach(t => { const r = el('so-cell' + (t === 6 ? ' top' : ''), `<div class="im"><b></b></div><span>${esc(ROOMS[t][1])}</span>`, `--n:${t}`); r.querySelector('b').style.backgroundImage = `url("${art('r_' + KEY[t])}")`; if (!t) person(r.querySelector('.im'), me('hero'), 'sm'); c.appendChild(r); }); box.appendChild(el('so-bench')); box.appendChild(c); }
   function scene(box, o) { box.innerHTML = ''; box.dataset.t = o.tier; if (o.set === 'reveal') return reveal(box, o); if (o.set === 'cabinet') return cabinet(box);
-    const r = el('so-room'); r.style.backgroundImage = `url("${o.img}")`; box.appendChild(r); (o.who || []).forEach(x => person(box, x[0], x[1])); if (o.party) confetti(box); }
+    const r = el('so-room'); r.style.backgroundImage = `url("${o.img}")`; box.appendChild(r); (o.who || []).forEach(x => person(box, x[0], x[1])); if (o.cup) { const c = document.createElement('img'); c.className = 'so-cup'; c.alt = ''; c.onerror = () => c.remove(); c.src = 's4/look/props/trophies/palace.webp'; box.appendChild(c); } if (o.party) confetti(box); }
   /* paper falling across the whole width, three depths, for about six seconds. None with reduced motion */
   function confetti(box) {
     if (RM()) return; const c = document.createElement('canvas'), g = c.getContext('2d'), d = Math.min(2, window.devicePixelRatio || 1), W = box.clientWidth || innerWidth, H = box.clientHeight || innerHeight; c.className = 'so-cf'; c.width = W * d; c.height = H * d; box.appendChild(c);
@@ -79,15 +80,15 @@
 
   /* ---------- the pages ---------- */
   const CARDS = [
-    { id: 'hall', tier: 6, set: 'reveal', k: 'Season ' + N, t: L.name, x: 'The Worlds have moved into the big room at Alexandra Palace. More than five thousand people, and a walkway of light with your name on it.' },
+    { id: 'hall', tier: 6, img: 'hall', set: 'reveal', k: 'Season ' + N, t: L.name, x: 'The Worlds have moved into the big room at Alexandra Palace. More than five thousand people, and a walkway of light with your name on it.' },
     { id: 'room', tier: 0, set: 'cabinet', k: 'From the pub to the Palace', t: 'Seven rooms', x: 'Every one built again: new light, a new board, new faces, and you standing in it.' },
-    { id: 'career', tier: 3, plate: 'oche', k: 'New career', t: 'Something to play for', x: 'A rival who keeps turning up in your draw. A list worth ticking off. A wrap at the end of every year on tour.', who: () => [[rival, 'r'], [me('hero'), 'l']] },
-    { id: 'pub', tier: 0, plate: 'oche', k: 'Clean slate', t: 'Back to the pub', x: `Sixty dollars, a brass set and a Thursday night. Everybody starts again. Seasons 1 to ${PREV} stay on the wall.` }];
+    { id: 'career', tier: 3, img: 'dpnz', k: 'New career', t: 'Something to play for', x: 'A rival who keeps turning up in your draw. A list worth ticking off. A wrap at the end of every year on tour.', who: () => [[rival, 'r'], [me('hero'), 'l']] },
+    { id: 'pub', tier: 0, img: 'pub', k: 'Clean slate', t: 'Back to the pub', x: `Sixty dollars, a brass set and a Thursday night. Everybody starts again. Seasons 1 to ${PREV} stay on the wall.` }];
   const num = (v, d) => v == null || v === '' ? '–' : d ? (+v).toFixed(d) : String(v);
   function table(rs) { const row = r => `<li class="${isMe(r) ? 'me' : ''}"><i>${r.rank}</i><div><b>${esc(r.who)}</b><small>${esc(LEVEL[r.tier] || '')}${r.titles ? ` · ${r.titles} title${r.titles === 1 ? '' : 's'}` : ''}</small></div><span>${num(r.avg, 1)}</span><span>${num(r.t180)}</span><span>${num(r.best_leg)}</span></li>`;
     return `<ol class="so-tbl"><li class="hd" aria-hidden="true"><i></i><div></div><span>Avg</span><span>180s</span><span>Leg</span></li>${rs.map(row).join('')}</ol>`; }
   function finalPage() {
-    if (rows && rows.length) { const c = rows[0], won = c.worlds_won > 0; return { id: 'final', tier: 6, party: true, who: () => [[them(c), 'top']], k: `Season ${PREV} · final standings`, t: c.who, gold: won ? (c.worlds_won > 1 ? `World Champion, ${c.worlds_won} times` : 'World Champion') : `Season ${PREV} winner`,
+    if (rows && rows.length) { const c = rows[0], won = c.worlds_won > 0; return { id: 'final', tier: 6, img: 'hall', party: true, cup: won, who: () => [[them(c), 'top']], k: `Season ${PREV} · final standings`, t: c.who, gold: won ? (c.worlds_won > 1 ? `World Champion, ${c.worlds_won} times` : 'World Champion') : `Season ${PREV} winner`,
       x: won ? '' : `Nobody won the Worlds. ${first(c.who)} got the furthest.`, html: table(rows) }; }
     const s = sum(); if (!s) return null; const lv = LEVEL[s.level | 0]; return { id: 'mine', tier: s.level | 0, who: () => [[me('hero'), 'top']], k: `Your Season ${PREV}`, t: s.worldsFurthest === 'W' ? 'World Champion' : lv, gold: '', x: 'It’s on the wall with everybody else’s.',
       html: `<div class="so-facts">${[[s.titles | 0, (s.titles | 0) === 1 ? 'title' : 'titles'], [s.n180 | 0, (s.n180 | 0) === 1 ? '180' : '180s'], [s.bestLeg || '–', 'best leg'], [s.matches || s.events || 0, s.matches ? 'matches' : 'events']].map(f => `<div class="lk-stat"><b>${f[0]}</b><small>${f[1]}</small></div>`).join('')}</div>` }; }
@@ -99,7 +100,7 @@
     const others = [...document.body.children].filter(e => e !== d && !e.inert && !/^(SCRIPT|STYLE)$/.test(e.tagName)); others.forEach(e => { e.inert = true; });
     const q = s => d.querySelector(s); let pages = CARDS.slice(), at = -1, t0 = Date.now(); LOG('s5_open', {});
     const draw = i => { at = i; const p = pages[i], last = p.last; d.dataset.page = p.id; q('.so-seg').innerHTML = pages.concat(last ? [] : [0]).map((_, n) => `<i class="${n < i ? 'done' : n === i ? 'on' : ''}"></i>`).join(''); q('.so-skip').hidden = last;
-      { const own = !last && files.has(`season/${i + 1}.webp`); scene(q('.so-pic'), { tier: p.tier, img: own ? `s4/look/season/${i + 1}.webp` : room(p.tier, p.plate), who: p.who && !own ? p.who() : null, party: p.party, set: own ? null : p.set }); }
+      scene(q('.so-pic'), { tier: p.tier, img: p.img ? art(p.img) : room(p.tier), who: p.who ? p.who() : null, party: p.party, set: p.set, cup: p.cup });
       q('.so-body').innerHTML = `<div class="so-in"><small class="so-k">${esc(p.k)}</small><h2>${esc(p.t)}</h2>${p.gold ? `<b class="so-gold">${window.TOPS_ICON ? TOPS_ICON('trophy') : ''}${esc(p.gold)}</b>` : ''}${p.x ? `<p>${esc(p.x)}</p>` : ''}${p.html || ''}</div>`; q('.so-body').scrollTop = 0;
       q('.so-ft').innerHTML = last ? `<button type="button" class="lk-btn" data-so="go"><span>Start your Season ${N} career</span><small>The Kauri Arms, Thursday night</small></button><button type="button" class="lk-btn is-q" data-so="look">Change my player first</button>` : '<button type="button" class="lk-btn" data-so="next"><span>Next</span></button>';
       try { d.focus({ preventScroll: true }); } catch (e) {} };
