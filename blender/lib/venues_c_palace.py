@@ -38,7 +38,7 @@ def g_walkway(w=256, h=5120):
     """Default runway content, v=0 at the hall end (image bottom), 1 at the steps. The game swaps this for the player's own."""
     y, x = np.mgrid[0:h, 0:w].astype(np.float32); X = np.abs(x / w - .5) * 2; per = 330.; ph = ((h - y) + X * 120) % per / per
     bg, ch, ed, words = TH['wk']; bg_, ch_, ed_ = [np.array(a, np.float32) for a in (bg, ch, ed)]; flow = (.55 + .45 * np.sin(2 * math.pi * ph))[..., None]; base = bg_ * (.7 + .9 * flow)
-    a = np.arctan2(x - w / 2, ((h - y) % 660) + 60); ray = (np.sin(a * 26) > 0)[..., None]; base = base * np.where(ray, 1.35, .75)          # dartboard wedges fanning toward the stage
+    a = np.arctan2(np.abs(x - w / 2), ((h - y) % 660) + 60); ray = (np.cos(a * 26) > 0)[..., None]; base = base * np.where(ray, 1.35, .75)          # dartboard wedges fanning toward the stage
     chev = np.clip(1 - np.abs(ph - .5) * 7, 0, 1); base += (np.clip(chev * 3, 0, 1) ** 1.2)[..., None] * ch_ * .85; line = np.clip(1 - np.abs(ph - .28) * 60, 0, 1) + np.clip(1 - np.abs(ph - .72) * 60, 0, 1); base += line[..., None] * ed_ * .55
     edge = np.clip((X - .93) / .02, 0, 1)[..., None]; base = base * (1 - edge) + edge * np.array(ed, np.float32); im = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
     for k in range(8):
@@ -148,7 +148,7 @@ def stage(board=True):
     tr.obj('stringer', bm_); BY = 5.0; bz = SZ + 1.73; h = 4.7; w = 5.4; cz = SZ + .25 + h / 2
     if not board: drapes([(-HW + .3, -9.6, 7.8, 7.2), (9.6, HW - .3, 7.8, 7.2)]); return
     boardwall(Matrix.Translation((0, BY, SZ)), rings_=12.)
-    for sx in (-1, 1): panel('wing', 5.0, 4.55, led('wing%d' % sx, bimg('gw%d' % sx, g_wing(sx)), 4.2, (10, 9)), (sx * 5.55, BY - .8, SZ + .25 + 2.27), rotz=-sx * .30, depth=.25)
+    for sx in (-1, 1): panel('wing', 5.0, 4.55, led('wing%d' % sx, bimg('gw%d' % sx, g_wing(sx)), 4.2, (10, 9)), (sx * 5.55, BY - .8, SZ + .55 + 2.27), rotz=-sx * .30, depth=.25)
     panel('header', 13.2, 1.6, led('header', bimg('gh', g_header()), 4.6, (26, 3)), (0, BY - .5, SZ + 6.05), tilt=.06, depth=.25)
     if board:
         for sx in (-1, 1): spot('bl', (sx * 1.2, 2.4, SZ + 4.6), (0, BY, bz), (1, .96, .90), 3200, 12, .5, .05)
@@ -183,7 +183,7 @@ def rig():
     a.obj('truss', ALU()); ch = MB()
     for y in (-.9,) + ys:
         for x in (-9, -3, 3, 9): ch.tube((x, y, (H2 if y < -5 else TZ) + .2), (x, y, 19), .014, 5)
-    ch.obj('chains', mat('chain', (.1, .1, .1), .4, .8)); n = 11
+    ch.obj('chains', mat('chain', (.1, .1, .1), .4, .8)); n = 10
     for i in range(n):
         x = -9 + 18 * i / (n - 1); u = i - (n - 1) / 2; mover((x, -1.0, TZ - .58), (x * 1.6 + u * .6, -15 - 2.4 * abs(u), 1.2), wht if i % 2 == 0 else TH['c1'], 1.15, 560, .95, 30, 30, 1.2, deg=7.5)
     for i in range(8): x = -8 + 16 * i / 7; mover((x, 6.2, SZ + 5.9), (x * 2.9, -7, 24), wht if i % 3 else TH['c2'], 1.0, 0, .8, 30, 30, 1.1, hang=False)
@@ -213,16 +213,23 @@ def walkway(barrier=True):
         y -= LL
     fr.obj('walkframe', bm_)
 
-RAKE = .95
-def people(C, cam=(0, -36), near_r=0., y0=-3.4, y1=-60., seed=3, clear=None, xs=None):
-    rng = random.Random(seed); top = MB(); leg = MB(); P = MB(); F = MB(); W = dict(up=3.4, wave=2.4, pint=2.2, phone=2.4, film=1.6, vee=2., fistup=2., clap=1.6, scarf=1., reach=.4, sign=.5, chest=1., point=1.2, stand=.7); xs = xs or [2.95 + 2.3 * i for i in range(5)]; rz = MB()
-    zf = lambda ax: 0. if ax < 1.9 else RAKE * (int((ax - 1.8) / 2.3) + .5)
+RAKE = .55
+def people(C, cam=(0, -36), near_r=0., y0=-3.4, y1=-60., seed=3, clear=None, xs=None, terr=True):
+    rng = random.Random(seed); top = MB(); leg = MB(); P = MB(); F = MB(); W = dict(up=3.4, wave=2.4, pint=2.2, phone=2.4, film=1.6, vee=2., fistup=2., clap=1.6, scarf=1., reach=.4, sign=.5, chest=1., point=1.2, stand=.7); xs = xs or ([5.6 + 2.3 * i for i in range(4)] if terr else [2.95 + 2.3 * i for i in range(5)]); rz = MB()
+    if terr:     # steep standing terrace right along the runway: four rows shoulder to shoulder, a wall of people either side
+        for sx in (-1, 1):
+            for k in range(1, 5):
+                X, Z = WW + .60 + .76 * k, .60 * k; rz.box((sx * (X + .02), (y0 + y1) / 2, Z / 2), (.75, y0 - y1 + 1, Z), .02); yy = y0 - .2
+                while yy > y1:
+                    yy -= rng.uniform(.46, .60)
+                    if yy > cam[1] + 2.2 or yy < cam[1] - 6: C.put((sx * (X + rng.uniform(-.06, .06)), yy, Z), math.pi - math.atan2(-sx * X, 3 - yy) + rng.gauss(0, .28) + sx * .15, None, dict(up=3, wave=2.2, pint=2, phone=5, film=2, vee=2.2, fistup=2.2, clap=1.4, scarf=1.2, sign=.6, point=1), 'near' if math.hypot(sx * X - cam[0], yy - cam[1]) < near_r else 'far')
+    zf = (lambda ax: 2.6 + .7 * int((ax - 4.4) / 2.3)) if terr else lambda ax: 0. if ax < 1.9 else RAKE * (int((ax - 1.8) / 2.3) + .5)
     for sx in (-1, 1):
-        for i in range(5): z = zf(1.95 + 2.3 * i); rz.box((sx * (2.95 + 2.3 * i), (y0 + y1) / 2, z / 2), (2.29, y0 - y1 + 1, z), .02)
+        for xi in xs: z = zf(xi - .5); rz.box((sx * (xi + (.25 if terr else 0)), (y0 + y1) / 2, z / 2), (2.29, y0 - y1 + 1, z), .02)
     rz.obj('risers', mat('blackmetal', (.02, .02, .022), .4, .6))
     rail = [(sx, y0 - .3 - .52 * i) for sx in (-1, 1) for i in range(int((y0 - y1) / .52))]
     for sx, yy in rail:
-        if rng.random() < .1 or (clear and clear(sx * 2, yy)): continue
+        if rng.random() < .1 or abs(yy - cam[1] - .4) < 2.9 or (clear and clear(sx * 2, yy)): continue
         d = math.hypot(sx * 2 - cam[0], yy - cam[1]); C.put((sx * (WW + .56 + rng.uniform(0, .08)), yy + rng.uniform(-.1, .1), 0), math.pi - math.atan2(-sx * 2, 3 - yy) + sx * rng.uniform(0, 1.1), None, dict(up=1.6, wave=2.4, phone=4, film=3, reach=3.4, fistup=1.4, clap=2, point=1, pint=1, vee=1, sign=.4, scarf=.5), 'near' if d < near_r else 'far')
     for sx in (-1, 1):
         for xi in xs:
@@ -333,7 +340,7 @@ def shot_card(C, full):
 def shot_oche(C, full):
     """Side-on on the stage: freestanding set wall on the left, oche line, the hall beyond."""
     if HALL[0] is hall: farend()
-    relay(); people(C, (-1, 6), 11 if full else 0); tiers(C); cam = V((-1.0, 6.6, SZ + 1.46)); bd = V((cam.x + .80, cam.y - 2.85, 0)); n = V((-.80, .60, 0)); th = math.atan2(n.x, -n.y); u = V((math.cos(th), math.sin(th), 0)); W = 3.3
+    relay(); people(C, (-1, 6), 11 if full else 0, terr=False); tiers(C); cam = V((-1.0, 6.6, SZ + 1.46)); bd = V((cam.x + .80, cam.y - 2.85, 0)); n = V((-.80, .60, 0)); th = math.atan2(n.x, -n.y); u = V((math.cos(th), math.sin(th), 0)); W = 3.3
     # local x of the wall runs along u; the board sits off-centre so the wall ends about 1 m beyond it
     M = Matrix.Translation(V((bd.x, bd.y, SZ)) - n * .11) @ Matrix.Rotation(th, 4, 'Z'); boardwall(M, 2.1, 3.5, 9., 1.9, halo=False)
     b0 = V((bd.x, bd.y, SZ)); o0 = b0 + n * 1.62; l = MB(); q = Matrix.Rotation(th, 3, 'Z'); l.box(o0 + V((0, 0, .02)), (.9, .05, .04), .006, q); l.obj('ocheline', mat('ochew', (.85, .84, .8), .45)); m = MB(); m.box(b0 + n * 1.1 + V((0, 0, .005)), (.9, 2.2, .010), .004, q); m.obj('mat', mat('dartmat', (.02, .02, .022), .7, 0, .08))
@@ -343,7 +350,7 @@ def shot_oche(C, full):
 PANEP = V((0, 2.6, SZ + 1.5))
 def shot_pane(C, full, seecam=None):
     if HALL[0] is hall: farend()
-    relay(); people(C, (0, 2), 10 if full else 0); tiers(C); camera((.95, 5.0, SZ + 1.42), PANEP, 27, 1290, 1130, horizon=.52, fstop=1.0, focus=2.55)
+    relay(); people(C, (0, 2), 10 if full else 0, terr=False); tiers(C); camera((.95, 5.0, SZ + 1.42), PANEP, 27, 1290, 1130, horizon=.52, fstop=1.0, focus=2.55)
 def shot_env(C, full):
     shot_pane(C, full); pano(PANEP, bpy.context.scene.camera)
 def shot_white(C, full):

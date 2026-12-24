@@ -468,7 +468,7 @@ def costume(kind, c, r):
         return [(A, mat('goldhat', (.80, .52, .16), .3, 1., .1)), (B, mat('ruby', (.45, .01, .03), .15))]
     if kind == 'cone':
         A.tube(c, c + V((0, 0, .34)), r * .92, 20, .02); A.box(c, (r * 2.4, r * 2.4, .02), .008); B.tube(c + V((0, 0, .12)), c + V((0, 0, .20)), r * .92 * .66 + .004, 20, r * .92 * .44 + .004); return [(A, mat('conehat', (.75, .13, .01), .5)), (B, mat('conew', (.75, .75, .72), .4))]
-    if kind == 'chef': A.lathe([(r * .98, 0), (r * 1.0, .10), (r * 1.25, .14), (r * 1.38, .20), (r * 1.2, .27), (r * .6, .30), (0, .30)], c, 20); return [(A, mat('linen', (.70, .69, .66), .85, bump=.4, bscale=120))]
+    if kind == 'chef': A.lathe([(r * .98, 0), (r * 1.0, .10), (r * 1.25, .14), (r * 1.38, .20), (r * 1.2, .27), (r * .6, .30), (0, .30)], c, 20); return [(A, mat('linen', (.40, .39, .37), .85, bump=.4, bscale=120))]
     if kind == 'viking':
         A.lathe([(r * 1.05, 0), (r * 1.04, .06), (r * .85, .13), (r * .45, .18), (0, .19)], c, 20)
         for sx in (-1, 1):
@@ -490,7 +490,7 @@ def costume(kind, c, r):
         for b, r0, r1, z in ((A, 0, .30, 0), (B, .13, .16, .004), (B, .24, .27, .004)): b.lathe([(r0, z + .012), (r1, z + .012), (r1, -.01), (r0, -.01)], n=20, M=X)
         return [(A, mat('bh1', (.03, .03, .03), .7)), (B, mat('bh2', (.45, .02, .03), .7))]
     return []
-COSTUMES = ['santa', 'santa', 'sombrero', 'crown', 'cone', 'chef', 'viking', 'ears', 'tophat', 'afro', 'afro2', 'party', 'hard', 'boardhat']
+COSTUMES = ['santa', 'santa', 'sombrero', 'crown', 'cone', 'chef', 'viking', 'ears', 'tophat', 'afro', 'afro2', 'party', 'hard']
 
 def bake(arm, meshes, extra=()):
     """Posed copy as a single mesh; extra = [(MB, material)]."""
@@ -581,7 +581,7 @@ def render(name, samples=24, clampi=6., grp='full', scale=1.):
     import OpenEXR, time
     sc = bpy.context.scene; set_group(grp); fw, fh = sc.render.resolution_x, sc.render.resolution_y; sc.render.resolution_x = round(fw * scale); sc.render.resolution_y = round(fh * scale); name = f'{name}_{grp}'
     sc.render.engine = 'CYCLES'; c = sc.cycles; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .01 if samples > 100 else .05
-    c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.max_bounces = 6; c.diffuse_bounces = 2; c.glossy_bounces = 4; c.transmission_bounces = 4; c.transparent_max_bounces = 12
+    c.time_limit = (4000 if grp in ('base', 'full') else 1100) if samples > 200 else 0; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.max_bounces = 6; c.diffuse_bounces = 2; c.glossy_bounces = 4; c.transmission_bounces = 4; c.transparent_max_bounces = 12
     c.sample_clamp_indirect = clampi; c.sample_clamp_direct = 0; c.caustics_reflective = False; c.caustics_refractive = False; c.use_light_tree = True; sc.render.use_persistent_data = False
     vl = sc.view_layers[0]; vl.use_pass_position = True
     s = sc.render.image_settings; s.media_type = 'MULTI_LAYER_IMAGE'; s.file_format = 'OPEN_EXR_MULTILAYER'; s.color_depth = '32'
