@@ -334,7 +334,7 @@ def build(view):
     link_to(light('AREA', (1.2, 1.1, 2.4), 60, kelvin(3800), 3.6, (0, 1.1, 1.7), size_y=.2, name='boardkey', grp='rest'), ('sis_', 'bd_', 'dt_', 'fl_r'), 'lk_board')
     fx = Vector((OCHE+.18, YB, 1.35)); keyp = Vector((1.30, YB-1.15, 2.55)); rimp = Vector((4.0, YB-1.5, 2.2)); rim2 = Vector((3.9, YB+1.25, 2.3)); fillp = Vector((.4, YB+1.4, 1.5))
     if view in ('pane', 'fig', 'env', 'white'):
-        light('AREA', keyp, 40, kelvin(4000), .6, fx, name='key'); light('AREA', rimp, 26, (.45, .64, 1.), .5, fx, name='rim'); light('AREA', rim2, 22, kelvin(2900), .4, fx, name='rim2'); light('AREA', fillp, 6, kelvin(3600), 1.2, fx, name='fill')
+        light('AREA', keyp, 22, kelvin(4000), .6, fx, name='key'); light('AREA', rimp, 44, (.45, .64, 1.), .5, fx, name='rim'); light('AREA', rim2, 22, kelvin(2900), .4, fx, name='rim2'); light('AREA', fillp, 6, kelvin(3600), 1.2, fx, name='fill')
     pc = Vector((OCHE+.18-3.5*math.cos(PY), YB-3.5*math.sin(PY), 1.27)); fw = (Vector((fx.x, fx.y, 1.27))-pc).normalized(); rt = fw.cross(Vector((0, 0, 1)))
     ps = lambda p: [round(float(v), 3) for v in (lambda d: (d.dot(rt), d.z, -d.dot(fw)))((p-fx).normalized())]
     J = dict(envGain=1.1, key=dict(dir=ps(keyp), color='#ffe6c8', intensity=2.6, kelvin=4000), rim=dict(dir=ps(rimp), color='#9dbcff', intensity=1.6), rim2=dict(dir=ps(rim2), color='#ffc98e', intensity=1.2), fill=dict(dir=ps(fillp), color='#ffe9d0', intensity=.5), shadow=dict(color='#07060a', opacity=.55), exposure=1.0, haze=dict(color='#2b2a2a', amount=.05))

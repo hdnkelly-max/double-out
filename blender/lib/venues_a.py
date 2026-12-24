@@ -362,9 +362,9 @@ def light(kind, loc, power, col=(1, 1, 1), size=.1, look=None, spot=None, blend=
 CH = {}
 SHIRT = {   # the shipped figures all wear the same grey polo; a room full of them looks like a staff do
  'tpita': ('hoop', '#7a1420', '#d8cdb0'), 'tmatt': ('check', '#2c4a78', '#c9c2ae'), 'trangi': ('plain', '#6d2f3a', '#6d2f3a'), 'tmaree': ('plain', '#35606a', '#35606a'), 'tgaz': ('check', '#7c2418', '#1c1a1a'), 'tgraham': ('plain', '#e2dccb', '#e2dccb'), 'ttane': ('hoop', '#14223f', '#b8a14e'),
- 'taroha': ('plain', '#a8742a', '#a8742a'), 'tshazza': ('plain', '#8c3f5c', '#8c3f5c'), 'tpriya': ('check', '#2f5a45', '#d2c9a8'), 'tdave': ('plain', '#38485c', '#38485c'), 'tscott': ('check', '#5a4a34', '#b0a07c'), 'ttama': ('hoop', '#1c4a34', '#d6cfb8'), 'tfallon': ('plain', '#93613a', '#93613a'),
+ 'tbigmal': ('check', '#1f2a24', '#7a1c1c'), 'taroha': ('plain', '#a8742a', '#a8742a'), 'tshazza': ('plain', '#8c3f5c', '#8c3f5c'), 'tpriya': ('check', '#2f5a45', '#d2c9a8'), 'tdave': ('plain', '#38485c', '#38485c'), 'tscott': ('check', '#5a4a34', '#b0a07c'), 'ttama': ('hoop', '#1c4a34', '#d6cfb8'), 'tfallon': ('plain', '#93613a', '#93613a'),
  'tkane': ('plain', '#e06a1a', '#e06a1a'), 'thone': ('plain', '#2a2c36', '#2a2c36'), 'tblair': ('check', '#6a7c8c', '#26303c'), 'tjosh': ('hoop', '#a88a2c', '#1c1c20'), 'tpete': ('check', '#3a4a30', '#a8a084'), 'tcody': ('plain', '#4a6a7c', '#4a6a7c'), 'tjonny': ('plain', '#5c5a3a', '#5c5a3a')}
-SKIN = {'tbigmal': .66, 'tmatt': .8, 'hayden': 1.}
+SKIN = {'tgaz': .62, 'tmatt': .8, 'hayden': 1.}
 def skin(objs, sat):
     """no wet patches (a low-roughness fleck under the eye reads as a tear in lamp light) and no sunburn"""
     done = set()
@@ -382,7 +382,7 @@ def dress(objs, pat, c1, c2):
             mm = mm.copy(); me.materials[i] = mm; m = Mat.__new__(Mat); m.m = mm; m.t = mm.node_tree; b = [n for n in m.t.nodes if n.type == 'BSDF_PRINCIPLED'][0]; sk = b.inputs['Base Color']
             if not sk.is_linked: continue
             src = sk.links[0].from_socket; hsv = m.t.nodes.new('ShaderNodeSeparateColor'); hsv.mode = 'HSV'; m.t.links.new(src, hsv.inputs[0]); R = m.attr('rest', 'Vector'); z = m.xyz(R, 2)
-            k = m.math('MULTIPLY', m.rng(hsv.outputs[1], .12, .24, 1., 0., True), m.rng(hsv.outputs[2], .05, .12, 0., 1., True)); k = m.math('MULTIPLY', k, m.math('MULTIPLY', m.rng(z, .355, .365), m.rng(z, .605, .62, 1., 0.)))
+            k = m.math('MULTIPLY', m.rng(hsv.outputs[1], .12, .24, 1., 0., True), m.rng(hsv.outputs[2], .05, .12, 0., 1., True)); k = m.math('MULTIPLY', k, m.math('MULTIPLY', m.rng(z, .355, .365), m.rng(z, .652, .660, 1., 0.)))
             if pat == 'hoop': col = m.mix(m.rng(m.math('PINGPONG', m.math('MULTIPLY', z, 11.), 1.), .47, .53), lin(c1), lin(c2))
             elif pat == 'check': st = lambda q: m.rng(m.math('PINGPONG', m.math('MULTIPLY', q, 34.), 1.), .55, .65); col = m.mix(m.math('MULTIPLY', st(z), .5), lin(c1), lin(c2)); col = m.mix(m.math('MULTIPLY', st(m.math('ADD', m.xyz(R, 0), m.xyz(R, 1))), .5), col, lin(c2))
             else: col = lin(c1)

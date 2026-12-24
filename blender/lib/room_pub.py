@@ -172,7 +172,7 @@ def build(view):
     by = Y1-.30; bx0, bx1 = 1.95, 8.9; nb = 6; bw = (bx1-bx0)/nb
     if 'backlit' not in MATS:
         m = Mat('backlit'); z = m.xyz(m.pos(), 2); x = m.xyz(m.pos(), 0); f = m.math('FRACT', m.math('DIVIDE', m.math('SUBTRACT', z, .985), .31)); k = m.rng(m.math('POWER', f, 2.6), 0., 1., .07, 1.7); k = m.math('MULTIPLY', k, m.rng(m.noise(m.pos(), 1.1, 3.), .3, .7, .6, 1.2))
-        e = m.t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (1., .47, .13, 1); m._set(e.inputs[1], m.math('MULTIPLY', k, 1.5)); m.surf(e.outputs[0]); MATS['backlit'] = m.m
+        e = m.t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (1., .43, .10, 1); m._set(e.inputs[1], m.math('MULTIPLY', k, .62)); m.surf(e.outputs[0]); MATS['backlit'] = m.m
     W.box('wd_dark', (bx1-bx0+.1, .46, .92), ((bx0+bx1)/2, Y1-.23, .46), r=.01); W.box('wd_bar', (bx1-bx0+.16, .5, .035), ((bx0+bx1)/2, Y1-.25, .938), r=.012, seg=3); W.pic('backlit', bx1-bx0, 1.26, ((bx0+bx1)/2, Y1-.03, 1.60))
     for i in range(nb+1): W.box('wd_bar', (.05, .27, 1.34), (bx0+i*bw, Y1-.145, 1.62), r=.007, seg=3)
     W.box('wd_bar', (bx1-bx0+.2, .33, .12), ((bx0+bx1)/2, Y1-.165, 2.33), r=.012, seg=3); W.box('wd_bar', (bx1-bx0+.3, .38, .035), ((bx0+bx1)/2, Y1-.19, 2.405), r=.014, seg=3)
@@ -213,7 +213,7 @@ def build(view):
         coaster(W, x-.1, y-.08, .752)
     chairs = [(3.86, -2.36, pi/2+.1), (5.22, -2.22, -pi/2+.1), (4.62, -3.02, pi-.1), (6.15, -2.5, pi/2), (7.55, -2.38, -pi/2), (6.9, -3.18, pi+.1), (8.3, -2.35, pi/2+.25), (9.75, -2.5, -pi/2-.3), (6.98, -1.70, .2)]
     for x, y, a in chairs: pub_chair(W, x, y, a)
-    cloth('hivis', '#e2520f', '#b83c08', sc=900., sheen=.2); simple('tape', '#c9ccd0', .3, .6, bump=.2); cloth('denim', '#1c2a42', '#101a2c'); cloth('wool', '#4a4538', '#26241e')
+    cloth('hivis', '#c4420b', '#8e2f06', sc=900., sheen=.2); simple('tape', '#c9ccd0', .3, .6, bump=.2); cloth('denim', '#1c2a42', '#101a2c'); cloth('wool', '#4a4538', '#26241e')
     drape(W, 'hivis', 8.03, -2.28, .915, .46, .40, .46, pi/2+.25, tape='tape'); drape(W, 'denim', 7.04, -1.43, .915, .46, .34, .5, .2); drape(W, 'wool', 8.05, BARY-.47, .775, .30, .22, .30, .5)
     # stools at the bar
     for x, a in ((2.02, .3), (2.72, 0), (3.62, .5), (4.42, 0), (5.35, .1), (6.0, .4), (7.1, 0), (8.05, .7)): bar_stool(W, x, BARY-.46+W.jit(.05), a)
@@ -243,7 +243,7 @@ def build(view):
     # ---- light for the figure at the oche: warm key high from the bar side, blue rim from the far window side, all soft
     fx = Vector((OCHE+.18, YB, 1.35)); keyp = Vector((1.15, YB+1.25, 2.38)); rimp = Vector((4.1, YB-1.35, 2.25)); rim2 = Vector((3.9, YB+1.3, 2.2)); fillp = Vector((.35, YB-1.3, 1.4))
     if view in ('pane', 'fig', 'env', 'white'):
-        light('AREA', keyp, 30, kelvin(2900), .45, fx, name='key'); light('AREA', rimp, 30, (.42, .62, 1.), .5, fx, name='rim'); light('AREA', rim2, 20, kelvin(2300), .4, fx, name='rim2'); light('AREA', fillp, 3.5, kelvin(3300), 1.2, fx, name='fill')
+        light('AREA', keyp, 30, kelvin(2900), .45, fx, name='key'); light('AREA', rimp, 58, (.42, .62, 1.), .5, fx, name='rim'); light('AREA', rim2, 30, kelvin(2300), .4, fx, name='rim2'); light('AREA', fillp, 3.5, kelvin(3300), 1.2, fx, name='fill')
     light('AREA', (6, -.6, 2.5), 38, kelvin(3300), 5., (6, -.6, 0), size_y=3., name='room', glossy=False, grp='a')   # lamp light bounced off the cream ceiling
     pc = Vector((OCHE+.18-3.5*math.cos(PY), YB-3.5*math.sin(PY), 1.27)); fw = (Vector((fx.x, fx.y, 1.27))-pc).normalized(); rt = fw.cross(Vector((0, 0, 1)))
     ps = lambda p: [round(float(v), 3) for v in (lambda d: (d.dot(rt), d.z, -d.dot(fw)))((p-fx).normalized())]
@@ -253,7 +253,7 @@ def build(view):
     cams = dict(walk=dict(loc=(9.3, YB-.72, 1.12), look=(0, YB+.95, 0), vfov=58.7, pitch=4., focus=5.6, fstop=2., clip=.25),
         oche=dict(loc=(2.0, YB-5.2, 1.44), look=(1.08, 3.6, 0), vfov=54, shift=(0, -.07), focus=5.4, fstop=4., clip=1.45),
         pane=dict(loc=tuple(pc), look=tuple(fx), vfov=20.9, focus=3.5, fstop=1.7, clip=1.2),
-        card=dict(loc=(10.0, -3.75, 1.62), look=(.6, 1.1, 0), vfov=40, shift=(0, -.02), focus=5., fstop=4.), env=dict(loc=(OCHE+.18, YB, 1.42), look=tuple(fx+fw*5)))
+        card=dict(loc=(9.75, -3.95, 1.66), look=(.4, .75, 0), vfov=40, shift=(0, -.02), focus=5., fstop=4.), env=dict(loc=(OCHE+.18, YB, 1.42), look=tuple(fx+fw*5)))
     J['camera'] = {k: dict(height=v['loc'][2], vfov=v.get('vfov'), lensEq=round(12/math.tan(math.radians(v['vfov'])/2)) if v.get('vfov') else None, shiftY=v.get('shift', (0, 0))[1], pitch=v.get('pitch', 0)) for k, v in cams.items()}
     J['floor'] = dict(y=0., player=[round(OCHE+.18, 3), YB], toPane=3.5); J['palette'] = 'walnut, bottle green, amber'
     return dict(cams=cams, json=J, exposure=.75, veil=(.007, .0052, .0038), glow=.10, fig=dict(loc=(OCHE+.18, YB, 0), yaw=-pi/2), world=(.012, .014, .022))
@@ -264,9 +264,9 @@ def people(view):
     pn = view in ('pane', 'fig', 'env', 'white'); elbow = dict(A=dict(R=(.25, .75, -.55)), F=dict(R=(-.35, .55, .75))); barL = dict(A=dict(L=(.75, .1, -.45), R=(.25, .55, -.7)), F=dict(L=(.5, .55, .35), R=(-.3, .9, .3))); barR = dict(A=dict(R=(.75, .1, -.45), L=(.25, .55, -.7)), F=dict(R=(.5, .55, .35), L=(-.3, .9, .3)))
     S('taroha', 3.55, 2.70, -.35, height=1.64, look=-.35, arms=dict(F=dict(R=(-.3, .9, .25), L=(-.2, .9, .1)))); S('tgraham', 5.75, 2.72, .1, look=-.4, arms=dict(F=dict(R=(-.3, .9, .25), L=(-.2, .9, .1))))
     if not pn:      # two mates turned to each other at the bar, faces to the room; one at the high table watching the board
-        S('tbigmal', 2.45, BARY-.52, 1.05, pose='stool', seat=.74, look=-.25, arms=barL); S('tpita', 3.42, BARY-.55, -.95, pose='stool', seat=.74, look=.25, arms=barR); S('tmatt', .84, .60, -.62, pose='stool', seat=.74, look=.1, arms=dict(F=dict(R=(-.2, .8, .5))))
+        S('tgaz', 2.45, BARY-.52, 1.05, pose='stool', seat=.74, look=-.25, arms=barL); S('tpita', 3.42, BARY-.55, -.95, pose='stool', seat=.74, look=.25, arms=barR); S('tmatt', .84, .60, -.62, pose='stool', seat=.74, look=.1, arms=dict(F=dict(R=(-.2, .8, .5))))
     if view != 'oche':
-        S('tgaz', 7.05, BARY-.45, 1.2, pose='stool', seat=.74, look=-.3, arms=barL); S('trangi', 7.95, BARY-.50, -1.2, pose='stool', seat=.74, look=.2, height=1.68, arms=barR)
+        S('tbigmal', 7.05, BARY-.45, 1.2, pose='stool', seat=.74, look=-.3, arms=barL); S('trangi', 7.95, BARY-.50, -1.2, pose='stool', seat=.74, look=.2, height=1.68, arms=barR)
         S('tshazza', 3.90, -2.36, pi/2+.1, pose='sit', look=-.3, height=1.62); S('ttane', 5.18, -2.22, -pi/2+.1, pose='sit', look=.2, arms=elbow)
         S('tscott', 6.2, -2.5, pi/2, pose='sit', look=.3); S('tpriya', 7.5, -2.38, -pi/2, pose='sit', height=1.6, look=-.2); S('tcody', 6.9, -3.12, pi, pose='sit', look=.25)
         if pn: S('tmaree', 9.9, .55, pi/2+.9, height=1.64, look=.3); S('tfallon', 10.35, 1.05, -.6, look=.2, height=1.64)
