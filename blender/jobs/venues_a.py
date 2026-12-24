@@ -9,7 +9,7 @@ from venues_a import *
 
 if '+' in sys.argv[2]:
     import subprocess
-    for v in sys.argv[2].split('+'): subprocess.run([sys.executable, os.path.abspath(__file__), sys.argv[1], v]+(['1', '256'] if v in ('env', 'white') else sys.argv[3:]), check=True)
+    for v in sys.argv[2].split('+'): subprocess.run([sys.executable, os.path.abspath(__file__), sys.argv[1], v]+(['.5', '256'] if v in ('env', 'white') else sys.argv[3:]), check=True)
     sys.exit(0)
 key, view = sys.argv[1], sys.argv[2]; fgv = view.endswith('f') and view[:-1] in ('walk', 'oche'); part = tuple(int(q) for q in sys.argv[5].split('/')) if len(sys.argv) > 5 else None; scale = float(sys.argv[3]) if len(sys.argv) > 3 else 1.; samples = int(sys.argv[4]) if len(sys.argv) > 4 else 256
 OUT = os.environ.get('OUT', '/tmp/va/out'); os.makedirs(OUT, exist_ok=True)
@@ -38,6 +38,8 @@ if fgv:         # only the foreground props are seen, but the whole room still l
     im = bpy.data.images.load(s.render.filepath); a = np.empty(w*h*4, 'f'); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)[::-1]; np.savez_compressed(os.path.join(OUT, '%s_%s.npz' % (key, view)), fg=a.astype('float16')); import grade_a; grade_a.fgcard(key, nm, a, 2.**R['exposure'], OUT); sys.exit(0)
 if part:
     i, n = part; ov = 40/h; s.render.use_border = True; s.render.use_crop_to_border = True; s.render.border_min_x, s.render.border_max_x = 0., 1.; s.render.border_max_y = min(1., 1-(i-1)/n+(ov if i > 1 else 0)); s.render.border_min_y = max(0., 1-i/n-(ov if i < n else 0))
+if os.environ.get('CROP'):      # x0,x1,y0,y1 (y up): one corner at final settings, to judge noise
+    s.render.use_border = s.render.use_crop_to_border = True; s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = [float(q) for q in os.environ['CROP'].split(',')]
 ex = os.path.join(TMP, 'exr'); os.makedirs(ex, exist_ok=True); passes(ex); s.render.filepath = os.path.join(TMP, 'dummy.png')
 if os.environ.get('SAVE'): bpy.ops.wm.save_as_mainfile(filepath=os.environ['SAVE'])
 bpy.ops.render.render(write_still=True)
@@ -49,5 +51,8 @@ np.savez_compressed(os.path.join(OUT, '%s_%s%s.npz' % (key, view, '_p%dof%d' % p
 json.dump(R['json'], open(os.path.join(OUT, key+'.raw.json'), 'w'), indent=1); json.dump(dict(exposure=R['exposure'], glow=R.get('glow', .1), veil=R.get('veil', [0, 0, 0]), vig=R.get('vig', .18)), open(os.path.join(OUT, '%s_%s.grade.json' % (key, view)), 'w'))
 import grade_a
 if part: sys.exit(0)
+if os.environ.get('CROP'):
+    from PIL import Image
+    a = film(sum(F[g] for g in GROUPS)*2.**R['exposure']); Image.fromarray(np.uint8(np.clip(a, 0, 1)*255)).save(os.path.join(OUT, 'crop_%s_%s.png' % (key, view))); sys.exit(0)
 if view == 'white': grade_a.white(key, OUT)
 else: grade_a.run(key, view, OUT, OUT)

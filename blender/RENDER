@@ -1,9 +1,5 @@
 # <script> [args]
-venues_a.py pub oche 0.5 224
-venues_a.py pub walk 0.5 224
-venues_a.py pub fig 0.6 224
-venues_a.py club oche 0.5 224
-venues_a.py club walk 0.5 224
-venues_a.py club fig 0.6 224
-venues_a.py pub walkf 0.5 128
-venues_a.py club card 0.8 192
+venues_a.py pub pane+env+white .7 256
+venues_a.py pub oche .84 160
+venues_a.py pub walk .84 160
+venues_a.py pub card 1 224

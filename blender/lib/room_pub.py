@@ -122,11 +122,11 @@ def build(view):
     PH = lambda n: TEX(n) if os.path.exists(TEX(n)) else A['menu']
     def hang(m, w, h, x, z, **k):
         with W.at(x, -.0, z): frame_pic(W, image('ph_'+m, PH(m+'.jpg'), .55), w, h, **k)
-    with W.at(.012, 0, 0, pi/2): hang('team', .56, .38, 1.76, 1.70, fw=.045); hang('fish', .24, .30, 1.05, 1.62); hang('lake', .30, .21, 2.55, 1.83); hang('scrum', .30, .21, 2.55, 1.46); hang('boat', .30, .22, -2.05, 1.72, tilt=.01); hang('lake', .4, .28, -2.9, 1.7)
+    with W.at(.012, 0, 0, pi/2): hang('team', .56, .38, 1.76, 1.70, fw=.045); hang('fish', .24, .30, 1.05, 1.62); hang('scrum', .26, .18, 2.32, 1.62); hang('boat', .30, .22, -2.05, 1.72, tilt=.01); hang('lake', .4, .28, -2.9, 1.7)
     # telly on a bracket: the cricket, the one cold light in the corner
     m = image('telly', A['telly'], 0., 5.5)
-    for tx, ty, rz in ((.36, Y1-.55, pi/3-.1), (X1-.42, 2.95, -pi/4-.2)):
-        with W.at(tx, ty, 2.14, rz, .16, 0, .8): W.box('blk_paint', (.74, .05, .44), (0, .03, 0), r=.008, seg=3); W.pic(m, .70, .395, (0, .003, .006)); W.tube('blk_paint', [(0, .05, 0), (0, .30, .06)], .022, 10); light('AREA', W.M @ Vector((0, -.02, 0)), 7, (.55, .85, 1.), .68, W.M @ Vector((0, -2, 0)), size_y=.38, name='tv', grp='b')
+    for tx, ty, rz in ((.24, 2.92, pi/2-.18), (X1-.42, 2.95, -pi/4-.2)):
+        with W.at(tx, ty, 2.44 if tx < 1 else 2.14, rz, .12, 0, .78): W.box('blk_paint', (.74, .05, .44), (0, .03, 0), r=.008, seg=3); W.pic(m, .70, .395, (0, .003, .006)); W.tube('blk_paint', [(0, .05, 0), (0, .30, .06)], .022, 10); light('AREA', W.M @ Vector((0, -.02, 0)), 7, (.55, .85, 1.), .68, W.M @ Vector((0, -2, 0)), size_y=.38, name='tv', grp='b')
     # corner: high round table, stools, pint, fern above
     with W.at(.62, 1.30, 0, .3): W.lathe('wd_table', [(0, 1.0), (.27, 1.0), (.285, 1.01), (.285, 1.026), (.275, 1.036), (0, 1.036)], seg=48, grain=True); W.lathe('blk_paint', [(.21, 0), (.215, .012), (.16, .03), (.04, .05), (.032, .1), (.030, .9), (.05, .97), (.14, 1.0)], seg=40)
     bar_stool(W, .84, .60, .4); bar_stool(W, 1.12, 1.62, 1.1)
@@ -187,6 +187,15 @@ def build(view):
                 gap = (lv, i) in ((1, 1), (2, 4), (3, 2)) and .35 < (x-bx0-i*bw)/bw < .75
                 if not gap and r.random() > .05: bottle(W, x, Y1-.15+W.jit(.03), z, k, mm, lb, min(.93, r.uniform(.78, 1.02)*(1. if k not in ('tall', 'wine') else .84)))
                 x += .108 if k == 'squat' else .086; x += abs(W.jit(.012)); run -= 1
+    with W.at(0, 2.94, 0, pi/2):       # the shelves wrap round the corner on to the board wall
+        cw = 1.16; W.box('wd_dark', (cw, .40, .92), (0, -.20, .46), r=.01); W.box('wd_bar', (cw+.04, .44, .035), (0, -.22, .938), r=.012, seg=3); W.pic('backlit', cw, 1.16, (0, -.03, 1.55)); W.box('wd_bar', (cw+.08, .32, .09), (0, -.16, 2.17), r=.012, seg=3)
+        for sx in (-1, 0, 1): W.box('wd_bar', (.045, .26, 1.24), (sx*(cw/2-.022), -.145, 1.57), r=.007, seg=3)
+        for z in (1.27, 1.58, 1.89): W.box('wd_bar', (cw-.05, .21, .022), (0, -.135, z), r=.005)
+        for z in (.957, 1.282, 1.592, 1.902):
+            x = -cw/2+.09
+            while x < cw/2-.07:
+                if abs(x) > .06 and r.random() > .08: bottle(W, x, -.15+W.jit(.03), z, r.choice(['whisky', 'gin', 'wine', 'squat', 'flask']), r.choice(['bt_amber', 'bt_green', 'bt_clear', 'bt_brown', 'bt_blue']), 'lab_%d' % r.randrange(8), r.uniform(.74, .9))
+                x += r.uniform(.082, .115)
     # things that are not bottles, in the gaps: a cup, a stack of tumblers, a little framed print; a painted mirror sign
     from room_club import cup
     metal('silver', '#e4e2dc', .10, '#6b5f4c', .4); cup(W, bx0+1.55*bw, Y1-.15, 1.282, .62); [W.lathe('gl_clear', [(0, 0), (.032, 0), (.036, .085), (.034, .085), (.030, .006), (0, .006)], (bx0+(4.45+.09*q)*bw, Y1-.15, 1.592+.03*t), seg=24) for q in range(3) for t in range(3)]
@@ -198,7 +207,8 @@ def build(view):
     # pendants over the bar and the tables
     hz = view in ('walk', 'oche', 'card')
     for x in (2.55, 4.15, 5.95, 7.75): pendant(W, x, BARY-.02, ZC-.36, 1.86, 95, .15, haze=hz, drop=.8)
-    TB = [(4.55, -2.30, .2), (6.85, -2.45, 1.0), (9.0, -2.4, .5)]
+    da = .34 if view == 'walk' else 0.      # table one sits at the aisle for the walk
+    TB = [(4.55, -2.30+da, .2), (6.85, -2.45, 1.0), (9.0, -2.4, .5)]
     for i, (x, y, a) in enumerate(TB): pendant(W, x, y, ZC-.02, 1.80, 105, .17, 'enamel_green', haze=hz, drop=1.02)
     pendant(W, 3.1, YB+.35, ZC-.02, 2.16, 130, .17, haze=hz, drop=1.4)          # over the oche
     # festoon bulbs swagged between the beams on the table side
@@ -212,7 +222,7 @@ def build(view):
         for k in range(3+i % 2): t = a+k*2.1+.4; q = (x+.25*math.cos(t), y+.25*math.sin(t)); coaster(W, q[0], q[1], .75); pint(W, q[0]+W.jit(.006), q[1], .753, r.uniform(.3, .8), r.choice(['beer_ale', 'beer_lager', 'beer_stout']))
         coaster(W, x-.1, y-.08, .752)
     chairs = [(3.86, -2.36, pi/2+.1), (5.22, -2.22, -pi/2+.1), (4.62, -3.02, pi-.1), (6.15, -2.5, pi/2), (7.55, -2.38, -pi/2), (6.9, -3.18, pi+.1), (8.3, -2.35, pi/2+.25), (9.75, -2.5, -pi/2-.3), (6.98, -1.70, .2)]
-    for x, y, a in chairs: pub_chair(W, x, y, a)
+    for x, y, a in chairs: pub_chair(W, x, y+(da if x < 5.6 else 0), a)
     cloth('hivis', '#c4420b', '#8e2f06', sc=900., sheen=.2); simple('tape', '#c9ccd0', .3, .6, bump=.2); cloth('denim', '#1c2a42', '#101a2c'); cloth('wool', '#4a4538', '#26241e')
     drape(W, 'hivis', 8.03, -2.28, .915, .46, .40, .46, pi/2+.25, tape='tape'); drape(W, 'denim', 7.04, -1.43, .915, .46, .34, .5, .2); drape(W, 'wool', 8.05, BARY-.47, .775, .30, .22, .30, .5)
     # stools at the bar
@@ -250,7 +260,7 @@ def build(view):
     # light linking: the board and the bottles get their own light without lifting the room
     link_to(light('AREA', (1.1, YB-.5, 2.35), 26, kelvin(3600), .25, (0, YB, 1.70), name='boardkey', grp='a'), ('sis_', 'bd_', 'dt_', 'fl_r', 'fl_b'), 'lk_board'); link_to(light('AREA', (5.4, 2.35, 2.3), 60, kelvin(3300), 6., (5.4, Y1-.1, 1.5), size_y=.12, name='bottles', grp='rest'), ('bt_', 'lb_', 'cap_', 'sp_'), 'lk_bottles')
     J = dict(envGain=1.15, key=dict(dir=ps(keyp), color='#ffc98a', intensity=2.6), rim=dict(dir=ps(rimp), color='#8fb6ff', intensity=1.9), rim2=dict(dir=ps(rim2), color='#ffab5c', intensity=1.1), fill=dict(dir=ps(fillp), color='#ffdcb4', intensity=.35), shadow=dict(color='#0a0503', opacity=.62), exposure=1.0, haze=dict(color='#3a2614', amount=.10))
-    cams = dict(walk=dict(loc=(9.3, YB-.72, 1.12), look=(0, YB+.95, 0), vfov=58.7, pitch=4., focus=5.6, fstop=2., clip=.25),
+    cams = dict(walk=dict(loc=(9.3, YB-1.2, 1.16), look=(0, YB+1.87, 0), vfov=65.5, pitch=3., shift=(0, -.065), focus=5.6, fstop=2., clip=.25),
         oche=dict(loc=(2.0, YB-5.2, 1.44), look=(1.08, 3.6, 0), vfov=54, shift=(0, -.07), focus=5.4, fstop=4., clip=1.45),
         pane=dict(loc=tuple(pc), look=tuple(fx), vfov=20.9, focus=3.5, fstop=1.7, clip=1.2),
         card=dict(loc=(9.75, -3.95, 1.66), look=(.4, .75, 0), vfov=40, shift=(0, -.02), focus=5., fstop=4.), env=dict(loc=(OCHE+.18, YB, 1.42), look=tuple(fx+fw*5)))
@@ -271,14 +281,15 @@ def people(view):
         cup(S('tgaz', 2.45, BARY-.52, 1.05, pose='stool', seat=.74, look=-.25, arms=dict(A=barL['A'], F=dict(L=(.5, .55, .35), R=(-.35, .55, .75))))); S('tpita', 3.42, BARY-.55, -.95, pose='stool', seat=.74, look=.25, arms=barR); cup(S('tmatt', .84, .60, -.62, pose='stool', seat=.74, look=.1, arms=elbow), 'R', 'beer_lager')
         cup(S('tfallon', 1.18, 1.72, -.35, pose='stool', seat=.74, look=.35, height=1.62, arms=elbow), 'R', 'beer_lager')
     if view != 'oche':
-        S('tbigmal', 7.05, BARY-.45, 1.2, pose='stool', seat=.74, look=-.3, arms=barL); S('trangi', 7.95, BARY-.50, -1.2, pose='stool', seat=.74, look=.2, height=1.68, arms=barR)
-        S('tshazza', 3.90, -2.36, H+.1, pose='sit', look=-.3, height=1.62); S('ttane', 5.18, -2.22, -H+.1, pose='sit', look=.2, arms=elbow)
+        if not pn: S('tbigmal', 7.05, BARY-.45, 1.2, pose='stool', seat=.74, look=-.3, arms=barL)
+        S('trangi', 7.95, BARY-.50, -1.2, pose='stool', seat=.74, look=.2, height=1.68, arms=barR)
+        da = .34 if view == 'walk' else 0.; S('tshazza', 3.90, -2.36+da, H+.1, pose='sit', look=-.3, height=1.62); S('ttane', 5.18, -2.22+da, -H+.1, pose='sit', look=.2, arms=elbow)
         S('tscott', 6.2, -2.5, H, pose='sit', look=.3); S('tpriya', 7.5, -2.38, -H, pose='sit', height=1.6, look=-.2); S('tcody', 6.9, -3.12, pi, pose='sit', look=.25)
         if pn: S('tmaree', 9.9, .55, H+.9, height=1.64, look=.3); S('tfallon', 10.35, 1.05, -.6, look=.2, height=1.64)
     if view in ('walk', 'card'):
-        S('tmaree', 4.55, BARY-.42, pi-.5, pose='stool', seat=.74, look=-.5, height=1.66); cup(S('tblair', 5.35, BARY-.75, -.35, look=-.4, arms=stand)); S('thone', 4.62, -3.0, pi, pose='sit', look=-.3, arms=elbow); cup(S('ttama', 2.35, -2.75, .75+H*.2, look=.3, arms=stand), 'R', 'beer_lager'); S('tdave', 1.55, -2.45, H+.5, look=-.2, arms=stand)
-    if view == 'walk':      # the aisle: people turn to look at the player coming in; shoulders close to the lens
-        cup(S('tkane', 6.85, YB-1.02, .25, look=-.35, arms=cheer)); S('tjonny', 6.45, YB+.98, pi-.5, look=.7, arms=dict(A=dict(L=(.5, .7, .3), R=(.5, .7, .2)), F=dict(L=(-.45, .6, .65), R=(-.45, .6, .65)))); S('tkayden', 5.0, YB+1.32, pi-.9, look=.5, arms=cheer); S('tjosh', 5.55, YB-1.35, .35, look=-.3, arms=cheer)
+        S('tmaree', 4.42, BARY-.42, pi-.5, pose='stool', seat=.74, look=-.5, height=1.66); cup(S('tblair', 5.35, BARY-.75, -.35, look=-.4, arms=stand)) if view == 'card' else 0; S('thone', 4.62, -3.0+(.34 if view == 'walk' else 0), pi, pose='sit', look=-.3, arms=elbow); cup(S('ttama', 2.35, -2.75, .75+H*.2, look=.3, arms=stand), 'R', 'beer_lager'); S('tdave', 1.55, -2.45, H+.5, look=-.2, arms=stand)
+    if view == 'walk':      # the aisle: people turn to the player coming in; one pair of shoulders close to the lens each side
+        S('tkane', 7.02, YB-1.42, .5, look=-.6, arms=cheer); S('tjonny', 6.55, YB+1.02, pi-.7, look=.6, arms=stand); S('tjosh', 3.35, -1.95, .9, look=-.4, arms=cheer); S('tkayden', 2.75, -1.62, 1.25, look=.2, arms=stand)
     W2.build()
 
 def foreground(W, view):

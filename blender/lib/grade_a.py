@@ -52,7 +52,7 @@ def white(key, src):
 def pack(key, src, dst):
     """<key>.json as the room contract wants it"""
     J = json.load(open(os.path.join(src, key+'.raw.json'))); n = J.pop('groupNames', dict(a='lamps', b='window and telly')); J['curve'] = dict(type='exp', p=.5)
-    J['groups'] = dict(rest='full', a=dict(name=n['a'], idle=.05, rate=.35), b=dict(name=n['b'], idle=.10, rate=1.1)); J.update(json.load(open(os.path.join(src, key+'_white.json')))); J.setdefault('envGain', 1.); json.dump(J, open(os.path.join(dst, key+'.json'), 'w'), indent=1); print(json.dumps(J))
+    J['groups'] = dict(rest='full', a=dict(name=n['a'], idle=1., rate=.35), b=dict(name=n['b'], idle=1., rate=1.1)); J.update(json.load(open(os.path.join(src, key+'_white.json')))); J.setdefault('envGain', 1.); json.dump(J, open(os.path.join(dst, key+'.json'), 'w'), indent=1); print(json.dumps(J))
 
 if __name__ == '__main__' and sys.argv[1] == 'join': join(*sys.argv[2:5])
 elif __name__ == '__main__' and sys.argv[1] == 'pack': pack(*sys.argv[2:5])

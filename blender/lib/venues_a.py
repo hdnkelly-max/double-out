@@ -723,9 +723,9 @@ def webp(a, out, cap, q=93, size=None, floor=30):
         q -= 2
     print('wrote', out, os.path.getsize(out)//1024, 'KB q', q)
 
-def setup(samples=24, exposure=0., look='AgX - Medium High Contrast', world=(.01, .012, .02), wk=1., bounces=8):
-    s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .012 if samples > 100 else .04; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'
-    c.max_bounces = bounces; c.diffuse_bounces = 4; c.glossy_bounces = 4; c.transmission_bounces = 8; c.transparent_max_bounces = 16; c.sample_clamp_indirect = 6.; c.sample_clamp_direct = 0.; c.caustics_reflective = False; c.caustics_refractive = False; c.blur_glossy = .6; c.use_light_tree = True
+def setup(samples=24, exposure=0., look='AgX - Medium High Contrast', world=(.01, .012, .02), wk=1., bounces=5):
+    s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .02 if samples > 60 else .04; c.adaptive_min_samples = 32; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'
+    c.max_bounces = bounces; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 5; c.transparent_max_bounces = 10; c.sample_clamp_indirect = 6.; c.sample_clamp_direct = 0.; c.caustics_reflective = False; c.caustics_refractive = False; c.blur_glossy = .6; c.use_light_tree = True
     s.view_settings.view_transform = 'AgX'
     try: s.view_settings.look = look
     except Exception as e: print(e)

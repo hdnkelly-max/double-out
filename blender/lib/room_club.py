@@ -316,7 +316,8 @@ def build(view):
     with W.at(11.75, Y1-.004, 0): hang('parade', .34, .44, 0, 1.7); hang('bowls', .5, .34, 1.0, 1.72)
     with W.at(.024, 0, 0, pi/2): hang('darts', .40, .29, -1.55, 1.78); hang('team', .5, .34, -2.35, 1.72); hang('parade', .26, .34, -3.1, 1.74); hang('bowls', .4, .28, -3.8, 1.72)
     # ---- tables and chairs
-    TB = [(4.9, 1.75, 0.02), (7.3, 1.80, -.03), (9.9, 1.72, .02), (5.4, -2.75, -.02), (7.8, -2.7, .03), (10.3, -2.75, 0.)]
+    dy = .42 if view == 'walk' else 0.
+    TB = [(4.9, 1.75-dy, 0.02), (7.3, 1.80-dy*.5, -.03), (9.9, 1.72, .02), (5.4, -2.75+dy, -.02), (7.8, -2.7, .03), (10.3, -2.75, 0.)]
     for i, (x, y, a) in enumerate(TB):
         trestle(W, x, y, a)
         for sx in (-.45, .45):
@@ -338,7 +339,7 @@ def build(view):
     pc = Vector((OCHE+.18-3.5*math.cos(PY), YB-3.5*math.sin(PY), 1.27)); fw = (Vector((fx.x, fx.y, 1.27))-pc).normalized(); rt = fw.cross(Vector((0, 0, 1)))
     ps = lambda p: [round(float(v), 3) for v in (lambda d: (d.dot(rt), d.z, -d.dot(fw)))((p-fx).normalized())]
     J = dict(envGain=1.1, key=dict(dir=ps(keyp), color='#ffe6c8', intensity=2.6, kelvin=4000), rim=dict(dir=ps(rimp), color='#9dbcff', intensity=1.6), rim2=dict(dir=ps(rim2), color='#ffc98e', intensity=1.2), fill=dict(dir=ps(fillp), color='#ffe9d0', intensity=.5), shadow=dict(color='#07060a', opacity=.55), exposure=1.0, haze=dict(color='#2b2a2a', amount=.05))
-    cams = dict(walk=dict(loc=(9.6, YB-.70, 1.12), look=(0, YB+1.15, 0), vfov=58.7, pitch=4., focus=6.5, fstop=2., clip=.25),
+    cams = dict(walk=dict(loc=(9.4, YB-1.2, 1.16), look=(0, YB+1.95, 0), vfov=65.5, pitch=3., shift=(0, -.065), focus=6.2, fstop=2., clip=.25),
         oche=dict(loc=(2.0, YB-5.1, 1.46), look=(1.08, 4.2, 0), vfov=54, shift=(0, -.07), focus=5.4, fstop=4., clip=.95),
         pane=dict(loc=tuple(pc), look=tuple(fx), vfov=20.9, focus=3.5, fstop=1.7, clip=1.2),
         card=dict(loc=(11.4, -3.9, 1.55), look=(.4, 1.6, 0), vfov=38, shift=(0, .02), focus=7., fstop=5.6), env=dict(loc=(OCHE+.18, YB, 1.42), look=tuple(fx+fw*5)))
@@ -354,15 +355,16 @@ def people(view):
     def cup_(f, k='R', m='beer_lager'): p = f[2][k]; pint(W2, p.x, p.y, p.z-.075, .6, m)
     S('tdave', 3.98, 3.50, pi-.75, look=-.7, arms=elbow); S('tfallon', 4.66, 3.62, pi+.75, height=1.62, look=.6)
     S('tjonny', 4.95, 5.35, .1, look=-.2, arms=dict(F=dict(R=(-.3, .9, .25), L=(-.2, .9, .1))))
-    if not pn: cup_(S('tpita', 3.05, 2.55, -.55, look=.25, arms=stand)); S('tgaz', 3.72, 2.30, -1.35, look=.3, arms=stand)      # waiting on board three
+    if not pn:      # a match on boards two and three: one throwing, one waiting with a glass, one pulling darts, one chalking
+        thr = dict(A=dict(R=(.10, .92, .10), L=(.3, .1, -.95)), F=dict(R=(-.05, .30, .95), L=(-.1, .75, -.4))); S('tkayden', 2.62, BY[2], -H, look=.05, arms=thr); cup_(S('tpita', 3.16, BY[2]-.55, -1.0, look=.2, arms=stand)); S('tgaz', .86, BY[1]+.02, -H+.1, arms=dict(A=dict(R=(.1, .7, .55)), F=dict(R=(-.1, .75, .65)))); S('tpriya', 1.02, BY[2]+.62, -H-.5, look=.3, height=1.62, arms=dict(A=dict(R=(.1, .7, .3)), F=dict(R=(-.1, .75, .6))))
     if view != 'oche':
-        if not pn: S('tscott', 4.45, 2.42, .05, pose='sit', seat=.47, look=-.3, arms=elbow); S('taroha', 5.36, 1.12, pi-.1, pose='sit', seat=.47, look=.4, height=1.62); S('tmatt', 5.40, 2.44, 0., pose='sit', seat=.47, look=.35)
+        if not pn: dy = .42 if view == 'walk' else 0.; S('tscott', 4.45, 2.42-dy, .05, pose='sit', seat=.47, look=-.3, arms=elbow); S('taroha', 5.36, 1.12-dy, pi-.1, pose='sit', seat=.47, look=.4, height=1.62); S('tmatt', 5.40, 2.44-dy, 0., pose='sit', seat=.47, look=.35)
         S('tcody', 6.85, 2.45, 0, pose='sit', seat=.47, look=.3); S('ttama', 7.75, 1.16, pi+.1, pose='sit', seat=.47, arms=elbow); S('trangi', 7.0, 1.12, pi-.1, pose='sit', seat=.47, look=-.3, height=1.66)
-        if not pn: S('tkane', 4.95, -2.10, 0, pose='sit', seat=.47, look=-.5); S('tshazza', 5.85, -3.42, pi, pose='sit', seat=.47, height=1.62, look=-.3); S('tbigmal', 4.95, -3.40, pi, pose='sit', seat=.47, look=.3); S('ttane', 5.85, -2.06, 0., pose='sit', seat=.47, look=.4, arms=elbow)
+        if not pn: S('tkane', 4.95, -2.10+dy, 0, pose='sit', seat=.47, look=-.5); S('tshazza', 5.85, -3.42+dy, pi, pose='sit', seat=.47, height=1.62, look=-.3); S('tbigmal', 4.95, -3.40+dy, pi, pose='sit', seat=.47, look=.3); S('ttane', 5.85, -2.06+dy, 0., pose='sit', seat=.47, look=.4, arms=elbow)
         S('tblair', 8.25, -2.05, 0., pose='sit', seat=.47, look=.3, arms=elbow); S('tmaree', 7.35, -3.38, pi, pose='sit', seat=.47, height=1.62); S('thone', 9.45, 2.40, 0, pose='sit', seat=.47, look=-.5)
         S('tjosh', 10.0, -2.05, .1, pose='sit', seat=.47, look=.2)
         if pn: S('tpete', 11.6, -.9, H+.7, look=.3); S('tgaz', 12.1, -1.5, -.5)
-    if view == 'walk': S('tgraham', 7.05, YB-1.0, .3, look=-.35, arms=clap); S('tpriya', 6.55, YB+1.02, pi-.55, look=.6, height=1.62, arms=clap); cup_(S('tkayden', 4.35, YB+1.28, pi-.9, look=.5, arms=cheer)); S('tpete', 5.6, YB-1.25, .4, look=-.3, arms=clap)
+    if view == 'walk': S('tgraham', 7.1, YB-1.42, .5, look=-.6, arms=clap); S('thaupai', 6.7, YB+1.05, pi-.7, look=.6, arms=clap); S('tpete', 3.4, YB-1.45, .9, look=-.3, arms=clap)
     W2.build()
 
 def foreground(W, view):
