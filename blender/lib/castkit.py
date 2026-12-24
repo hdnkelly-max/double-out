@@ -22,7 +22,7 @@ def kit(key, X, Y, Z, warm, W, neck, detail=1.):
     elif pat == 'chevron': v = Z - a * .052; P = np.maximum(band(v, zz(.14), zz(.31)) * ns, sl); T = (band(v, zz(.10), zz(.13)) + band(v, zz(.32), zz(.35))) * ns
     elif pat == 'hoops': P = np.maximum((band(Z, zz(.30), zz(.42)) + band(Z, zz(.10), zz(.22))) * ns, sl); T = (band(Z, zz(.435), zz(.455)) + band(Z, zz(.235), zz(.255))) * ns
     elif pat == 'diag': v = Z + u * .085; P = 1 - ss(v, zz(.86) - e, zz(.86) + e); T = band(v, zz(.88), zz(.91)) + band(v, zz(.94), zz(.955))
-    else: P = np.maximum(ss(X, -e, e) * ns, sl * (1 - ss(X, -e, e))); T = band(np.abs(X), -1., .0028) * ns
+    else: P = np.maximum(ss(X, -e, e) * ns, sl * (1 - ss(X, -e, e))); T = band(np.abs(X), -1., .0028) * ns * (1 - band(Z, zz(.65), zz(.82)))
     mix = lambda A, B, k: A + (B - A) * np.clip(k, 0, 1)[..., None]
     c = mix(np.broadcast_to(C[0], X.shape + (3,)), C[1], P); c = mix(c, C[2], T)
     im = word(name); H, L = im.shape; w = min(1.3 * W, (.046 if len(name) < 13 else .078) * L / H); h = w * H / L; cz = zz({'yoke': .60, 'chevron': .66, 'diag': .50}.get(pat, .735)); px = (X + w / 2) / w * L; py = (1 - (Z - cz + h / 2) / h) * H; ok = (px >= 0) & (px < L) & (py >= 0) & (py < H) & (Y < 0)

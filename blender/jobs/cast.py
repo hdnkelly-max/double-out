@@ -212,7 +212,7 @@ def build(nt, img, nimg, key, F):
         elif pat == 'chevron': v = M('SUBTRACT', rz, M('MULTIPLY', uu, .052)); P2 = M('MULTIPLY', band(v, zz(.14), zz(.31)), ns); T3 = M('MULTIPLY', M('ADD', band(v, zz(.10), zz(.13)), band(v, zz(.32), zz(.35))), ns); P2 = M('MAXIMUM', P2, sl)
         elif pat == 'hoops':  P2 = M('MULTIPLY', M('ADD', band(rz, zz(.30), zz(.42)), band(rz, zz(.10), zz(.22))), ns); T3 = M('MULTIPLY', M('ADD', band(rz, zz(.435), zz(.455)), band(rz, zz(.235), zz(.255))), ns); P2 = M('MAXIMUM', P2, sl)
         elif pat == 'diag':  v = M('ADD', rz, M('MULTIPLY', us, .085)); P2 = ramp(v, zz(.86) + e, zz(.86) - e); T3 = M('ADD', band(v, zz(.88), zz(.91)), band(v, zz(.94), zz(.955)))
-        else:                P2 = M('MULTIPLY', ramp(X, -e, e), ns); P2 = M('MAXIMUM', P2, M('MULTIPLY', sl, ramp(X, e, -e))); T3 = M('MULTIPLY', band(M('ABSOLUTE', X), -1., .0028), ns)
+        else:                P2 = M('MULTIPLY', ramp(X, -e, e), ns); P2 = M('MAXIMUM', P2, M('MULTIPLY', sl, ramp(X, e, -e))); T3 = M('MULTIPLY', M('MULTIPLY', band(M('ABSOLUTE', X), -1., .0028), ns), M('SUBTRACT', 1., band(rz, zz(.65), zz(.82))))
         k = mix(P2, C3[0], C3[1]); k = mix(T3, k, C3[2])
         # chest name, projected from the front, on whichever of trim / dark / light reads against what is under it
         im2, ar = wordmark(name); wdt = min(1.30 * F.W, (.046 if len(name) < 13 else .078) * ar); hgt = wdt / ar; cz = zz(dict(yoke=.60, chevron=.66, diag=.50).get(pat, .735)); mp = new('CombineXYZ'); K.new(M('DIVIDE', M('ADD', X, wdt / 2), wdt), mp.inputs[0]); K.new(M('DIVIDE', M('SUBTRACT', rz, cz - hgt / 2), hgt), mp.inputs[1])
