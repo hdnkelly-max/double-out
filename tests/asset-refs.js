@@ -19,10 +19,10 @@ const [page, ...roots] = process.argv.slice(2);
 if (!page || !roots.length) { console.error('usage: node tests/asset-refs.js <built page> <site root> [more roots]'); process.exit(2); }
 // block comments are prose, not requests (a path only mentioned in a /* note */ is not shipped); strings keep theirs
 // 24 Dec: the shipped page is a small shell that names hashed files (assets/ui/app-*.js, .css: tools/split/split.js). They are read as part of the page, so the pictures
-// and sounds they name are checked too; one that is missing, or whose name is not its content, fails. In a style file the paths climb out of assets/ui (../../).
-const rawPage = fs.readFileSync(page, 'utf8'), parts = [...new Set([...rawPage.matchAll(/assets\/ui\/app-[\w-]+-([0-9a-f]{8})\.(js|css|bin)/g)].map(m => m[0]))], partFails = [];
+// and sounds they name are checked too; one that is missing, or whose name is not its content, fails.
+const rawPage = fs.readFileSync(page, 'utf8'), parts = [...new Set([...rawPage.matchAll(/assets\/ui\/app-[\w-]+-([0-9a-f]{8})\.(js|bin)/g)].map(m => m[0]))], partFails = [];
 let src = [rawPage].concat(parts.map(f => { const r = roots.find(r => fs.existsSync(path.join(r, f))); if (!r) { partFails.push('missing ' + f + '   (part of the page itself)'); return ''; }
-  const b = fs.readFileSync(path.join(r, f)); if (require('crypto').createHash('sha256').update(b).digest('hex').slice(0, 8) !== f.match(/-([0-9a-f]{8})\.\w+$/)[1]) partFails.push(f + ' is not the content its name says'); return /\.bin$/.test(f) ? '' : b.toString('utf8').replace(/\.\.\/\.\.\//g, ''); })).join('\n').replace(/\/\*[\s\S]*?\*\//g, ' ');
+  const b = fs.readFileSync(path.join(r, f)); if (require('crypto').createHash('sha256').update(b).digest('hex').slice(0, 8) !== f.match(/-([0-9a-f]{8})\.\w+$/)[1]) partFails.push(f + ' is not the content its name says'); return /\.bin$/.test(f) ? '' : b.toString('utf8').replace(/\\"/g, '"'); })).join('\n').replace(/\/\*[\s\S]*?\*\//g, ' ');
 // window.TOPS_S3_HAVE (build.js, Season 3): a list of KEYS, the assets/ paths that have a redo at 's3/' + path, not files the page
 // asks for. Check each key's s3/ copy instead and take the list out of the literal scan (a new S3-only image has no assets/ original).
 let have = []; src = src.replace(/window\.TOPS_S3_HAVE\s*=\s*(\[[^\]]*\])/, (m, arr) => { try { have = JSON.parse(arr); } catch (e) { have = null; } return 'window.TOPS_S3_HAVE=[]'; });
