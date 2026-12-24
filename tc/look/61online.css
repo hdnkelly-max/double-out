@@ -176,7 +176,7 @@ html.look:not(#_) .on6-sec .on6-wl>strong{color:var(--lk-muted)}html.look:not(#_
 html.look:not(#_) body.on6-live #roomChip,html.look:not(#_) body.on6-bull #turnBan,html.look:not(#_) #chatFeed{display:none!important}
 html.look:not(#_) #on6Pill{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:75;max-width:calc(100vw - 32px);padding:10px 14px;border-radius:var(--lk-r);background:rgba(11,12,14,.9);color:var(--lk-text);font:600 14px/1.2 var(--lk-body);white-space:nowrap;pointer-events:none}
 html.look:not(#_) #on6Pill.lost{background:var(--lk-red);color:#fff}
-html.look:not(#_) #on6Turn{position:fixed;left:0;right:0;top:32%;z-index:74;display:grid;justify-items:center;gap:6px;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .18s,transform .22s var(--lk-ease);text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+html.look:not(#_) #on6Turn{position:fixed;left:0;right:0;top:20%;z-index:74;display:grid;justify-items:center;gap:6px;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .18s,transform .22s var(--lk-ease);text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.9)}
 html.look:not(#_) #on6Turn.on{opacity:1;transform:none}
 html.look:not(#_) #on6Turn b{font:400 40px/1 var(--lk-disp);letter-spacing:.02em;text-transform:uppercase;color:#fff}
 html.look:not(#_) #on6Turn span{font:600 15px/1.2 var(--lk-body);color:#EDEAE2}
@@ -192,10 +192,13 @@ html.look:not(#_) #on6Say small{display:block;font:600 12px/1.2 var(--lk-body);o
 html.look:not(#_) #chatPanel{position:fixed;left:8px;right:8px;top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);width:auto;max-width:480px;margin:0 auto;max-height:70vh;overflow:auto;z-index:120;display:flex;flex-direction:column;gap:14px;padding:16px;border:0;border-radius:16px;background:var(--lk-surface);box-shadow:var(--lk-sh-2)}
 html.look:not(#_) #chatPanel[hidden]{display:none}
 html.look:not(#_) .on6-fit{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-html.look:not(#_) .on6-all{display:flex;flex-wrap:wrap;gap:8px}
+html.look:not(#_) .on6-all{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 html.look:not(#_) #chatPanel .cp-b{display:block;min-height:44px;margin:0;padding:8px 14px;border:0;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-text);font:600 15px/1.2 var(--lk-body);text-align:center}
 html.look:not(#_) #chatPanel .on6-fit .cp-b{min-height:56px;font:400 22px/1 var(--lk-disp);letter-spacing:.02em;text-transform:uppercase;background:#2A2E35}
 html.look:not(#_) #chatPanel .cp-b:active{background:var(--lk-red)}
 @media (max-height:700px){html.look:not(#_) .on6-res{gap:12px;padding-top:calc(env(safe-area-inset-top) + 14px)}html.look:not(#_) .on6-res h1{font-size:56px}html.look:not(#_) .on6-face.big{width:84px;height:84px}html.look:not(#_) .on6-duel .on6-man{--on6-h:180px;height:180px}html.look:not(#_) .on6-pod .on6-man{--on6-h:150px;height:200px}html.look:not(#_) .on6-pod .win{--on6-h:200px}html.look:not(#_) .on6-duel .sc strong{font-size:64px}html.look:not(#_) .on6-st :is(td,th){height:30px}}
 @media (min-width:900px){html.look:not(#_) #on6{align-items:center}html.look:not(#_) .on6-card{background:var(--lk-surface);border-radius:16px}html.look:not(#_) .on6-bg{height:520px}}
 @media (prefers-reduced-motion:reduce){html.look:not(#_) :is(#on6,#on6Res,#on6Say) *{animation-duration:.01s!important}html.look:not(#_) .on6-clock>i{animation-duration:30s!important}}
+
+/* an ability card belongs to a match: it never stays on the page behind it */
+html.look:not(#_) body.on6-room:not(.on6-live) #cardTray{display:none!important}

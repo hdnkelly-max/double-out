@@ -41,7 +41,7 @@ html.look:not(#_) .pr-next em{margin-left:auto;font:600 15px/1 var(--lk-body);fo
 html.look:not(#_) #prS footer{position:sticky;bottom:0;display:flex;flex-direction:column;gap:10px;margin-top:auto;padding:12px 0 0;border:0;background:linear-gradient(180deg,rgba(11,12,14,0),#0B0C0E 24px)}
 html.look:not(#_) .pr-free{margin-top:auto}
 /* the dock, in the place the match dock has */
-html.look:not(#_) body.pr-on :is(#drillBar,.sbrow,#s4bug,#hr,#outshot){display:none!important}html.look:not(#_) body.pr-on .pulse{border:0;background:none;box-shadow:none}
+html.look:not(#_) body.pr-on :is(#drillBar,.sbrow,#s4bug,#hr,#outshot,#routes){display:none!important}html.look:not(#_) body.pr-on .pulse{border:0;background:none;box-shadow:none}
 html.look:not(#_) #prDock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr 32px;height:calc(var(--lk-sb,132px) + var(--lk-pull,0px));padding:0 0 var(--lk-pull,0px);background:linear-gradient(180deg,var(--lk-raised),var(--lk-surface));color:var(--lk-text);font-family:var(--lk-body);pointer-events:none}
 html.look:not(#_) #prDock .a{display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:end;gap:4px 14px;padding:0 0 0 16px}
 html.look:not(#_) #prDock .a>small{grid-column:1/-1;font:500 13px/1 var(--lk-body);color:var(--lk-muted)}
