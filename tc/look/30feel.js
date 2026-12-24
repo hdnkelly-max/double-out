@@ -22,7 +22,7 @@
     T: { bullMe: 700, bullOpp: 350, bullDone: 850, bullCard: 60, get legWin() { return style === 'cine' ? 3200 : 2200; }, legCard: 160, cineHold: 1000, get result() { const s = cur(); return s && s.s3 ? 30 : 800; } },   // bull-up and match end (were 1200, 900, 1300, 1500, 300, 600, 1500, 800)
     FREEZE: 34        // two frames of nothing at the hit, then the camera and the dart react
   };
-  const AI = [['pull', 480], ['throw', 110], ['follow', 260], ['reset', 180]];      // the opponent's throw (was 480, 130, 320, 220)
+  const AI = [['pull', 400], ['throw', 110], ['follow', 260], ['reset', 180]];      // the opponent's throw (was 480, 130, 320, 220)
   if (window.TOPS_THROW) AI.forEach(([k, v]) => { TOPS_THROW[k] = v; });               // the figure's own pose reads the same numbers (20charpose)
   /* a visit is held for what it is worth: routine ones go, a big one gets its moment. Any of these ends on a tap. [yours, theirs] */
   const HOLD = g => g >= 180 ? [2350, 1500] : g >= 140 ? [1450, 1250] : g >= 120 ? [1250, 700] : g >= 100 ? [750, 620] : g >= 60 ? [520, 460] : [420, 420];
@@ -35,7 +35,7 @@
   const slowPace = () => { try { return LOOK.quick() ? 1 : 1.5; } catch (e) { return 1; } };   // the player's own Pace setting still counts
   const _pause = LOOK.pause;
   LOOK.pause = (kind, gained) => { const s = cur(), q = slowPace(); if (!s || s.online) return _pause(kind, gained); const ai = !!(s.p[s.cur] && (s.p[s.cur].ai || s.mateTurn)); let ms;
-    if (kind === 'visit') { ms = HOLD(gained | 0)[ai ? 1 : 0]; if (missed(s, s.p[s.cur])) ms = Math.max(ms, 1250); } else if (kind === 'bust') ms = 1200; else if (kind === 'ai') ms = 190; else if (kind === 'aiFirst') ms = 380; else if (kind === 'checkout') ms = style === 'cine' ? 3900 : 2900; else return _pause(kind, gained);
+    if (kind === 'visit') { ms = HOLD(gained | 0)[ai ? 1 : 0]; }   /* a missed match double is not held longer: 'So close' and his face play on into the next visit */ else if (kind === 'bust') ms = 1200; else if (kind === 'ai') ms = 190; else if (kind === 'aiFirst') ms = 300; else if (kind === 'checkout') ms = style === 'cine' ? 3900 : 2900; else return _pause(kind, gained);
     ms *= q; if (hurry > 1 && ai) ms = kind === 'visit' && gained < 100 ? 200 : Math.max(60, ms / hurry); return Math.round(ms); };
   let seqLive = null;
   F.aiSeq = s => { const k = (s && s.online) ? 1 : 1 / hurry, q = (s && s.online) ? 1 : (hurry > 1 ? 1 : (slowPace() > 1 ? 1.2 : 1)); return (seqLive = AI.map(([p, d]) => [p, Math.round(d * k * q)])); };
@@ -143,7 +143,7 @@
   const centre = () => { const l = X.stuck; if (!l.length) return null; let x = 0, y = 0; l.forEach(d => { x += d.position.x; y += d.position.y; }); return { x: x / l.length, y: y / l.length }; };
   const moodOf = (g, o, s, me) => o === 'won' ? (me.legs >= Math.ceil(s.bestOf / 2) ? 'match' : 'leg') : o === 'bust' ? 'bust' : g >= 180 ? 'max' : g >= 140 ? 'ton40' : missed(s, me) ? 'missdbl' : g >= 120 && !me.ai ? 'ton' : '';
   let co0 = 0; const missed = (s, me) => { const need = Math.ceil(s.bestOf / 2); return me.legs + 1 >= need && (me.coAtt || 0) > co0; };   // had a dart at the match and it is still going
-  F.visit = (g, o, me) => { const s1 = cur(); if (s1 && me && !s1.practice) { const m = moodOf(g, o, s1, me); if (m) react(s1.cur === 0 && !s1.mateTurn ? 0 : 1, m, style === 'cine' ? F.T.cineHold : m === 'leg' || m === 'match' ? 420 : 260); }
+  F.visit = (g, o, me) => { const s1 = cur(); if (s1 && me && !s1.practice) { const m = moodOf(g, o, s1, me); if (m === 'missdbl') tell('react', { who: s1.cur === 0 && !s1.mateTurn ? 0 : 1, mood: m, ms: 0 }); /* his face only: the next visit does not wait for a cut */ else if (m) react(s1.cur === 0 && !s1.mateTurn ? 0 : 1, m, style === 'cine' ? F.T.cineHold : m === 'leg' || m === 'match' ? 420 : 260); }
      const s0 = cur(); if (s0) tell(o === 'won' ? (me && me.legs >= Math.ceil(s0.bestOf / 2) ? 'match' : 'leg') : o === 'bust' ? 'bust' : 'visit', { who: s0.cur === 0 && !s0.mateTurn ? 0 : 1, score: g, big: style === 'cine', at: style === 'cine' ? F.T.cineHold : 0 }); document.body.classList.add('feel-hold'); const c = centre(); if (!c || RM) return; hold.x = c.x; hold.y = c.y; hold.z = o === 'won' ? .34 : o === 'bust' ? -.06 : g >= 180 ? .42 : g >= 140 ? .3 : g >= 100 ? .2 : g >= 60 ? .07 : 0; hold.to = 1; hold.t = now(); };
   F.board = (t, st, cx, cy, fov) => { const dt = Math.min(.05, Math.max(.001, (t - (pT || t)) / 1000)); pT = t; const me = st.p[st.cur], pulling = st.pulling || st.anim || st.flyingOwn || st.aiFlying; let r = 0;
     let want = 0; if (!st.bull && !st.practice && me && !st.done && !(st.busy && !st.aiFlying && st.view !== 1) && typeof oneDart === 'function' && me.score <= 50 && oneDart(me.score)) { const need = Math.ceil(st.bestOf / 2); want = me.legs + 1 >= need ? 1 : .55; }
@@ -158,7 +158,7 @@
     cam.position.set(hx + dx * dist, cy - .05, hz + dz * dist); cam.up.set(0, 1, 0); cam.lookAt(at.set(hx, cy, hz)); cam.fov = fov; };/*closeUp:end*/
   /* ACTING. At a leg, a match and a 180 he does something: the performance (tc/look/20anim3, blender/perf/40) starts on the frame of the cut, turned to the camera, and the throw pose stays
      away from the body until the shot is over. Clips that are not shipped yet are skipped, so a new one only needs its name here. */
-  const ACT = { max: ['act_roar_turn', 'act_fist2'], leg: ['act_fist2', 'act_clench', 'act_tongue'], match: ['act_fist2', 'act_clench'], ton40: ['act_clench'] };   // act_nod, act_hands_head (missdbl), act_gutted (bust) and lose_a join when look-acting has them through its gate; until then those moods get the face alone
+  const ACT = { max: ['act_roar_turn', 'act_fist2'], leg: ['act_fist2', 'act_clench', 'act_tongue'], match: ['act_fist2', 'act_clench'], ton40: ['act_clench'] };   // the clips that pass look-acting's gate on all 29 figures. act_nod, act_gutted (bust) and lose_a join when they pass; until then those moods get his face alone
   /*stage:start*/const AZ = 40, wrapA = a => { a %= 2 * Math.PI; return a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a; };
   const YAW = { act_roar_turn: -1.05 };   // where he starts, from the camera: the roar begins on the board and turns to the crowd
   const startAct = (A, fig, name, board) => { const m = A.mk(fig); if (!m) return null; fig.updateWorldMatrix(true, false); const e = fig.matrixWorld.elements, fy = Math.atan2(-e[8], -e[10]), bx = board.x - e[12], bz = board.z - e[14], l = Math.hypot(bx, bz) || 1, a = AZ * Math.PI / 180, dx = bz / l * Math.cos(a) + bx / l * Math.sin(a), dz = -bx / l * Math.cos(a) + bz / l * Math.sin(a);
@@ -190,8 +190,8 @@
     H.updateWorldMatrix(true, false); w1.setFromMatrixPosition(H.matrixWorld); if (!re.h) re.h = { y: w1.y, off: (fig.userData.bpl && fig.userData.bpl.off) || .4 }; const off = re.h.off, y0 = re.h.y;   // the frame is set on the cut and stays: the head moves in it
     if (!re.x) re.x = { x: w1.x, z: w1.z }; closeUp(cam, w2, re.x.x, y0, re.x.z, off, board, hid || 0, k); };
   /* the cross fades up when it is your dart again */
-  let rT = 0, r0 = 0; F.retOp = (t, st) => { if (t - rT > 70) r0 = t; rT = t; const k = (t - r0) / 150; return st.pulling || k >= 1 ? undefined : clamp(.15 + k, 0, 1); };
-  { const _vf = V.frame; V.frame = function (t, st) { safe(() => { stepBits(t); stepRing(t); stepLeaving(t); }); return _vf.apply(this, arguments); }; }
+  let rOn = false, rSeen = false, r0 = 0; F.retOp = (t, st) => { if (!rOn) { rOn = true; r0 = t; } rSeen = true; const k = (t - r0) / 150; return st.pulling || k >= 1 ? undefined : clamp(.15 + k, 0, 1); };
+  { const _vf = V.frame; V.frame = function (t, st) { safe(() => { stepBits(t); stepRing(t); stepLeaving(t); }); rSeen = false; const r = _vf.apply(this, arguments); if (!rSeen) rOn = false; return r; }; }   // the fade starts when the cross appears, counted in frames without it: timed by the gap between frames it sat at 15 % on a slow phone
   /* what the visit was worth, once the game has scored it */
   if (typeof land === 'function') { const _l = land; land = function (x, y, far) { const s = cur(), me = s && !s.bull ? s.p[s.cur] : null, L0 = me ? me.legs : 0, d0 = s ? s.dart : 0, vs = s ? s.visitStart : 0; const r = _l.apply(this, arguments);
     safe(() => { if (!me || cur() !== s) return; const v = s.visit[s.visit.length - 1]; if (me.legs > L0) { F.visit(0, 'won', me); if (!me.ai && s.cur === 0 && style === 'cine') setTimeout(() => { if (cur() === s && !s.done) myCelebrate(); }, F.T.cineHold); const need = Math.ceil(s.bestOf / 2); if (typeof persHold === 'function') persHold(me, me.legs >= need ? 'sig' : 'celebrate', me.legs >= need ? 4000 : 1500); } else if (v && v.bust) F.visit(0, 'bust', me); else if (d0 === 3) { const g = vs - me.score; F.visit(g, '', me); if (g >= 100 && g < 140 && !me.ai) LOOK.vib([12, 40, 12]); } }); return r; }; }

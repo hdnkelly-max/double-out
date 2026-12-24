@@ -405,3 +405,6 @@ html.look:not(#_) body.lk-match:not(.s4m) .sb{background:var(--hu-can)!important
 /* 'So close' and the visit score share one place: the words go first */
 html.look:not(#_) body.bustcue-on #vscore#vscore{display:none!important}
 @media (max-width:420px){html.look:not(#_) body.lk-match.lk-phone #s4bug .hp.sets .brow:not(.on) .blv{display:none}}
+/* the match-up shows the head-and-shoulders still (the same studio, the same size of head as the full figure): arms down, no hand in shot. 1.02 m of a 2.02 m frame, its top 0.11 m lower */
+html.look:not(#_) #s4Intro .ph .cast,html.look:not(#_) #s4Intro .pl.me .ph .cast{height:104%;top:3%}
+@media (orientation:portrait) and (max-width:799px){html.look:not(#_) #s4Intro .vs:not(.many) .ph .cast,html.look:not(#_) #s4Intro .vs:not(.many) .pl.me .ph .cast{height:min(104%,98vw);top:calc(-8% + min(11%,10.5vw))}}
