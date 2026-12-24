@@ -94,7 +94,7 @@ def hall(W, y=5.5, boards_=4, ppl=6, stage_=True, seed=2, w=4.2):
     with W.at(-w + .02, 0, 0, pi / 2): panel_run(W, -2.5, y, 0, 1.1, 'wd_pine')
     with W.at(w - .02, 0, 0, -pi / 2): panel_run(W, -y, 2.5, 0, 1.1, 'wd_pine')
     emit('tube', kelvin(4300), 5., 9.)
-    for i in range(3): yy = .6 + i * 1.7; [(W.box('tube', (.10, 1.2, .03), (g * 1.5, yy, 3.55)), W.box('wb_white', (.22, 1.3, .04), (g * 1.5, yy, 3.59))) for g in (-1, 1)]; light('AREA', (0, yy, 3.5), 60, kelvin(4300), 2.6, (0, yy, 0), name='hall')
+    for i in range(3): yy = .6 + i * 1.7; [(W.box('tube', (.10, 1.2, .03), (g * 1.5, yy, 3.55)), W.box('wb_white', (.22, 1.3, .04), (g * 1.5, yy, 3.59))) for g in (-1, 1)]; light('AREA', (0, yy, 3.5), 150, kelvin(4300), 2.6, (0, yy, 0), name='hall')
     for i in range(3): W.beam('wd_beam', (2 * w, .16, .22), (0, .2 + i * 2.1, 3.85), (0, 0, 0), .006)
     if stage_:
         cloth('curt', '#6e1016', '#3a070b', 500., sheen=.6); W.box('wd_dado', (4.4, .9, .8), (0, y - .45, .4)); hang_sheet(W, 'curt', -2.3, 2.3, y - .12, 3.4, 2.6, 14, .07); hang_sheet(W, 'curt', -2.4, 2.4, y - .30, 3.6, .5, 20, .05, 3)
@@ -110,7 +110,7 @@ def boardrow(W, x, y0, y1, n, side=1, z=1.73, player=True, seed=3, keys=None):
 def thrower(key, x, y, yaw=90, r=None, stage='aim', main=False, darts=True, **k):
     """a player at the line facing yaw, dart hand up by the eye"""
     r = r or random; k.setdefault('shirt', r.choice(CC)); F = Fig(key, x, y, yaw, main=main, **k); F.leg('R', .10, -F.leglen(), .20, toe=(35, 0)); F.leg('L', .10, -F.leglen(), -.22, toe=(35, 0)); F.lean(-7)
-    if stage == 'aim': F.arm('R', .10, .20, .24, elbow=(.45, -.35, 1), fwd=(-.05, .9, .35), axis=(-.2, .3, -1), curl=PINCH_)
+    if stage == 'aim': F.aimthrow()
     else: F.arm('R', .10, .22, .47, elbow=(.5, -.3, .3), fwd=(0, .1, 1), curl=P.OPEN)
     F.arm('L', .16, -.24, .20, elbow=(.8, -.5, -.6), axis=(0, 1, .2), curl=P.SOFT); F.look(0, 2); return F.settle()
 PINCH_ = P.PINCH
@@ -118,8 +118,11 @@ PINCH_ = P.PINCH
 # ------------------------------------------------------------------ stages
 def led(name, im, k=2.2): return image('led_' + name, png('led_' + name, im), 0., k)
 def burst(w, h, c, cols, n=22, fade=1.1, inner=.0, seed=1):
-    """sun rays LED art"""
-    y, x = np.mgrid[0:h, 0:w]; a = np.arctan2(y - c[1], x - c[0]); r = np.hypot(x - c[0], y - c[1]) / max(w, h); s = (np.sin(a * n) > 0).astype(float); s = s * .75 + .25; k = np.exp(-r * fade * 2.2) * (r > inner); A, B = np.array(cols[0]) / 255., np.array(cols[1]) / 255.; im = (A[None, None] * s[..., None] + B[None, None] * (1 - s[..., None])) * k[..., None]; g = .85 + .15 * ((x % 6) > 0) * ((y % 6) > 0); return Image.fromarray((np.clip(im * g[..., None], 0, 1) * 255).astype('uint8'))
+    """LED art behind the board: a deep glow, thin rings, blades of light at the sides, visible pixels. No sun rays"""
+    y, x = np.mgrid[0:h, 0:w].astype(float); r = np.hypot(x - c[0], y - c[1]) / max(w, h); A, B = np.array(cols[0]) / 255., np.array(cols[1]) / 255.; k = np.exp(-(r * 2.5) ** 1.5) * .85; im = B[None, None] * .9 + A[None, None] * k[..., None]
+    for q, wd, g in ((.250, .0035, 1.), (.305, .0015, .7), (.375, .0055, .55), (.46, .0015, .5), (.56, .004, .4)): a = np.arctan2(y - c[1], x - c[0]); gap = (np.sin(a * 3 + q * 40) > -.55); im += (np.exp(-((r - q) / wd) ** 2) * g * gap)[..., None] * (A * .6 + .4)
+    for i in range(7): bx = w * (.03 + .055 * i); e = np.exp(-((np.abs(x - w / 2) - (w / 2 - bx)) / (w * .004)) ** 2) * np.clip((y / h - .12 * i - .02) * 4, 0, 1) * (.8 - .10 * i); im += e[..., None] * (A * .8 + .2)
+    g = .80 + .20 * ((x % 7) > 1) * ((y % 7) > 1); return Image.fromarray((np.clip(im * g[..., None], 0, 1) * 255).astype('uint8'))
 SCH = dict(red=dict(l=((226, 35, 42), (50, 4, 8)), a=(1., .12, .10), b=(.55, .72, 1.), rim='#7c1217'), gold=dict(l=((232, 184, 74), (70, 12, 10)), a=(1., .62, .20), b=(1., .16, .12), rim='#7c1217'), green=dict(l=((30, 150, 70), (6, 40, 20)), a=(.12, 1., .32), b=(1., .80, .22), rim='#0f4a2a'), blue=dict(l=((40, 90, 220), (8, 14, 50)), a=(.25, .45, 1.), b=(1., .95, .9), rim='#15161a'), purple=dict(l=((120, 40, 200), (24, 6, 48)), a=(.62, .22, 1.), b=(1., .62, .25), rim='#15161a'))
 def truss(W, a, b, s=.26, m='chrome'):
     A, B = V3(a), V3(b); d = (B - A); L = d.length; d.normalize(); u = V3((0, 0, 1)) if abs(d.z) < .9 else V3((0, 1, 0)); v = d.cross(u); C = [(u * i + v * j) * s / 2 for i in (-1, 1) for j in (-1, 1)]; [W.tube(m, [A + c, B + c], .018, 7) for c in C]; n = int(L / (s * 1.2))
@@ -132,7 +135,7 @@ def stage(W, sch='red', y=4.2, brd=True, bz=1.95, beams=6, haze=.9, floor=True, 
     S_ = SCH[sch]; simple('gloss', '#07070a', .12, coat=.8, bump=.05); cloth('drape_k', '#0a0a0c', None, 500., sheen=.3); metal('chrome', '#d8dadc', .08, '#5a5a5c', .2)
     if floor: W.box('gloss', (16, 12, .1), (0, 0, -.05), r=.002)
     if wall:
-        W.pic(led(sch, burst(1200, 900, (600, 470), S_['l']), 1.9), 5.6, 4.2, (x, y, 2.0)); hang_sheet(W, 'drape_k', -8, 8, y + .5, 6., 6., 40, .08)
+        W.pic(led(sch, burst(1200, 900, (600, 470), S_['l']), 1.9), 5.6, 4.2, (x, y, 2.0)); W.box('blk_paint', (5.8, .08, .5), (x, y - .06, 4.2), r=.01); p1, a1 = P.label('TOPS', (244, 240, 232), AN); W.pic(alpha_mat('hdr', Image.open(p1), 3.), .40 * a1, .40, (x, y - .12, 4.2)); hang_sheet(W, 'drape_k', -8, 8, y + .5, 6., 6., 40, .08)
         if wings: [W.pic(led(sch + 'w', burst(500, 900, (250, 900), (S_['l'][0], (0, 0, 0)), 12, .7), 1.5), 1.5, 3.4, (x + g * 3.9, y - .5, 1.9), (0, 0, -g * .5)) for g in (-1, 1)]
         for g in (-1, 1): n = emit('edge_' + sch, S_['a'], 4., 9.); W.box(n, (.05, .05, 4.2), (x + g * 2.84, y - .03, 2.0), r=.01)
         light('AREA', (x, y - .2, 2.2), 160, S_['a'], 4., (x, y - 3, .8), name='ledspill', size_y=2.5)

@@ -192,7 +192,7 @@ def medal(W, M, col='goldm'): pass
 
 # ------------------------------------------------------------------ light and weather sprites
 def flame_img(seed=1, w=256, h=640):
-    n = fbm(h, w, 3, 6, seed, 1.); y = np.linspace(1, 0, h)[:, None]; x = np.linspace(-1, 1, w)[None]; sway = .30 * (fbm(h, 8, 2, 3, seed + 5)[:, :1] - .5) * y * 3; hw = .16 + .55 * np.sin(np.clip(y * 1.05 + .06, 0, 1) * pi) ** .8 * (1 - y * .35); d = 1 - np.abs(x - sway) / hw; v = np.clip(d * 1.25 + (n - .52) * 2.4 * (.35 + y) - y * .55, 0, 1); v = v * np.clip(y * 12, 0, 1)
+    n = fbm(h, w, 3, 6, seed, 1.); y = np.linspace(1, 0, h)[:, None]; x = np.linspace(-1, 1, w)[None]; sway = .16 * np.sin(y * 7. + seed * 1.7) * y + .08 * np.sin(y * 15. + seed) * y; hw = .16 + .55 * np.sin(np.clip(y * 1.05 + .06, 0, 1) * pi) ** .8 * (1 - y * .35); d = 1 - np.abs(x - sway) / hw; v = np.clip(d * 1.25 + (n - .52) * 2.4 * (.35 + y) - y * .55, 0, 1); v = v * np.clip(y * 12, 0, 1)
     r = np.clip(v * 2.6, 0, 1); g = np.clip(v * 1.9 - .28, 0, 1) ** 1.2; b = np.clip(v * 2.1 - 1.15, 0, 1); return Image.fromarray((np.stack([r, g, b], 2) * 255).astype('uint8'))
 def flame(W, x, y, z, w, h, seed=1, k=9., az=0.):
     for i in range(2): n = 'flame%d' % (seed * 2 + i); add_mat(n, flame_img(seed * 2 + i), k * (.8 if i else 1.)); W.pic(n, w, h, (x + .02 * i, y + .06 * i, z + h / 2), (0, 0, az))
@@ -203,7 +203,7 @@ def sparks(W, x, y, z, h=1.6, n=90, spread=.3, seed=1, col=(1., .62, .22), st=60
         for k in range(4): q = t + k * .035; P.append((x + math.cos(a) * sp * q * 1.3, y + math.sin(a) * sp * q * 1.3, z + v * 1.9 * q - v * 1.0 * q * q))
         W.tube(m, P, [r * .4, r, r, r * .3], 4, cap=False)
 def smoke_img(seed=1, s=512, dens=1.):
-    n = fbm(s, s, 3, 7, seed); y, x = np.mgrid[-1:1:s * 1j, -1:1:s * 1j]; r = np.hypot(x, y); a = np.clip((n - .34) * 2.6 * np.clip(1.15 - r * 1.25, 0, 1) ** .8, 0, 1) * dens; q = 150 + 105 * np.clip((fbm(s, s, 5, 6, seed + 9) - .3) * 1.6 + .25 * (-y), 0, 1); return Image.fromarray(np.dstack([q, q, q, np.clip(a, 0, 1) * 255]).astype('uint8'), 'RGBA')
+    n = fbm(s, s, 3, 7, seed); y, x = np.mgrid[-1:1:s * 1j, -1:1:s * 1j]; r = np.hypot(x, y); a = np.clip((n - .27) * 3.4 * np.clip(1.15 - r * 1.25, 0, 1) ** .8, 0, 1) * dens; q = 150 + 105 * np.clip((fbm(s, s, 5, 6, seed + 9) - .3) * 1.6 + .25 * (-y), 0, 1); return Image.fromarray(np.dstack([q, q, q, np.clip(a, 0, 1) * 255]).astype('uint8'), 'RGBA')
 def smoke(W, pts, k=.0, seed=1, dens=.6, tint=None):
     """soft puffs: pts [(x, y, z, size)], facing the camera; k > 0 lets them glow a little"""
     for i, (x, y, z, s) in enumerate(pts): n = alpha_mat('smk%d_%d' % (seed, i % 5), smoke_img(seed * 7 + i % 5, dens=dens), k, .95); NOSHADOW.add(n); W.pic(n, s, s, (x, y, z), (0, W.rs.uniform(-3, 3), 0))
@@ -238,9 +238,9 @@ def cap(W, F, col='#16181d', brim=None, back=False, z=None, logo=None, tilt=0., 
     z = z if z is not None else F.tucked; cx, cy, rx, ry = F.ring(z, .006, 90); n = 'cap_' + col[1:]; b = 'cap_' + (brim or col)[1:]; [cloth(q, c, None, 700., sheen=.2) for q, c in ((n, col), (b, brim or col))]; g = 1 if back else -1
     with W.m4(F.head()):
         with W.at(cx, cy, z, side, tilt):
-            _dome(W, n, (0, 0), rx, ry, 0, rx * .86, 2.2); W.tube(n, [(rx * math.cos(a), ry * math.sin(a), .001) for a in np.linspace(0, 2 * pi, 49)[:-1]], .0032, 8, True); ball(W, n, (0, 0, rx * .87), .006, 12)
-            f = lambda s: (lambda u, v: ((u - .5) * 2 * rx * .86 * (1 - .22 * v * v), g * (ry * math.sqrt(max(.05, 1 - ((u - .5) * 2 * .86) ** 2)) * (1 - v * .0) - .004 + v * .062 * math.sqrt(max(0, 1 - (2 * u - 1) ** 4))), -.003 - v * .010 - .018 * (2 * u - 1) ** 2 + s)); W.grid(b, f(.0018), 25, 9); W.grid(b, f(-.0018), 25, 9, True); W.tube(b, [f(0)(u, 1) for u in np.linspace(0, 1, 25)], .0022, 6)
-            for k in range(6): a = k * pi / 3 + .52; W.tube(n, [(rx * 1.004 * (max(0, 1 - v ** 2.2)) ** (1 / 2.2) * math.cos(a), ry * 1.004 * (max(0, 1 - v ** 2.2)) ** (1 / 2.2) * math.sin(a), rx * .862 * v) for v in np.linspace(0, .99, 14)], .0009, 4)
+            _dome(W, n, (0, 0), rx, ry, 0, rx * .74, 2.3); W.tube(n, [(rx * math.cos(a), ry * math.sin(a), .001) for a in np.linspace(0, 2 * pi, 49)[:-1]], .0032, 8, True); ball(W, n, (0, 0, rx * .75), .006, 12)
+            f = lambda s: (lambda u, v: ((u - .5) * 2 * rx * .86 * (1 - .22 * v * v), g * (ry * math.sqrt(max(.05, 1 - ((u - .5) * 2 * .86) ** 2)) * (1 - v * .0) - .004 + v * .062 * math.sqrt(max(0, 1 - (2 * u - 1) ** 4))), -.002 - v * .024 - .020 * (2 * u - 1) ** 2 + s)); W.grid(b, f(.0018), 25, 9); W.grid(b, f(-.0018), 25, 9, True); W.tube(b, [f(0)(u, 1) for u in np.linspace(0, 1, 25)], .0022, 6)
+            for k in range(6): a = k * pi / 3 + .52; W.tube(n, [(rx * 1.004 * (max(0, 1 - v ** 2.2)) ** (1 / 2.2) * math.cos(a), ry * 1.004 * (max(0, 1 - v ** 2.2)) ** (1 / 2.2) * math.sin(a), rx * .742 * v) for v in np.linspace(0, .99, 14)], .0009, 4)
             if logo and not back: W.text('lg_w' if simple('lg_w', '#f4f0e8', .8) or 1 else '', logo, .030, (0, -ry * .985, rx * .30), (-.35, 0, 0), BB, ex=.002)
 def bucket(W, F, col='#20262b', trim='#3f7f4a', z=None, tilt=0.):
     z = z if z is not None else F.tucked; cx, cy, rx, ry = F.ring(z, .006, 90); n, t = 'bk_' + col[1:], 'bk_' + trim[1:]; cloth(n, col, None, 700., sheen=.2); cloth(t, trim, None, 700., sheen=.2)

@@ -25,6 +25,7 @@ for f in sorted(glob.glob(os.path.join(HERE, '..', 'cards', 'shots_*.py'))):
     try: m = importlib.import_module(os.path.basename(f)[:-3]); SH.update(m.SHOTS)
     except Exception: traceback.print_exc()
 
+def q_all(A): return A.get('ids', 'all') == 'all' and not A.get('cast')
 def sheet(done, name, w=300, cols=6):
     h = round(w * S.AR); rows = -(-len(done) // cols); im = Image.new('RGB', (cols * (w + 6), rows * (h + 26)), (11, 12, 14)); d = ImageDraw.Draw(im); f = ImageFont.truetype(K.FONT('BarlowCondensed-SemiBold.ttf'), 18)
     for i, (c, p) in enumerate(done): x, y = i % cols * (w + 6), i // cols * (h + 26); im.paste(p.resize((w, h), Image.LANCZOS), (x, y)); d.text((x + 4, y + h + 2), c, font=f, fill=(230, 226, 216))
@@ -39,6 +40,7 @@ if __name__ == '__main__':
         import castsheet; L = castsheet.LIST
     else:
         q = A.get('ids', 'all').split(','); L = [(c['id'], SH.get(c['id'])) for c in J['cards'] if q == ['all'] or c['id'] in q or c['set'] in q]
+    if A.get('back') or q_all(A): L = [('back', SH.get('back'))] + L
     if 'shard' in A: i, n = map(int, A['shard'].split('/')); L = L[i::n]
     conf = {c['id']: c.get('grade', {}) for c in J['cards']}
     for cid, fn in L:

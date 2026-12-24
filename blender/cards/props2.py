@@ -49,12 +49,12 @@ def kebab(W, M, s=1.):
 def fish(W, M, kind='snapper', L=.5):
     """nose to -x... built nose at +x, belly down, then placed by M"""
     if 'fs_' + kind not in MATS:
-        m = Mat('fs_' + kind); P = m.gp(); z = m.xyz(P, 2); x = m.xyz(P, 0); sc = m.voro(m.scale(P, (46., 14., 60.)), 1.); n = m.noise(P, 16., 4.)
-        if kind == 'snapper': c = m.ramp(m.math('ADD', m.math('MULTIPLY', z, 2.6), .5), (.12, lin('#efe2dc')), (.40, lin('#e8a99c')), (.62, lin('#d25c4c')), (.90, lin('#a02a24'))); sp = m.rng(m.voro(m.scale(P, (1., .3, 1.)), 24.), .10, .15, 1., 0.); c = m.mix(m.math('MULTIPLY', sp, m.rng(z, .0, .06)), c, lin('#5a8cc8'))
+        m = Mat('fs_' + kind); P = m.gp(); z = m.xyz(P, 2); x = m.xyz(P, 0); sc = m.voro(m.scale(P, (84., 24., 104.)), 1.); n = m.noise(P, 16., 4.)
+        if kind == 'snapper': c = m.ramp(m.math('ADD', m.math('MULTIPLY', z, 2.6), .5), (.10, lin('#f2e9e4')), (.40, lin('#ecc0b4')), (.64, lin('#dc8474')), (.92, lin('#b0483c'))); sp = m.rng(m.voro(m.scale(P, (1., .3, 1.)), 24.), .10, .15, 1., 0.); c = m.mix(m.math('MULTIPLY', sp, m.rng(z, .0, .06)), c, lin('#5a8cc8'))
         else: st = m.math('ABSOLUTE', m.math('SUBTRACT', z, .022)); c = m.ramp(m.math('ADD', m.math('MULTIPLY', z, 3.4), .5), (.15, lin('#eef0ec')), (.45, lin('#c9d4d4')), (.60, lin('#3f6f7c')), (.85, lin('#123c4a'))); c = m.mix(m.rng(st, .016, .008), c, lin('#d9a91c'))
         c = m.mix(m.rng(sc, .2, .6), c, m.mix(1., c, (.62, .62, .62, 1), 'MULTIPLY')); m.pbr(Base_Color=c, Roughness=m.rng(n, .3, .7, .10, .26), Metallic=.35, Coat_Weight=.9, Coat_Roughness=.06, Normal=m.bump(sc, .0025, .55)); MATS['fs_' + kind] = m.m
     fin = 'fin_' + kind; leaf(fin, '#c04a3c' if kind == 'snapper' else '#d6a81a', '#8e2a22' if kind == 'snapper' else '#b8860e'); simple('eyey', '#d9c24a', .1, coat=1.); simple('eyek', '#050505', .05, coat=1.)
-    hb, ht, wd = ((.175, .225, .085) if kind == 'snapper' else (.115, .120, .085)); pk = .62 if kind == 'snapper' else .56
+    hb, ht, wd = ((.160, .205, .070) if kind == 'snapper' else (.115, .120, .085)); pk = .62 if kind == 'snapper' else .56
     prof = lambda t: (math.sin(pi * min(1, t ** .62 if kind == 'snapper' else t ** .72)) ** .78 * (1 - t) ** (.10) + .16 * t ** 5) * 1.0
     with W.m4(M @ Matrix.Scale(L, 4)):
         def b(u, v):

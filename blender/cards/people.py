@@ -152,12 +152,12 @@ class Fig:
     def crownz(F, y):
         """top of the head at rest y, on the centre line"""
         P = F.head_rest; q = P[(np.abs(P[:, 1] - y) < .014) & (np.abs(P[:, 0]) < .03)]; return q[:, 2].max() if len(q) else F.top()
-    def tuck(F, z, shrink=.90):
+    def tuck(F, z, shrink=.84):
         """pull hair above rest height z inside a hat: everything outside the ring at z comes in"""
         cx, cy, rx, ry = F.ring(z, 0, 88); tz = F.top()
         for o, (r, wh) in zip(F.meshes, F.weights):
-            me = o.data; Mi = np.array(o.matrix_world.inverted()); sel = (wh > .5) & (r[:, 2] > z - .004); q = r.copy(); d = np.maximum(np.hypot((q[:, 0] - cx) / rx, (q[:, 1] - cy) / ry), 1e-6); t = np.clip((q[:, 2] - z) / .02, 0, 1); k = np.where(d > shrink, shrink / d, 1.); k = 1 + (k - 1) * t
-            q[sel, 0] = cx + (q[sel, 0] - cx) * k[sel]; q[sel, 1] = cy + (q[sel, 1] - cy) * k[sel]; hz = z + .62 * rx; q[sel, 2] = np.minimum(q[sel, 2], hz); w = q * F.H + np.array([F.cx, 0, F.z0]); w = w @ Mi[:3, :3].T + Mi[:3, 3]; me.vertices.foreach_set('co', w.astype(np.float32).ravel()); me.update()
+            me = o.data; Mi = np.array(o.matrix_world.inverted()); sel = (wh > .5) & (r[:, 2] > z - .012); q = r.copy(); d = np.maximum(np.hypot((q[:, 0] - cx) / rx, (q[:, 1] - cy) / ry), 1e-6); t = np.clip((q[:, 2] - z + .012) / .016, 0, 1); k = np.where(d > shrink, shrink / d, 1.); k = 1 + (k - 1) * t
+            q[sel, 0] = cx + (q[sel, 0] - cx) * k[sel]; q[sel, 1] = cy + (q[sel, 1] - cy) * k[sel]; hz = z + .52 * rx; q[sel, 2] = np.minimum(q[sel, 2], hz); w = q * F.H + np.array([F.cx, 0, F.z0]); w = w @ Mi[:3, :3].T + Mi[:3, 3]; me.vertices.foreach_set('co', w.astype(np.float32).ravel()); me.update()
         F.tucked = z; return F
     # ---- posing
     def turn(F, b, q):
@@ -377,6 +377,10 @@ def crowd_pose(F, kind, r):
         for s in 'LR': F.arm(s, .24 + j(.03), -.46, .06 + j(.05), elbow=(.5, -.2, -1))
     F.look(j(16), j(6), j(6)); return F
 
+def aimthrow(F, x=.15, z=.24, f=.42):
+    """the throwing hand out in front of the eye line, never over the face"""
+    return F.arm('R', x, z, f, elbow=(.35, -.95, .35), fwd=(-.05, .85, .5), axis=(-.2, .3, -1), curl=PINCH)
+Fig.aimthrow = aimthrow
 def fold(F):
     F.arm('L', -.05, -.20, .235, elbow=(1, -.75, .0), fwd=(-1, .25, -.25), axis=(.1, 1, .1), curl=GRIP); F.arm('R', -.07, -.125, .275, elbow=(1, -.75, .0), fwd=(-1, .30, -.45), axis=(.1, 1, .1), curl=SOFT); return F
 Fig.fold = fold
