@@ -19,15 +19,16 @@ Same rule for you, the opponent and an online mate. The plate's own `camera.pane
 Chest 58 degrees round to his left, right foot forward with the weight, left heel up 9 degrees, lean about 8 degrees, head square and level.
 | Mark | Second | Arm |
 |---|---|---|
-| `set` | .70 | upper arm 4 degrees above level, forearm 19 forward of upright, dart 6 degrees nose up, three-finger grip |
-| `back` | 1.16 | only the forearm folds, 21 degrees back of upright, dart beside the mouth |
+| `set` | .70 | elbow just above shoulder height, forearm 34 degrees forward of upright, dart nearly level (3 degrees nose up), three-finger grip |
+| `back` | 1.16 | the forearm folds to upright, elbow out 24 so the flight slides past his cheek |
 | `go` | 1.22 | the pause |
-| `leave` | 1.33 | forearm 27 forward, elbow bent about 100 degrees: the dart is out on this frame |
-| `hold` | 1.55 | arm straight, palm down, fingers at the target |
-| `down` | 1.85 | the arm drops, then takes the next dart from the left hand (2.42) |
+| `leave` | 1.33 | the dart is out on this frame |
+| `hold` | 1.50 | arm straight, fingers open at the target, held to `down` (.3 s) |
+| `down` | 1.80 | the arm falls, then takes the next dart from the left hand (2.42) |
 
+Darts in the hands are drawn 1.4 times size (`TOPS_SHOT.dart`); the one in flight is not. The three darts differ in pace, head tilt and lean, the third is the slow one (`DART`); each man has his own pace (`PACE`). Spares: 2, then 1, then 0, counted at the hand-over.
 The thumb: pull 0..1 is read straight into `set`..`back`, same frame. Release: `go`..`leave` over `TOPS_FEEL.REL`. After the release the arm runs on its own clock, so any `follow` / `reset` length works.
-Draw depth stops in front of the face, not beside the cheek: on these heads a hand further back disappears behind the face from this side.
+Draw depth stops in front of the mouth (approved): on these heads a hand further back disappears behind the face from this side.
 
 ## Checks
 `node --expose-gc tests/look-anim.js`; `python3 tools/anim/shot.py strip|mp4 hayden,tpita out '{"W":300}'` films the shipped runtime offline; rig group `film 0 me,Pita_Lelei` steps a whole visit through the real game.

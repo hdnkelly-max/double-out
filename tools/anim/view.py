@@ -45,7 +45,7 @@ def _dartmesh():
     return np.array(V, 'f4'), np.array(I, 'i4')
 _dv, _di = _dartmesh(); PD = C.program(vertex_shader='#version 330\nin vec3 a;in vec3 n;in vec3 c;uniform mat4 VP;uniform mat4 M;out vec3 nn;out vec3 cc;void main(){nn=mat3(M)*n;cc=c;gl_Position=VP*M*vec4(a,1);}', fragment_shader='#version 330\nin vec3 nn;in vec3 cc;out vec4 o;uniform vec3 K;void main(){vec3 N=normalize(nn);float d=abs(dot(N,K));o=vec4(pow(cc*(.45+.8*d),vec3(1/1.6)),1);}')
 DV = C.vertex_array(PD, [(C.buffer(_dv.tobytes()), '3f 3f 3f', 'a', 'n', 'c')], C.buffer(_di.tobytes()))
-def dartM(p, d, r): d = d / np.linalg.norm(d); x = np.cross([0, 1, 0], d); x /= np.linalg.norm(x) + 1e-9; y = np.cross(d, x); m = np.eye(4); m[:3, :3] = np.stack([x, y, d], 1); m[:3, 3] = p; c, s = np.cos(r[2]), np.sin(r[2]); w = np.eye(4); w[0, 0] = w[2, 2] = c; w[0, 2] = s; w[2, 0] = -s; w[:3, 3] = [r[0], r[3], r[1]]; return w @ m
+def dartM(p, d, r): d = d / np.linalg.norm(d); x = np.cross([0, 1, 0], d); x /= np.linalg.norm(x) + 1e-9; y = np.cross(d, x); m = np.eye(4); m[:3, :3] = np.stack([x, y, d], 1) * 1.4; m[:3, 3] = p; c, s = np.cos(r[2]), np.sin(r[2]); w = np.eye(4); w[0, 0] = w[2, 2] = c; w[0, 2] = s; w[2, 0] = -s; w[:3, 3] = [r[0], r[3], r[1]]; return w @ m
 def look(eye, at, up=(0, 1, 0)): f = at - eye; f = f / np.linalg.norm(f); r = np.cross(f, up); r /= np.linalg.norm(r); u = np.cross(r, f); V = np.eye(4); V[0, :3] = r; V[1, :3] = u; V[2, :3] = -f; V[:3, 3] = -V[:3, :3] @ eye; return V
 def proj(fov, asp, n=.05, fr=40): t = 1 / np.tan(np.radians(fov) / 2); return np.array([[t / asp, 0, 0, 0], [0, t, 0, 0], [0, 0, (fr + n) / (n - fr), 2 * fr * n / (n - fr)], [0, 0, -1, 0]])
 def bake(jobs, fps=30, times=None):

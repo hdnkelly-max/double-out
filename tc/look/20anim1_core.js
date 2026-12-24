@@ -276,7 +276,10 @@
   function clearHand(g, S, q, cz, st, i) { const W = g.wp, o = S.H * 3, z = i * NS, v = st.fing, L = S.hlen - S.palm; // wrist, palm, knuckles, the fingers as they are really curled, the thumb
     for (let pass = 0; pass < 2; pass++) for (let j = 0; j < 6; j++) { let x, y = 0, w = 0, rad; if (j < 3) { x = S.palm * (j === 0 ? .1 : j === 1 ? .7 : 1.1); rad = Math.max(S.tb, S.tp * .55) + .01; } else if (j < 5) { const f = j === 3 ? 0 : 6, c1 = v[z + f] * D, c2 = c1 + v[z + f + 1] * D; x = S.palm + L * (.45 * Math.cos(c1) + .5 * Math.cos(c2)); y = L * (.45 * Math.sin(c1) + .5 * Math.sin(c2)); w = j === 3 ? .7 : -.4; rad = .016; } else { x = S.palm * .85; y = S.tp * .5 + S.palm * .35 * Math.sin(cl(v[z + 13], 0, 60) * D); w = 1; rad = .016; }
       _a[0] = x; _a[1] = y; _a[2] = -S.m * w * S.hwid; qv(_a, 0, q, 0, _a, 0); for (let k = 0; k < 3; k++) _a[k] += W[o + k];
-      _rad[0] = rad; clearP(g, _a); const pen = _pen[0]; if (pen > 0) for (let k = 0; k < 3; k++) W[o + k] += _n[k] * pen * cz; } }
+      _rad[0] = rad; clearP(g, _a); const pen = _pen[0]; if (pen > 0) for (let k = 0; k < 3; k++) W[o + k] += _n[k] * pen * cz; }
+    // a gripped dart has a flight behind the hand: the hand stays far enough in front for it to clear his face
+    if (i === 1 && st.grip[1] > .4 && g.we > .4 && S.grip) { const g1 = sm(cl((st.grip[1] - .4) * 2.5, 0, 1)); let fw = 0; for (let pass = 0; pass < 4; pass++) { let w = 0; for (let j = 0; j < 4; j++) { const T = S.grip.seat, e = j >> 1; _a[0] = T[0]; _a[1] = T[1]; _a[2] = -S.m * T[2]; qv(_a, 0, q, 0, _a, 0); _a[0] += W[o] - S.m * e * .03; _a[1] += W[o + 1] - .012; _a[2] += W[o + 2] - (j & 1 ? .125 : .085); _rad[0] = .014; clearP(g, _a); const pen = _pen[0] * (1 - e * .45); if (pen > w) w = pen; }
+      if (w <= 0) break; const f = Math.min(w * .5, Math.max(0, .022 - fw)); fw += f; W[o + 2] += f * g1; W[o] += S.m * (w - f) * .95 * g1; } } } // a little forward at most, the rest sideways: the dart slides past his cheek, the draw still comes back
   // depth of a ball inside the head or trunk; _n = the way out (world)
   const _rad = new F(1), _pen = new F(1); function clearPt(g, p, rad) { _rad[0] = rad; clearP(g, p); return _pen[0]; }
   function clearP(g, p) { const rad = _rad[0]; _pen[0] = 0; // ball radius in _rad, depth out in _pen
