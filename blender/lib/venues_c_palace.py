@@ -44,7 +44,7 @@ def g_walkway(w=512, h=10240):
     a = np.arctan2(np.abs(x - w / 2), ((h - y) % (660 * q)) + 60 * q); ray = np.clip(np.cos(a * 26) * 14 + .5, 0, 1)[..., None]; base = base * (.75 + .60 * ray)          # dartboard wedges fanning toward the stage
     chev = np.clip(1 - np.abs(ph - .5) * 7, 0, 1); base += (np.clip(chev * 3, 0, 1) ** 1.2)[..., None] * ch_ * .85; line = np.clip(1.4 - np.abs(ph - .28) * 70, 0, 1) + np.clip(1.4 - np.abs(ph - .72) * 70, 0, 1); base += line[..., None] * ed_ * .55
     edge = np.clip((X - .93) / .02, 0, 1)[..., None]; base = base * (1 - edge) + edge * np.array(ed, np.float32); im = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
-    for k in range(8): cy = h - (540 + k * 660) * q; d.rectangle([46 * q, cy - 42 * q, w - 46 * q, cy + 42 * q], fill=tuple(int(a * .5) for a in bg)); ctext(d, (w / 2, cy + 4 * q), words[k % 2], 88 * q, (255, 248, 236), 3 * q, fit=w * .52)
+    for k in range(8): cy = h - (572 + k * 660) * q; d.rectangle([46 * q, cy - 36 * q, w - 46 * q, cy + 36 * q], fill=tuple(int(a * .5) for a in bg)); ctext(d, (w / 2, cy + 4 * q), words[k % 2], 74 * q, (255, 248, 236), 3 * q, fit=w * .52)
     return im
 
 def arch_pts(cx, z0, w, h, n=20):
