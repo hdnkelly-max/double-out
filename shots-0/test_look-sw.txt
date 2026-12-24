@@ -1,0 +1,13 @@
+exit 1
+ok   online start
+ok   kept: 26 files, page 1
+ok   no sign-in, save or version file is kept
+ok   37 pictures kept
+ok   no network: the game opens
+ok   with the save: {"name":"Offline Tester","title":true}
+ok   no page errors 
+ok   a new release shows on the next open
+FAIL 0 pictures checked again after the release
+ok   nothing kept and no network: the offline page {"h":"Someone pulled the plug","b":"Try again","pic":1,"font":true}
+look-sw: FAIL 1
+

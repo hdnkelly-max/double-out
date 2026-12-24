@@ -1,0 +1,56 @@
+== 01_moment_sugar
+
+
+== 01_moment_kebab
+
+
+== 01_moment_telly
+
+
+== 01_moment_fridge
+
+
+== 01_moment_mow
+
+
+== 01_moment_cone
+
+
+== 02_keep
+
+
+== 03_move
+SMALL 6.75955 B#. "HAYDEN’S PLACE"
+
+== 04_moneymatch
+EMOJI BUTTON#.xbtn "✕"
+
+== 05_exhibition
+EMOJI BUTTON#.tc-x.xbtn "✕"
+
+== 06_promo
+SMALL 10 SMALL#. "Level 4 of 7 · 4 events "
+SMALL 11 SPAN#.p45-tag.p45-red "Next venue"
+SMALL 11 SMALL#. "Milestone"
+
+== 07_newlook
+
+
+== 08_welcome
+
+
+== 09_cards_here
+SMALL 7.91656 SPAN#.tc__set "No. 019 · Ally Pally Leg"
+SMALL 7.91656 SPAN#.tc__setname "· Ally Pally Legends"
+SMALL 7.91656 SPAN#.tc__rar "Legendary"
+FONT Inter SMALL#. "Takes about 20 seconds"
+EMOJI BUTTON#.tc-x "✕"
+
+== 10_toast
+SMALL 6.75955 B#. "HAYDEN’S PLACE"
+
+== 11_menu
+FONT Inter SPAN#.ch "›"
+
+== 12_reset_house
+FONT Inter SPAN#.ch "›"

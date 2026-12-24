@@ -1,0 +1,7 @@
+exit 0
+{"tag":"iPhone 13","ok":11,"of":11,"carrier":"leonard","matchFigure":"leonard","errors":[]}
+{"tag":"iPhone 13 slow","ok":11,"of":11,"carrier":"leonard","matchFigure":"leonard","errors":[]}
+{"tag":"Pixel 5","ok":11,"of":11,"carrier":"leonard","matchFigure":"leonard","errors":[]}
+{"tag":"Pixel 5 slow","ok":11,"of":11,"carrier":"leonard","matchFigure":"leonard","errors":[]}
+S3-CREATOR PASS
+

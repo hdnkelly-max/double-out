@@ -1,0 +1,33 @@
+exit 0
+ok   Ruby: six players in the row
+ok   Ruby: tmatt on the stand after 278 ms {"save":"tmatt","me":"tmatt","on":"true","nm":"Matt"}
+ok   Ruby: That's me ready after 568 ms
+ok   Ruby: taroha on the stand after 122 ms {"save":"taroha","me":"taroha","on":"true","nm":"Aroha"}
+ok   Ruby: That's me ready after 402 ms
+ok   Ruby: tgraham on the stand after 71 ms {"save":"tgraham","me":"tgraham","on":"true","nm":"Graham"}
+ok   Ruby: That's me ready after 367 ms
+ok   Ruby: ttane on the stand after 63 ms {"save":"ttane","me":"ttane","on":"true","nm":"Tāne"}
+ok   Ruby: That's me ready after 366 ms
+ok   Ruby: tpriya on the stand after 64 ms {"save":"tpriya","me":"tpriya","on":"true","nm":"Priya"}
+ok   Ruby: That's me ready after 367 ms
+ok   Ruby: hayden on the stand after 69 ms {"save":"hayden","me":"hayden","on":"true","nm":"Hayden"}
+ok   Ruby: That's me ready after 367 ms
+ok   Ruby: the career starts as Aroha {"c":true,"me":"taroha","n":"Ruby","up":false}
+ok   Ruby: no page errors 
+ok   Lee: six players in the row
+ok   Lee: tmatt on the stand after 132 ms {"save":"tmatt","me":"tmatt","on":"true","nm":"Matt"}
+ok   Lee: That's me ready after 449 ms
+ok   Lee: taroha on the stand after 77 ms {"save":"taroha","me":"taroha","on":"true","nm":"Aroha"}
+ok   Lee: That's me ready after 357 ms
+ok   Lee: tgraham on the stand after 87 ms {"save":"tgraham","me":"tgraham","on":"true","nm":"Graham"}
+ok   Lee: That's me ready after 367 ms
+ok   Lee: ttane on the stand after 64 ms {"save":"ttane","me":"ttane","on":"true","nm":"Tāne"}
+ok   Lee: That's me ready after 366 ms
+ok   Lee: tpriya on the stand after 64 ms {"save":"tpriya","me":"tpriya","on":"true","nm":"Priya"}
+ok   Lee: That's me ready after 367 ms
+ok   Lee: hayden on the stand after 71 ms {"save":"hayden","me":"hayden","on":"true","nm":"Hayden"}
+ok   Lee: That's me ready after 367 ms
+ok   Lee: the career starts as Aroha {"c":true,"me":"taroha","n":"Lee","up":false}
+ok   Lee: no page errors 
+look-creator: PASS
+
