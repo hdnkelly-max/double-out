@@ -37,6 +37,6 @@ if 'groups' in X or grp:
         only(['rest'] if g == 'R' else [g]); sc.cycles.samples = spp if g == 'R' else max(12, int(spp * .6)); L['rest' if g == 'R' else g] = shoot(TMP + '/p.exr'); print('group', g, round(time.time() - T), 's', flush=True)
 else: only(['rest', 'a', 'b']); L['rest'] = shoot(TMP + '/p.exr'); print('rendered', round(time.time() - T), 's', flush=True)
 if shot != 'env' and (not grp or 'r' in grp): L['depth'] = depth_pass(TMP + '/d.exr')
-if 'groups' in X or grp: np.savez_compressed(f'{OUT}/{tag}{"_" + grp if grp else ""}_s{seed}.npz', **{a: b.astype('f2') for a, b in L.items()})
+if 'groups' in X or grp: np.savez_compressed(f'{OUT}/{tag}{"_" + grp if grp else ""}_s{seed}.npz', **{a: (b.astype('f2').view('u2') & 0xFFF8).view('f2') for a, b in L.items()})
 if not grp: finish(V, key, shot, L, OUT, tag, final=k == 1)
 print('done', round(time.time() - T), 's', flush=True)

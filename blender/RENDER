@@ -1,0 +1,8 @@
+venues_b.py opens walk 1 200 groups
+venues_b.py opens oche 1 200 groups
+venues_b.py opens pane 1 256 groups
+venues_b_set.py "opens env 1 128 groups" "opens card 1 320" "opens f 1 160" "opens fw 1 128" "opens pane .5 64 white" "opens walk .5 96 fig" "opens pane .6 96 fig"
+venues_b.py dpnz walk 1 200 groups
+venues_b.py dpnz oche 1 200 groups
+venues_b.py dpnz pane 1 256 groups
+venues_b_set.py "dpnz env 1 128 groups" "dpnz card 1 320" "dpnz f 1 160" "dpnz fw 1 128" "dpnz pane .5 64 white" "dpnz walk .5 96 fig" "dpnz pane .6 96 fig"
