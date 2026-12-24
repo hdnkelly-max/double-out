@@ -1,7 +1,7 @@
 """TOPS sets for the screens nobody else owns (branch look-rest, 24 Dec 2026).
   python jobs/rest_sets.py scene=<name>[,<name>] [px=<width>] [samples=192]
 scenes  pick_<key> (six player models on the lit stand, the others behind)  pick_empty   mirror   wall   frame_<gold|silver|bronze>   bar   pen   parcel   vs
-        mom_<kebab|telly|sugar|fridge|mow|cone>   link (1200x630)   icon   closed
+        mom_<kebab|telly|sugar|fridge|mow|cone>   link (1200x630)   icon   closed   drill_<doubles|scoring|rhythm|dbl9>
 px = output width (default: the shipped width). Out: $OUT/<scene>.webp
 Materials: lib/restkit.py (snapshot of the home kit). Figures: lib/castfig.py (snapshot of the cast studio), same skin, cloth and grade."""
 import bpy, os, sys, math, random
@@ -14,8 +14,8 @@ from restkit import box, cyl, lathe, tube, quad, sphere, wood, plain, emis, meta
 from castfig import D, aim, hand, curl, turn, rx, ry, rz, legs, roll_hand, thumb_over, wpos, SOFT, FIST, GRIP
 OUT = os.environ.get('OUT', '/tmp/art/rest/bl'); os.makedirs(OUT, exist_ok=True)
 SPP = int(A.get('samples', 256)); PX = int(A.get('px', 0)); random.seed(7)
-SIZES = dict(pick=(1170, 1560), mirror=(1170, 1560), wall=(1170, 1700), frame=(420, 520), bar=(1170, 1900), pen=(700, 260), parcel=(900, 760), vs=(1170, 1000), mom=(1170, 1060), link=(1200, 630), icon=(1024, 1024), closed=(1170, 1700))
-CAP = dict(pick=190, mirror=170, wall=170, frame=60, bar=210, pen=24, parcel=90, vs=120, mom=170, link=190, icon=400, closed=120)
+SIZES = dict(pick=(1170, 1560), mirror=(1170, 1560), wall=(1170, 1700), frame=(420, 520), bar=(1170, 1900), pen=(700, 260), parcel=(900, 760), vs=(1170, 1000), mom=(1170, 1060), link=(1200, 630), icon=(1024, 1024), closed=(1170, 1700), drill=(1170, 620))
+CAP = dict(pick=190, mirror=170, wall=170, frame=60, bar=210, pen=24, parcel=90, vs=120, mom=170, link=190, icon=400, closed=120, drill=95)
 WARM, CREAM, NEUT, COOL = (1, .72, .46), (1, .86, .70), (1, .94, .87), (.62, .78, 1)
 
 # ---------------------------------------------------------------- frame and light
@@ -132,11 +132,11 @@ def mirror():
         for x in (-W - b / 2, W + b / 2): cyl((x, y0 - .07, z), (x, y0 - .10, z), .026, cup); sphere((x, y0 - .135, z), .040, bulb); point((x, y0 - .22, z), 2.6, (1, .76, .50), .04)
     # what the glass sees: a rail of shirts and lockers, soft
     lk = K.painted('locker', '#26343d', '#7c8790', .3, .42)
-    for i in range(9): box(-2.2 + i * .5, -1.72 + i * .5, -3.9, -3.45, .1, 2.15, lk, .01); [box(-2.13 + i * .5, -1.79 + i * .5, -3.445, -3.44, 1.75 + j * .06, 1.775 + j * .06, black(), 0) for j in range(4)]
-    cyl((-2.4, -2.75, 2.06), (2.4, -2.75, 2.06), .018, metal('rail', '#88898c', .28)); cols = [('#7a1a20', '#f4f0e8'), ('#18283f', '#e8b84a'), ('#1f4a35', '#f4f0e8'), ('#202126', '#e2232a'), ('#c9b98f', '#1a1a1c'), ('#3b2352', '#f4f0e8')]
-    for i in range(10): x = -2.1 + i * .47; (abs(x) > .28) and shirtshape(x, -2.75, 1.95, *cols[i % 6]).rotation_euler.__setitem__(2, math.radians(52 + random.uniform(-16, 16)))
-    for x in (-1.5, 1.5): area((x, -2.2, 3.1), (x, -3, 1.2), .7, 40, WARM)
-    quad([(-6, 1, 0), (6, 1, 0), (6, -6, 0), (-6, -6, 0)], wood('boards', '#1a100a', '#35210f', '#523518', 'y', .42, .3, .2, .5)); quad([(-6, -4, 4), (6, -4, 4), (6, -4, 0), (-6, -4, 0)], plain('back', '#20262a', .8))
+    for i in range(9): box(-2.2 + i * .5, -1.72 + i * .5, -6.6, -6.15, .1, 2.15, lk, .01); [box(-2.13 + i * .5, -1.79 + i * .5, -6.145, -6.14, 1.75 + j * .06, 1.775 + j * .06, black(), 0) for j in range(4)]
+    cyl((-3.2, -4.7, 2.06), (3.2, -4.7, 2.06), .018, metal('rail', '#88898c', .28)); cols = [('#7a1a20', '#f4f0e8'), ('#18283f', '#e8b84a'), ('#1f4a35', '#f4f0e8'), ('#202126', '#e2232a'), ('#c9b98f', '#1a1a1c'), ('#3b2352', '#f4f0e8')]
+    for i in range(12): x = -2.6 + i * .47; (abs(x) > .28) and shirtshape(x, -4.7, 1.95, *cols[i % 6]).rotation_euler.__setitem__(2, math.radians(52 + random.uniform(-16, 16)))
+    for x in (-1.5, 1.5): area((x, -4.0, 3.1), (x, -4.9, 1.2), .7, 60, WARM)
+    quad([(-6, 1, 0), (6, 1, 0), (6, -8, 0), (-6, -8, 0)], wood('boards', '#1a100a', '#35210f', '#523518', 'y', .42, .3, .2, .5)); quad([(-6, -6.7, 4), (6, -6.7, 4), (6, -6.7, 0), (-6, -6.7, 0)], plain('back', '#20262a', .8))
     # the shelf: hats, glasses, a dart case, tape
     sh = wood('shelf', '#1a0e07', '#3b2314', '#5e3c22', 'x', .32, .5, .05); box(-1.3, 1.3, y0 - .34, y0, .44, .49, sh, .008); top = .49
     def cap(x, y, z, col, r=.105, a=0):
@@ -335,24 +335,36 @@ def link():
     for x, y, k, kd in ((-1.35, .55, 'taroha', 'hero'), (1.35, .55, 'ttane', 'hero'), (-2.45, 1.3, 'tgraham', 'hero'), (2.45, 1.3, 'tpriya', 'hero')): z = stand(x, y, .5); fig(k, kd, (x, y, z), -9 if x > 0 else 14); area((x * .9 - .6, y - 2.0, 2.7), (x, y, 1.2), .8, 48, CREAM); area((x * 1.15, y + .9, 2.2), (x, y, 1.2), .5, 40, COOL if x < 0 else WARM, 1.5)
     area((-1.4, -2.4, 2.9), (0, 0, 1.3), 1.3, 120, CREAM); area((-1.4, 1.2, 2.4), (0, 0, 1.3), .5, 60, COOL, 1.8); area((1.4, 1.2, 2.4), (0, 0, 1.3), .5, 90, WARM, 1.8); cam((0, -8.6, 1.35), (0, 0, 1.18), 72, (0, -.1, 1.3), 2.4)
 
-def icon():
-    """the double 20 filling the tile, a dart in it: the thing the game is named after"""
-    bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.55, .65, .85), .10); mm = .001; rg = np.random.default_rng(3)
+MM = .001
+def board(num=True, wires=True):
+    """the whole face in real parts: dyed sisal beds (fibre ends as cells), round wire, the number ring"""
     def sisal(name, col, dk):
         m, nt, b = K._mat(name); v = K._map(nt, (1, 1, 1), False); n = nt.nodes.new('ShaderNodeTexVoronoi'); n.inputs['Scale'].default_value = 2100; nt.links.new(v, n.inputs['Vector']); n2 = K._noise(nt, v, 60, 8, .7); c = K._mix(nt, K._ramp(nt, n2, [(.35, '#000000'), (.7, '#ffffff')]), dk, col); c = K._mix(nt, .7, c, K._ramp(nt, n.outputs['Distance'], [(.0, '#ffffff'), (.55, '#6a6a6a')]), 'MULTIPLY'); nt.links.new(c, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .88; b.inputs['Sheen Weight'].default_value = .25; iv = nt.nodes.new('ShaderNodeMath'); iv.operation = 'SUBTRACT'; iv.inputs[0].default_value = 1; nt.links.new(n.outputs['Distance'], iv.inputs[1]); K._bump(nt, b, iv.outputs[0], .9, .0007); return m
-    red, grn, blk, crm = sisal('red', '#c01c24', '#8a1018'), sisal('grn', '#137a4a', '#0a4a2c'), sisal('blk', '#1c1a19', '#0c0b0b'), sisal('crm', '#dfcda2', '#b59d6c'); num = plain('numring', '#0d0d0e', .7)
-    def wedge(r0, r1, i, mat):      # seg i: 0 = the 20, straight up; plane XZ facing -Y
-        n = 24; V = []; 
-        for k in range(n + 1): a = math.radians(90 - i * 18 + 9 - 18 * k / n); V += [(r0 * mm * math.cos(a), 0, r0 * mm * math.sin(a)), (r1 * mm * math.cos(a), 0, r1 * mm * math.sin(a))]
-        mesh('w', V, [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(n)][::1], mat)
-    for i in range(-4, 5): a = i % 2 == 0; wedge(99, 107, i, red if a else grn); wedge(16, 99, i, blk if a else crm); wedge(107, 162, i, blk if a else crm); wedge(162, 170, i, red if a else grn); wedge(170, 226, i, num)
+    red, grn, blk, crm = sisal('red', '#c01c24', '#8a1018'), sisal('grn', '#137a4a', '#0a4a2c'), sisal('blk', '#1c1a19', '#0c0b0b'), sisal('crm', '#dfcda2', '#b59d6c'); nr = plain('numring', '#0d0d0e', .7)
+    def wedge(r0, r1, i, mat, n=16):      # seg i: 0 = the 20, straight up; plane XZ facing -Y
+        V = []
+        for k in range(n + 1): a = math.radians(90 - i * 18 + 9 - 18 * k / n); V += [(r0 * MM * math.cos(a), 0, r0 * MM * math.sin(a)), (r1 * MM * math.cos(a), 0, r1 * MM * math.sin(a))]
+        mesh('w', V, [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(n)], mat)
+    for i in range(20): a = i % 2 == 0; wedge(99, 107, i, red if a else grn); wedge(15.9, 99, i, blk if a else crm); wedge(107, 162, i, blk if a else crm); wedge(162, 170, i, red if a else grn); wedge(170, 226, i, nr); wedge(6.35, 15.9, i, grn); wedge(0, 6.35, i, red)
     st = metal('wirew', '#d4d7da', .16, .12)
-    for r in (99, 107, 162, 170): tube([(r * mm * math.cos(math.radians(t)), -.0011, r * mm * math.sin(math.radians(t))) for t in np.linspace(5, 175, 40)], .00072, st, 3)
-    for i in range(-5, 5): a = math.radians(90 - i * 18 + 9 - 18 + 0); tube([(r * mm * math.cos(a), -.0013, r * mm * math.sin(a)) for r in (16, 60, 110, 172)], .00072, st, 2)
-    from PIL import Image, ImageDraw; f = K._font(300); im = Image.new('L', (460, 330), 0); d = ImageDraw.Draw(im); d.text((230, 150), '20', font=f, fill=255, anchor='mm'); a = np.asarray(im).astype(np.float32) / 255; arr = np.dstack([np.full(a.shape, .93), np.full(a.shape, .91), np.full(a.shape, .86), a]); arr = arr.astype(np.float32); quad([(-.022, -.0012, .212), (.022, -.0012, .212), (.022, -.0012, .1804), (-.022, -.0012, .1804)], picture('n20', K.np_image('n20', arr), .4, alpha=True))
-    me = C.dart_mesh(); o = bpy.data.objects.new('dart', me); K.link(o); o.scale = (1.0,) * 3; o.location = (.0015, .006, .1655); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector((.30, -1, .16)).normalized())
+    for r in (6.35, 15.9, 99, 107, 162, 170): tube([(r * MM * math.cos(math.radians(t)), -.0011, r * MM * math.sin(math.radians(t))) for t in range(0, 360, 6)], .00072 if r > 20 else .0009, st, 3, closed=True)
+    for i in range(20): a = math.radians(9 + 18 * i); tube([(r * MM * math.cos(a), -.0013, r * MM * math.sin(a)) for r in (15.9, 60, 110, 172)], .00072, st, 2)
+    from PIL import Image, ImageDraw; f = K._font(300)
+    for i, n in enumerate((20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5)):
+        im = Image.new('L', (460, 330), 0); d = ImageDraw.Draw(im); d.text((230, 150), str(n), font=f, fill=255, anchor='mm'); a = np.asarray(im).astype(np.float32) / 255; arr = np.dstack([np.full(a.shape, .93), np.full(a.shape, .91), np.full(a.shape, .86), a]).astype(np.float32); t = math.radians(90 - 18 * i); x, z = .1962 * math.cos(t), .1962 * math.sin(t); quad([(x - .022, -.0012, z + .0158), (x + .022, -.0012, z + .0158), (x + .022, -.0012, z - .0158), (x - .022, -.0012, z - .0158)], picture('n%d' % n, K.np_image('n%d' % n, arr), .4, alpha=True))
+def stick(x, z, lean=(.18, .10), spin=0):
+    o = bpy.data.objects.new('dart', C.dart_mesh()); K.link(o); o.location = (x * MM, .006, z * MM); o.rotation_mode = 'QUATERNION'; from mathutils import Quaternion; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector((lean[0], -1, lean[1])).normalized()) @ Quaternion((0, 0, 1), spin); return o
+def icon():
+    """the double 20 filling the tile, a dart in it: the thing the game is named after"""
+    bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.55, .65, .85), .10); board(); stick(1.5, 165.5, (.30, .16))
     area((-.35, -.35, .55), (0, 0, .165), .10, 5.2, CREAM); area((.4, -.3, .1), (0, 0, .165), .22, 1.0, COOL); area((0, -.6, .2), (0, 0, .165), .4, .7, NEUT)
     cam((-.075, -.42, .115), (.004, -.012, .1625), 135, (0, -.004, .166), 9)
+def drill(k):
+    """what you throw at tonight, close enough to see the fibres"""
+    bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.55, .65, .85), .06); board(); p = lambda a, r: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
+    tx, tz, D3 = dict(doubles=(*p(90, 166), [(p(91, 166), (.16, .10))]), scoring=(*p(90, 103), [((-4, 103.5), (.10, .12)), ((3, 102.5), (.16, .08)), ((9.5, 104), (.22, .14))]), rhythm=(0, 0, [((1, 1), (.12, .10))]), dbl9=(*p(216, 166), [(p(217.5, 166), (.10, .12)), (p(214, 165), (.18, .10))]))[k]
+    for q, l in D3: stick(q[0], q[1], l, q[0])
+    T = Vector((tx * MM, 0, tz * MM)); area(T + Vector((-.45, -.40, .45)), T, .10, 6.5, CREAM); area(T + Vector((.5, -.35, -.1)), T, .3, 1.3, COOL); cam(T + Vector((-.17, -.52, -.05)), T + Vector((.030, 0, .002)), 112, T, 5.6)
 
 def closed():
     bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.30, .42, .75), .05); br = wood('pl', '#1a1310', '#2f2119', '#4a3527', 'z', .5, .2, .2, .7)
@@ -368,6 +380,7 @@ for s in A['scene'].split(','):
     if s.startswith('pick_'): pick(s[5:])
     elif s.startswith('frame_'): frame(s[6:])
     elif s.startswith('mom_'): mom(s[4:])
+    elif s.startswith('drill_'): drill(s[6:])
     elif s.startswith('parcel'): parcel(s.endswith('open'))
     else: globals()[s]()
     render(s, clear=s.startswith(('frame', 'pen', 'parcel')))
