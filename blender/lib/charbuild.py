@@ -105,9 +105,9 @@ class Build:
         for _ in range(4): c = .5 * c + .5 * (A @ c)
         return c
     def run(b):
-        s, c = b.s, b.cfg; L = s.Lab.copy(); y = s.pos[..., 1]; skin, cloth, hair = s.skin, s.cloth, s.hair; rng = np.random.default_rng(7)
+        s, c = b.s, b.cfg; L = s.Lab.copy(); y = s.pos[..., 1]; s.skin, s.cloth, s.hair, s.pants, s.shoe, s.lips, s.eye = (np.clip(np.nan_to_num(v), 0, 1).astype('f4') for v in (s.skin, s.cloth, s.hair, s.pants, s.shoe, s.lips, s.eye)); skin, cloth, hair = s.skin, s.cloth, s.hair; rng = np.random.default_rng(7)
         # 1. skin: take the baked light out, one exposure from forehead to fingertip, the person's own tone kept (hue pulled into the human band)
-        f = np.median(L[s.faceseed], 0); C0, h0 = np.hypot(f[1], f[2]), np.degrees(np.arctan2(f[2], f[1])); t = c.get('skin') or [f[0], min(C0 * .85, 27.5), h0 + (52 - h0) * .45]; tl = np.array([t[0], t[1] * np.cos(np.radians(t[2])), t[1] * np.sin(np.radians(t[2]))]); b.tone = (f, tl)
+        f = np.median(L[s.faceseed], 0); C0, h0 = np.hypot(f[1], f[2]), np.degrees(np.arctan2(f[2], f[1])); t = c.get('skin') or [f[0], min(C0 * .85, 25.5 if f[0] > 62 else 27.5), h0 + (52 - h0) * .45]; tl = np.array([t[0], t[1] * np.cos(np.radians(t[2])), t[1] * np.sin(np.radians(t[2]))]); b.tone = (f, tl)
         lo, _ = b.lowfield(L, np.where(s.lips > .3, 0, skin), .028); G = np.zeros((b.nw,)); np.maximum.at(G, b.weld, b.m['bones']['Head'][1] - .0 < b.m['P'][:, 1]); nk = b.m['bones']['Neck'][1]; isf = ss(nk - .01, nk + .05, y)      # from height on the body, never blurred in the picture: charts are neighbours there by accident
         lo = fillr(b.raster(lo[b.weld]), s.cov); al = .55 * isf + .86 * (1 - isf); tgtL = tl[0] - 2.5 * (1 - isf); dL = np.clip((tgtL - lo[..., 0]) * al, -10, 30); dab = (tl[1:] - lo[..., 1:]) * (.62 * isf + .85 * (1 - isf))[..., None]
         k = skin ** 1.3 * (1 - s.lips * .85); L[..., 0] += dL * k; L[..., 1:] += dab * k[..., None]; st = hair * isf * ss(-1, 1, s.pos[..., 2] / .02) * 0

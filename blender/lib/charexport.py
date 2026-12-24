@@ -7,6 +7,7 @@ def jpg(a, q): b = io.BytesIO(); Image.fromarray(u8(a)).save(b, 'JPEG', quality=
 def webp(a, q): b = io.BytesIO(); Image.fromarray(u8(a)).save(b, 'WEBP', quality=q, method=6); return b.getvalue(), 'image/webp'
 def renorm(n): v = n * 2 - 1; return v / (np.linalg.norm(v, axis=2, keepdims=True) + 1e-6) * .5 + .5
 def pack(src, out, color, normal, orm, mask, cs, ns, os_, ms, cq, nq):
+    for nme, a in (('colour', color), ('normal', normal), ('orm', orm), ('mask', mask)): assert np.isfinite(a).all(), nme + ' has holes'
     j, b = glb.read(src); j = json.loads(json.dumps(j)); chunks = []; views = []; accs = []; off = 0
     def view(d, target=None):
         nonlocal off
