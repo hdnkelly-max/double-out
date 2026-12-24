@@ -22,10 +22,12 @@
     FREEZE: 34        // two frames of nothing at the hit, then the camera and the dart react
   };
   const AI = [['pull', 400], ['throw', 120], ['follow', 260], ['reset', 180]];      // the opponent's throw (was 480, 130, 320, 220)
+  if (window.TOPS_THROW) AI.forEach(([k, v]) => { TOPS_THROW[k] = v; });               // the figure's own pose reads the same numbers (20charpose)
   /* a visit is held for what it is worth: routine ones go, a big one gets its moment. Any of these ends on a tap. [yours, theirs] */
   const HOLD = g => g >= 180 ? [1900, 1300] : g >= 140 ? [1050, 850] : g >= 100 ? [800, 650] : g >= 60 ? [520, 460] : [420, 420];
 
   /* ---------- 2. pacing ---------- */
+  window.TOPS_FEEL_PUMP = 1;   // your own figure celebrates a 180 and a win, the way the opponent's does
   let hurry = 1;      // > 1 while the player has tapped to speed the opponent's visit up
   const slowPace = () => { try { return LOOK.quick() ? 1 : 1.5; } catch (e) { return 1; } };   // the player's own Pace setting still counts
   const _pause = LOOK.pause;
@@ -74,10 +76,10 @@
 
   /* the follow camera for a 171+ visit, a ton-plus out and the match dart: it rides just behind and above the dart with the board growing ahead of it, then climbs over the
      shoulder of the dart as it goes in, so the point and the bed it is in are both on screen. (The old one looked past the dart: 2.4 s of slow motion with no dart in it.) */
-  let ch = null; const vA = new T.Vector3(), vB = new T.Vector3(), O0 = new T.Vector3(.045, .07, .31), O1 = new T.Vector3(.055, .16, .27);
+  let ch = null; const vA = new T.Vector3(), vB = new T.Vector3(), O0 = new T.Vector3(.02, .062, .33), O1 = new T.Vector3(.05, .165, .28);
   F.chaseFov = 40;
   F.chase = (t, c, pos, look) => { const fl = X.flights[0], tgt = X.mm(c.x, c.y); if (!ch || ch.c !== c) ch = { c, t0: t, hit: 0 };
-    if (fl) { const d = fl.d.position.lengthSq() < 1e-6 ? fl.from : fl.d.position, k = clamp((t - fl.t0) / fl.dur, 0, 1), left = clamp((d.z - tgt.z) / 2, 0, 1), e = ease(1 - left / .34); vA.copy(O0).lerp(O1, e); pos.copy(d).add(vA); vB.copy(d); vB.z -= .34; vB.y += (tgt.y - d.y) * .35; vB.x += (tgt.x - d.x) * .35; look.copy(vB).lerp(vA.set(tgt.x, tgt.y - .004, tgt.z + .05), e); F.chaseFov = 47 - 9 * ease(k * 1.6); ch.p = (ch.p || new T.Vector3()).copy(pos); ch.l = (ch.l || new T.Vector3()).copy(look); return true; }
+    if (fl) { const d = fl.d.position.lengthSq() < 1e-6 ? fl.from : fl.d.position, k = clamp((t - fl.t0) / fl.dur, 0, 1), left = clamp((d.z - tgt.z) / 2, 0, 1), e = ease(1 - left / .34); vA.copy(O0).lerp(O1, e); pos.copy(d).add(vA); vB.copy(d); vB.z -= .34; vB.y += (tgt.y - d.y) * .3 - .062; vB.x += (tgt.x - d.x) * .3; look.copy(vB).lerp(vA.set(tgt.x, tgt.y - .012, tgt.z + .055), e); F.chaseFov = 47 - 9 * ease(k * 1.6); ch.p = (ch.p || new T.Vector3()).copy(pos); ch.l = (ch.l || new T.Vector3()).copy(look); return true; }
     if (!ch.p) return false; if (!ch.hit) ch.hit = t; const s = Math.max(0, (t - ch.hit - F.fz) / 1000), j = RM ? 0 : .0045 * Math.exp(-s * 8), a = ease(s / 1.6); pos.copy(ch.p); pos.x += .05 * a + j * Math.sin(s * 61); pos.y += .012 * a + j * Math.cos(s * 53); pos.z -= .045 * a + j * 1.6; look.copy(ch.l); look.y += j * .5 * Math.sin(s * 47); F.chaseFov = 38 - 3 * a; return true; };
 
   /* ---------- 5. the hit ---------- */
@@ -86,15 +88,23 @@
   const bedCol = h => { if (!h || !h.n) return h && h.label === 'BULL' ? FIB.red : h && h.label === '25' ? FIB.green : FIB.black; const i = ORDER.indexOf(h.n), dark = i % 2 === 0; return h.m > 1 ? (dark ? FIB.red : FIB.green) : (dark ? FIB.black : FIB.cream); };
   const bits = [], leaving = []; let bitG = null, dustG = null;
   function fibres(p, h, k) { if (RM || !X.dartsG) return; bitG = bitG || new T.PlaneGeometry(.0042, .00055); const col = bedCol(h);
-    const n = h && h.v ? 7 : 4; for (let i = 0; i < n; i++) { const m = new T.Mesh(bitG, new T.MeshBasicMaterial({ color: i % 3 === 2 ? FIB.cream : col, transparent: true, opacity: .95, side: T.DoubleSide, depthWrite: false })); const a = Math.random() * 6.283, v = (.05 + Math.random() * .11) * k;
+    const n = h && h.v ? 9 : 5; for (let i = 0; i < n; i++) { const m = new T.Mesh(bitG, new T.MeshBasicMaterial({ color: i % 3 === 2 ? FIB.cream : col, transparent: true, opacity: .95, side: T.DoubleSide, depthWrite: false })); const a = Math.random() * 6.283, v = (.05 + Math.random() * .11) * k;
         m.position.copy(p); m.position.z += .003; m.rotation.set(Math.random() * 3, Math.random() * 3, a); const s = .55 + Math.random() * .8; m.scale.set(s, s, s); m.renderOrder = 5; m.userData = { t0: now() + F.FREEZE, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .8 + .05, vz: .05 + Math.random() * .08, w: (Math.random() - .5) * 18, life: 300 + Math.random() * 200, p0: m.position.clone() }; X.dartsG.add(m); bits.push(m); }
     const g = X.glow && X.glow(); if (g) for (let i = 0; i < 2; i++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: g, color: 0xd8cdb4, transparent: true, opacity: 0, depthWrite: false })); sp.position.copy(p); sp.position.z += .004; sp.userData = { t0: now() + F.FREEZE, dust: 1, vx: (Math.random() - .5) * .03, vy: .012, vz: .03, life: 420, p0: sp.position.clone(), k }; X.dartsG.add(sp); bits.push(sp); } }
-  function stepBits(t) { for (let i = bits.length - 1; i >= 0; i--) { const m = bits[i], u = m.userData, s = (t - u.t0) / 1000, k = (t - u.t0) / u.life; if (k >= 1) { X.dartsG.remove(m); m.material.dispose(); bits.splice(i, 1); continue; } if (s <= 0) continue;
+  /* the wire round the bed lights for two frames: the hit reads on the board, not in a word over it */
+  let wire = null;
+  function wireFlash(x, y, h) { if (RM || !h || !h.v || !X.dartsG) return; killWire(); const R0 = { t: [99, 107], d: [162, 170] }, g = new T.Group(), M = new T.MeshBasicMaterial({ color: 0xfff4d8, transparent: true, opacity: .95, depthWrite: false }), w = .55, rad = Math.PI / 180, mm = .001, add = geo => { const m = new T.Mesh(geo, M); m.renderOrder = 3; g.add(m); return m; };
+    if (h.label === 'BULL' || h.label === '25') { const r = h.label === 'BULL' ? 6.35 : 15.9; add(new T.RingGeometry((r - w) * mm, (r + w) * mm, 48, 1)); }
+    else { const i = ORDER.indexOf(h.n), c = (90 - i * 18) * rad, d = Math.hypot(x, y), [a, b] = h.m === 3 ? R0.t : h.m === 2 ? R0.d : d < 99 ? [15.9, 99] : [107, 162]; [a, b].forEach(r => add(new T.RingGeometry((r - w) * mm, (r + w) * mm, 16, 1, c - 9 * rad, 18 * rad))); [-9, 9].forEach(o => { const an = c + o * rad, m = add(new T.PlaneGeometry((b - a) * mm, w * 2 * mm)); m.position.set(Math.cos(an) * (a + b) / 2 * mm, Math.sin(an) * (a + b) / 2 * mm, 0); m.rotation.z = an; }); }
+    g.position.set(X.board.x, X.board.y, X.BOARD_Z + .0021); g.userData = { t0: now(), M }; X.dartsG.add(g); wire = g; }
+  function killWire() { if (wire) { X.dartsG.remove(wire); wire.children.forEach(m => m.geometry.dispose()); wire.userData.M.dispose(); wire = null; } }
+  function stepWire(t) { if (!wire) return; const e = t - wire.userData.t0; if (e > 150) return killWire(); wire.userData.M.opacity = e < 50 ? .95 : .95 * (1 - (e - 50) / 100); }
+  function stepBits(t) { stepWire(t); for (let i = bits.length - 1; i >= 0; i--) { const m = bits[i], u = m.userData, s = (t - u.t0) / 1000, k = (t - u.t0) / u.life; if (k >= 1) { X.dartsG.remove(m); m.material.dispose(); bits.splice(i, 1); continue; } if (s <= 0) continue;
       const drag = (1 - Math.exp(-s * 6)) / 6; m.position.set(u.p0.x + u.vx * drag * 2.2, u.p0.y + u.vy * drag * 2.2 - (u.dust ? 0 : .9 * s * s), u.p0.z + u.vz * drag); if (u.dust) { m.scale.setScalar(.008 + .026 * out3(k) * u.k); m.material.opacity = .2 * (1 - k); } else { m.rotation.z += u.w * .016; m.material.opacity = .95 * (1 - k * k); } } }
   F.impact = (piv, p, h, who) => { const t = now(), s = cur(), mine = who === 0, hit = h && h.v, big = mine && style === 'cine', slow = mine && style === 'slow'; const a = (big ? 2.6 : slow ? 2 : !hit ? .55 : h.m === 3 || h.label === 'BULL' ? 1.5 : h.m === 2 ? 1.3 : 1) * (mine ? 1 : .6);
     const fz = big ? 90 : slow ? 60 : F.FREEZE; F.fz = fz; const u = piv.userData; u.t0 = t + fz; u.amp = (.055 + Math.random() * .03) * (mine ? 1.15 : .9); u.hz = 13 + Math.random() * 3; u.dk = 8.5;
     if (!RM) { kick.t0 = t + fz; kick.a = a; kick.x = p.x; kick.y = p.y; kick.r = (Math.random() < .5 ? -1 : 1) * .0032 * a; }
-    fibres(p, h, big ? 1.7 : slow ? 1.4 : 1); ringLand(t); if (mine && !(s && s.practice && s.drill && false)) safe(() => LOOK.vib(big ? [30, 40, 30] : slow ? 25 : hit ? 8 : 5)); };
+    fibres(p, h, big ? 1.7 : slow ? 1.4 : 1); wireFlash((p.x - X.board.x) * 1000, -(p.y - X.board.y) * 1000, h); ringLand(t); if (mine && !(s && s.practice && s.drill && false)) safe(() => LOOK.vib(big ? [30, 40, 30] : slow ? 25 : hit ? 8 : 5)); };
   /* the sound of the hit: the game's own thunk stays; a point tick goes in front of it, the cabinet under it, and the room behind it (small pub, big hall) */
   if (typeof sfxDartHit === 'function') { const _h = sfxDartHit; sfxDartHit = function (kind, far) { const r = _h.apply(this, arguments); safe(() => { const v = far ? .4 : 1, tr = LOOK.tier(); if (kind !== 'miss') { noiseBurst({ dur: .02, freq: 5200, q: 2.2, gain: .15 * v }); thump(70, .12, .3 * v, .004); } else noiseBurst({ dur: .05, freq: 700, q: 1.6, gain: .22 * v, delay: .012 });
       noiseBurst({ dur: [.12, .12, .22, .3, .5, .4, .5][tr] || .12, freq: 620, q: .6, gain: (.035 + tr * .006) * v, delay: .03 }); }); return r; }; }
@@ -119,10 +129,10 @@
   /* ---------- 8. the board camera ---------- */
   /* three moves on top of the game's own framing: the kick of a hit, a slow push in when one dart wins the leg, and a hold on the three darts that is as big as the score */
   let push = 0, pT = 0, hold = { k: 0, to: 0, x: 0, y: 0, z: 0, t: 0 }, lastTurn = 0;
-  function release_hold() { hold.to = 0; }
+  function release_hold() { hold.to = 0; document.body.classList.remove('feel-hold'); }
   F.holdPan = () => false;
   const centre = () => { const l = X.stuck; if (!l.length) return null; let x = 0, y = 0; l.forEach(d => { x += d.position.x; y += d.position.y; }); return { x: x / l.length, y: y / l.length }; };
-  F.visit = (g, o) => { const c = centre(); if (!c || RM) return; hold.x = c.x; hold.y = c.y; hold.z = o === 'won' ? .26 : o === 'bust' ? -.05 : g >= 180 ? .3 : g >= 140 ? .2 : g >= 100 ? .13 : g >= 60 ? .05 : 0; hold.to = 1; hold.t = now(); };
+  F.visit = (g, o) => { document.body.classList.add('feel-hold'); const c = centre(); if (!c || RM) return; hold.x = c.x; hold.y = c.y; hold.z = o === 'won' ? .34 : o === 'bust' ? -.06 : g >= 180 ? .42 : g >= 140 ? .3 : g >= 100 ? .2 : g >= 60 ? .07 : 0; hold.to = 1; hold.t = now(); };
   F.board = (t, st, cx, cy, fov) => { const dt = Math.min(.05, Math.max(.001, (t - (pT || t)) / 1000)); pT = t; const me = st.p[st.cur], pulling = st.pulling || st.anim || st.flyingOwn || st.aiFlying; let r = 0;
     let want = 0; if (!st.bull && !st.practice && me && !st.done && !(st.busy && !st.aiFlying && st.view !== 1) && typeof oneDart === 'function' && me.score <= 50 && oneDart(me.score)) { const need = Math.ceil(st.bestOf / 2); want = me.legs + 1 >= need ? 1 : .55; }
     if (!pulling && !RM) push += (want - push) * Math.min(1, dt * (want > push ? 2.2 : 5)); if (push > .002) fov /= 1 + .16 * push;
