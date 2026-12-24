@@ -16,7 +16,8 @@ def dartboard(surround, ring=None, lit=None):
     x, z = px2x(BOARD[0], .03), py2z(BOARD[1], .03); r = BOARD[2] * W; f = r * .70
     if surround: lathe([(0, .012), (r * .99, .012), (r, .02), (r, .052), (r * .985, .064), (f * 1.10, .064), (f * 1.06, .05), (0, .05)], (x, 0, z), surround, 96, 'y')
     if ring: lathe([(r * .965, .062), (r * .965, .072), (r * 1.0, .072), (r * 1.0, .03)], (x, 0, z), ring, 96, 'y')
-    m = K.picture('board', np_image('board', dartboard_img()), .85, bump=.12); n = 96; v = [(x, -.092, z)] + [(x + f * math.cos(2 * math.pi * k / n), -.092, z + f * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    bi = dartboard_img(); nb = bi.shape[0]; yy, xx = np.mgrid[0:nb, 0:nb]; wr = np.clip(fbm2(nb, nb, 6, 8, 5) - .72, 0, 1); hot = np.exp(-(((xx - nb / 2) / (nb * .075)) ** 2 + ((yy - nb * .24) / (nb * .11)) ** 2)) + .55 * np.exp(-(((xx - nb * .37) / (nb * .07)) ** 2 + ((yy - nb * .78) / (nb * .09)) ** 2)); rg = np.random.default_rng(2); holes = (rg.random((nb, nb)) < .030 * hot).astype(np.float32); bi = bi * (1 - .42 * np.clip(hot * (wr + .35), 0, .8))[..., None] + .16 * np.clip(hot * wr, 0, 1)[..., None]; bi = np.clip(bi * (1 - .75 * holes)[..., None], 0, 1).astype(np.float32)
+    m = K.picture('board', np_image('board', bi), .85, bump=.12); n = 96; v = [(x, -.092, z)] + [(x + f * math.cos(2 * math.pi * k / n), -.092, z + f * math.sin(2 * math.pi * k / n)) for k in range(n)]
     mesh('face', v, [(0, k + 1, (k + 1) % n + 1) for k in range(n)][::1], m, uvs=[(.5, .5)] + [(.5 + .5 * math.cos(2 * math.pi * k / n), .5 + .5 * math.sin(2 * math.pi * k / n)) for k in range(n)]).data.flip_normals()
     wire = K.metal('wire', '#cfd2d4', .25); black = K.plain('bdedge', '#0b0b0b', .6)
     lathe([(f, .05), (f * 1.012, .055), (f * 1.012, .088), (f, .094), (f * .97, .0935)], (x, 0, z), black, 96, 'y')
@@ -24,6 +25,11 @@ def dartboard(surround, ring=None, lit=None):
     lathe([(202 / 226 * f + .012, .092), (202 / 226 * f + .0135, .097), (202 / 226 * f + .015, .092)], (x, 0, z), wire, 96, 'y')
     for i in range(20):
         a = math.radians(81 - i * 18); cyl((x + 16 / 226 * f * math.cos(a), -.094, z + 16 / 226 * f * math.sin(a)), (x + 172 / 226 * f * math.cos(a), -.094, z + 172 / 226 * f * math.sin(a)), .0010, wire, 6)
+    for dx, dz, yw, pt in ((-.012, .1195, -.10, .10), (.009, .122, .13, .04), (.001, .092, .02, .16)): dart3d((x + dx, -.094, z + dz), yw, pt, '#c3202a')
+def dart3d(tip, yaw, pit, col):
+    """a dart stuck in the board, tail toward the room"""
+    d = Vector((math.sin(yaw) * math.cos(pit), -math.cos(yaw) * math.cos(pit), math.sin(pit))); q = lambda u: Vector(tip) + d * u; cyl(q(-.006), q(.032), .0011, K.metal('tip', '#d7d9db', .2), 8); cyl(q(.030), q(.082), .0036, K.metal('tung', '#8d9196', .3), 16, .0033); cyl(q(.082), q(.118), .0022, K.plain('stem', '#15171a', .4), 10); fm = K.plain('flt' + col, col, .4); up = Vector((0, 0, 1)); sd = d.cross(up).normalized(); up = sd.cross(d).normalized()
+    for a in (sd, up): v = [q(.108) + a * .0, q(.118) + a * .019, q(.146) + a * .019, q(.150) + a * 0, q(.146) - a * .019, q(.118) - a * .019]; o = mesh('fl', v, [(0, 1, 2, 3, 4, 5)], fm); k = o.modifiers.new('s', 'SOLIDIFY'); k.thickness = .0006
 def frames(mat, back, th=.012, dep=.046):
     out = []
     for r in range(2):
@@ -166,6 +172,86 @@ def chalkboard(x, z, w, h, mat, y=-.02):
     for q in ((x - w / 2 - .02, x + w / 2 + .02, z + h / 2, z + h / 2 + .02), (x - w / 2 - .02, x + w / 2 + .02, z - h / 2 - .02, z - h / 2), (x - w / 2 - .02, x - w / 2, z - h / 2, z + h / 2), (x + w / 2, x + w / 2 + .02, z - h / 2, z + h / 2)): box(q[0], q[1], y - .025, y + .02, q[2], q[3], mat, .003)
     box(x - w / 2, x + w / 2, y - .055, y, z - h / 2 - .03, z - h / 2 - .018, mat, .002); cyl((x - .03, y - .035, z - h / 2 - .013), (x + .02, y - .037, z - h / 2 - .013), .005, K.plain('chk', '#ece8dc', .9), 10)
 
+# ------------------------------------------------------------------ somebody lives here
+TBL = (.628, .24, .34)      # the low table under the cards: where the newest venue diorama stands (plate x, depth, top height)
+def photo_img(k):
+    """a snap from a night out: a bobblehead in the light, arms up / at the oche / with his mates. Small, soft, warm"""
+    from PIL import Image, ImageDraw, ImageFilter
+    w, h = 480, 360; bg = [(44, 20, 12), (12, 18, 40), (30, 24, 14)][k]; im = Image.new('RGB', (w, h), bg); d = ImageDraw.Draw(im); lt = [(255, 176, 90), (150, 190, 255), (255, 206, 130)][k]
+    for x in (60, 170, 300, 420): d.polygon([(x - 8, 0), (x + 8, 0), (w / 2 + (x - w / 2) * .35 + 74, h), (w / 2 + (x - w / 2) * .35 - 74, h)], fill=tuple(int(a * .72 + b * .28) for a, b in zip(bg, lt)))
+    im = im.filter(ImageFilter.GaussianBlur(16)); d = ImageDraw.Draw(im); rr = random.Random(k)
+    for _ in range(26): x, y, q = rr.uniform(0, w), rr.uniform(0, h * .45), rr.uniform(3, 9); d.ellipse([x - q, y - q, x + q, y + q], fill=tuple(int(c * rr.uniform(.4, 1)) for c in lt))
+    im = im.filter(ImageFilter.GaussianBlur(2)); d = ImageDraw.Draw(im)
+    def man(x, y, s, pose, sh): 
+        sk = (206, 150, 118); d.rounded_rectangle([x - 30 * s, y, x + 30 * s, y + 92 * s], 18 * s, fill=sh); d.rectangle([x - 24 * s, y + 84 * s, x + 24 * s, y + 190 * s], fill=(22, 22, 26)); d.ellipse([x - 38 * s, y - 92 * s, x + 38 * s, y + 6 * s], fill=sk); d.pieslice([x - 40 * s, y - 98 * s, x + 40 * s, y - 4 * s], 180, 360, fill=(58, 38, 26)); W_ = int(17 * s)
+        if pose == 'up': d.line([x - 26 * s, y + 18 * s, x - 62 * s, y - 40 * s, x - 48 * s, y - 104 * s], fill=sh, width=W_); d.line([x + 26 * s, y + 18 * s, x + 62 * s, y - 40 * s, x + 48 * s, y - 104 * s], fill=sh, width=W_); d.ellipse([x - 58 * s, y - 118 * s, x - 38 * s, y - 96 * s], fill=sk); d.rectangle([x + 34 * s, y - 150 * s, x + 62 * s, y - 104 * s], fill=(226, 180, 80))
+        elif pose == 'throw': d.line([x + 24 * s, y + 18 * s, x + 66 * s, y + 6 * s, x + 52 * s, y - 42 * s], fill=sh, width=W_); d.ellipse([x + 42 * s, y - 58 * s, x + 64 * s, y - 36 * s], fill=sk)
+        else: d.line([x - 28 * s, y + 16 * s, x - 40 * s, y + 78 * s], fill=sh, width=W_); d.line([x + 28 * s, y + 16 * s, x + 40 * s, y + 78 * s], fill=sh, width=W_)
+    if k == 0: man(240, 178, 1.05, 'up', (28, 60, 48))
+    elif k == 1: man(190, 190, 1.0, 'throw', (150, 32, 38)); d.ellipse([350, 96, 444, 190], fill=(20, 20, 20)); d.ellipse([362, 108, 432, 178], outline=(210, 196, 160), width=9)
+    else: man(110, 214, .78, 'x', (38, 66, 110)); man(364, 212, .80, 'x', (150, 32, 38)); man(238, 206, .86, 'up', (28, 60, 48))
+    a = np.asarray(im.filter(ImageFilter.GaussianBlur(1.6)), np.float32) / 255; y, x = np.mgrid[-1:1:h * 1j, -1:1:w * 1j]; return np.clip(a * (1.12 - .5 * (x * x + y * y))[..., None] + .02, 0, 1).astype(np.float32)
+def photos(mat, y=-.03):
+    """three framed snaps under the cards: big win, a big arrow, the lads"""
+    mt = K.plain('mount', '#d9d2c2', .8)
+    for k in range(3):
+        cx = .572 + k * .043; a, b_ = P3(cx - .0185, .405, .03), P3(cx + .0185, .458, .03); dz = (.004, -.003, .002)[k]; X0, X1, Z1, Z0 = a.x, b_.x, a.z + dz, b_.z + dz; box(X0, X1, y, 0, Z0, Z1, mat, .002); box(X0 + .009, X1 - .009, y - .001, y + .004, Z0 + .009, Z1 - .009, mt, 0); q = .020; quad([(X0 + q, y - .0022, Z1 - q), (X1 - q, y - .0022, Z1 - q), (X1 - q, y - .0022, Z0 + q), (X0 + q, y - .0022, Z0 + q)], K.picture('ph%d' % k, np_image('ph%d' % k, photo_img(k)), .35, coat=.4))
+def pint(x, y, z, full=.22, beer='#7a3a08'):
+    g = K.glass('pg', '#f4f7f5', .03); lathe([(.0, .0), (.029, 0), (.031, .010), (.036, .09), (.041, .125), (.041, .150), (.039, .150), (.039, .125), (.034, .09), (.029, .012), (0, .012)], (x, y, z), g, 36); lathe([(0, .012), (.029, .0125), (.029 + .06 * full * .13, .012 + .13 * full), (0, .012 + .13 * full)], (x, y, z), K.plain('beer', beer, .06, trans=.5, ior=1.34), 32)
+    fo = K.plain('foam', '#efe6cf', .8, bump=.5, bscale=140); lathe([(0, .0), (.031, 0), (.031, .006), (0, .007)], (x, y, z + .012 + .13 * full), fo, 28); lathe([(.0375, .098), (.0383, .108)], (x, y, z), fo, 32); lathe([(.0352, .070), (.0356, .075)], (x, y, z), fo, 32)
+    lathe([(.030, 0), (.036, 0), (.036, .0016), (.030, .0016)], (x + .10, y - .03, z), K.plain('ring', '#2a1a0e', .3), 36)       # the ring the last one left
+def tumbler(x, y, z): lathe([(0, 0), (.036, 0), (.038, .075), (.035, .075), (.033, .012), (0, .012)], (x, y, z), K.glass('tg', '#f6f8f8', .02), 36); lathe([(0, .012), (.033, .0125), (.034, .032), (0, .032)], (x, y, z), K.plain('whisky', '#8a4408', .05, trans=.7, ior=1.35), 32); o = box(-.013, .013, -.013, .013, -.013, .013, K.plain('ice', '#dfe9ee', .1, trans=.6), .004); o.location = (x - .008, y, z + .034); o.rotation_euler = (.3, .4, .5)
+def notes(x, y, z, n=5):
+    jar = K.glass('nj', '#f0f4f0', .02); lathe([(0, 0), (.040, 0), (.042, .01), (.042, .095), (.034, .11), (.034, .122), (.031, .122), (.031, .11), (.039, .095), (.039, .012), (0, .012)], (x, y, z), jar, 32); cs = ('#5f8a4e', '#8a5a94', '#b06a3a', '#4e7f93', '#a8505a'); rr = random.Random(5)
+    for k in range(n): a = rr.uniform(-.4, .4); cx, cy = x + rr.uniform(-.016, .016), y + rr.uniform(-.016, .016); cyl((cx, cy, z + .014), (cx + a * .03, cy + rr.uniform(-.01, .01), z + rr.uniform(.082, .13)), .009, K.plain('nt%d' % k, cs[k % 5], .7, bump=.4, bscale=90), 12)
+def old_board(x, y, r, lean=.22, rot=.12):
+    """the board he learned on: grey, chewed, a wedge missing its colour, leaning where he left it"""
+    im = dartboard_img(900); n = 900; g = im.mean(2, keepdims=True); w = np.clip(fbm2(n, n, 7, 21, 4) - .55, 0, 1)[..., None]; im = np.clip((im * .45 + g * .4 + .03) * (1 - .8 * w), 0, 1).astype(np.float32); m = K.picture('oldb', np_image('oldb', im), .95, bump=.5); e = K.plain('oldbe', '#1a1715', .9); p = bpy.data.objects.new('ob', None); link(p); N = 72
+    a = lathe([(0, 0), (r, 0), (r, .038), (0, .038)], (0, 0, 0), e, 72, 'y'); v = [(0, -.0385, 0)] + [(r * .985 * math.cos(2 * math.pi * k / N), -.0385, r * .985 * math.sin(2 * math.pi * k / N)) for k in range(N)]; f = mesh('of', v, [(0, k + 1, (k + 1) % N + 1) for k in range(N)], m, uvs=[(.5, .5)] + [(.5 + .5 * math.cos(2 * math.pi * k / N), .5 + .5 * math.sin(2 * math.pi * k / N)) for k in range(N)]); f.data.flip_normals()
+    for o in (a, f): o.parent = p; o.rotation_euler = (0, .5, 0)
+    p.location = (x, y, r * math.cos(lean) + .004); p.rotation_euler = (-lean, 0, rot)
+def shirt(x, y, z, body, trim, name='TOPS', w=.40, h=.50):
+    """his match shirt on a hanger: cut-out cloth over a folded sheet, so the light finds the creases"""
+    from PIL import Image, ImageDraw
+    W_, H_ = 960, 1200; im = Image.new('RGBA', (W_, H_), (0, 0, 0, 0)); d = ImageDraw.Draw(im); P = lambda pts: [(W_ * a, H_ * b_) for a, b_ in pts]; bc = tuple(int(body[i:i + 2], 16) for i in (1, 3, 5)); tc = tuple(int(trim[i:i + 2], 16) for i in (1, 3, 5))
+    d.polygon(P([(.36, .03), (.16, .11), (.01, .40), (.17, .47), (.235, .33), (.215, .97), (.785, .97), (.765, .33), (.83, .47), (.99, .40), (.84, .11), (.64, .03), (.5, .075)]), fill=(*bc, 255))
+    d.polygon(P([(.16, .11), (.01, .40), (.17, .47), (.235, .33), (.232, .20)]), fill=(*tc, 255)); d.polygon(P([(.84, .11), (.99, .40), (.83, .47), (.765, .33), (.768, .20)]), fill=(*tc, 255)); d.polygon(P([(.36, .03), (.41, .125), (.5, .075)]), fill=(*tc, 255)); d.polygon(P([(.64, .03), (.59, .125), (.5, .075)]), fill=(*tc, 255)); d.line(P([(.5, .08), (.5, .27)]), fill=tuple(int(c * .6) for c in bc) + (255,), width=5)
+    for q in (.14, .20, .26): d.ellipse([W_ * .5 - 7, H_ * q - 7, W_ * .5 + 7, H_ * q + 7], fill=(*tc, 255))
+    d.polygon(P([(.215, .80), (.785, .70), (.785, .76), (.215, .86)]), fill=(*tc, 255)); f = K._font(120); d.text((W_ * .5, H_ * .47), name, font=f, fill=(*tc, 255), anchor='mm'); a = np.asarray(im, np.float32) / 255
+    img = np_image('shirt' + body, a); m = K.picture('shirt' + body, img, .88, alpha=True); b_ = m.node_tree.nodes['Principled BSDF']; b_.inputs['Sheen Weight'].default_value = .25; nx, ny = 60, 72; v, uv = [], []
+    for j in range(ny + 1):
+        for i in range(nx + 1): u, t = i / nx, j / ny; c = u - .5; dep = .055 * (1 - (2 * c) ** 2) * (.5 + .5 * t) + .013 * math.sin(c * 34 + 3 * mnoise.noise((c * 5, t * 2, 1))) * t ** .8 + .016 * mnoise.noise((c * 6, t * 5, 4)); v.append((x + c * w * (1 - .04 * t), y - dep, z - t * h)); uv.append((u, 1 - t))
+    o = mesh('shirt', v, [(j * (nx + 1) + i, (j + 1) * (nx + 1) + i, (j + 1) * (nx + 1) + i + 1, j * (nx + 1) + i + 1) for j in range(ny) for i in range(nx)], m, True, uv); wd = K.wood('hang', '#6a4526', '#94683c', '#b58a58', 'x', .4, .3); tube([(x - w * .36, y - .012, z - .05), (x - w * .15, y - .012, z - .012), (x, y - .012, z + .002), (x + w * .15, y - .012, z - .012), (x + w * .36, y - .012, z - .05)], .008, wd); tube([(x, y - .012, z), (x, y - .012, z + .035), (x + .016, y - .012, z + .052), (x, y - .012, z + .066), (x - .012, y - .012, z + .056)], .0024, K.metal('hk', '#b9bcbe', .25)); return o
+def scarf(x, y, z, c1, c2, w=.10, h=.52):
+    a = np.zeros((700, 140, 3), np.float32); k1, k2 = [np.array([int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32) for c in (c1, c2)]; a[:] = k1; a[(np.arange(700) // 70) % 2 == 0] = k2; a *= (1 + .16 * np.sin(np.arange(140) * 1.4))[None, :, None]; m = K.picture('scarf', np_image('scarf', np.clip(a, 0, 1)), .95, bump=.4)
+    for sd, hh in ((-1, h), (1, h * .82)):
+        v, uv = [], []; 
+        for j in range(41):
+            for i in range(9): u, t = i / 8, j / 40; v.append((x + sd * (.035 + .012 * t) + (u - .5) * w * (.72 + .28 * t), y - .02 - .012 * math.sin(u * 6.3 + t * 5) - .02 * (1 - t), z - t * hh)); uv.append((u, 1 - t * hh / h))
+        mesh('sc', v, [(j * 9 + i, (j + 1) * 9 + i, (j + 1) * 9 + i + 1, j * 9 + i + 1) for j in range(40) for i in range(8)], m, True, uv); f = K.fabric('scf', c2, c2, 1, .1); [cyl((x + sd * .047 + (k / 7 - .5) * w * .95, y - .02, z - hh), (x + sd * .047 + (k / 7 - .5) * w, y - .02, z - hh - .035), .003, f, 5) for k in range(8)]
+    cyl((x, y, z + .01), (x, y - .06, z + .015), .008, K.metal('peg', '#2a2521', .5), 12)
+def cap(x, y, z, col):
+    m = K.fabric('cap' + col, col, col, 1, .2); o = lathe([(.082, 0), (.082, .02), (.074, .052), (.05, .078), (.02, .088), (0, .089)], (x, y, z), m, 36); lathe([(0, .088), (.007, .092), (0, .096)], (x, y, z), m, 12); v = []; n = 14
+    for k in range(n + 1): t = math.pi * (k / n) + math.pi; v += [(x + .081 * math.cos(t), y + .081 * math.sin(t), z + .012), (x + .088 * math.cos(t), y + .150 * math.sin(t) , z + .002)]
+    q = mesh('pk', v, [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(n)], m, True); k = q.modifiers.new('s', 'SOLIDIFY'); k.thickness = .005
+def cheque(x, y, amt, lean=.2):
+    im = text_img((('KAURI ARMS PUB LEAGUE', .55), ('PAY THE WINNER', .5), (amt, 1.5), ('ONE GOOD NIGHT ONLY', .42)), 1000, 460, (233, 226, 200), (32, 58, 48), .09, (32, 92, 70), .05); o = quad([(-.29, 0, .135), (.29, 0, .135), (.29, 0, -.135), (-.29, 0, -.135)], K.picture('chq', np_image('chq', im), .5)); o.location = (x, y, .134); o.rotation_euler = (-lean, 0, .03); q = box(-.29, .29, .001, .010, -.135, .135, K.plain('fc', '#cfc7ae', .8), 0); q.location = Vector((x, y + .0055, .134)); q.rotation_euler = (-lean, 0, .03)
+def low_table(kind, a, b=None):
+    """where the newest venue diorama stands, with its own light. Returns its slot"""
+    px, d, z = TBL; x = px2x(px, d); y = -d; w, dp = .30, .17
+    if kind == 'crate':
+        for k in range(3): box(x - w, x + w, y - dp, y - dp + .014, .02 + k * .105, .10 + k * .105, a, .003); box(x - w, x - w + .014, y - dp, y + dp, .02 + k * .105, .10 + k * .105, a, .003); box(x + w - .014, x + w, y - dp, y + dp, .02 + k * .105, .10 + k * .105, a, .003)
+        for k in range(4): box(x - w - .006, x + w + .006, y - dp + k * .086, y - dp + .080 + k * .086, z - .018, z, a, .003)
+        for q in (-w + .02, w - .02): box(x + q - .018, x + q + .018, y - dp + .014, y - dp + .05, 0, z - .018, a, .003)
+    elif kind == 'table':
+        box(x - w - .02, x + w + .02, y - dp - .02, y + dp, z - .03, z, a, .006); box(x - w, x + w, y - dp + .01, y + dp - .02, z - .075, z - .03, a, .003); box(x - w, x + w, y - dp + .02, y + dp - .02, .08, .10, a, .003)
+        for q in (-w + .02, w - .02):
+            for e in (-dp + .02, dp - .04): box(x + q - .018, x + q + .018, y + e - .018, y + e + .018, 0, z - .03, a, .004)
+    else:
+        box(x - w, x + w, y - dp, y + dp, .03, z - .02, a, .004); box(x - w - .012, x + w + .012, y - dp - .012, y + dp, z - .02, z, b or a, .003); box(x - w + .02, x + w - .02, y - dp + .02, y + dp - .02, 0, .03, K.plain('ks', '#0c0c0d', .5), 0)
+    tg = K.metal('tg', '#b8893c', .25); box(x - .075, x + .075, y - dp - (.004 if kind == 'crate' else .024 if kind == 'table' else .016), y - dp + .004, z - .075, z - .045, tg, .002)
+    s_ = spot((x + .15, y - .75, 1.95), (x, y, z + .08), 22, (1, .80, .56), 24, .6); p = proj((x, y - .06, z)); return {'x': round(p[0], 4), 'base': round(p[1], 4), 'w': .118, 'h': .148}
+
 # ------------------------------------------------------------------ THE TUI SHED
 def shed():
     s = ST if not PACK else 5; tidy = PACK == 'pk_tidy'; bach = PACK == 'pk_bach'; club = PACK == 'pk_club'
@@ -226,12 +312,12 @@ def shed():
     for y in (-1.42, -2.75): box(XL - .05, XR + .05, y - .025, y + .025, EV - .09, EV + .03, pine, .005)
     box(XM - .04, XM + .04, YF, .02, RIDGE - .16, RIDGE - .03, piney, .004)
     # bench under the board, the phone on it
-    bx0, bx1, bz = px2x(.345), px2x(.548), .60; top = pine if s >= 3 else ox
+    bx0, bx1, bz = px2x(.352), px2x(.548), .60; top = pine if s >= 3 else ox
     for k in range(3): box(bx0, bx1, -.36 + k * .12 + .002, -.24 + k * .12 - .002, bz - .04, bz, top, .006)
     for x in (bx0 + .05, bx1 - .05):
         for y in (-.32, -.05): box(x - .032, x + .032, y - .032, y + .032, 0, bz - .04, oz if s < 3 else pinez, .004)
     box(bx0 + .05, bx1 - .05, -.34, -.30, bz - .12, bz - .04, ox if s < 3 else pine, .003); box(bx0 + .03, bx1 - .03, -.34, -.03, .16, .185, ox, .004)
-    phone_old(px2x(.402), bz, y=-.19); mug(px2x(.452), -.24, bz, '#2f6d86' if s > 2 else '#b9b2a2')
+    phone_old(px2x(.402), bz, y=-.19); pint(px2x(.362), -.25, bz); notes(px2x(.548) - .05, -.13, bz, 2 + s)
     cr = K.plain('crate', '#b3322a', .4); 
     for k in range(3): box(bx0 + .12, bx0 + .47, -.30, -.29, .2 + k * .075, .25 + k * .075, cr, .003); box(bx0 + .12, bx0 + .13, -.30, -.06, .2 + k * .075, .25 + k * .075, cr, .003); box(bx0 + .46, bx0 + .47, -.30, -.06, .2 + k * .075, .25 + k * .075, cr, .003)
     for k in range(5):
@@ -241,7 +327,7 @@ def shed():
         jar = K.glass('jar', '#eef4ee', .03); lathe([(0, 0), (.033, 0), (.035, .09), (.028, .1), (.028, .11)], (px2x(.50), -.16, bz), jar, 24)
         for k in range(5): a = R.uniform(-.25, .25); cyl((px2x(.50) + a * .04, -.16, bz + .01), (px2x(.50) + a * .13, -.17, bz + .16), .003, steel, 8); fl_ = K.plain('fl%d' % (k % 3), ('#c12a2a', '#1d6a8a', '#d7b13c')[k % 3], .5); box(px2x(.50) + a * .13 - .012, px2x(.50) + a * .13 + .012, -.171, -.169, bz + .155, bz + .19, fl_, 0)
     # the fridge, left
-    fx0, fx1, fz = px2x(.232), px2x(.325), 1.13; fc = '#d8d2bd' if s < 4 else '#2d6b7e'; fm = K.painted('fridge', fc, '#6b3d22', .22 if s < 4 else .0, .28); fm.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = .5
+    fx0, fx1, fz = px2x(.262), px2x(.345), 1.12; fc = '#d8d2bd' if s < 4 else '#2d6b7e'; fm = K.painted('fridge', fc, '#6b3d22', .22 if s < 4 else .0, .28); fm.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = .5
     bevel(box(fx0, fx1, -.42, -.02, .05, fz, fm, 0), .055, 5); chrome = K.metal('chr', '#d5d8da', .14); box(fx0 - .001, fx1 + .001, -.424, -.40, .80, .806, black, 0); cyl((fx0 + .05, -.445, .84), (fx0 + .05, -.445, 1.0), .009, chrome, 14); cyl((fx0 + .05, -.445, .52), (fx0 + .05, -.445, .74), .009, chrome, 14); box(fx0 + .02, fx1 - .02, -.38, -.06, 0, .05, black, .004)
     for (tx, bg, fg, u, z, wd, an) in ((('TUI', 1),) , '#12384a', '#e9c55a', .62, .67, .12, .06), ((('180', 1),), '#b3202a', '#f4efe4', .45, .93, .10, -.12), ((('KAURI', 1), ('ARMS', 1)), '#173a2a', '#e2c98a', .72, .99, .11, .04): 
         x = fx0 + u * (fx1 - fx0); o = quad([(-wd / 2, 0, wd * .36), (wd / 2, 0, wd * .36), (wd / 2, 0, -wd * .36), (-wd / 2, 0, -wd * .36)], K.picture('stk' + tx[0][0], np_image('stk' + tx[0][0], text_img(tx, 300, 216, bg, fg, .12, fg)), .5)); o.location = (x, -.4225, z); o.rotation_euler = (0, an, 0)
@@ -268,10 +354,11 @@ def shed():
         for k in range(1, N * 3 * 2, 2): x, y, z = pts[k]; sphere((x, y, z - .035), .021, emis('fb', (1, .58, .22), 15), 14); cyl((x, y, z - .02), (x, y, z), .009, wm, 8); (point((x, y, z - .04), 1.6, (1, .6, .28), .02) if k % 4 == 1 else None)
     grp('r')
     # odds and ends by stage
-    boots(px2x(.575, .3), -.30, '#2f4a35', .25); darts_case(px2x(.52), -.25, bz, -.2) if s < 3 else None; chalkboard(px2x(.614), .80, .52, .36, ox if s < 5 else pine) if s >= 2 else None
+    boots(px2x(.322, .62), -.62, '#2f4a35', -.35); darts_case(px2x(.447, .25), -.25, bz, -.15); photos(ox if s < 5 else pine); old_board(px2x(.352, .46), -.46, .215); shirt(px2x(.332), -.05, 1.80, '#16382c', '#e2b23f', 'TOPS'); cyl((px2x(.332), 0, 1.866), (px2x(.332), -.06, 1.872), .006, steel, 10); chalkboard(px2x(.232), 1.62, .44, .34, ox) if s >= 2 else None
+    dio = low_table('crate' if s < 5 else 'table', ox if s < 3 else pine if s < 6 else K.wood('ltb', '#3a1a0d', '#5f2d16', '#8a4a26', 'x', .3, .5, .1)); (cheque(px2x(.80, .42), -.42, '$500') if s in (2, 3, 4) else None)
     if s == 1 and not PACK:
         bk = K.metal('bucket', '#9aa0a2', .35); lathe([(0, 0), (.085, 0), (.115, .2), (.121, .2), (.121, .208), (.112, .208), (.083, .01), (0, .01)], (px2x(.70, .55), -.55, 0), bk, 40); lathe([(0, .13), (.101, .13)], (px2x(.70, .55), -.55, 0), K.plain('water', '#24343c', .02, spec=1), 32)
-        carton(CX1 - .5, CX1 - .1, -.45, -.12, 0, .27, 'DARTS STUFF'); carton(CX1 - .42, CX1 - .12, -.40, -.16, .27, .47, 'XMAS')
+        carton(CX1 - .5, CX1 - .1, -.45, -.12, 0, .27, 'HIS STUFF'); carton(CX1 - .42, CX1 - .12, -.40, -.16, .27, .47, 'XMAS')
     if s >= 2 and s < 7: rug({2: 'worn', 3: 'worn', 4: 'persian', 5: 'persian', 6: 'club'}[s] if not PACK else ('wool' if bach else 'club' if club else 'blue'))
     if s == 7: rug('blue')
     if s == 1: oche_line(K.painted('ochp', '#d8d3c4', '#6a665c', .5, .7))
@@ -282,14 +369,14 @@ def shed():
         lathe([(0, 0), (.14, 0), (.145, .42), (0, .42)], (CX1 - .2, -.2, 0), K.painted('drum', '#1c4d66', '#5b2f1a', .4), 40)
     if s >= 5:
         neon = emis('neon', (.12, .62, 1), 9); xs = px2x(.615); zz = 1.90; tube([(xs - .24, -.03, zz), (xs - .12, -.03, zz + .07), (xs + .02, -.03, zz + .02), (xs + .18, -.03, zz + .09), (xs + .26, -.03, zz + .02)], .006, neon, 12) if not PACK else None; (point((xs, -.12, zz), 3, (.2, .6, 1), .05) if not PACK else None)
-    pl = world_plinth(K.wood('plw', '#3a1a0d', '#5f2d16', '#8a4a26', 'z', .3, .5, .1), K.metal('brp', '#b8893c', .25)) if s >= 6 else None
+    pl = dio
     # left, for a wide screen: the door, a tool wall, an armchair
     dr0, dr1 = px2x(.075), px2x(.19); boards_wall(dr0, dr1, .02, 1.55, .095, K.painted('door', '#2f5a4c', '#8b6a45', .4), -.01, True, .003, .03); 
     for z in (.25, .8, 1.32): box(dr0 + .01, dr1 - .01, -.065, -.04, z - .05, z + .05, ox, .003)
     for q in ((dr0 - .05, dr0, 0, 1.6), (dr1, dr1 + .05, 0, 1.6), (dr0 - .05, dr1 + .05, 1.56, 1.62)): box(q[0], q[1], -.035, 0, q[2], q[3], ox, .004)
     sphere((dr1 - .05, -.075, .78), .02, K.metal('knob', '#8a7040', .3), 18)
     if s >= 6: armchair(px2x(.13, 1.2), -1.25, .55, '#4a2413')
-    return fr, pl, dict(phone=(.402, .50), exposure=.35 if s < 3 else .1)
+    return fr, pl, dict(phone=(.402, .50), exposure=.35 if s < 3 else .2)
 
 def armchair(x, y, rot, col, s=1.):
     lea = K.plain('lea' + col, col, .38, coat=.15, bump=.25, bscale=90); leg = K.wood('leg', '#2a160c', '#40241a', '#5a3524', 'z', .4); p = bpy.data.objects.new('arm', None); link(p)
@@ -380,8 +467,8 @@ def lodge():
     # console under the board, the phone on it
     cx0, cx1, cz = px2x(.385), px2x(.525), .60; box(cx0, cx1, -.27, -.03, cz - .045, cz, wx, .012)
     for x in (cx0 + .06, cx1 - .06): box(x - .03, x + .03, -.24, -.06, 0, cz - .045, wz, .006)
-    phone_old(px2x(.43), cz, '#1c1a18', -.16); 
-    if s >= 3: lantern(px2x(.495), -.15, cz, iron)
+    phone_old(px2x(.428), cz, '#1c1a18', -.16); tumbler(px2x(.398), -.20, cz); 
+    if s >= 3: lantern(px2x(.512), -.12, cz, iron)
     # trophies
     lc = (1, .66, .34); rz = K.wood('cab', '#2c1609', '#4f2b13', '#744523', 'z', .3, .4, .1)
     if s <= 3 and not PACK: open_shelves(dk if s > 1 else wx, iron, lc if s >= 3 else None, th=.045)
@@ -398,7 +485,7 @@ def lodge():
     if s >= 2: rug({2: 'wool', 3: 'wool', 4: 'persian', 5: 'persian', 6: 'persian', 7: 'persian'}[s] if not PACK else ('club' if rimu else 'wool' if sch else 'persian'))
     if s == 1: oche_line(K.plain('chalk', '#d8d0bd', .9))
     else: oche_line(K.plain('chalk', '#d8d0bd', .9) if s < 6 else brass, -2.25)
-    if s >= 4: armchair(px2x(.10, 1.0), -1.0, .7, '#5a2c15'); 
+    if s >= 4: armchair(px2x(.10, 1.0), -1.0, .7, '#5a2c15'); q = shirt(0, 0, 0, '#22303e', '#d8cfb8', 'TOPS'); q.location = (px2x(.118, .80), -.80, .86); q.rotation_euler = (.12, 0, .7)
     if s >= 5 or tro:   # stag mount over the cards
         stag(px2x(.614), -.02, 1.63 if not PACK else 1.63, .0) if False else None
     if s >= 6: 
@@ -406,12 +493,13 @@ def lodge():
         plant(gx, -.35, pot)
     if s == 1:
         carton(CX0 + .1, CX0 + .5, -.45, -.12, 0, .29, 'TROPHIES?'); carton(CX0 + .56, CX0 + .86, -.42, -.15, 0, .2, 'KITCHEN')
-    boots(px2x(.575, .3), -.28, '#4a3420', .3, .19); darts_case(px2x(.475), -.19, cz, .15) if s < 3 else None; chalkboard(px2x(.614), .80, .50, .34, dk) if s >= 3 else None
-    pl = world_plinth(dkz, brass) if s >= 6 else None
+    boots(px2x(.368, .34), -.34, '#4a3420', .3, .19); darts_case(px2x(.466), -.18, cz, .12); photos(dkz); old_board(px2x(.408, .42), -.42, .205, .2, -.1); scarf(px2x(.356), -.03, 1.62, '#7a1c22', '#e6dcc4'); cap(px2x(.488), -.13, cz, '#22382e') if s < 3 else None
+    dio = low_table('crate' if s < 4 else 'table', wx if s < 4 else dk); (cheque(px2x(.80, .42), -.42, '$500') if s in (2, 3) else None)
+    pl = dio
     d0, d1 = px2x(.075), px2x(.17); boards_wall(d0, d1, .0, 1.55, .12, K.painted('ldoor', '#2c4038', '#5b3d22', .38, .5), -.07, True, .003, .03)
     for z in (.3, 1.2): box(d0 + .02, d1 - .06, -.115, -.10, z - .02, z + .02, iron, .003)
     for q in ((d0 - .07, d0, 0, 1.62), (d1, d1 + .07, 0, 1.62), (d0 - .09, d1 + .09, 1.55, 1.66)): box(q[0], q[1], -.13, 0, q[2], q[3], dkz if q[2] == 0 else dk, .008)
-    return fr, pl, dict(phone=(.43, .50), exposure=.15)
+    return fr, pl, dict(phone=(.428, .50), exposure=.35)
 def boards_wall_side(x, y0, y1, z0, z1, wd, mat):
     z = z0
     while z < z1: q = min(z + wd, z1); box(x - .015, x + .015, y0, y1, z + .002, q - .002, mat, .003); z = q
@@ -489,8 +577,8 @@ def penthouse():
     XL, XR, WT, CE, YF = -2.6, 2.75, 1.96, 3.05, -4.9; SX0, SX1 = px2x(.333), px2x(.945)
     brass = K.metal('br', '#b58a45', .22); brs = K.metal('brs', '#b58a45', .32); dkm = K.metal('dkm', '#1a1a1c', .35); wal = K.wood('wal', '#22130b', '#3b2314', '#5a3820', 'z', .32, .4, .08, knots=0); walx = K.wood('walx', '#22130b', '#3b2314', '#5a3820', 'x', .32, .4, .08)
     world(bpy.context.scene, (.16, .24, .5), .10)
-    fl = K.marble('mfl', '#2b2a2c', '#59544e', .16, .7, .007, '#403d3d') if s >= 3 else K.concrete('pfl', '#4d4c4c', '#6f6d6b', .42, .22, .3)
-    if gal: fl = K.marble('mfl', '#c9c4bb', '#8d8274', .12, .7, .010)
+    fl = K.marble('mfl', '#2b2a2c', '#59544e', .30, .7, .007, '#403d3d') if s >= 3 else K.concrete('pfl', '#4d4c4c', '#6f6d6b', .42, .22, .3)
+    if gal: fl = K.marble('mfl', '#c9c4bb', '#8d8274', .28, .7, .007)
     n = 6; ts = .9
     for i in range(-3, 4):
         for j in range(0, 7): box(i * ts - ts / 2 + .001, i * ts + ts / 2 - .001, .9 - (j + 1) * ts + .001, .9 - j * ts - .001, -.03, 0, fl, .0008)
@@ -533,7 +621,9 @@ def penthouse():
     else: cabinet(wal if not mid_ else K.plain('lac', '#0e1118', .16, coat=.8), K.wood('cbp', '#1a0e08', '#2c190e', '#412718', 'z', .4, .2) if s < 7 else K.metal('bbk', '#5e4a30', .42), brass, lc, doors=s >= 6, crown=False)
     if s >= 7: box(CX0 - .06, CX1 + .06, -.31, 0, 1.805, 1.90, K.marble('crm', '#17161a', '#c6a06a', .1, 2), .004); box(CX0 - .063, CX1 + .063, -.314, -.306, 1.84, 1.852, brass, 0); box(CX0 - .07, CX1 + .07, -.33, 0, 0, .10, K.marble('crm2', '#17161a', '#c6a06a', .1, 2), .004)
     fr = frames(brs if s >= 2 else dkm, K.fabric('sil', '#1c1b1d', '#262428')); dartboard(K.plain('sur', '#0d0d0f', .28, coat=.6) if not gal else K.wood('surw', '#22130b', '#3b2314', '#5a3820', 'x', .3, .4), brass if s >= 2 else None)
-    darts_case(px2x(.462), -.16, cz, .1)
+    darts_case(px2x(.462), -.16, cz, .1); tumbler(px2x(.392), -.17, cz); photos(brs); old_board(px2x(.408, .40), -.40, .205, .2, .1)
+    vx = px2x(.300, .30); bs = K.metal('valet', '#2a2724', .4); cyl((vx, -.30, .0), (vx, -.30, 1.30), .010, bs, 12); cyl((vx - .13, -.30, .012), (vx + .13, -.30, .012), .011, bs, 12); cyl((vx, -.42, .012), (vx, -.16, .012), .011, bs, 12); shirt(vx, -.31, 1.24, '#15171c', '#c9a052', 'TOPS'); boots(vx + .05, -.52, '#e9e6df', .4, .13)
+    dio = low_table('block', K.marble('dt', '#1a181a', '#a88758', .2, 1.4, .007) if not gal else wal, brass)
     if s < 3: grp('a'); spot((0, -1.3, 2.6), (0, 0, py2z(.32)), 44, (1, .74, .46), 40, .7); spot((px2x(.614), -1.3, 2.6), (px2x(.614), 0, py2z(.30)), 26, (1, .74, .46), 32, .8); grp('r')
     if s >= 4: x, z = px2x(BOARD[0]), py2z(BOARD[1]); lathe([(BOARD[2] * W * 1.02, .01), (BOARD[2] * W * 1.035, .01), (BOARD[2] * W * 1.035, .018), (BOARD[2] * W * 1.02, .018)], (x, 0, z), emis('halo', (1, .76, .48), 10), 96, 'y')
     # overhead
@@ -547,10 +637,10 @@ def penthouse():
     else: oche_line(brass, -2.25)
     if s == 1:
         carton(CX0 + .05, CX0 + .48, -.55, -.16, 0, .34, 'TROPHIES'); carton(CX0 + .10, CX0 + .42, -.50, -.2, .34, .56, 'FRAGILE'); carton(CX0 + .56, CX0 + .92, -.48, -.18, 0, .26, 'DARTS')
-    if s >= 4: plant(px2x(.292, .25), -.28, K.plain('pp', '#17171a' if not gal else '#c8c2b6', .3, coat=.4), .95, 22, 6)
+    if s >= 4: plant(px2x(.245, .25), -.28, K.plain('pp', '#17171a' if not gal else '#c8c2b6', .3, coat=.4), .95, 22, 6)
     if s >= 6: sofa(px2x(.10, .9), -.9)
-    pl = world_plinth(K.marble('plm', '#17161a', '#c6a06a', .1, 2), brass) if s >= 6 else None
-    return fr, pl, dict(phone=(.418, .49), exposure=.25 if s < 3 else .1)
+    pl = dio
+    return fr, pl, dict(phone=(.418, .49), exposure=.4 if s < 3 else .25)
 def sofa(x, y):
     f = K.fabric('sofa', '#4b4742', '#5a554f'); 
     for q in ((-.75, .75, -.36, .36, .08, .26, .03), (-.75, .75, .20, .38, .24, .62, .06), (-.75, -.60, -.36, .38, .2, .48, .05), (.60, .75, -.36, .38, .2, .48, .05), (-.60, 0, -.36, .22, .26, .38, .045), (0, .60, -.36, .22, .26, .38, .045)): bevel(box(x + q[0], x + q[1], y + q[2], y + q[3], q[4], q[5], f, 0), q[6], 5)
@@ -578,6 +668,6 @@ def main():
     im.resize((900, round(900 * im.height / im.width)), Image.LANCZOS).save(pre + '_look.jpg', quality=88)
     if WHAT in ('4', '7'): Image.fromarray(to8(np.concatenate([curve(hf(L0)), curve(hf(up(La))), curve(hf(up(Lb))), np.repeat(hf(np.repeat(z[..., None], 3, -1))[..., :1], 3, -1)], 1))).resize((1600, round(400 * hh / ww))).save(pre + '_groups.jpg', quality=84)
     I0, I1 = proj((CX0, -.03, 1.74)), proj((CX1, -.03, .22)); b = BOARD; G_ = {'shed': ({'name': 'bulbs', 'idle': .05, 'rate': .5}, {'name': 'rain light', 'idle': .06, 'rate': .12}), 'lodge': ({'name': 'fire', 'idle': .22, 'rate': 2.4}, {'name': 'lamps', 'idle': .03, 'rate': .3}), 'penthouse': ({'name': 'interior', 'idle': .02, 'rate': .15}, {'name': 'city', 'idle': .05, 'rate': .3})}[HOME]
-    geo = {'home': HOME, 'stage': WHAT, 'plate': [T, B], 'curve': {'type': 'exp', 'p': K.P_}, 'groups': {'rest': 'full', 'a': G_[0], 'b': G_[1]}, 'wall': round(zw, 4), 'frames': fr, 'plinth': pl, 'slots': slots(), 'rows': rows(), 'inner': [round(v, 4) for v in (*I0, *I1)], 'board': [round(v, 4) for v in (b[0] - b[2], b[1] - b[2] / AR, b[0] + b[2], b[1] + b[2] / AR)], 'phone': o['phone']}
+    geo = {'home': HOME, 'stage': WHAT, 'plate': [T, B], 'curve': {'type': 'exp', 'p': K.P_}, 'groups': {'rest': 'full', 'a': G_[0], 'b': G_[1]}, 'wall': round(zw, 4), 'frames': fr, 'dio': pl, 'slots': slots(), 'rows': rows(), 'inner': [round(v, 4) for v in (*I0, *I1)], 'board': [round(v, 4) for v in (b[0] - b[2], b[1] - b[2] / AR, b[0] + b[2], b[1] + b[2] / AR)], 'phone': o['phone']}
     json.dump(geo, open(pre + '.json', 'w'), separators=(',', ':')); print(nm, im.size, 'q', q1, qa, qb, {k: os.path.getsize(pre + k) for k in ('.webp', '_a.webp', '_b.webp', '_d.webp')}, 'mean', round(float(vf.mean()), 3), 'p99', round(float(np.percentile(vf, 99)), 3))
 if __name__ == '__main__': main()
