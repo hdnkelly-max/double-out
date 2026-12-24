@@ -1,0 +1,99 @@
+{
+ "kb": 1421,
+ "attached": {
+  "eng": true,
+  "ctx": "running"
+ },
+ "names": [],
+ "mix": {
+  "hit": {
+   "peak": -6.5,
+   "rms": -28.1,
+   "onset": 0.2561
+  },
+  "one80": {
+   "peak": -3.39,
+   "rms": -16.8,
+   "onset": 0.106
+  },
+  "pile": {
+   "peak": -2.46,
+   "rms": -13.7,
+   "onset": 0.1061
+  }
+ },
+ "mixui": {
+  "n": 4,
+  "tall": 44,
+  "g": 0,
+  "ls": "{\"music\":0.8,\"crowd\":0,\"caller\":1,\"sfx\":1}",
+  "save": false
+ },
+ "t20": {
+  "ms": 42.6,
+  "n0": 29,
+  "ev": [
+   "hit_treble",
+   "perfect"
+  ],
+  "hitAt": 0
+ },
+ "one80": [
+  "hit_treble",
+  "perfect",
+  "max180",
+  "g_roar",
+  "g_chant",
+  "say:lee_180"
+ ],
+ "match": [
+  "hit_double",
+  "g_cheer",
+  "b_clap",
+  "match",
+  "g_roar",
+  "g_cheer",
+  "g_chant",
+  "say:gsm"
+ ],
+ "mute": {
+  "on": 0.08962017249126392,
+  "off": 0,
+  "off2": 0,
+  "back": 0.1183489490733289,
+  "rerouted": 40
+ },
+ "walk": {
+  "ok": true,
+  "key": "arena",
+  "src": "walk",
+  "bpm": 128,
+  "n": 7,
+  "seq": true,
+  "gap": 473,
+  "level": 0.79,
+  "after": "menu",
+  "hold": false
+ },
+ "stats": {
+  "errors": 0,
+  "blocked": 358,
+  "rerouted": 40,
+  "wakes": 0,
+  "stuck": 0,
+  "taps": 1,
+  "played": 61,
+  "dropped": 4,
+  "stolen": 18,
+  "late": 1,
+  "says": 3,
+  "cut": 1
+ },
+ "off": {
+  "snd": "undefined",
+  "map": "undefined"
+ }
+}
+LOOK-AUDIO PASS
+
+exit 0

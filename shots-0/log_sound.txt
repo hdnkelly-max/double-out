@@ -1,0 +1,10 @@
+console A bad HTTP response code (404) was received when fetching the script.
+404 /s4/look/venues/pub_pane_f.webp?v=1798101270621
+404 /s4/look/venues/pub_oche_f.webp?v=1798101270621
+404 /s4/look/venues/pub_walk_f.webp?v=1798101270621
+404 /s4/look/venues/dpnz.json?v=1798101270621
+404 /s4/look/venues/dpnz_pane.webp?v=1798101270621
+404 /s4/look/venues/dpnz_oche.webp?v=1798101270621
+404 /s4/look/venues/dpnz_walk.webp?v=1798101270621
+404 /s4/look/venues/dpnz_env.webp?v=1798101270621
+snd css {"html":"s4 s4nt s3-on rb-on lf-on s4ftp menu2 s4in hud2 sp look","d":"grid","a":"none","h":"44px","l":["*, ::before, ::after { box-sizing: border-box; }","#hud, #hud * { touch-action: manipulation; }","html.look:not(#_) .snd-mix .snd-r { display: grid; grid-template-columns: 90px minmax(0px, 1fr) 34px; align-items: center; gap: 12px; box-sizing: bord","html.look:not(#_) #lkMenu .snd-mix .snd-r { grid-template-columns: 60px minmax(0px, 1fr) 28px; gap: 10px; }"],"i":["*, ::before, ::after { box-sizing: border-box; }","body, button, input, select, textarea { font-family: var(--body); }","#hud, #hud * { touch-action: manipulation; }","html.look:not(#_) :is(button, input, select, textarea, optgroup, summary) { font-family: inherit; }","html.look:not(#_) .snd-mix input[type=\"range\"] { appearance: none; display: block; box-sizing: border-box; width: 100%; min-width: 0px; height: 44px; "]}

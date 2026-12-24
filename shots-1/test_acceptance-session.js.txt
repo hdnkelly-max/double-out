@@ -1,0 +1,83 @@
+   4s 390x844 COLD {"tti":3592.2000000000116,"cover":3591.7999999999884,"rig":3505.2999999999884,"ctl":"s4r-ib \"\"","fcp":91,"dcl":3433,"load":3442,"boot":3556,"covered":false,"longN":3,"longMax":2733,"longSum":3061,"screens":"title"} net {"n":36,"bytes":7690965,"miss":0}
+   4s 390x844 mem {"tag":"cold","gen":1,"heapMB":7.5,"rssMB":711,"nodes":1686,"lis":366,"geo":6,"tex":1}
+   4s 390x844 layout first_screen (info) no sideways scroll ok 8 controls
+   7s 390x844 first-run flow nc > hub
+   7s 390x844 hubMs 6402
+   7s 390x844 firstRunMs 2394
+   9s 390x844 mem {"tag":"hub1","gen":1,"heapMB":11.8,"rssMB":1184,"nodes":2658,"lis":449,"geo":12,"tex":18}
+   9s 390x844 layout hub_home (main) no sideways scroll ok 31 controls
+  12s 390x844 m1StartMs 3071
+  22s 390x844 m1FirstAimMs 13626
+  24s 390x844 mem {"tag":"match1_live","gen":1,"heapMB":18,"rssMB":1416,"nodes":2822,"lis":473,"geo":35,"tex":50}
+  25s 390x844 layout match_play (main) no sideways scroll ok 2 controls
+  36s 390x844 m1PlayMs 23957
+  36s 390x844 match 1 end done won=true
+  37s 390x844 layout recap_m1 (info) no sideways scroll ok 1 controls
+  38s 390x844 layout level_m1 (info) no sideways scroll ok 7 controls
+  40s 390x844 layout cards_m1 (info) no sideways scroll ok 2 controls
+  68s 390x844 m1AfterMs 31592
+  68s 390x844 after match 1: saw recap > level > cards; no reload
+  68s 390x844 mem {"tag":"hub_after1","gen":1,"heapMB":18.1,"rssMB":1621,"nodes":3613,"lis":493,"geo":40,"tex":54}
+  68s 390x844 layout hub_return_1 (main) no sideways scroll ok 34 controls
+  81s 390x844 m2StartMs 12458
+  93s 390x844 m2FirstAimMs 25224
+  96s 390x844 mem {"tag":"match2_live","gen":2,"heapMB":17.6,"rssMB":1626,"nodes":2664,"lis":433,"geo":73,"tex":55}
+  96s 390x844 layout match_play (main) no sideways scroll ok 2 controls
+ 108s 390x844 m2PlayMs 26988
+ 108s 390x844 match 2 end done won=true
+ 109s 390x844 layout recap_m2 (info) no sideways scroll ok 3 controls
+ 110s 390x844 layout level_m2 (info) no sideways scroll ok 4 controls
+ 112s 390x844 layout cards_m2 (info) no sideways scroll ok 1 controls
+ 138s 390x844 m2AfterMs 29767
+ 138s 390x844 after match 2: saw recap > level > cards; no reload
+ 138s 390x844 mem {"tag":"hub_after2","gen":2,"heapMB":19.4,"rssMB":1614,"nodes":3396,"lis":465,"geo":77,"tex":67}
+ 138s 390x844 layout hub_return_2 (main) no sideways scroll ok 34 controls
+ 141s 390x844 layout hub_shop (main) no sideways scroll ok 26 controls
+ 142s 390x844 mem {"tag":"tab_shop","gen":2,"heapMB":19.3,"rssMB":1651,"nodes":3635,"lis":493,"geo":116,"tex":101}
+ 144s 390x844 layout hub_locker (main) no sideways scroll ok 27 controls
+ 144s 390x844 mem {"tag":"tab_locker","gen":2,"heapMB":19.3,"rssMB":1668,"nodes":3369,"lis":474,"geo":116,"tex":101}
+ 146s 390x844 layout hub_home (main) no sideways scroll ok 34 controls
+ 147s 390x844 mem {"tag":"hub_end","gen":2,"heapMB":19.5,"rssMB":1682,"nodes":3467,"lis":466,"geo":116,"tex":101}
+ 147s FAIL 390x844 local requests that failed (3): 404 /s4/look/venues/pub_pane_f.webp?v=1798102453269 | 404 /s4/look/venues/pub_oche_f.webp?v=1798102453269 | 404 /s4/look/venues/pub_walk_f.webp?v=1798102453269
+
+=== ACCEPTANCE REPORT (ceilings: {"ttiS":100,"heapGrowMB":100,"heapPeakMB":300,"nodesGrow":5000,"lisGrow":500,"rssPeakMB":3500,"rssGrowMB":1200,"totalS":540}, timers 0.2x after the cold start) ===
+
+[390x844] cold: first paint 0.1s, cover lifted 3.6s, FIRST INTERACTIVE 3.6s (s4r-ib ""), rig ready 3.5s, game boot 3.6s, DCL 3.4s, load 3.4s; long tasks before it: 3 (max 2733 ms, sum 3061 ms); first screen title
+[390x844] session: hub 6.4s after navigation, first-run flow 2.4s, match 1 start 3.1s first aim 13.6s play 24s after 31.6s, fresh start: the game's own reset -, new page interactive after -, match 2 start 12.5s first aim 25.2s play 27s after 29.8s, total 146.7s
+[390x844] heap/nodes/listeners/geo/tex after GC (gen = page load number):
+   gen 1 cold           heap    7.5 MB  rss   711 MB  nodes   1686  listeners   366  geo 6  tex 1
+   gen 1 hub1           heap   11.8 MB  rss  1184 MB  nodes   2658  listeners   449  geo 12  tex 18
+   gen 1 match1_live    heap     18 MB  rss  1416 MB  nodes   2822  listeners   473  geo 35  tex 50
+   gen 1 hub_after1     heap   18.1 MB  rss  1621 MB  nodes   3613  listeners   493  geo 40  tex 54
+   gen 2 match2_live    heap   17.6 MB  rss  1626 MB  nodes   2664  listeners   433  geo 73  tex 55
+   gen 2 hub_after2     heap   19.4 MB  rss  1614 MB  nodes   3396  listeners   465  geo 77  tex 67
+   gen 2 tab_shop       heap   19.3 MB  rss  1651 MB  nodes   3635  listeners   493  geo 116  tex 101
+   gen 2 tab_locker     heap   19.3 MB  rss  1668 MB  nodes   3369  listeners   474  geo 116  tex 101
+   gen 2 hub_end        heap   19.5 MB  rss  1682 MB  nodes   3467  listeners   466  geo 116  tex 101
+   growth in page 1 (cold -> hub_after1): heap +10.6 MB, browser rss +910 MB, nodes +1927, listeners +127, geometries 34, textures 53; peak heap 19.5 MB, peak browser rss 1682 MB
+   growth in page 2 (match2_live -> hub_end): heap +1.9 MB, browser rss +56 MB, nodes +803, listeners +33, geometries 43, textures 46; peak heap 19.5 MB, peak browser rss 1682 MB
+[390x844] network (local server, per phase): cold 40 req 7.6 MB | firstrun 71 req 8.3 MB | match1 56 req 1.8 MB MISS 6 | after1 134 req 5.4 MB | match2 141 req 14.5 MB MISS 6 | after2 70 req 4.3 MB | tabs 35 req 1.2 MB
+[390x844] errors: {"pageErrors":0,"consoleErrors":0,"failedLocal":3,"requestFailed":0,"abortedByNavigation":14,"externalBlocked":17,"externalHosts":{"thyirfwoqkshsaqowdpe.supabase.co":17}}
+[390x844] layout first_screen     info ok (8 controls)
+[390x844] layout hub_home         MAIN ok (31 controls)
+[390x844] layout match_play       MAIN ok (2 controls)
+[390x844] layout recap_m1         info ok (1 controls)
+[390x844] layout level_m1         info ok (7 controls)
+[390x844] layout cards_m1         info ok (2 controls)
+[390x844] layout hub_return_1     MAIN ok (34 controls)
+[390x844] layout match_play       MAIN ok (2 controls)
+[390x844] layout recap_m2         info ok (3 controls)
+[390x844] layout level_m2         info ok (4 controls)
+[390x844] layout cards_m2         info ok (1 controls)
+[390x844] layout hub_return_2     MAIN ok (34 controls)
+[390x844] layout hub_shop         MAIN ok (26 controls)
+[390x844] layout hub_locker       MAIN ok (27 controls)
+[390x844] layout hub_home         MAIN ok (34 controls)
+[390x844] note: console warnings (info): 3x [.WebGL-0x18bc000cd500]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels || 2x Service Worker registration blocked by Playwright || 1x [GroupMarkerNotSet(crbug.com/242999)!:A0301C009C200000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-uns || 1x [GroupMarkerNotSet(crbug.com/242999)!:A070A5019C200000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-uns || 1x [.WebGL-0x18bc000cd500]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no lo || 1x Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.sp || 1x [GroupMarkerNotSet(crbug.com/242999)!:A050D1089C200000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-uns || 1x [GroupMarkerNotSet(crbug.com/242999)!:A0F0D0089C200000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-uns
+NUM 390x844 tti_ms=3592 cover_ms=3592 rig_ms=3505 hub_ms=6402 m1_first_aim_ms=13626 reset_game_ms= reset_page_tti_ms= peak_heap_mb=19.5 peak_rss_mb=1682 g1_heap_mb=10.6 g1_nodes=1927 g1_lis=127 g1_rss_mb=910 g2_heap_mb=1.9 g2_nodes=803 g2_lis=33 g2_rss_mb=56 long_max_ms=2733
+
+ACCEPTANCE FAIL:
+- [390x844] local requests that failed (3): 404 /s4/look/venues/pub_pane_f.webp?v=1798102453269 | 404 /s4/look/venues/pub_oche_f.webp?v=1798102453269 | 404 /s4/look/venues/pub_walk_f.webp?v=1798102453269
+FAIL acceptance-session 1 problem(s): 390x844 tti 3.6s heap 20 rss 1682MB
+
+exit 1
