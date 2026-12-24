@@ -54,10 +54,10 @@
   const seg = (T, n, t) => { let a = 0, b = n - 1; if (t <= T[0]) return 0; if (t >= T[b]) return Math.max(0, b - 1); while (b - a > 1) { const m = (a + b) >> 1; if (T[m] <= t) a = m; else b = m; } return a; };
   // one scalar track -> {T, V, E, M (tangents)}
   function track(keys, dur, loop, sc) {
-    let k = keys.map(a => Array.isArray(a) ? a : [0, a]).slice().sort((a, b) => a[0] - b[0]); if (loop && k.length > 1) { if (k[0][0] > 1e-6) { const z = k[k.length - 1]; k.unshift([z[0] - dur, z[1], undefined]); } if (k[k.length - 1][0] < dur - 1e-6) k.push([k[0][0] + dur, k[0][1], k[0][2]]); }
+    let k = keys.map(a => Array.isArray(a) ? a : [0, a]).slice().sort((a, b) => a[0] - b[0]); if (loop && k.length > 1) { if (k[k.length - 1][0] >= dur - 1e-6 && k[0][0] < 1e-6) { const z = k.pop(); if (!k[0][2]) k[0][2] = z[2]; } const sh = (a, d) => [a[0] + d, a[1], a[2]], q = k; k = [...q.slice(-2).map(a => sh(a, -dur)), ...q, ...q.slice(0, 2).map(a => sh(a, dur))]; }
     const n = k.length, T = new F(n), V = new F(n), M = new F(n), E = k.map(a => a[2]); k.forEach((a, i) => { T[i] = a[0]; V[i] = a[1] * (sc || 1); });
     const sl = i => (V[i + 1] - V[i]) / Math.max(1e-6, T[i + 1] - T[i]), stop = i => E[i] === 'x' || (E[i] && E[i] !== 'l') || (E[i + 1] && E[i + 1] !== 'x' && E[i + 1] !== 'l' && i + 1 < n);
-    const cyc = loop && n > 2 && Math.abs(T[n - 1] - T[0] - dur) < 1e-5 && Math.abs(V[n - 1] - V[0]) < 1e-9;
+    const cyc = false;
     for (let i = 0; i < n; i++) { let a, b, ha, hb; if (i === 0 || i === n - 1) { if (!cyc) { M[i] = 0; continue; } a = sl(n - 2); b = sl(0); ha = T[n - 1] - T[n - 2]; hb = T[1] - T[0]; } else { a = sl(i - 1); b = sl(i); ha = T[i] - T[i - 1]; hb = T[i + 1] - T[i]; }
       if (stop(i)) { M[i] = 0; continue; } if (a * b <= 0) { M[i] = 0; continue; } const w1 = 2 * hb + ha, w2 = hb + 2 * ha; M[i] = (w1 + w2) / (w1 / a + w2 / b); } // never past a key the author did not ask to pass
     return { n, T, V, M, E };
@@ -74,8 +74,8 @@
     if (!tr.S[i + 1] && (i + 2 < n || tr.cyc)) { const hn = i + 2 < n ? T[i + 2] - T[i + 1] : T[1] - T[0], m = d / (hn + h) * .92; w3 += m; w1 -= m; }
     KW.w0 = w0; KW.w1 = w1; KW.w2 = w2; KW.w3 = w3; }
   function vtrack(keys, dur, loop, mk) {
-    let k = keys.map(a => Object.assign({}, a)); k.sort((a, b) => a.t - b.t); if (loop && k.length > 1) { if (k[0].t > 1e-6) k.unshift(Object.assign({}, k[k.length - 1], { t: k[k.length - 1].t - dur, e: undefined })); if (k[k.length - 1].t < dur - 1e-6) k.push(Object.assign({}, k[0], { t: k[0].t + dur })); }
-    const n = k.length, T = new F(n), E = k.map(a => a.e), S = k.map((a, i) => !!(a.e && a.e !== 'l') || !!(k[i + 1] && k[i + 1].e && k[i + 1].e !== 'x' && k[i + 1].e !== 'l')); k.forEach((a, i) => { T[i] = a.t; }); const cyc = !!loop && n > 2 && Math.abs(T[n - 1] - T[0] - dur) < 1e-5; if (!cyc) { S[0] = true; S[n - 1] = true; }
+    let k = keys.map(a => Object.assign({}, a)); k.sort((a, b) => a.t - b.t); if (loop && k.length > 1) { if (k[k.length - 1].t >= dur - 1e-6 && k[0].t < 1e-6) { const z = k.pop(); if (!k[0].e) k[0].e = z.e; } const sh = (a, d) => Object.assign({}, a, { t: a.t + d }), q = k; k = [...q.slice(-2).map(a => sh(a, -dur)), ...q, ...q.slice(0, 2).map(a => sh(a, dur))]; } // two keys either side, so a loop flows through its seam
+    const n = k.length, T = new F(n), E = k.map(a => a.e), S = k.map((a, i) => !!(a.e && a.e !== 'l') || !!(k[i + 1] && k[i + 1].e && k[i + 1].e !== 'x' && k[i + 1].e !== 'l')); k.forEach((a, i) => { T[i] = a.t; }); const cyc = false; if (!cyc) { S[0] = true; S[n - 1] = true; }
     return { n, T, E, S, cyc, K: k.map(mk) };
   }
 
@@ -85,7 +85,9 @@
   const FP = ['mouth', 'chin', 'nose', 'eyeL', 'eyeR', 'brow'];
   function handKey(a) { // {t, s:'u', p:[out,up,fwd], f:[..] fingers point, n:[..] palm faces, pt, sw, tw, e, arc:[..]}
     const k = { sp: SP[a.s || 'u'], p: new F(3), f: null, n: null, pt: PT[a.pt || 'palm'], sw: a.sw || 0, tw: a.tw == null ? 0 : a.tw, fl: a.fl || 0, dv: a.dv || 0, at: a.at ? FP.indexOf(a.at) : -1, auto: 1, cz: a.cz == null ? (a.s === 'h' || a.s === 'c' ? 0 : 1) : a.cz }; k.p.set(a.p || [0, -1, 0]); if (a.f && a.n) { k.f = new F(a.f); k.n = new F(a.n); k.auto = 0; } return k; }
-  function footKey(a) { return new F([a.x == null ? 1 : a.x, a.z || 0, a.y || 0, a.yaw == null ? 12 : a.yaw, a.pitch || 0, a.y > 1e-4 || a.up ? 0 : 1, a.toe || 0]); }
+  // a foot is seven plain curves off one list of keys: x z yaw travel with key.e, height and tilt with key.ep (default: smooth). A foot is planted while both keys round it are on the floor
+  const FD = [1, 0, 0, 12, 0, 1, 0], FK = ['x', 'z', 'y', 'yaw', 'pitch', 'on', 'toe'];
+  function footTrack(keys, dur, loop) { const k = keys.map(a => Object.assign({ t: 0 }, a)).sort((a, b) => a.t - b.t); return FK.map((n, i) => track(k.map(a => [a.t, i === 5 ? (a.y > 1e-4 || a.up ? 0 : 1) : a[n] == null ? FD[i] : a[n], i === 5 ? 'l' : i === 2 || i === 4 || i === 6 ? a.ep : a.e]), dur, loop)); }
   function shapeOf(v) { if (typeof v === 'string') return SHAPE[v] || SHAPE.relax; if (Array.isArray(v)) return v; const o = new Array(NS).fill(0); let w = 0; for (const k in v) { w += v[k]; const s = SHAPE[k]; for (let i = 0; i < NS; i++) o[i] += s[i] * v[k]; } return o.map(x => x / (w || 1)); }
   const MIR = { s: 1 };
   function mirrorSrc(p) { const q = Object.assign({}, p), neg = { px: 1, pw: 1, pr: 1, cw: 1, cr: 1, hw: 1, hr: 1, rx: 1, rw: 1 }, tr = {}; for (const c in p.c || {}) { const d = { su: 'ru', sf: 'rf', ru: 'su', rf: 'sf' }[c] || c; tr[d] = (Array.isArray(p.c[c]) ? p.c[c] : [[0, p.c[c]]]).map(k => Array.isArray(k) ? [k[0], neg[c] ? -k[1] : k[1], k[2]] : [0, neg[c] ? -k : k]); } q.c = tr;
@@ -95,8 +97,8 @@
     for (const k in src.c || {}) { if (CI[k] == null) throw new Error(name + ': no control called ' + k); const v = src.c[k]; c.ch.push([CI[k], track(Array.isArray(v) ? v : [[0, v]], dur, loop)]); }
     const arr = v => Array.isArray(v) ? v : [v]; c.H = [null, null]; c.G = [null, null]; c.P = [null, null];
     [['L', 0], ['R', 1]].forEach(([s, i]) => { if (src[s]) c.H[i] = vtrack(arr(src[s]).map(a => Object.assign({ t: 0 }, a)), dur, loop, handKey);
-      const g = src['f' + s]; if (g) c.G[i] = vtrack((Array.isArray(g) ? g : [[0, g]]).map(a => Array.isArray(a) ? { t: a[0], v: a[1], e: a[2] || 'io' } : a), dur, loop, a => new F(shapeOf(a.v)));
-      const f = src['foot' + s]; if (f) c.P[i] = vtrack(arr(f).map(a => Object.assign({ t: 0 }, a)), dur, loop, footKey); });
+      const g = src['f' + s]; if (g) c.G[i] = vtrack((Array.isArray(g) && typeof g[0] === 'object' ? g : [[0, g]]).map(a => Array.isArray(a) ? { t: a[0], v: a[1], e: a[2] || 'io' } : a), dur, loop, a => new F(shapeOf(a.v)));
+      const f = src['foot' + s]; if (f) c.P[i] = footTrack(arr(f), dur, loop); });
     c.dt = [src.dL || null, src.dR || null]; // what is in the hand: [[t, 'none'|'spares'|'grip'|'fist'|prop name]]
     return c;
   }
@@ -147,7 +149,7 @@
   function sample(p, t, st, keep) {
     if (p.loop) { t %= p.dur; if (t < 0) t += p.dur; } else t = cl(t, 0, p.dur); const c = st.c; if (!keep) { c.fill(0); c[CI.br] = 1; c[CI.hn] = 1; }
     for (let i = 0; i < p.ch.length; i++) { const k = p.ch[i], id = k[0], lag = id >= 6 && id <= 8 ? p.lag.chest : id >= 9 && id <= 11 ? p.lag.head : 0; let tt = t - lag; if (lag && p.loop && tt < 0) tt += p.dur; c[id] = ev(k[1], tt); }
-    for (let i = 0; i < 2; i++) { const f = p.P[i], o = i * FOOT; if (f) { kw(f, t); const a = f.K[KW.i0], b = f.K[KW.i1], d = f.K[KW.i2], e = f.K[KW.i3]; for (let k = 0; k < FOOT; k++) st.foot[o + k] = a[k] * KW.w0 + b[k] * KW.w1 + d[k] * KW.w2 + e[k] * KW.w3; st.foot[o + 2] = Math.max(0, st.foot[o + 2]); st.plant[i] = b[5] > .5 && (d[5] > .5 || KW.w2 < 1e-6) ? 1 : 0; } else if (!keep) { st.foot[o] = 1; st.foot[o + 1] = 0; st.foot[o + 2] = 0; st.foot[o + 3] = 12; st.foot[o + 4] = 0; st.foot[o + 5] = 1; st.foot[o + 6] = 0; st.plant[i] = 1; }
+    for (let i = 0; i < 2; i++) { const f = p.P[i], o = i * FOOT; if (f) { for (let k = 0; k < FOOT; k++) st.foot[o + k] = ev(f[k], t); st.foot[o + 2] = Math.max(0, st.foot[o + 2]); st.plant[i] = st.foot[o + 5] > .999 ? 1 : 0; } else if (!keep) { st.foot[o] = 1; st.foot[o + 1] = 0; st.foot[o + 2] = 0; st.foot[o + 3] = 12; st.foot[o + 4] = 0; st.foot[o + 5] = 1; st.foot[o + 6] = 0; st.plant[i] = 1; }
       const q = p.G[i], z = i * NS; if (q) { kw(q, t); const a = q.K[KW.i0], b = q.K[KW.i1], d = q.K[KW.i2], e = q.K[KW.i3]; for (let k = 0; k < NS; k++) st.fing[z + k] = a[k] * KW.w0 + b[k] * KW.w1 + d[k] * KW.w2 + e[k] * KW.w3; } else if (!keep) for (let k = 0; k < NS; k++) st.fing[z + k] = SHAPE.relax[k]; }
     return t;
   }
@@ -231,16 +233,15 @@
       // wrist from the hand point (the hand frame may come from the arm itself, hence the passes)
       if (it === 0) for (let q = 0; q < 4; q++) AQ[q] = HQ[q]; if (tr) { if (it === 0 && wa > .5) { OF[0] = OF[1] = OF[2] = 0; for (let q = 0; q < 3; q++) _a[q] = WR[q] - SHJ[q]; nrm(_a, 0); const r = (pts[0] * S.palm * .78 + pts[2] * S.hlen * .96 + pts[3] * S.palm * .95); for (let q = 0; q < 3; q++) OF[q] = _a[q] * r; } else { OF[0] = OF[1] = OF[2] = 0; for (let j = 0; j < 4; j++) if (pts[j]) { ptOff(S, j, AQ, _b); for (let q = 0; q < 3; q++) OF[q] += _b[q] * pts[j]; } } } else OF[0] = OF[1] = OF[2] = 0;
       for (let q = 0; q < 3; q++) g.wp[S.H * 3 + q] = WR[q] - OF[q];
-      if (cz > .01) clearHand(g, S, AQ, cz);
+      if (cz > .01) clearHand(g, S, AQ, cz, st, i);
       let s2 = sw; const pe = _w6; for (let tries = 0; tries < 3; tries++) { for (let q = 0; q < 3; q++) { _b[q] = g.wp[S.H * 3 + q] - SHJ[q]; POL[q] = NAT[q]; } nrm(_b, 0); qa(_t, 0, _b[0], _b[1], _b[2], -m * s2 * D); const dp = dot(POL, 0, _b, 0); for (let q = 0; q < 3; q++) POL[q] -= _b[q] * dp; nrm(POL, 0); qv(POL, 0, _t, 0, POL, 0); for (let q = 0; q < 3; q++) pe[q] = g.wp[S.H * 3 + q]; ik(EL_, SHJ, 0, g.wp, S.H * 3, S.a1, S.a2, POL); if (tries === 2 || cz < .01) break; const pen = clearElbow(g, S, EL_, g.wp, S.H * 3); if (pen < .004) break; s2 += cl(pen * 260, 0, 34) * cz; for (let q = 0; q < 3; q++) g.wp[S.H * 3 + q] = pe[q]; }
       for (let q = 0; q < 3; q++) { DU[q] = EL_[q] - SHJ[q]; DF[q] = g.wp[S.H * 3 + q] - EL_[q]; } nrm(DU, 0); nrm(DF, 0);
       // the arm's own hand frame: straight wrist, thumb side toward the crook of the elbow at tw = 0 (a handshake), + turns the palm down, - turns it up
       crs(_c, 0, DU, 0, DF, 0); const sn = len(_c, 0); _d[0] = -POL[0]; _d[1] = -POL[1]; _d[2] = -POL[2]; const dpf = dot(_d, 0, DF, 0); for (let q = 0; q < 3; q++) _d[q] -= DF[q] * dpf; nrm(_d, 0); // _d = thumb direction
       crs(_n, 0, _d, 0, DF, 0); if (m > 0) { _n[0] *= -1; _n[1] *= -1; _n[2] *= -1; } // palm faces the midline
       qa(_t, 0, DF[0], DF[1], DF[2], m * tw * D); qv(_n, 0, _t, 0, _n, 0); for (let q = 0; q < 3; q++) _f[q] = DF[q]; if (fl || dv) { crs(_i, 0, _f, 0, _n, 0); qa(_t, 0, _i[0], _i[1], _i[2], fl * D); qv(_f, 0, _t, 0, _f, 0); qv(_n, 0, _t, 0, _n, 0); if (dv) { qa(_t, 0, _n[0], _n[1], _n[2], m * dv * D); qv(_f, 0, _t, 0, _f, 0); } }
-      fr(_u, 0, _f, 0, _n, 0); if (wa >= 1) for (let q = 0; q < 4; q++) AQ[q] = _u[q]; else if (wa <= 0) for (let q = 0; q < 4; q++) AQ[q] = HQ[q]; else qnl(AQ, 0, HQ, 0, _u, 0, wa);
+      fr(_u, 0, _f, 0, _n, 0); if (it === 3) break; /* the last pass only settles the wrist against the body for the hand as it now is */ if (wa >= 1) for (let q = 0; q < 4; q++) AQ[q] = _u[q]; else if (wa <= 0) for (let q = 0; q < 4; q++) AQ[q] = HQ[q]; else qnl(AQ, 0, HQ, 0, _u, 0, wa);
       if (!tr && over.q) for (let q = 0; q < 4; q++) AQ[q] = over.q[q];
-      if (it >= 2 && wa >= 1) break;
     }
     // wrist limits: the hand may not bend past what a wrist does; the rest of the turn goes to the forearm
     bone(g, S.Ar, S.fa, DU, POL); place(g, S.Fo); bone(g, S.Fo, S.ff, DF, POL); g.tw = g.tw || new F(2);
@@ -258,12 +259,17 @@
   }
   const _w4 = new F(4), _w5 = new F(4), _w6 = new F(3);
   // move the wrist out of the head and trunk. AQ = hand frame. cz = how strongly (0 = the key means to touch)
-  function clearHand(g, S, q, cz) { const W = g.wp, o = S.H * 3; for (let pass = 0; pass < 2; pass++) for (let j = 0; j < 4; j++) { const x = j === 0 ? S.palm * .1 : j === 1 ? S.palm * .75 : j === 2 ? S.palm * 1.2 : S.hlen * .92, rad = j < 3 ? Math.max(S.tb, S.tp * .6) + .012 : .018; _a[0] = x; _a[1] = 0; _a[2] = 0; qv(_a, 0, q, 0, _a, 0); for (let k = 0; k < 3; k++) _a[k] += W[o + k];
+  function clearHand(g, S, q, cz, st, i) { const W = g.wp, o = S.H * 3, z = i * NS, v = st.fing, L = S.hlen - S.palm; // wrist, palm, knuckles, the fingers as they are really curled, the thumb
+    for (let pass = 0; pass < 2; pass++) for (let j = 0; j < 6; j++) { let x, y = 0, w = 0, rad; if (j < 3) { x = S.palm * (j === 0 ? .1 : j === 1 ? .7 : 1.1); rad = Math.max(S.tb, S.tp * .55) + .01; } else if (j < 5) { const f = j === 3 ? 0 : 6, c1 = v[z + f] * D, c2 = c1 + v[z + f + 1] * D; x = S.palm + L * (.45 * Math.cos(c1) + .5 * Math.cos(c2)); y = L * (.45 * Math.sin(c1) + .5 * Math.sin(c2)); w = j === 3 ? .7 : -.4; rad = .016; } else { x = S.palm * .85; y = S.tp * .5 + S.palm * .35 * Math.sin(cl(v[z + 13], 0, 60) * D); w = 1; rad = .016; }
+      _a[0] = x; _a[1] = y; _a[2] = -S.m * w * S.hwid; qv(_a, 0, q, 0, _a, 0); for (let k = 0; k < 3; k++) _a[k] += W[o + k];
       const pen = clearPt(g, _a, rad); if (pen > 0) for (let k = 0; k < 3; k++) W[o + k] += _n[k] * pen * cz; } }
   // depth of a ball inside the head or trunk; _n = the way out (world)
   function clearPt(g, p, rad) { for (let k = 0; k < 3; k++) _b[k] = p[k] - g.wp[15 + k]; qvi(_b, 0, g.dq, 20, _b, 0); for (let k = 0; k < 3; k++) _b[k] -= g.hc[k]; const l = len(_b, 0) || 1e-6, r = headR(g, _b[0], _b[1], _b[2]) + rad; if (l < r) { _n[0] = _b[0]; _n[1] = _b[1] * .35; _n[2] = _b[2]; nrm(_n, 0); const need = r - l; qv(_n, 0, g.dq, 20, _n, 0); return need * 1.05; }
     // trunk: in the chest's frame against the rest cross section at that height
-    const y0 = g.wp[1], y1 = g.wp[13], u = (p[1] - y0) / (y1 - y0); if (u < -.25 || u > 1.05) return 0; const b = u < .2 ? 0 : u < .5 ? 2 : 3; for (let k = 0; k < 3; k++) _b[k] = p[k] - g.wp[b * 3 + k]; qvi(_b, 0, g.dq, b * 4, _b, 0); const y = _b[1] + g.rp[b * 3 + 1], x = _b[0] + g.rp[b * 3] - g.rp[0], z = _b[2] + g.rp[b * 3 + 2], s = torsoAt(g, y), rx = s[2] + rad, rz = (z > 0 ? s[0] : s[1]) + rad, k = Math.sqrt((x / rx) * (x / rx) + (z / rz) * (z / rz)); if (k >= 1 || k < 1e-5) return 0; _n[0] = x / rx / rx; _n[1] = 0; _n[2] = z / rz / rz; nrm(_n, 0); const L = Math.sqrt(x * x + z * z), need = L / k - L; qv(_n, 0, g.dq, b * 4, _n, 0); return Math.min(need, .3); }
+    // the height decides which spine bones carry this slice, blended so nothing jumps as a hand travels up the shirt; it lets go gently below the hips
+    const y0 = g.wp[1], y1 = g.wp[13], u = (p[1] - y0) / (y1 - y0); if (u < -.45 || u > 1.1) return 0; const fade = sm((u + .45) / .25) * sm((1.1 - u) / .12), v = cl(u, 0, .999) * 3, b0 = Math.floor(v), f = v - b0; _c[0] = _c[1] = _c[2] = 0;
+    for (let e = 0; e < 2; e++) { const b = Math.min(3, b0 + e), w = e ? f : 1 - f; for (let k = 0; k < 3; k++) _b[k] = p[k] - g.wp[b * 3 + k]; qvi(_b, 0, g.dq, b * 4, _b, 0); for (let k = 0; k < 3; k++) _c[k] += (_b[k] + g.rp[b * 3 + k]) * w; }
+    const x = _c[0] - g.rp[0], z = _c[2], s = torsoAt(g, _c[1]), rx = s[2] + rad, rz = (z > 0 ? s[0] : s[1]) + rad, k = Math.sqrt((x / rx) * (x / rx) + (z / rz) * (z / rz)); if (k >= 1 || k < 1e-5) return 0; _n[0] = x / rx / rx; _n[1] = 0; _n[2] = z / rz / rz; nrm(_n, 0); const L = Math.sqrt(x * x + z * z), dn = (x * _n[0] + z * _n[2]) / L, need = (L / k - L) * dn; qv(_n, 0, g.dq, (f > .5 ? Math.min(3, b0 + 1) : b0) * 4, _n, 0); return Math.min(need, .3) * fade; }
   function clearElbow(g, S, E, W, wi) { let mx = 0; for (let j = 0; j < 3; j++) { const u = j * .32; for (let k = 0; k < 3; k++) _a[k] = E[k] * (1 - u) + W[wi + k] * u; const p = clearPt(g, _a, S.r2 * .8); if (p > mx) mx = p; } return mx; }
   function fingers(g, st, i) { const S = g.S[i], z = i * NS, v = st.fing, H = S.H * 4; for (let f = 0; f < 5; f++) { const G = S.F[f]; if (!G) continue; let q = g.dq, j0 = H; if (f < 4) { const sp = v[z + 12], ab = [1, .15, -.6, -1.35][f] * sp, da = ab - G.ab * .75; let first = true;
         for (let j = 0; j < 3; j++) { const id = G.js[j], w = (v[z + f * 3 + j] - G.rest[j]) * D; qa(_q, 0, S.lat[0], S.lat[1], S.lat[2], w); if (first && da) { qa(_r, 0, S.hn[0], S.hn[1], S.hn[2], da * D * S.m); qm(_q, 0, _r, 0, _q, 0); } first = false; qm(_s, 0, q, j0, _q, 0); place(g, id); setD(g, id, _s, 0); j0 = id * 4; } }

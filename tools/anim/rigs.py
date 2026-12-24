@@ -41,11 +41,12 @@ def measure(key, f, LM, VW):
     if F['eyeL'][0] < F['eyeR'][0]: F['eyeL'], F['eyeR'] = F['eyeR'], F['eyeL']
     o['face'] = F
     # torso cross sections: 9 levels from the crotch line to the neck base: front, back, half width about the spine line
-    tw = wt('Hips', 'Spine', 'Spine1', 'Spine2', 'LeftUpLeg', 'RightUpLeg') > .75; y0 = B['LeftUpLeg'][0][1]; y1 = B['Neck'][0][1]; T = []; sx = B['Hips'][0][0]
+    tw = wt('Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'LeftShoulder', 'RightShoulder', 'LeftUpLeg', 'RightUpLeg') > .55; y0 = B['LeftUpLeg'][0][1]; y1 = B['Neck'][0][1]; T = []; sx = B['Hips'][0][0]
     for i in range(9):
-        yy = y0 + (y1 - y0) * i / 8; q = P[tw & (np.abs(P[:, 1] - yy) < .035)]
-        if len(q) < 6: T.append(T[-1] if T else [.12, .12, .15]); continue
-        T.append([np.percentile(q[:, 2], 97), -np.percentile(q[:, 2], 3), np.percentile(np.abs(q[:, 0] - sx), 96)])
+        yy = y0 + (y1 - y0) * i / 8; q = P[tw & (np.abs(P[:, 1] - yy) < .035)]; T.append([np.percentile(q[:, 2], 97), -np.percentile(q[:, 2], 3), np.percentile(np.abs(q[:, 0] - sx), 96)] if len(q) > 12 else [np.nan] * 3)
+    T = np.array(T); T[:, :2] = np.maximum(T[:, :2], .05)
+    for c2 in range(3): k = ~np.isnan(T[:, c2]); T[:, c2] = np.interp(np.arange(9), np.arange(9)[k], T[k, c2])
+    T = (np.vstack([T[:1], T[:-1]]) + 2 * T + np.vstack([T[1:], T[-1:]])) / 4
     o['torso'] = {'y0': round(y0, 4), 'y1': round(y1, 4), 's': r(T, 3)}
     for s, sg in (('L', 1), ('R', -1)):
         n = {'L': 'Left', 'R': 'Right'}[s]; hv = P[wt(*[q for q in names if q.startswith(n + 'Hand')]) > .6]; W0 = B[n + 'Hand'][0]; m1 = B[n + 'HandMiddle1'][0]; fd = m1 - W0; Lp = np.linalg.norm(fd); fd = fd / Lp
