@@ -1,0 +1,7 @@
+# what the critic judges: shut, 75%, wince, smirk, grin, shout; front and 3/4 close, whole head, phone size beside neutral:  python3 tools/act/eye_proof.py <key> <out.jpg>
+import sys, os, numpy as np; R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, R + '/blender/lib'); import faceshape as F; from PIL import Image, ImageDraw
+k = sys.argv[1]; s = F.Face(k).build(); at = [s.L[1][0], (s.L[F.REU][:, 1].mean() + s.L[F.LEU][:, 1].mean()) / 2, .1]; B = lambda a: dict(blinkL=a, blinkR=a); lab = lambda a, t: (lambda i: (ImageDraw.Draw(i).text((8, 6), t, fill=(235, 235, 235)), np.asarray(i))[1])(Image.fromarray(a)); f = 3.5 * s.q; rows = []
+for y, n in ((0, 'front'), (40, '3/4')): rows.append(np.hstack([lab(s.shot(m, 800, 380, at=at, fov=f, yaw=y), f'{n} {t}') for m, t in ((B(1), 'shut'), (B(.75), '75%'))])); rows.append(np.hstack([lab(s.shot(m, 800, 380, at=at, fov=f, yaw=y), f'{n} {t}') for m, t in ((B(0), 'open'), (F.EXPR['wince'], 'wince'))]))
+ex = ('neutral', 'wince', 'smirk', 'grin', 'shout'); sm = lambda a, w, h: Image.fromarray(a).resize((w, h), Image.LANCZOS); ph = Image.new('RGB', (1600, 180), (11, 12, 14))
+for yi, y in enumerate((0, 38)): big = [s.shot(F.EXPR[e], 640, 768, yaw=y) for e in ex]; rows.append(np.hstack([lab(np.asarray(sm(a, 320, 384)), e) for a, e in zip(big, ex)])); [ph.paste(sm(a, 125, 150), (15 + (yi * 5 + i) * 158, 15)) for i, a in enumerate(big)]
+rows.append(np.asarray(ph)); Image.fromarray(np.vstack(rows)).save(sys.argv[2], quality=93)
