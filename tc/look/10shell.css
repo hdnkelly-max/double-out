@@ -72,7 +72,7 @@ html.look:not(#_) :is(.s3-toast,.s4h-sktoast,#rbApp .s4g-toast) :is(b,span){colo
   html.look:not(#_) #rbApp.s4h[hidden]{display:none!important}
   html.look:not(#_) #rbApp.s4h:not(.rb-resmode) .rb-hd{grid-column:1/3;grid-row:1;height:72px!important;min-height:72px!important;padding:0 28px 0 32px!important;gap:12px;border-bottom:1px solid var(--lk-line)}
   html.look:not(#_) #rbApp.s4h:not(.rb-resmode) .rb-tabs{grid-column:1;grid-row:2;width:auto;max-width:none!important;margin:0!important;display:flex;flex-direction:column;justify-content:flex-start;gap:4px;padding:24px 0;border:0;border-right:1px solid var(--lk-line)}
-  html.look:not(#_) #rbApp.s4h:not(.rb-resmode) .rb-tabs button{min-height:76px;gap:8px;font:600 13px/1 var(--lk-body)!important}
+  html.look:not(#_) #rbApp.s4h:not(.rb-resmode) .rb-tabs button{flex:none;min-height:80px;gap:8px;font:600 13px/1 var(--lk-body)!important}
   html.look:not(#_) #rbApp.s4h:not(.rb-resmode) .rb-tabs button:hover{color:var(--lk-text)}
   html.look:not(#_) #rbApp.s4h:not(.rb-resmode) .rb-tabs button::after{left:0!important;top:50%!important;width:3px!important;height:40px!important;margin:-20px 0 0!important;border-radius:0 2px 2px 0!important;transform:scaleY(0)}
   html.look:not(#_) #rbApp.s4h:not(.rb-resmode) .rb-tabs button[aria-selected="true"]::after{transform:none}
