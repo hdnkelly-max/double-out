@@ -130,7 +130,7 @@ Owners: title, home, ui, hud, feel, light, venues, board, chars, cast, moments, 
 |---|---|---|---|
 | Offline, saved on this phone, back online | tc/s4offline #s4off | rest | part: wired, no still yet |
 | Update ready, update pill | v09 #verGate #vgPill | rest | part: wired, no still yet |
-| Page opened with no connection | (missing) offline page | rest | part: offline.html and sw.js are in the repo root; release.yml has to copy them to the site |
+| Page opened with no connection | (missing) offline page | rest | part: offline.html is drawn but nothing serves it. look-perf's service worker (tools/split/sw.js) keeps the game itself for no signal; it needs one fallback line, and release.yml has to copy both files |
 | Save paused, save conflict | tc/rollover | rest | part: wired, no still yet |
 | Broken picture or model (stand-in) | tc/s4fallback | chars | see chars |
 
