@@ -1,0 +1,22 @@
+/* TOPS LOOK · 27 the full-screen card sheets' chrome (header, set tabs, loadout list). The card itself (frame, name, art) belongs to look-cards. */
+/* ---------- binder, loadout, cabinet: full-screen sheets outside #rbApp ---------- */
+html.look:not(#_) .tc-sheet:is(.tc-binder,.tc-load,.tc-inspect,.tc-trades,.tc-tiers){background:var(--lk-canvas)}
+html.look:not(#_) .tc-sheet .tc-h{font:400 52px/.88 var(--lk-disp);letter-spacing:.005em;color:var(--lk-text)}
+html.look:not(#_) .tc-sheet .tcpk__kicker{font:500 14px/1.2 var(--lk-body);letter-spacing:0;text-transform:none;color:var(--lk-muted)}
+html.look:not(#_) .tc-sheet .tc-x{width:44px;height:44px;border:0;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-text)}
+html.look:not(#_) .tc-binder .tcpk__kicker:first-child{display:none}
+html.look:not(#_) .tc-binder .s4b3-meter{margin:0;padding:0;border:0;background:none}
+html.look:not(#_) .tc-binder .s4b3-mt b{font:400 56px/.85 var(--lk-disp);color:var(--lk-text)}html.look:not(#_) .tc-binder .s4b3-mt span{font:400 28px/1 var(--lk-disp);color:var(--lk-muted)}
+html.look:not(#_) .tc-binder :is(.s4b3-sets,.s4b3-more){display:none}
+html.look:not(#_) .tc-binder .tc-whatbtn{font:600 14px/1 var(--lk-body)}
+html.look:not(#_) .tc-binder .tc-chips{gap:24px;margin:0 -14px;padding:0 14px;border-bottom:1px solid var(--lk-line);-webkit-mask-image:none!important;mask-image:none!important}
+html.look:not(#_) .tc-binder .tc-chips button{min-height:46px;padding:2px 0 0;border:0;border-radius:0;background:none!important;color:var(--lk-muted);font:400 20px/1 var(--lk-disp);letter-spacing:.03em;text-transform:uppercase}
+html.look:not(#_) .tc-binder .tc-chips button[aria-pressed="true"]{color:var(--lk-text);box-shadow:inset 0 -3px 0 var(--lk-red)}
+html.look:not(#_) .tc-binder .tc-grid{gap:12px 10px}
+html.look:not(#_) .tc-binder .tc.is-locked{opacity:.7}html.look:not(#_) .tc-binder .tc-lockno{font:400 16px/1.1 var(--lk-disp);letter-spacing:.02em}html.look:not(#_) .tc-binder .tc-lockno em{font:500 12px/1.2 var(--lk-body);letter-spacing:0;text-transform:none}
+html.look:not(#_) .tc-binder .tc-setrow{padding:12px 0;border:0;border-top:1px solid var(--lk-line);border-radius:0;background:none}html.look:not(#_) .tc-binder .tc-setrow b{font:600 16px/1.2 var(--lk-body)}html.look:not(#_) .tc-binder .tc-setrow small{font:500 13px/1.3 var(--lk-body)}
+html.look:not(#_) .tc-load .tc-load-list{gap:0;grid-template-columns:1fr}
+html.look:not(#_) .tc-load .tc-lrow{display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 0;border:0;border-top:1px solid var(--lk-line);border-radius:0;background:none;box-shadow:none}
+html.look:not(#_) .tc-load .tc-lrow .tc-lthumb{position:static;order:0;flex:none;width:44px;height:52px;margin:0;border-radius:4px;opacity:1}html.look:not(#_) .tc-load .tc-lrow span{flex:1;display:flex;flex-direction:column-reverse;gap:2px;text-align:left}
+html.look:not(#_) .tc-load .tc-lrow b{font:600 16px/1.2 var(--lk-body);color:var(--lk-text)}html.look:not(#_) .tc-load .tc-lrow small{font:500 13px/1.2 var(--lk-body);letter-spacing:0;text-transform:none;color:var(--lk-muted)}html.look:not(#_) .tc-load .tc-lrow b.tc-none{color:var(--lk-muted)}html.look:not(#_) .tc-load .tc-lrow em{position:static;font:500 13px/1 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) .tc-load .tc-load-name{font:400 56px/.85 var(--lk-disp)}
