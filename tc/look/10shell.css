@@ -1,0 +1,83 @@
+/* TOPS LOOK · 10 the shell: header, tabs, menu sheet, and the older parts still drawn by rb/ and tc/ modules, brought onto the tokens. */
+/* ---------- app ---------- */
+html.look:not(#_) #rbApp.s4h{background:var(--lk-canvas)}
+html.look:not(#_) #rbApp.s4h .rb-scr{padding:0 var(--lk-gut) 28px;gap:20px;scrollbar-width:none}
+/* ---------- header: who you are, what you have, the menu. No boxes. ---------- */
+html.look:not(#_) #rbApp.s4h .rb-hd{height:calc(60px + env(safe-area-inset-top,0px))!important;min-height:calc(60px + env(safe-area-inset-top,0px))!important;flex:0 0 auto!important;box-sizing:border-box!important;padding:env(safe-area-inset-top,0px) 6px 0 var(--lk-gut)!important;gap:4px;align-items:center;border:0;background:var(--lk-canvas)}
+html.look:not(#_) #rbApp.s4h .rb-me{column-gap:12px;row-gap:1px;min-height:48px;align-content:center}
+html.look:not(#_) #rbApp.s4h .rb-me .rb-ring,html.look:not(#_) #rbApp.s4h .s4h-ring,html.look:not(#_) #rbApp.s4h .s4h-ring svg{width:40px!important;height:40px!important}
+html.look:not(#_) #rbApp.s4h .rb-me .rb-ring{flex:0 0 40px!important}
+html.look:not(#_) #rbApp.s4h .s4h-ring b{font:400 20px/1 var(--lk-disp);padding-top:1px;color:var(--lk-text)}
+html.look:not(#_) #rbApp.s4h #rbName{font:400 22px/1 var(--lk-disp)!important;letter-spacing:.03em;max-width:100%}
+html.look:not(#_) #rbApp.s4h .rb-me #s4hSub{font:500 13px/1.15 var(--lk-body)!important;letter-spacing:0;text-transform:none;color:var(--lk-muted)}
+html.look:not(#_) #rbApp.s4h .rb-me::after{display:none!important;content:none!important}
+html.look:not(#_) #rbApp.s4h #rbBank{height:44px;min-height:44px;padding:0 8px;gap:0;border:0;border-radius:var(--lk-r);background:none!important;font:400 24px/1 var(--lk-disp)!important;letter-spacing:.02em;color:var(--lk-text);font-variant-numeric:tabular-nums}
+html.look:not(#_) #rbApp.s4h #rbBank::before,html.look:not(#_) #rbApp.s4h #rbBank::after{display:none!important;content:none!important}
+html.look:not(#_) #rbApp.s4h #rbMenu{width:44px;height:44px;border:0;background:none;border-radius:var(--lk-r);color:var(--lk-text)}
+html.look:not(#_) #rbApp.s4h #rbMenu:active,html.look:not(#_) #rbApp.s4h #rbBank:active{background:var(--lk-raised)!important}
+/* ---------- tabs: five words with a drawing; the live one is lit and carries the red rule at the top of ITS OWN cell ---------- */
+html.look:not(#_) #rbApp.s4h .rb-tabs{order:3;flex:0 0 auto;height:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:0;max-width:none;padding:0 4px env(safe-area-inset-bottom,0px);border:0;border-top:1px solid var(--lk-line);border-radius:0;background:var(--lk-canvas);box-shadow:none}
+html.look:not(#_) #rbApp.s4h .rb-tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:60px;margin:0;padding:4px 0 2px;border:0;border-radius:0;background:none!important;box-shadow:none;color:var(--lk-muted);font:600 12px/1 var(--lk-body)!important;letter-spacing:0;text-transform:none;text-shadow:none;transition:color var(--lk-t1)}
+html.look:not(#_) #rbApp.s4h .rb-tabs button svg{width:24px;height:24px;filter:none;stroke-width:1.75}
+html.look:not(#_) #rbApp.s4h .rb-tabs button[aria-selected="true"]{color:var(--lk-text);background:none!important}
+html.look:not(#_) #rbApp.s4h .rb-tabs button::after{display:block!important;content:""!important;position:absolute!important;top:-1px!important;bottom:auto!important;left:50%!important;right:auto!important;width:32px!important;height:3px!important;margin:0 0 0 -16px!important;border-radius:0 0 2px 2px!important;background:var(--lk-red)!important;transform:scaleX(0);transition:transform var(--lk-t2) var(--lk-ease)}
+html.look:not(#_) #rbApp.s4h .rb-tabs button[aria-selected="true"]::after{transform:none}
+html.look:not(#_) #rbApp.s4h .rb-tabs button[data-n]:not([data-n="0"])::before{content:attr(data-n);position:absolute;top:6px;left:calc(50% + 5px);min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--lk-red);color:#fff;font:700 11px/16px var(--lk-body);text-align:center;text-shadow:none;box-shadow:0 0 0 2px var(--lk-canvas)}
+/* ---------- the older segmented tabs read as .lk-seg ---------- */
+html.look:not(#_) #rbApp :is(.rb-seg,.s4p-seg){display:flex;gap:24px;height:auto!important;flex:0 0 auto!important;margin:0;padding:0;border:0!important;border-bottom:1px solid var(--lk-line)!important;border-radius:0;background:none!important;overflow-x:auto;scrollbar-width:none}
+html.look:not(#_) #rbApp :is(.rb-seg,.s4p-seg) button{position:relative;flex:none;min-height:46px!important;padding:3px 0 0;border:0!important;border-radius:0;background:none!important;box-shadow:none;color:var(--lk-muted);font:400 20px/1 var(--lk-disp)!important;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+html.look:not(#_) #rbApp :is(.rb-seg,.s4p-seg) button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;top:auto;width:auto;height:3px;background:var(--lk-red);transform:scaleX(0);transform-origin:0 50%;transition:transform var(--lk-t2) var(--lk-ease)}
+html.look:not(#_) #rbApp :is(.rb-seg,.s4p-seg) button[aria-selected="true"]{color:var(--lk-text)}
+html.look:not(#_) #rbApp :is(.rb-seg,.s4p-seg) button[aria-selected="true"]::after{transform:none}
+/* ---------- the older primary buttons are the one primary button ---------- */
+html.look:not(#_) :is(#rbApp .rb-primary,#rbApp .s4p-go,#rbApp .s4h-book.main,#rbApp .s4g-go,#rbApp .s4c3-open){border-radius:var(--lk-r)!important;box-shadow:none!important;background:var(--lk-red);border:0!important;min-height:56px;text-shadow:none}
+html.look:not(#_) :is(#rbApp .rb-primary,#rbApp .s4p-go,#rbApp .s4h-book.main,#rbApp .s4g-go) b{font:400 24px/1 var(--lk-disp)!important;letter-spacing:.03em}
+html.look:not(#_) :is(#rbApp .rb-primary,#rbApp .s4p-go,#rbApp .s4h-book.main,#rbApp .s4g-go) small{font:500 13px/1.2 var(--lk-body)!important;letter-spacing:0;text-transform:none}
+html.look:not(#_) #rbApp :is(.rb-card,.s4h-dcard,.s4h-bank,.s4h-io){border:0;border-radius:var(--lk-r);background:var(--lk-surface)}
+/* ---------- the menu sheet ---------- */
+html.look:not(#_) #rbMenuSheet.s4r-sheet{background:var(--lk-surface)!important;border:0!important;border-radius:16px 16px 0 0!important;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px))!important;box-shadow:var(--lk-sh-2)!important;animation:lkUp var(--lk-t2) var(--lk-ease)}
+html.look:not(#_) #rbApp #s4rScrim{background:rgba(5,6,7,.66)!important;backdrop-filter:none!important}
+html.look:not(#_) #rbMenuSheet .s4r-in{gap:0}
+html.look:not(#_) #rbMenuSheet .s4r-grab{background:var(--lk-line2);width:36px;margin:0 0 8px}
+html.look:not(#_) #rbMenuSheet .s4r-prof{background:none;border-radius:0;padding:8px 48px 20px 0;gap:14px}
+html.look:not(#_) #rbMenuSheet .s4r-prof :is(img,.av){width:60px;height:60px;border:0;background:var(--lk-raised)}
+html.look:not(#_) #rbMenuSheet .s4r-prof b{font:400 32px/.95 var(--lk-disp);letter-spacing:.02em;color:var(--lk-text)}
+html.look:not(#_) #rbMenuSheet .s4r-prof small{font:500 14px/1.3 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #rbMenuSheet .s4r-edit{height:44px!important;padding:0 14px!important;border:0!important;border-radius:var(--lk-r)!important;background:var(--lk-raised)!important;color:var(--lk-text)!important;font:600 14px/1 var(--lk-body)!important;letter-spacing:0;text-transform:none}
+html.look:not(#_) #rbMenuSheet .s4r-sw{display:flex;flex-direction:column;gap:0}
+html.look:not(#_) #rbMenuSheet .s4r-tg{width:100%;min-height:56px;padding:0;gap:14px;border:0;border-top:1px solid var(--lk-line);border-radius:0;background:none;color:var(--lk-text)}
+html.look:not(#_) #rbMenuSheet .s4r-tg svg{display:block!important;width:24px;height:24px;color:var(--lk-muted)}
+html.look:not(#_) #rbMenuSheet .s4r-tg b{font:600 16px/1 var(--lk-body)!important;letter-spacing:0;text-transform:none}
+html.look:not(#_) #rbMenuSheet .s4r-tg small{font:500 14px/1 var(--lk-body);letter-spacing:0;text-transform:none;color:var(--lk-muted)}
+html.look:not(#_) #rbMenuSheet .s4r-tg i{width:46px;height:28px;border-radius:14px;background:#3a3d44}
+html.look:not(#_) #rbMenuSheet .s4r-tg i::after{left:3px;top:3px;width:22px;height:22px;background:#fff!important;transition:transform var(--lk-t1) var(--lk-ease)}
+html.look:not(#_) #rbMenuSheet .s4r-tg[aria-checked="true"] i{background:var(--lk-green)!important}
+html.look:not(#_) #rbMenuSheet .s4r-tg[aria-checked="true"] i::after{transform:translateX(18px)}
+html.look:not(#_) #rbMenuSheet .s4r-rows{border-radius:0;background:none}
+html.look:not(#_) #rbMenuSheet .s4r-row,html.look:not(#_) #rbMenuSheet .s4r-row:first-child{min-height:60px!important;padding:8px 0!important;gap:14px;border-top:1px solid var(--lk-line)!important;color:var(--lk-text)!important}
+html.look:not(#_) #rbMenuSheet .s4r-row .ic{color:var(--lk-muted)}
+html.look:not(#_) #rbMenuSheet .s4r-row .ic svg{width:24px;height:24px}
+html.look:not(#_) #rbMenuSheet .s4r-row b{font:600 16px/1.2 var(--lk-body);letter-spacing:0;text-transform:none}
+html.look:not(#_) #rbMenuSheet .s4r-row small{font:500 13px/1.25 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #rbMenuSheet .s4r-row .ch{color:var(--lk-muted)}
+html.look:not(#_) #rbMenuSheet .s4r-x{background:none;color:var(--lk-text);right:6px;top:8px}
+html.look:not(#_) #rbMenuSheet details.s4r-dev{border-top:1px solid var(--lk-line)}
+html.look:not(#_) #rbMenuSheet details.s4r-dev>summary{font:500 14px/1 var(--lk-body);letter-spacing:0;text-transform:none;padding:0;color:var(--lk-muted)}
+/* ---------- toasts ---------- */
+html.look:not(#_) :is(.s3-toast,.s4h-sktoast,#rbApp .s4g-toast){border:0!important;border-radius:var(--lk-r)!important;background:var(--lk-text)!important;color:#15171B!important;box-shadow:var(--lk-sh-2)!important;font:600 14px/1.3 var(--lk-body)!important}
+html.look:not(#_) :is(.s3-toast,.s4h-sktoast,#rbApp .s4g-toast) :is(b,span){color:#15171B!important}
+/* ---------- wide screens: tabs stand up the left side, the screen takes the room ---------- */
+@media (min-width:1000px) and (min-height:560px){
+  html.look:not(#_) #rbApp.s4h:not(.rb-resmode){--rbside:0px;display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding-left:0;padding-right:0;background:var(--lk-canvas)}
+  html.look:not(#_) #rbApp.s4h[hidden]{display:none!important}
+  html.look:not(#_) #rbApp.s4h:not(.rb-resmode) .rb-hd{grid-column:1/3;grid-row:1;height:72px!important;min-height:72px!important;padding:0 28px 0 32px!important;gap:12px;border-bottom:1px solid var(--lk-line)}
+  html.look:not(#_) #rbApp.s4h:not(.rb-resmode) .rb-tabs{grid-column:1;grid-row:2;width:auto;max-width:none!important;margin:0!important;display:flex;flex-direction:column;justify-content:flex-start;gap:4px;padding:24px 0;border:0;border-right:1px solid var(--lk-line)}
+  html.look:not(#_) #rbApp.s4h:not(.rb-resmode) .rb-tabs button{min-height:76px;gap:8px;font:600 13px/1 var(--lk-body)!important}
+  html.look:not(#_) #rbApp.s4h:not(.rb-resmode) .rb-tabs button:hover{color:var(--lk-text)}
+  html.look:not(#_) #rbApp.s4h:not(.rb-resmode) .rb-tabs button::after{left:0!important;top:50%!important;width:3px!important;height:40px!important;margin:-20px 0 0!important;border-radius:0 2px 2px 0!important;transform:scaleY(0)}
+  html.look:not(#_) #rbApp.s4h:not(.rb-resmode) .rb-tabs button[aria-selected="true"]::after{transform:none}
+  html.look:not(#_) #rbApp.s4h:not(.rb-resmode) #rbMain{grid-column:2;grid-row:2;min-width:0;min-height:0}
+  html.look:not(#_) #rbApp.s4h:not(.rb-resmode) .rb-scr{padding:0 32px 40px}
+  html.look:not(#_) #rbMenuSheet.s4r-sheet{left:auto!important;right:24px!important;top:80px!important;bottom:auto!important;width:400px!important;border-radius:16px!important;padding-bottom:16px!important}
+}
+@media (prefers-reduced-motion:reduce){html.look:not(#_) #rbApp.s4h .rb-tabs button::after,html.look:not(#_) #rbMenuSheet.s4r-sheet{transition:none;animation:none}}
