@@ -1,7 +1,2 @@
-perf static
-perf slow
-perf fast
-perf gpu
-perf soak 10 1
-perf pairs 0,6
-perf caught
+perf pairs 0
+perf guard
