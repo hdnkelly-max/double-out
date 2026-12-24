@@ -9,7 +9,7 @@ html.look:not(#_) #rbApp.lkh .lkc-room::after{content:"";position:absolute;left:
 html.look:not(#_) .lkc-box{position:absolute;transform-origin:50% 50%;transition:transform .42s cubic-bezier(.5,0,.2,1)}
 html.look:not(#_) .lkc-base{position:absolute;display:block;max-width:none;pointer-events:none}
 /* the model stands on a table in the Kauri Arms; the pub behind it is out of focus */
-html.look:not(#_) .lkc-bg{position:absolute;left:-85%;top:-35%;width:270%;height:105%;object-fit:cover;max-width:none;pointer-events:none;filter:brightness(.8)}
+html.look:not(#_) .lkc-bg{position:absolute;left:-46%;top:-35%;width:270%;height:105%;object-fit:cover;max-width:none;pointer-events:none;filter:brightness(.72)}
 html.look:not(#_) .lkc-room[data-style="shed"] .lkc-m:not(.sc)>.on{filter:brightness(1.2) saturate(1.05)}
 html.look:not(#_) .lkc-m{position:absolute;display:block;pointer-events:none;transform-origin:50% 100%}
 html.look:not(#_) .lkc-m>img{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none}
@@ -137,6 +137,7 @@ html.look:not(#_) #rbApp.lkh .s4oh-cal{flex-direction:row;gap:6px;min-width:0;pa
   html.look:not(#_) #rbApp.lkh .lkh-ven{width:100%;height:180px}html.look:not(#_) #rbApp.lkh .s4hh-tn .hd{padding-top:92px;max-width:100%!important}html.look:not(#_) #rbApp.lkh .lkh-opp{width:116px;height:116px;right:18px;top:18px}html.look:not(#_) #rbApp.lkh .s4hh-tn .hd b{font-size:34px}
   html.look:not(#_) #rbApp.lkh .s4hh>.lkc-nx{position:absolute;left:32px;bottom:84px;width:356px;margin:0;padding:12px 16px;box-sizing:border-box;border-radius:14px;background:#15171B}
   html.look:not(#_) #rbApp.lkh .s4hh>.s4oh{position:absolute;left:32px;bottom:22px;width:356px;margin:0!important;z-index:7}
+  html.look:not(#_) .lkc-bg{left:-85%}
   html.look:not(#_) .lkc-cap{left:420px}html.look:not(#_) .lkc-in{flex-direction:row}html.look:not(#_) .lkc-in .pc{flex:1 1 60%;height:auto;max-height:none;min-height:100%}html.look:not(#_) .lkc-in .rm{width:min(100%,calc(96vh*var(--ar,1.3)))}html.look:not(#_) .lkc-in .pc::after{inset:0 0 0 auto;width:30%;height:auto;background:linear-gradient(90deg,rgba(11,12,14,0),#0B0C0E)}html.look:not(#_) .lkc-in .tx{flex:0 0 420px;margin:0;padding:80px 40px 40px 12px;justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){html.look:not(#_) :is(.lkc-p img,.lkc-ck polygon.f,.lkc-in .rm,.lkc-m.fl>.off){animation:none}html.look:not(#_) :is(.lkc-box,.lkc-in,.lkc-cap){transition:none}}
