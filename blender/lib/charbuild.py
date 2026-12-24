@@ -10,10 +10,11 @@ def hx(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], 'f4') / 255
 CFG = {
  'hayden': dict(iris=(42, -2, 1), shirt='#22252a', trim=None, skin=[70, 27, 53], beard='chin'), 'tdavid': dict(iris=(41, -4, -9), shirt='#1f2227', trim=None, skin=[69, 26, 53], beard='neutral'), 'tlee': dict(iris=(41, -6, -2), shirt='#22252a', trim=None, skin=[67, 29, 51]), 'tgene': dict(iris=(23, 7, 12), shirt='#1e2125', trim=None, skin=[70, 26, 50]),
  'tbigmal': dict(shirt='#24303a', trim='#c8a24a'), 'tshazza': dict(iris=(38, -3, 9), shirt='#8e2a4c', trim='#f0e6e8'), 'tpete': dict(iris=(44, -3, -6), shirt='#1f5a55', trim='#e9dcc0'), 'tdave': dict(iris=(24, 9, 14), shirt=None, trim=None, skin=[59, 37, 52]), 'tgaz': dict(iris=(42, -5, 4), shirt=None, trim='#e7dfcb', skin=[66, 35, 48]), 'ttama': dict(shirt=None, trim='#e7dfcb', skin=[49, 32, 55]),
- 'tbenrobb': dict(iris=(38, -4, 1), shirt='#22365e', trim='#e8e4da'), 'thaupai': dict(shirt='#1d5c66', trim='#0f1518'), 'tkayden': dict(iris=(42, -3, -7), shirt='#26272b', trim='#d8d24a'), 'tjonny': dict(shirt='#c08a1e', trim='#17181c'), 'thone': dict(shirt='#6b3f22', trim='#ead9b8'), 'tblair': dict(iris=(42, -6, 10), shirt='#7a2320', trim='#e9dccb'),
+ 'tbenrobb': dict(iris=(38, -4, 1), shirt='#22365e', trim='#e8e4da'), 'thaupai': dict(shirt='#1d5c66', trim='#0f1518'), 'tkayden': dict(iris=(42, -3, -7), shirt='#26272b', trim='#d8d24a'), 'tjonny': dict(shirt='#a8751a', trim='#17181c'), 'thone': dict(shirt='#6b3f22', trim='#ead9b8'), 'tblair': dict(iris=(42, -6, 10), shirt='#7a2320', trim='#e9dccb'),
  'tpita': dict(shirt='#8c1f27', trim='#f2ede2'), 'tscott': dict(iris=(28, 7, 12), shirt='#46525f', trim='#b9c0c8', skin=[62, 30, 49]), 'trangi': dict(shirt='#5b2550', trim='#e6b9a0'), 'tjosh': dict(shirt='#1d49a0', trim='#f2f2ee'), 'tcody': dict(iris=(38, -4, 2), shirt='#4f5a2c', trim='#e2d7b4'), 'tkane': dict(shirt='#5d82a3', trim='#f2f2ee'),
- 'tfallon': dict(iris=(28, 8, 13), shirt='#2f7fa8', trim='#f4f2ee'), 'tmaree': dict(iris=(42, -3, -8), shirt='#2f6a45', trim='#efe9da'), 'tmatt': dict(iris=(42, -9, 8), shirt='#2a3b63', trim='#e3c26a', skin=[70, 28, 50]), 'taroha': dict(shirt='#1c5a5c', trim='#ecd9b0'), 'tgraham': dict(iris=(44, -3, -7), shirt='#76303a', trim='#e9dcc0', skin=[68, 27, 51]), 'ttane': dict(shirt='#a04a1c', trim='#17181c'), 'tpriya': dict(iris=(20, 9, 13), shirt='#4b3a80', trim='#e9b949'),
+ 'tfallon': dict(iris=(28, 8, 13), shirt='#2f7fa8', trim='#f4f2ee'), 'tmaree': dict(iris=(42, -3, -8), shirt='#2f6a45', trim='#efe9da'), 'tmatt': dict(iris=(42, -9, 8), shirt='#2a3b63', trim='#e3c26a', skin=[70, 28, 50]), 'taroha': dict(shirt='#1c5a5c', trim='#ecd9b0'), 'tgraham': dict(iris=(44, -3, -7), shirt='#76303a', trim='#e9dcc0', skin=[68, 27, 51]), 'ttane': dict(shirt='#8f421b', trim='#17181c'), 'tpriya': dict(iris=(20, 9, 13), shirt='#4b3a80', trim='#e9b949'),
 }
+CLEAN = {'ttane', 'tjosh', 'tkane', 'tkayden', 'tblair', 'tmatt', 'tlee'}      # clean-shaven: a dark patch on the jaw is baked shade, not hair
 LONGHAIR = {'tdave', 'trangi', 'tfallon', 'tpriya'}
 def ss(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def blur(a, s): return cv2.GaussianBlur(a, (0, 0), s)
@@ -35,7 +36,7 @@ class Build:
         b.key = key; b.cfg = CFG[key]; m = b.m = glb.mesh(geo); t = glb.read(texs); j, bn = t; mt = j['materials'][0]; g = lambda i: np.array(Image.open(io.BytesIO(glb.image(j, bn, j['textures'][i]['source']))).convert('RGB'))
         rz = lambda a: a if a.shape[0] == S else cv2.resize(a, (S, S), interpolation=cv2.INTER_LANCZOS4); col = g(mt['pbrMetallicRoughness']['baseColorTexture']['index']); b.lowres = col.shape[0] < S; b.col0 = rz(col); b.nrm0 = rz(g(mt['normalTexture']['index'])).astype('f4') / 127.5 - 1
         r = mt['pbrMetallicRoughness'].get('metallicRoughnessTexture'); b.rgh0 = rz(g(r['index']))[..., 1].astype('f4') / 255 if r else None
-        b.s = charseg.Seg(key, m, b.col0, lm, meta, S); b.nrm0 = fillr(b.nrm0, b.s.cov); b.rgh0 = fillr(b.rgh0, b.s.cov) if b.rgh0 is not None else None; b.T = gl.tangents(m['P'], m['N'], m['U'], m['I'])
+        b.s = charseg.Seg(key, m, b.col0, lm, meta, S); b.s.Lab0 = b.s.Lab.copy(); b.nrm0 = fillr(b.nrm0, b.s.cov); b.rgh0 = fillr(b.rgh0, b.s.cov) if b.rgh0 is not None else None; b.T = gl.tangents(m['P'], m['N'], m['U'], m['I'])
         P = np.round(m['P'] * 2e5).astype(np.int64); _, b.weld = np.unique(P, axis=0, return_inverse=True); b.weld = b.weld.ravel(); b.nw = b.weld.max() + 1; b.wp = np.zeros((b.nw, 3)); b.wp[b.weld] = m['P']; b.wn = np.zeros((b.nw, 3)); np.add.at(b.wn, b.weld, m['N']); b.wn /= np.linalg.norm(b.wn, axis=1, keepdims=True) + 1e-9
         b.fixnormals()
         b.hairref = None
@@ -52,6 +53,8 @@ class Build:
         """hair that hangs over the shirt, and the shirt collar behind the neck, belong to their own class"""
         s = b.s; L = s.Lab; y = s.pos[..., 1]; neck = s.m['bones']['Neck'][1]
         d = lambda c: np.sqrt((((L - c) * [.5, 1, 1]) ** 2).sum(-1))
+        if b.key in CLEAN:
+            hy, hh = s.hy, s.hh; h = blur(fillr((s.head & (y < hy + .40 * hh) & (s.pos[..., 2] > (.02 if b.key == 'tblair' else -.005)) & (y > neck + .012)).astype('f4'), s.cov), 5) * (1 - s.brow) * (1 - s.lips) * (1 - s.eye); s.skin = np.maximum(s.skin, h * (1 - s.cloth)); s.hair = s.hair * (1 - h)
         if b.key in LONGHAIR:
             sh = s.m['bones']['RightArm'][1]; ax, z = np.abs(s.pos[..., 0]), s.pos[..., 2]
             where = {'tpriya': (ax < .07) & (z < -.03) & (y > neck - .14), 'tfallon': (ax < .15) & (((z < .0) & (y > neck - .16)) | ((z < -.03) & (y > neck - .27))), 'trangi': ((z < -.02) | (y > sh - .05)) & (ax > .03) & (y > neck - .24) & (s.g[..., 3] < .6), 'tdave': ((z < -.02) | ((ax > .055) & (y > sh - .07))) & (y > neck - .20) & (s.g[..., 3] < .7)}[b.key]
@@ -73,10 +76,17 @@ class Build:
         m = b.m; U, I = m['U'], m['I']; n = len(U); c = U[I].mean(1); acc = np.zeros((n, 2)); ct = np.zeros(n)
         for q in range(3): np.add.at(acc, I[:, q], c); np.add.at(ct, I[:, q], 1)
         d = acc / np.maximum(ct, 1)[:, None] - U; ln = np.linalg.norm(d, axis=1, keepdims=True) + 1e-9; uv = U + d / ln * np.minimum(ln, 3.5 / S); col = b.sample(cv2.GaussianBlur(lab, (0, 0), 1.6), uv)
-        cnt = np.bincount(b.weld, minlength=b.nw); av = np.zeros((b.nw, 3)); np.add.at(av, b.weld, col); av /= cnt[:, None]; brd = cnt[b.weld] > 1; tgt = np.where(brd[:, None], av[b.weld] - col, 0); tgt = np.clip(tgt, -16, 16)
+        cnt = np.bincount(b.weld, minlength=b.nw); av = np.zeros((b.nw, 3)); np.add.at(av, b.weld, col); av /= cnt[:, None]; brd = cnt[b.weld] > 1; tgt = np.where(brd[:, None], av[b.weld] - col, 0); tgt = np.sign(tgt) * np.clip(np.abs(tgt) - np.array([4.5, 3, 3]), 0, 8)      # only real mismatches; sampling noise at a split vertex must not paint a wedge
         e = np.concatenate([I[:, [0, 1]], I[:, [1, 2]], I[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]]); A = sp.csr_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)); A = sp.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A; x = tgt.copy()
         for _ in range(26): x = np.where(brd[:, None], tgt, (A @ x) * .93)
         return lab + fillr(b.raster(x), b.s.cov)
+    def slivers(b, L):
+        """UV slivers that lie under another chart took that chart's colour: a triangle corner that now disagrees with the same point's other triangles, where the source agreed, gets their colour"""
+        m = b.m; U, I = m['U'], m['I']; n = 0; T = U[I]; pts = np.concatenate([T[:, k] * .8 + T[:, (k + 1) % 3] * .1 + T[:, (k + 2) % 3] * .1 for k in range(3)] + [T.mean(1)]); w = np.concatenate([b.weld[I[:, k]] for k in range(3)] + [b.weld[I[:, 0]]]); chunk = lambda im: np.concatenate([b.sample(im, pts[i:i + 30000]) for i in range(0, len(pts), 30000)]); A, B0 = chunk(L), chunk(b.s.Lab0); o = np.argsort(w, kind='stable'); ws = w[o]; st = np.flatnonzero(np.r_[True, ws[1:] != ws[:-1]]); med = lambda X: np.stack([np.array([np.median(v) for v in np.split(X[o, c], st[1:])]) for c in range(3)], 1); MA, MB = med(A), med(B0); g = np.searchsorted(ws[st], w)
+        bad = (np.abs(A[:, 0] - MA[g, 0]) > 8) & (np.abs(B0[:, 0] - MB[g, 0]) < 7)
+        for i in np.flatnonzero(bad):
+            x, y = pts[i] * S; x, y = int(x), int(y); r = 2; L[max(0, y - r):y + r + 1, max(0, x - r):x + r + 1] = MA[g[i]]; n += 1
+        b.nsliver = n
     def ao(b):
         s = b.s; H = 1024; ys, xs = np.nonzero(s.cov[::2, ::2]); P = s.pos[::2, ::2][ys, xs]; N = s.nor[::2, ::2][ys, xs]; a = np.ones((H, H), 'f4'); a[ys, xs] = _ao(b.m['P'], b.m['I'], P, N); a = fill(a, s.cov[::2, ::2]); return cv2.resize(blur(a.astype('f4'), .8), (S, S), interpolation=cv2.INTER_LINEAR)
     def thickness(b):
@@ -119,9 +129,10 @@ class Build:
         b.hgt = np.zeros((S, S), 'f4'); b.nail = np.zeros((S, S), 'f4')
         if key_is_mate(b.key): b.hands(L)
         # 4. seams, then crispness
-        L = fillr(L, s.cov); L = b.seams(L); L = fillr(L, s.cov); x = L[..., 0]; amt = (.55 if b.lowres else .28); L[..., 0] = x + (x - blur(x, 1.6 if b.lowres else 1.1)) * amt * (1 - s.eye) + (x - blur(x, 5)) * .10 * hair
+        L = fillr(L, s.cov); L = b.seams(L); L = fillr(L, s.cov); x = L[..., 0]; amt = (.55 if b.lowres else .28); b.edge = ed = ss(.60, .97, blur(s.cov.astype('f4'), 3)); L[..., 0] = x + (x - blur(x, 1.6 if b.lowres else 1.1)) * amt * (1 - s.eye) * ed + (x - blur(x, 5)) * .10 * hair * ed
         if b.lowres:     # 1K originals: give back the fine grain the upscale cannot invent (skin mottling, single hairs along the local flow)
-            n = rng.normal(size=(S, S)).astype('f4'); mott = blur(n, 1.0) * 3.4 + blur(n, 3) * 5; L[..., 0] += mott * .55 * skin; L[..., 1] += blur(rng.normal(size=(S, S)).astype('f4'), 4) * 9 * skin; L[..., 0] += b.flow(s.Lab[..., 0], n) * 3.2 * hair
+            n = rng.normal(size=(S, S)).astype('f4'); mott = blur(n, 1.0) * 3.4 + blur(n, 3) * 5; L[..., 0] += mott * .55 * skin; L[..., 1] += blur(rng.normal(size=(S, S)).astype('f4'), 4) * 9 * skin; L[..., 0] += b.flow(s.Lab[..., 0], n) * 3.2 * hair * ed
+        b.slivers(L)
         b.eyes(L)
         # 5. maps
         ao = b.ao(); b.aomap = ao; rgb = charseg.unlab(L); rgb = np.where(s.cov[..., None], rgb, 0); rgb *= (1 - .16 * (1 - ao) ** 1.0)[..., None]
@@ -197,9 +208,9 @@ class Build:
         s = b.s; n = b.nrm0.copy(); lx, ly = n[..., 0], n[..., 1]; rng = np.random.default_rng(11); w = lambda q: rng.normal(size=(S, S)).astype('f4')
         soft = b.eyeb[..., None]; 
         def grad(h): return cv2.Sobel(h, cv2.CV_32F, 1, 0) / 8, cv2.Sobel(h, cv2.CV_32F, 0, 1) / 8
-        a = blur(w(0), 1.1); pore = -np.clip(a / a.std() - .7, 0, 3); fine = blur(w(0), 2.4); fine = fine / fine.std(); h = pore * .55 + fine * .22; gx, gy = grad(h.astype('f4')); amp = s.skin * (1 - s.lips) * (.55 + .5 * np.clip(b.red, 0, 1)) * (1 - s.eye) * .42
+        a = blur(w(0), 1.1); pore = -np.clip(a / a.std() - .7, 0, 3); fine = blur(w(0), 2.4); fine = fine / fine.std(); h = pore * .55 + fine * .22; gx, gy = grad(h.astype('f4')); amp = s.skin * (1 - s.lips) * (.55 + .5 * np.clip(b.red, 0, 1)) * (1 - s.eye) * .42 * b.edge
         p = .0052; X, Y, Z = s.pos[..., 0], s.pos[..., 1], s.pos[..., 2]; na = np.abs(s.nor); top = (na[..., 1] > na[..., 0]) & (na[..., 1] > na[..., 2]); u = np.where(top | (na[..., 2] > na[..., 0]), X, Z); Y = np.where(top, Z, Y); row = np.floor(Y / p * 2); wv = np.cos(2 * np.pi * (u / p + .5 * (row % 2))) * np.abs(np.sin(np.pi * Y / p * 2)); wv = fillr(np.where(s.cov, wv, 0).astype('f4'), s.cov); wx, wy = grad(wv); wx, wy = np.clip(wx, -.5, .5), np.clip(wy, -.5, .5); cw = np.clip(s.cloth + s.pants * .4, 0, 1) * .8
-        hx_, hy_ = grad(b.hgt); n[..., 0] = lx * (1 + .1 * s.hair) - np.clip(hx_, -.8, .8) * 1.3 - gx * amp - wx * cw * .36; n[..., 1] = ly * (1 + .1 * s.hair) + np.clip(hy_, -.8, .8) * 1.3 + gy * amp + wy * cw * .36
+        hx_, hy_ = grad(b.hgt); n[..., 0] = lx * (1 + .1 * s.hair) - np.clip(hx_, -.8, .8) * 1.3 - gx * amp - wx * cw * .36 * b.edge; n[..., 1] = ly * (1 + .1 * s.hair) + np.clip(hy_, -.8, .8) * 1.3 + gy * amp + wy * cw * .36 * b.edge
         n[..., :2] *= (1 - .35 * s.lips)[..., None]; n[..., :2] *= 1 - soft; cn = sum(np.exp(-(((s.px - s.lm[i][0]) ** 2 + (s.py - s.lm[i][1]) ** 2) / (s.fw * .045) ** 2) ** 2) for i in (61, 291)) * s.vis; n[..., :2] *= (1 - .92 * np.clip(cn, 0, 1))[..., None]; tilt = np.linalg.norm(n[..., :2], axis=2, keepdims=True); lim = (.95 - .43 * np.clip(s.skin + s.lips, 0, 1))[..., None]; n[..., :2] *= np.minimum(1, lim / np.maximum(tilt, 1e-6)); n[..., 2] = np.sqrt(np.clip(1 - (n[..., :2] ** 2).sum(2), .06, 1)); n /= np.linalg.norm(n, axis=2, keepdims=True); b.nrm = fill(n * .5 + .5, s.cov)
 _c = {}
 def _ao(P, I, Q, N, n=180, res=1024):
