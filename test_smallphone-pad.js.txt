@@ -1,0 +1,18 @@
+rc 1
+360x640 (?smallphone=0) checkout pill null
+360x640 (?smallphone=0) payoff {"on":true,"stamp":[0,160,360,250],"stampText":"GAME SHOT · THE MATCHDOUBLE 2040 checkout","stampReads":3,"rib":[0,575,360,606],"ribReads":7}
+360x640 (?smallphone=0) {"pad":[10,260,350,460],"area":[10,260,350,460],"W":360,"H":640,"padVisible":true,"padInView":true,"padClearOfInset":true,"padHits":[{"at":[180,360],"top":"div#pullPad.pa-pad","ok":true},{"at":[95,310],"top":"div#pullPad.pa-pad","ok":true},{"at":[265,310],"top":"div#pullPad.pa-pad","ok":true},{"at":[95,410],"top":"div#pullPad.pa-pad","ok":true},{"at":[265,410],"top":"div#pullPad.pa-pad","ok":true}],"board":{"at":[180,178],"top":"canvas#scene","ok":true}} [{"started":1,"pulling":true},{"started":1,"pulling":true},{"started":1,"pulling":true}] 
+360x640 checkout pill null
+360x640 payoff {"on":true,"stamp":[0,160,360,250],"stampText":"GAME SHOT · THE MATCHDOUBLE 2040 checkout","stampReads":3,"rib":[0,575,360,606],"ribReads":7}
+360x640 {"pad":[10,260,350,460],"area":[10,260,350,460],"W":360,"H":640,"padVisible":true,"padInView":true,"padClearOfInset":true,"padHits":[{"at":[180,360],"top":"div#pullPad.pa-pad","ok":true},{"at":[95,310],"top":"div#pullPad.pa-pad","ok":true},{"at":[265,310],"top":"div#pullPad.pa-pad","ok":true},{"at":[95,410],"top":"div#pullPad.pa-pad","ok":true},{"at":[265,410],"top":"div#pullPad.pa-pad","ok":true}],"board":{"at":[180,178],"top":"canvas#scene","ok":true}} [{"started":1,"pulling":true},{"started":1,"pulling":true},{"started":1,"pulling":true}] 
+390x844 (?smallphone=0) checkout pill null
+390x844 (?smallphone=0) payoff {"on":true,"stamp":[0,325,390,415],"stampText":"GAME SHOT · THE MATCHDOUBLE 2040 checkout","stampReads":3,"rib":[0,779,390,810],"ribReads":6}
+390x844 (?smallphone=0) {"pad":[10,425,380,668],"area":[10,425,380,668],"W":390,"H":844,"padVisible":true,"padInView":true,"padClearOfInset":true,"padHits":[{"at":[195,547],"top":"div#pullPad.pa-pad","ok":true},{"at":[103,486],"top":"div#pullPad.pa-pad","ok":true},{"at":[288,486],"top":"div#pullPad.pa-pad","ok":true},{"at":[103,607],"top":"div#pullPad.pa-pad","ok":true},{"at":[288,607],"top":"div#pullPad.pa-pad","ok":true}],"board":{"at":[195,261],"top":"canvas#scene","ok":true}} [{"started":1,"pulling":true},{"started":1,"pulling":true},{"started":1,"pulling":true}] 
+390x844 checkout pill null
+390x844 payoff {"on":true,"stamp":[0,325,390,415],"stampText":"GAME SHOT · THE MATCHDOUBLE 2040 checkout","stampReads":3,"rib":[0,779,390,810],"ribReads":5}
+390x844 {"pad":[10,425,380,668],"area":[10,425,380,668],"W":390,"H":844,"padVisible":true,"padInView":true,"padClearOfInset":true,"padHits":[{"at":[195,547],"top":"div#pullPad.pa-pad","ok":true},{"at":[103,486],"top":"div#pullPad.pa-pad","ok":true},{"at":[288,486],"top":"div#pullPad.pa-pad","ok":true},{"at":[103,607],"top":"div#pullPad.pa-pad","ok":true},{"at":[288,607],"top":"div#pullPad.pa-pad","ok":true}],"board":{"at":[195,261],"top":"canvas#scene","ok":true}} [{"started":1,"pulling":true},{"started":1,"pulling":true},{"started":1,"pulling":true}] 
+smallphone-pad FAIL:
+  360x640 (?smallphone=0): payoff 180 ribbon reaches the pad (bottom 606 over pad top 260)
+  360x640: payoff 180 ribbon reaches the pad (bottom 606 over pad top 260)
+  390x844 (?smallphone=0): payoff 180 ribbon reaches the pad (bottom 810 over pad top 425)
+  390x844: payoff 180 ribbon reaches the pad (bottom 810 over pad top 425)
