@@ -49,6 +49,7 @@ const QS = process.env.QS || '';
       for (let i = 0; i < 14; i++) { await p.waitForTimeout(1600); await shot(p, `r_${String(i).padStart(2, '0')}`); if (i > 3) await p.evaluate(() => { for (const s of ['#rbRGo', '#lvFirst', '#s4Lvl .lv-go', '#btnResultNext', '#c3rwGo', '#btnPerkLater', '#tcPLater', '.tcpk__later']) { const e = document.querySelector(s); if (e && e.offsetParent && !e.disabled) { e.click(); return; } } }).catch(() => {}); }
     }
   }
+  if (grp === 'moments') await require('./moments.js')({ open, boot, seed, shot, safe, log, arg });   /* the payoff screens (branch look-moments) */
   /* ---------- ui: the inner screens (branch look-ui). A save in week 15 with results, titles, cards and picks, then every sub-screen and sheet, each with an audit: text under 12 px, anything past the side edges, pictures that did not load */
   if (grp === 'ui') {
     const D = arg === 'd', W = D ? 1280 : +(arg || 390), H = D ? 800 : W === 360 ? 640 : W === 430 ? 932 : 844, pre = D ? 'ud_' : `u${W}_`; const audit = [];
