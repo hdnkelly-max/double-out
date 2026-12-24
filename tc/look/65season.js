@@ -41,7 +41,7 @@
 
   /* ---------- pictures ---------- */
   const have = new Set(Object.keys(window.TOPS_S3V || {})), files = new Set(window.TOPS_LOOK_FILES || []);
-  const room = (t, kind) => { const k = ['pub', 'club', 'opens', 'dpnz', 'tt', 'tc', 'palace'][t]; for (const x of kind ? [kind, 'walk'] : ['walk', 'card']) if (files.has(`venues/${k}_${x}.webp`)) return `s4/look/venues/${k}_${x}.webp`; const p = `s3/plates/${k}_${kind || 'walk'}.webp`; return have.has(p) ? p + '?v=' + window.TOPS_S3V[p] : p; };
+  const room = (t, kind) => { const k = ['pub', 'club', 'opens', 'dpnz', 'tt', 'tc', 'palace'][t]; for (const x of kind ? [kind, 'walk'] : ['walk', 'card']) if (files.has(`venues/${k}_${x}.webp`)) return `s4/look/venues/${k}_${x}.webp`; const p = `s3/plates/${k}_${kind || 'walk'}.webp`; if (t === 6 && files.has('title/palace_tall.webp')) return 's4/look/title/palace_tall.webp'; return have.has(p) ? p + '?v=' + window.TOPS_S3V[p] : p; };
   /* people: the painted cast (TOPS_CASTART, 900 x 1350, head to feet) first, the game's own live figure while that art is not in the build */
   const C = () => window.TOPS_CASTART, myKey = () => { try { return (window.TOPS_TRME && TOPS_TRME()) || null; } catch (e) { return null; } };
   const cast = async (k, kind, look) => { try { const c = C(); if (!k || !c || !c.draw || !c.has(k, kind)) return null; const u = await c.draw(k, kind, look || null); return u ? { url: u, full: 1, sh: c.shadow ? c.shadow(k, kind) : '' } : null; } catch (e) { return null; } };
