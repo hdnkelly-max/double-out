@@ -23,9 +23,9 @@
     /* the next one either side, so a swipe never waits */
     if (!own) setTimeout(() => { const K = keys(), i = K.indexOf(k); [1, -1].forEach(d => { const n = R.art('pick_' + K[(i + d + K.length) % K.length]); if (n) new Image().src = n; }); }, 600); }
   function figure(k) { const f = $id('lkcFig'); if (!f) return; if (!k) { f.innerHTML = ''; f.dataset.k = ''; return; }
-    const C = window.TOPS_CASTART, set = (u, sh) => { if (!u || f.dataset.k === u) return; f.dataset.k = u; f.innerHTML = `${sh ? `<img class="sh" src="${sh}" alt="">` : ''}<img src="${u}" alt="">`; };
+    const C = window.TOPS_CASTART, set = (u, sh, live) => { if (!u || f.dataset.k === u) return; f.dataset.k = u; f.classList.toggle('fb', !!live); f.innerHTML = `${sh ? `<img class="sh" src="${sh}" alt="">` : ''}<img src="${u}" alt="">`; };
     if (C && C.has(k, 'hero')) { C.draw(k, 'hero', save.look).then(u => set(u, C.shadow(k, 'hero')), () => {}); return; }
-    let n = 0; const ask = () => { if ($id('creator').hidden) return; let u = ''; try { u = V.heroShot(save.look, save.name || 'You', 0, { stand: true, flight: save.flight || '' }) || ''; } catch (e) {} if (u) set(u); else if (n++ < 60) setTimeout(ask, 500); }; ask(); }
+    let n = 0; const ask = () => { if ($id('creator').hidden) return; let u = ''; try { u = V.heroShot(save.look, save.name || 'You', 0, { stand: true, flight: save.flight || '' }) || ''; } catch (e) {} if (u) set(u, '', !/look\/cast/.test(u)); else if (n++ < 60) setTimeout(ask, 500); }; ask(); }
   function build() {
     const cr = $id('creator'), st = cr && cr.querySelector('.cx-stage'); if (!st || !cr.classList.contains('s4cr2')) return; cr.classList.add('lkc-on');
     if (!$id('lkc')) {

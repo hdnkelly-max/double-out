@@ -20,6 +20,7 @@ html.look:not(#_) .lkv{position:absolute;left:0;right:0;top:calc(44px + env(safe
 html.look:not(#_) .lkv .lkf{position:absolute;bottom:-30%;width:78%;height:130%}
 html.look:not(#_) .lkv .a{left:-12%}html.look:not(#_) .lkv .b{right:-12%}html.look:not(#_) .lkv .b>img{transform:scaleX(-1)}
 html.look:not(#_) .lkv.one .a{left:11%;bottom:-18%;height:118%}
+html.look:not(#_) .s4s5.lkp.mm .lkv{height:calc(54% - 44px)}html.look:not(#_) .s4s5.lkp.s5exh .lkv{height:calc(45% - 44px)}html.look:not(#_) .s4s5.lkp.s5exh .lkv.one .a{bottom:-46%;height:146%}
 html.look:not(#_) .s4s5.lkp .low{gap:14px}
 html.look:not(#_) .s4s5.lkp .tagp{padding:0;border:0;border-radius:0;background:none!important;color:var(--lk-text)!important;font:600 14px/1.2 var(--lk-body);letter-spacing:0;text-transform:none}
 html.look:not(#_) .s4s5.lkp .pot{justify-content:flex-start;font:400 104px/.78 var(--lk-disp);color:var(--lk-text);text-shadow:none}html.look:not(#_) .s4s5.lkp .pot small{font:400 28px/1 var(--lk-disp);letter-spacing:.02em;color:var(--lk-muted)}
@@ -36,7 +37,7 @@ html.look:not(#_) .s4s5.lkp .ghost2{min-height:44px;border:0;background:none;col
 html.look:not(#_) .s4s5.lkp .xbtn{top:calc(8px + env(safe-area-inset-top,0px));right:8px;width:44px;height:44px;border:0;border-radius:var(--lk-r);background:rgba(11,12,14,.55);font-size:0}html.look:not(#_) .s4s5.lkp .xbtn::before{content:"";width:18px;height:18px;background:linear-gradient(45deg,transparent 45%,#fff 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#fff 45% 55%,transparent 55%)}
 html.look:not(#_) .s4s5.lkp .lad{gap:3px}html.look:not(#_) .s4s5.lkp .lad div{font:500 12px/1 var(--lk-body);letter-spacing:0;text-transform:none;color:transparent;white-space:nowrap}html.look:not(#_) .s4s5.lkp .lad i{height:4px;margin:0 0 8px;border-radius:2px;background:rgba(255,255,255,.14)}html.look:not(#_) .s4s5.lkp .lad .done i{background:var(--lk-text)}html.look:not(#_) .s4s5.lkp .lad .now{color:var(--lk-text);font-size:12px}html.look:not(#_) .s4s5.lkp .lad .now i{height:4px;margin:0 0 8px;background:var(--lk-red);box-shadow:none}
 html.look:not(#_) .s4s5.lkp :is(canvas.s4pm-cf,.s4pm-cf){z-index:0}
-html.look:not(#_) .s4s5.lkp-up :is(.s4pm-md,.s4pm-medal,.s4pm-ray,.s4pm-rays){display:none!important}
+html.look:not(#_) .s4s5.lkp-up :is(.s4pm-crest,.s4pm-bar){display:none!important}
 /* ---------- new look, first night back ---------- */
 html.look:not(#_) .s3-v3nl.lkn .s3-v3nlfig.lk{background:50% 100%/cover no-repeat}html.look:not(#_) .s3-v3nl.lkn .s3-v3nlfig.lk img{display:none}
 html.look:not(#_) .s3-v3nl.lkn{background:var(--lk-canvas)!important}

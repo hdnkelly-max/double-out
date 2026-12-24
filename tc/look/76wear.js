@@ -2,6 +2,8 @@
    Only what you own is on the rail; what is still to come is one line. Looks only. */
 (function () {
   if (!window.TOPS_LOOK || !window.TOPS_REST) return; const R = TOPS_REST, esc = R.esc, api = () => window.TC_API;
+  /* off until the hats and glasses are photographed on each player (s4/look/rest/on_<player>_<item>.webp): a mirror that shows nothing is worse than the list. window.TOPS_WARDROBE_ON = 1 before boot to look at it */
+  if (!window.TOPS_WARDROBE_ON && !R.art('on_hayden_flatcap')) return;
   const GROUP = [['wear', 'Wear', ['hat', 'face', 'mouth', 'hair', 'shoulder']], ['darts', 'Darts', ['flight', 'barrel']], ['noise', 'Celebrate', ['max', 'checkout', 'win', 'walkon']], ['name', 'Title', ['title']]];
   const SAY = { max: 'Hit a 180', checkout: 'Big checkout', win: 'Win a match', walkon: 'Walk on', flight: 'Flights', barrel: 'Barrel', title: 'Under your name', hat: 'Head', face: 'Face', mouth: 'Mouth', hair: 'Hair', shoulder: 'Shoulder' };
   const cur = s => { const L = save.look || {}; return (L.wear || {})[s] || (L.cel || {})[s] || (L.tkit || {})[s] || (s === 'title' ? L.title : null) || null; };

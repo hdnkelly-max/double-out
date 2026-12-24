@@ -18,6 +18,9 @@
     [$id('perkCount'), $id('perkFlush'), $id('perkWhy')].forEach(e => { if (e && /[♥♡♣♦♠]/.test(e.textContent)) glyphs(e); }); R.fill(p); };
   if (typeof showScreen === 'function') { const f = showScreen; window.showScreen = showScreen = function (id) { const r = f.apply(this, arguments); if (id === 'perk') { perk(); setTimeout(perk, 0); } if (id === 'msg') setTimeout(msg, 0); return r; }; for (const k in f) showScreen[k] = f[k]; }
   const pc = $id('perkCards'); if (pc) new MutationObserver(() => perk()).observe(pc, { childList: true });
+  /* ---------- the lesson says one thing at a time ---------- */
+  const SAYL = { 'Aim on the board': 'Drag the board. Put the cross on the red T20.', 'Lock it in': () => { let ph = true; try { ph = feelPhone(); } catch (e) {} return ph ? 'It drifts. When it crosses T20, press and hold below the board.' : 'It drifts. When it crosses T20, hold the box on the right, or Space.'; }, 'Watch the ring': 'Let go when the ring is at its smallest.', 'That\'s a visit': 'Three darts make a visit. Three more, no help.' };
+  if (typeof lessonUI === 'function') { const f = lessonUI; window.lessonUI = lessonUI = function (t, l, acts) { const s = SAYL[t]; l = s ? (typeof s === 'function' ? s() : s) : acts ? String(l).replace(/^(Three-dart average [^.]*\.).*$/, '$1 That is the whole game. Doubles finish legs.') : String(l).replace(/ Again: wait, lock, let go\.$/, '').replace(/^Close\. The ring.*$/, 'Close. The ring always shrinks at the same speed.'); return f.call(this, t, l, acts); }; }
   /* ---------- practice: what you throw at, close enough to see the fibres ---------- */
   const WHY = { doubles: 'Five doubles, round and round', scoring: 'Treble 20. Nothing else', rhythm: 'Only the release counts', dbl9: 'Nine darts, one double' }, D9 = ['D20', 'D16', 'D18', 'D12', 'D10', 'D8', 'D4', 'BULL'];
   let tgt = 'D16';

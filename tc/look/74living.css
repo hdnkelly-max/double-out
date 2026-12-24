@@ -1,7 +1,7 @@
 /* TOPS LOOK · 74 rivals, the back page, the wall, partners */
 html.look:not(#_) #rbApp.s4h .s4l-pane:has(.lkl) .s4l-scr{padding:0 0 28px;gap:0}
 html.look:not(#_) #rbApp.s4h .s4l-pane:has(.lkl) .s4l-top{position:absolute;z-index:5;left:0;top:0;padding:4px 6px}
-html.look:not(#_) #rbApp.s4h .s4l-pane:has(.lkl) .s4l-back{min-height:44px;padding:0 10px;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+html.look:not(#_) #rbApp.s4h .s4l-pane:has(.lkl) .s4l-back{min-height:44px;padding:0 14px;border-radius:var(--lk-r);background:rgba(11,12,14,.78)}
 html.look:not(#_) #rbApp .lkl{box-sizing:border-box;padding:0 var(--lk-gut);font-family:var(--lk-body);color:var(--lk-text)}
 html.look:not(#_) #rbApp .lkl h1{margin:0;font:400 52px/.86 var(--lk-disp);letter-spacing:.005em;color:#fff;text-wrap:balance}
 html.look:not(#_) #rbApp .lkl-p{margin:20px 0 0;font:500 14px/1.5 var(--lk-body);color:var(--lk-muted)}html.look:not(#_) #rbApp .lkl-p b{color:var(--lk-text);font-weight:600}html.look:not(#_) #rbApp .lkl-p.c{margin:8px 0 24px;text-align:center;font-size:16px;color:var(--lk-text)}
@@ -33,8 +33,10 @@ html.look:not(#_) #rbApp .pp{position:relative;max-width:520px;margin:0 auto;pad
 html.look:not(#_) #rbApp .pp::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:linear-gradient(90deg,rgba(90,70,40,.22),rgba(255,255,255,0) 9%,rgba(255,255,255,0) 91%,rgba(90,70,40,.18)),linear-gradient(180deg,rgba(255,255,255,0) 49.7%,rgba(90,70,40,.20) 50%,rgba(255,255,255,0) 50.5%)}
 html.look:not(#_) #rbApp .pp header{display:flex;justify-content:space-between;align-items:baseline;padding:0 0 8px;border-bottom:4px solid #1a1917}html.look:not(#_) #rbApp .pp header b{font:400 26px/1 var(--lk-disp);letter-spacing:.01em}html.look:not(#_) #rbApp .pp header span{font:600 13px/1 var(--lk-body);color:#4e4a40}
 html.look:not(#_) #rbApp .pp button{display:block;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;text-align:left}
-html.look:not(#_) #rbApp .pp .ph{position:relative;display:block;overflow:hidden;height:104px;background:#222 50% 40%/cover no-repeat;filter:contrast(1.06) saturate(.72)}html.look:not(#_) #rbApp .pp .ph.big{height:270px;margin:10px 0 0}
-html.look:not(#_) #rbApp .pp .ph .lkf{position:absolute;left:0;right:0;bottom:-46%;height:150%}html.look:not(#_) #rbApp .pp .ph.big .lkf{bottom:-34%;height:138%}
+html.look:not(#_) #rbApp .pp .ph{position:relative;display:block;overflow:hidden;height:112px;background:#1c1c1b;filter:grayscale(1) contrast(1.18) brightness(1.04)}html.look:not(#_) #rbApp .pp .ph.big{height:290px;margin:10px 0 0}
+html.look:not(#_) #rbApp .pp .ph>i{position:absolute;inset:-6px;background:50% 40%/cover no-repeat;filter:blur(3px) brightness(.62)}
+html.look:not(#_) #rbApp .pp .ph::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(0,0,0,.34) .6px,transparent .9px) 0 0/3px 3px;mix-blend-mode:multiply;opacity:.55}
+html.look:not(#_) #rbApp .pp .ph .lkf{position:absolute;left:0;right:0;bottom:-8%;height:112%}html.look:not(#_) #rbApp .pp .ph.big .wi{bottom:-52%;height:154%;left:24%;right:-8%}html.look:not(#_) #rbApp .pp .ph.big.one1 .wi{left:0;right:0}html.look:not(#_) #rbApp .pp .ph.big .lo{bottom:-66%;height:148%;left:-16%;right:36%;filter:blur(1.2px) brightness(.72)}
 html.look:not(#_) #rbApp .pp h1{margin:10px 0 6px;font:400 54px/.84 var(--lk-disp);letter-spacing:-.002em;color:#141311}html.look:not(#_) #rbApp .pp p{margin:0 0 10px;font:500 15px/1.45 var(--lk-body);color:#2c2a25}
 html.look:not(#_) #rbApp .pp .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:12px;border-top:1px solid rgba(26,25,23,.4)}html.look:not(#_) #rbApp .pp .two b{display:block;margin:8px 0 4px;font:400 24px/.92 var(--lk-disp)}html.look:not(#_) #rbApp .pp .two small{display:block;font:500 13px/1.35 var(--lk-body);color:#3b3831}
 html.look:not(#_) #rbApp .pp .fm{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(26,25,23,.4)}html.look:not(#_) #rbApp .pp h2{flex:1 0 100%;margin:0 0 -4px;font:400 22px/1 var(--lk-disp)}

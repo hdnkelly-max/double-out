@@ -9,6 +9,7 @@ html.look:not(#_) #lkc .pl>i{position:absolute;inset:0;background:50% 100%/cover
 html.look:not(#_) #lkc .pl>i.on{opacity:1;transform:none}
 html.look:not(#_) #lkc .pl::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(11,12,14,.62) 0,rgba(11,12,14,0) 20%,rgba(11,12,14,0) 76%,var(--lk-canvas) 100%)}
 html.look:not(#_) #lkc .fg{position:absolute;left:0;right:0;bottom:6.5%;height:80%;z-index:0;pointer-events:none}
+html.look:not(#_) #lkc .fg.fb{height:47%;bottom:9.6%;filter:contrast(1.06) brightness(.94)}
 html.look:not(#_) #lkc .fg img{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;transform:translateX(-50%)}
 html.look:not(#_) #lkc .hd{position:absolute;z-index:2;left:16px;right:72px;top:calc(18px + env(safe-area-inset-top,0px))}
 html.look:not(#_) #lkc h1{margin:0;font:400 44px/.9 var(--lk-disp);letter-spacing:.005em;color:#fff;max-width:7em}
