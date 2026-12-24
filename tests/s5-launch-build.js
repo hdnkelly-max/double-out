@@ -54,5 +54,7 @@ if (G.status(fs.readFileSync(path.join(dir, 'game4.js'), 'utf8')) !== 'applied')
   if (html) { const isOn = /SEASON5=true/.test(m[0]) || process.env.TOPS_SEASON5 === '1'; if (S.is5(html) !== isOn) f.push('10 the page is not the season the switch says (rebuild) ' + JSON.stringify({ page5: S.is5(html), isOn }));
     const off = S.page(html, false), five = S.page(html, true); for (const [n, pg, yes, no] of [['off', off, 'tc/', 'tc/s5/'], ['on', five, 'tc/s5/', 'tc/']]) for (const x of ['launch.js', 'rollover.js']) if (pg.split(src(yes + x)).length !== 2 || pg.includes(src(no + x))) f.push('10 switch ' + n + ': ' + x);
     if (/SEASON_NO = 5|tops_saves_s5/.test(off)) f.push('10 off: a Season 5 name is in the page'); if (S.page(five, false) !== off) f.push('10 the swap goes both ways'); } }
+// 11 the shared tests can follow the switch (tests/_season.js): every rule still finds its line
+{ const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, '_season.js')], { encoding: 'utf8', env: Object.assign({}, process.env, { NODE_OPTIONS: '' }) }); if (r.status !== 0) f.push('11 ' + (r.stdout || r.stderr).trim().slice(0, 500)); }
 console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: the build refuses the launch without the game4 edit and any half-patched game4.js, builds the good combinations, Season 5 is one switch (off = the live launch and save files as they are), compiles the staging override only into staging builds, and the patch for Hayden applies');
 process.exit(f.length ? 1 : 0);
