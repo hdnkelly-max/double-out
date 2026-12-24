@@ -1,10 +1,5 @@
 hud 390x844 0
-hud 390x844 6
-hud 844x390 4
-firstmatch 390x844
-test s4-hud.js
-test s4-padtruth.js
-test smallphone-pad.js
-test s4-bust.js
-test s4-bustleg.js
-test s4-payoff.js
+hud 360x640 6
+test s4-hud.js,s4-padtruth.js,smallphone-pad.js,s4-ring.js,s4-first-throw.js
+test s4-bust.js,s4-bustleg.js,s4-payoff.js,s4-checkout.js,s4-decider.js
+test s3-match.js,smallphone.js,s4-introcard.js,s4-bug.js,s4-coexist.js

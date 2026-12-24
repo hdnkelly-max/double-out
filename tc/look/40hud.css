@@ -341,9 +341,12 @@ html.look:not(#_) #s4Intro .ph{position:relative;flex:1 1 0;min-height:0;width:a
 html.look:not(#_) #s4Intro .pl.op .ph{margin:0 -20% 0 -36%}
 html.look:not(#_) #s4Intro .ph .pt{position:absolute;left:0;right:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5));-webkit-mask:linear-gradient(0deg,transparent 0,#000 16%);mask:linear-gradient(0deg,transparent 0,#000 16%);background:none;border:0;border-radius:0}
 html.look #s4Intro .pl.me .ph .pt{transform:scaleX(-1)}   /* every render looks to its own right: turn the left man so they face each other */
-/* the cast's full figure, cut at the thigh by the names */
-html.look:not(#_) #s4Intro .ph:has(.cast){overflow:hidden;-webkit-mask:linear-gradient(0deg,transparent 0,#000 14%);mask:linear-gradient(0deg,transparent 0,#000 14%)}
-html.look:not(#_) #s4Intro .ph .cast{left:50%;right:auto;top:0;bottom:auto;width:auto;height:172%;max-width:none;object-fit:fill;-webkit-mask:none;mask:none;transform:translateX(-50%)}html.look:not(#_) #s4Intro .pl.me .ph .cast{transform:translateX(-50%) scaleX(-1)}
+/* the cast's full figure: shoulder to shoulder, eyes to camera, sinking into the dark the names stand on (nothing is faded out, so no floor shows through anybody) */
+html.look:not(#_) #s4Intro .ph:has(.cast){-webkit-mask:none;mask:none;overflow:visible}html.look #s4Intro .pl.me .ph{z-index:1}
+html.look:not(#_) #s4Intro .ph .cast,html.look:not(#_) #s4Intro .pl.me .ph .cast{left:50%;right:auto;top:-8%;bottom:auto;width:auto;height:205%;max-width:none;object-fit:fill;-webkit-mask:none;mask:none;filter:none;transform:translateX(-50%)}html.look:not(#_) #s4Intro .pl.me .ph .cast.flip{transform:translateX(-50%) scaleX(-1)}
+html.look #s4Intro .vs:has(.cast){clip-path:inset(-60px 0 0 0)}html.look #s4Intro .vs:has(.cast)::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(11,12,14,0) 50%,rgba(11,12,14,.34) 63%,rgba(11,12,14,.86) 77%,#0B0C0E 89%)}
+html.look:not(#_) #s4Intro .vs:has(.cast)::before{display:none}html.look:not(#_) #s4Intro .fo:has(.cast) .fo-sh{background:linear-gradient(180deg,rgba(8,9,11,.86) 0,rgba(8,9,11,.42) 22%,rgba(8,9,11,.05) 40%,rgba(8,9,11,.1) 52%,#0B0C0E 73%)}
+html.look:not(#_) #s4Intro .vs:has(.cast) .pt-n{z-index:3}
 html.look #s4Intro .ph .cut{opacity:0;transition:opacity .25s}html.look #s4Intro .ph.has-cut .cut{opacity:1}html.look #s4Intro .ph.has-cut .pt:not(.cut){opacity:0;transition:opacity .25s}
 html.look #s4Intro .pt-n{position:relative;z-index:1;padding:0 8px 0 var(--px);display:flex;flex-direction:column;gap:7px}
 html.look #s4Intro .pl.op .pt-n{padding:0 var(--px) 0 8px;align-items:flex-end;text-align:right}
