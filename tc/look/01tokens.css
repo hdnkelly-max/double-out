@@ -52,7 +52,7 @@ html.look:not(#_) .lk-btn:disabled,html.look:not(#_) .lk-btn[aria-disabled="true
 html.look:not(#_) .lk-seg{display:flex;gap:24px;align-items:stretch;border-bottom:1px solid var(--lk-line);overflow-x:auto;scrollbar-width:none;margin:0}
 html.look:not(#_) .lk-seg::-webkit-scrollbar{display:none}
 html.look:not(#_) .lk-seg>button{position:relative;flex:none;min-height:44px;padding:2px 0 0;margin:0;border:0;background:none;color:var(--lk-muted);font:400 20px/1 var(--lk-disp);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:color var(--lk-t1)}
-html.look:not(#_) .lk-seg>button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--lk-red);transform:scaleX(0);transform-origin:0 50%;transition:transform var(--lk-t2) var(--lk-ease)}
+html.look:not(#_) .lk-seg>button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--lk-text);transform:scaleX(0);transform-origin:0 50%;transition:transform var(--lk-t2) var(--lk-ease)}
 html.look:not(#_) .lk-seg>button[aria-selected="true"]{color:var(--lk-text)}
 html.look:not(#_) .lk-seg>button[aria-selected="true"]::after{transform:none}
 /* ---------- section heading ---------- */

@@ -10,7 +10,7 @@
   const IC = window.TOPS_ICON, ART = window.TOPS_ART;
   /* a level's picture: the new venue card when it is in the build, else the shipped plate */
   const VK = [['pub', 'kauri', 'kauri-arms', '0', 't0'], ['club', 'rsa', '1', 't1'], ['opens', 'regional', 'hall', '2', 't2'], ['dpnz', '3', 't3'], ['tt', 'tasman', 'transtasman', 'trans-tasman', '4', 't4'], ['tour', 'tc', 'protour', 'floor', '5', 't5'], ['palace', 'allypally', 'ally', '6', 't6']];
-  const venue = i => { i = Math.max(0, Math.min(6, i | 0)); for (const k of VK[i]) if (ART.has('venues/' + k + '_card.webp')) return ART('venues/' + k + '_card.webp'); return `s3/assets/rb/venue_t${i}.jpg`; };
+  const venue = i => { i = Math.max(0, Math.min(6, i | 0)); for (const k of VK[i]) if (ART.has('venues/' + k + '_card.webp')) return ART('venues/' + k + '_card.webp'); return ART('ui/lv_' + i + '.webp', `s3/assets/rb/venue_t${i}.jpg`); };
   const LV = ['Pub', 'Club', 'Opens', 'DPNZ', 'Tasman', 'Tour', 'Palace'];
   const face = (name, avg, lv) => { try { const C = window.TOPS_CASTART, k = C && C.keyFor && C.keyFor(name), u = k && C.url(k, 'face'); if (u) return u; } catch (e) {}
     try { const L = typeof oppLookFor === 'function' ? oppLookFor({ oppName: name, oppKey: name, oppAvg: avg }) : null; return L ? V.portrait(L, name, lv | 0, 0) || '' : ''; } catch (e) { return ''; } };
@@ -29,6 +29,8 @@
   const render = (id, part, pid) => { try { const b = BARRELS.find(x => x.id === id) || barrel(), sp = Object.assign({}, setupParts(), { barrel: b }); if (part) { const L = { shaft: SHAFTS, flight: FSHAPES, point: POINTS }[part], it = L && L.find(x => x.id === pid); if (it) sp[KEY[part]] = it; } return V.dartShot(save.flight, sp) || ''; } catch (e) { return ''; } };
   const dart = (id, cls, part, pid) => { const u = shotOf(id, part, /\b(xl|set)\b/.test(cls || '') ? (/\bset\b/.test(cls) ? 'set' : '') : 't'); return `<span class="lk-dart ${cls || ''}${u ? ' is-shot' : ''}" aria-hidden="true"><i ${u ? `style="background-image:url(${u})"` : `data-lkdart="${esc(id)}"${part ? ` data-lkpart="${part}" data-lkpid="${esc(pid)}"` : ''}`}></i></span>`; };
   /* the signature: a thing on a walnut plinth, its name engraved on the brass. on = the picture's markup */
+  /* a card's new picture (look-cards); '' until it lands, and then the screen shows no card rather than an old one */
+  const card = id => ART('cards/t/' + id + '.webp') || ART('cards/' + id + '.webp');
   /* the cup an event is played for */
   const cup = (id, big) => id ? PR('trophies', 'ev_' + id, big ? '' : 't') : '';
   const plq = t => { t = String(t || ''); return `<span class="plq" style="--n:${Math.max(6, t.length)}"><b>${esc(t)}</b></span>`; };
@@ -40,9 +42,9 @@
   document.addEventListener('tops-avatars', () => { const r = document.getElementById('rbMain'); if (r) darts(r); });
   const toast = (m, ms) => { const o = document.querySelector('.lk-toast'); if (o) o.remove(); const d = document.createElement('div'); d.className = 'lk-toast'; d.setAttribute('role', 'status'); d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2800); };
   const dName = b => b.n.replace(/ \d+g$/, '').replace(new RegExp('^' + String(b.brand).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' '), ''), dWt = b => (b.n.match(/(\d+)g$/) || [])[1];
-  const X = window.TOPS_LOOK_UI = { esc, money, s3, IC, ART, venue, LV, face, head, facts, h, seg, bar, dart, darts, custom, prop: PR, cup, show, render, toast, dName, dWt, wire: {} };
+  const X = window.TOPS_LOOK_UI = { esc, money, s3, IC, ART, venue, LV, face, head, facts, h, seg, bar, dart, darts, custom, prop: PR, cup, card, show, render, toast, dName, dWt, wire: {} };
   /* Play online opens on the pub itself: the new room picture when it is in the build */
-  try { if (typeof openMultiplayer === 'function') { const _o = openMultiplayer; openMultiplayer = function () { const r = _o.apply(this, arguments); try { const b = document.querySelector('#friends .s4r-band'), u = venue(0); if (b && /look\/venues/.test(u)) { b.style.backgroundImage = `url(${u})`; b.classList.add('lk-new'); } } catch (e) {} return r; }; } } catch (e) {}
+  try { if (typeof openMultiplayer === 'function') { const _o = openMultiplayer; openMultiplayer = function () { const r = _o.apply(this, arguments); try { const b = document.querySelector('#friends .s4r-band'), u = venue(0); if (b && /s4\/look\//.test(u)) { b.style.backgroundImage = `url(${u})`; b.classList.add('lk-new'); } } catch (e) {} return r; }; } } catch (e) {}
   window.TOPS_LOOK_VIEWS = window.TOPS_LOOK_VIEWS || {};
   window.TOPS_LOOK_WIRE = (tab, M, api) => { const r = document.getElementById('rbMain'); if (X.wire[tab]) X.wire[tab](r, M, api); darts(r); };
 })();
