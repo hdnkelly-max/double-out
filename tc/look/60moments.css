@@ -234,7 +234,9 @@ html.look:not(#_) #s3Sheet.s4pm .s4pm-bar{background:var(--mo-red);height:88px;b
 /* ================= card pack ================= */
 html.look:not(#_) .tcpk{background:#0B0C0E;font-family:var(--mo-b);color:var(--mo-ink)}
 html.look:not(#_) .tcpk::before,html.look:not(#_) .tcpk::after{opacity:0}
-html.look:not(#_) .tcpk>*:not(.mo-st):not(.s4rip):not(.tcpk__black):not(.tcpk__flash):not(canvas){position:relative;z-index:2}
+html.look:not(#_) .tcpk>*:not(.mo-st):not(.s4rip):not(.tcpk__black):not(.tcpk__flash):not(.tcpk__foot):not(.tcpk__skip):not(canvas){position:relative;z-index:2}
+/* Open later must stay above the sealed pack, or it cannot be tapped */
+html.look:not(#_) .tcpk>.tcpk__foot,html.look:not(#_) .tcpk>.tcpk__later{position:relative;z-index:7}html.look:not(#_) .tcpk .tcpk__later{z-index:7}
 html.look:not(#_) .tcpk .mo-st .mo-vg{background:radial-gradient(90% 60% at 50% 46%,transparent 30%,rgba(8,9,11,.86) 92%),linear-gradient(180deg,rgba(11,12,14,.7),transparent 24%,transparent 70%,rgba(11,12,14,.9))}
 html.look:not(#_) .m-pack .r0{filter:saturate(.8) brightness(.40) blur(7px)}
 html.look:not(#_) .tcpk__kicker{font:500 14px/1.2 var(--mo-b);letter-spacing:0;text-transform:none;color:var(--mo-mut)}
@@ -320,3 +322,5 @@ html.look:not(#_) #rbApp .mo-won.mo-open .mo-fig{left:48%}html.look:not(#_) #rbA
 html.look:not(#_) .tcpk__rays{background:radial-gradient(closest-side,rgba(255,232,190,.42),rgba(255,226,170,.12) 52%,transparent)!important;animation:none!important;transform:translate(-50%,-50%)}
 /* the cards he did not pick lie dark behind the one he did; no word on top of the New chip */
 html.look:not(#_) .tcpk__row .tc.is-missed .tc__tag,html.look:not(#_) .tcpk__row .tc.is-behind .tc__tag{display:none!important}
+html.look:not(#_) #s3Sheet.s5promo .p45-img{background:var(--vn,none) 50% 50%/cover no-repeat!important}html.look:not(#_) #s3Sheet.s5promo .p45-img>*{display:none}
+html.look:not(#_) #s3Sheet.s5promo.mo-up .lkv{display:none!important}
