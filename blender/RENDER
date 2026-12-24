@@ -1,3 +1,1 @@
-cards.py ids=venues,moments,kit w=300 samples=16 tag=a
-cards.py ids=road,doubles,disasters,nineclub,exhibitions w=300 samples=16 tag=b
-cards.py ids=tnbc,pubrules,kiwi w=300 samples=16 tag=c
+cards.py ids=regulars,legends,bs_clayton,bs_aspinall,bs_heta w=300 samples=20 tag=leg

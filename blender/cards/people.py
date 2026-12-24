@@ -6,7 +6,7 @@ import numpy as np
 from mathutils import Vector, Quaternion, Matrix, Euler
 import base as K
 from base import lin, MATS, FONT, TMP
-SITE = os.environ.get('SITE', '/tmp/cards/site'); CHD = os.path.join(SITE, 'assets/chars')
+SITE = os.environ.get('SITE', '/tmp/cards/site'); CHD = os.path.join(SITE, 'assets/chars'); CHN = os.environ.get('CHARS', '')      # CHARS: the rebuilt figures from look-chars (s4/look/chars), with skin and eye masks
 HGT = dict(tbenrobb=1.8156, thaupai=1.7622, tjonny=1.7444, thone=1.8512, tblair=1.7088, tpita=1.7266, trangi=1.6554, tjosh=1.8868, tcody=1.7978, tkane=1.7088, tfallon=1.6910, tmaree=1.6376)
 HANDK = dict(tdavid=.92, tlee=.91, tgene=.93, tmatt=.91, taroha=.97, tgraham=.91, ttane=.91, tpriya=.96, tshazza=.91, tdave=.91, tgaz=.91, ttama=.91, tbigmal=.92, tpete=.91, tbenrobb=.92, thaupai=.91, tkayden=.91, tjonny=.91, thone=.91, tpita=.91, tscott=.93, tjosh=.91, tcody=.91, tkane=.91, tblair=.99, trangi=.91, tfallon=.91, tmaree=.92)
 HEM = dict(hayden=.362, tdavid=.352, tgene=.385, tlee=.312, taroha=.345, tgraham=.345, tpriya=.345, tmatt=.345, ttane=.345)
@@ -79,7 +79,7 @@ def upscale(img):
 class Fig:
     """Fig('tdave', x, y, yaw, shirt='#...', outfit=dict(kind=..., ...), pants=, hair=(tint, amount), eyes='open|closed|wink', main=True)"""
     def __init__(F, key, x=0, y=0, yaw=0, z=0, h=None, shirt=None, outfit=None, pants=None, sleeves=None, shorts=False, hair=None, skin=None, eyes='open', main=True, shoes=None, tuck=None, hat=False, blush=0., chest=None, reach=1.12):
-        F.key = key; old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(CHD, key + '.glb'), bone_heuristic='BLENDER', merge_vertices=True); new = [o for o in bpy.data.objects if o not in old]
+        F.key = key; old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=next(q for q in (os.path.join(CHN, key + '.glb'), os.path.join(CHD, key + '.glb')) if os.path.exists(q)), bone_heuristic='BLENDER', merge_vertices=True); new = [o for o in bpy.data.objects if o not in old]
         for o in list(new):
             if o.name.startswith('Icosphere'): new.remove(o); bpy.data.objects.remove(o)
         F.arm_ = next(o for o in new if o.type == 'ARMATURE'); F.meshes = [o for o in new if o.type == 'MESH']; F.arm_.animation_data_clear()
@@ -114,7 +114,7 @@ class Fig:
         if tuck is not None: F.tuck(tuck)
         for s in SIDES.values():      # bobblehead arms are short: a little longer reach, hands keep their size
             for b in ('ForeArm', 'Hand'): F.arm_.data.bones[F.B[s + b].name].inherit_scale = 'NONE'
-            F.B[s + 'Arm'].scale = (1, reach, 1); F.B[s + 'ForeArm'].scale = (1, reach, 1); F.B[s + 'Hand'].scale = (HANDK.get(key, 1),) * 3
+            F.B[s + 'Arm'].scale = (1, reach, 1); F.B[s + 'ForeArm'].scale = (1, reach, 1); F.B[s + 'Hand'].scale = (HANDK.get(key, 1) * 1.10,) * 3
         up()
         F.o = dict(shirt=shirt, outfit=outfit or {}, pants=pants, sleeves=sleeves, shorts=shorts, hair=hair, skin=skin, eyes=eyes, shoes=shoes, blush=blush, chest=chest)
         F._mat(); F.root.scale = (F.S,) * 3; F.place(x, y, yaw, z); F.feet = z
@@ -226,7 +226,9 @@ class Fig:
             for sl in o.material_slots:
                 m = sl.material
                 if m.name in done: continue
-                nt = m.node_tree; pr = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); s = pr.inputs['Base Color'].links[0].from_node
+                nt = m.node_tree; im = {n.image.name.split('.')[0]: n.image for n in nt.nodes if n.type == 'TEX_IMAGE' and n.image}
+                if 'mask' in im and 'orm' in im: F._build(nt, im['color'], im.get('normal'), im['orm'], im['mask']); done[m.name] = 1; continue
+                pr = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); s = pr.inputs['Base Color'].links[0].from_node
                 while s.type != 'TEX_IMAGE': s = next(i for i in s.inputs if i.links).links[0].from_node
                 nim = None
                 for n in nt.nodes:
@@ -234,15 +236,19 @@ class Fig:
                 k = (F.key, s.image.name.split('.')[0])
                 if k not in IMG or IMG[k].name not in bpy.data.images: IMG[k] = upscale(s.image)
                 F._build(nt, IMG[k], nim); done[m.name] = 1
-    def _build(F, nt, img, nimg):
+    def _build(F, nt, img, nimg, orm=None, msk=None):
         key, o = F.key, F.o; nt.nodes.clear(); n = NB(nt); tex = n.new('TexImage', image=img, interpolation='Cubic'); col = tex.outputs[0]
         g = n.new('Gamma'); n.put(g.inputs[0], col); g.inputs[1].default_value = 1 / 2.2; hs = n.new('SeparateColor', mode='HSV'); n.put(hs.inputs[0], g.outputs[0]); hu, sa, va = hs.outputs[0], hs.outputs[1], hs.outputs[2]
         rest = n.attr('rest', 'Vector'); sx = n.new('SeparateXYZ'); n.put(sx.inputs[0], rest); X, Y, Z = sx.outputs; wh, ws, wa, wl, whd = (n.attr(a) for a in ('whead', 'wshirt', 'warm', 'wleg', 'whand'))
         warm = n.ramp(n.m('ABSOLUTE', n.m('SUBTRACT', n.m('FRACT', n.m('ADD', hu, .5)), .56)), .085, .05); skin = n.m('MULTIPLY', n.mul(warm, n.ramp(sa, .16, .27)), n.ramp(va, .20, .36), clamp=True); hem = HEM.get(key, .355)
-        lum = n.new('RGBToBW'); n.put(lum.inputs[0], col); LL = lum.outputs[0]
+        lum = n.new('RGBToBW'); n.put(lum.inputs[0], col); LL = lum.outputs[0]; AO = None
+        if orm:
+            for q in (orm, msk): q.colorspace_settings.name = 'Non-Color'
+            so = n.new('SeparateColor'); n.put(so.inputs[0], n.new('TexImage', image=orm).outputs[0]); sm = n.new('SeparateColor'); n.put(sm.inputs[0], n.new('TexImage', image=msk).outputs[0]); AO, RG, EYE = so.outputs[0], so.outputs[1], so.outputs[2]; skin = n.ramp(sm.outputs[0], .35, .65)
         nskin = n.inv(skin); grey = n.ramp(sa, .34, .22) if key not in SHIRT0 else nskin; body = n.mul(n.ramp(n.m('ADD', ws, n.mul(wl, n.ramp(Z, hem - .075, hem - .065))), .35, .55), n.ramp(wh, .55, .35), n.m('MAXIMUM', n.ramp(Z, hem - .002, hem + .002), n.mul(n.ramp(Z, hem - .062, hem - .055), n.ramp(n.new('RGBToBW') if False else LL, .045, .075)))); shirt = n.m('MULTIPLY', n.mul(body, grey), nskin, clamp=True)
+        if orm: shirt = n.m('MULTIPLY', n.mul(n.ramp(n.m('ADD', ws, n.mul(wl, n.ramp(Z, hem - .075, hem - .065))), .35, .55), n.ramp(wh, .55, .35), n.m('MAXIMUM', n.ramp(Z, hem - .002, hem + .002), n.mul(n.ramp(Z, hem - .070, hem - .062), n.ramp(sa, .22, .32)))), nskin, clamp=True)
         lum = n.new('RGBToBW'); n.put(lum.inputs[0], col); L = lum.outputs[0]; c = col
-        sk = o['skin'] or SKIN.get(key)
+        sk = o['skin'] or (None if orm else SKIN.get(key))
         if sk:
             t, k, gain = sk; T = np.array(l3(t)); Tl = float(T @ np.array([.2126, .7152, .0722])); rel = n.m('MULTIPLY', n.m('POWER', n.m('DIVIDE', L, Tl), .86), gain); q = n.new('VectorMath', operation='SCALE'); q.inputs[0].default_value = tuple(T); n.put(q.inputs['Scale'], rel); w_ = n.new('VectorMath', operation='SCALE'); n.put(w_.inputs[0], col); w_.inputs['Scale'].default_value = gain
             c = n.mix(n.m('MULTIPLY', skin, k), c, n.mix(skin, col, q.outputs[0])); c = n.mix(n.m('MULTIPLY', skin, 1 - k), c, w_.outputs[0])
@@ -256,12 +262,12 @@ class Fig:
         out, cloth_s = F._outfit(n, X, Y, Z, rest, L, shirt)
         rough_c, metal_c, em_c = .82, 0., 0.
         if out is not None:
-            shade = n.m('ADD', .42, n.m('MULTIPLY', n.m('DIVIDE', L, .36), .62), clamp=False); q = n.new('VectorMath', operation='SCALE'); n.put(q.inputs[0], out); n.put(q.inputs['Scale'], n.m('MINIMUM', shade, 1.25)); c = n.mix(shirt, c, q.outputs[0])
-        arms = n.mul(n.ramp(wa, .4, .6), n.ramp(whd, .35, .15), n.inv(shirt)); slv = 0.
+            shade = n.m('ADD', .42, n.m('MULTIPLY', n.m('DIVIDE', L, .36), .62), clamp=False) if AO is None else n.m('ADD', .28, n.m('MULTIPLY', n.m('POWER', AO, 1.6), .80)); q = n.new('VectorMath', operation='SCALE'); n.put(q.inputs[0], out); n.put(q.inputs['Scale'], n.m('MINIMUM', shade, 1.25)); c = n.mix(shirt, c, q.outputs[0])
+        arms = n.mul(n.ramp(wa, .25, .40), n.ramp(whd, .35, .15)); slv = 0.
         if o['sleeves']:
             slc = o['sleeves'] if isinstance(o['sleeves'], str) else None; base_ = hx(slc) if slc else out; wr = n.m('ADD', .72, n.m('MULTIPLY', n.noise(n.scale(rest, (30, 30, 90)), 1., 3), .5)); q = n.new('VectorMath', operation='SCALE'); n.put(q.inputs[0], base_ if base_ is not None else (.2, .2, .2)); n.put(q.inputs['Scale'], wr); c = n.mix(arms, c, q.outputs[0]); slv = arms
         legs = n.mul(n.ramp(wl, .3, .5), n.ramp(Z, hem + .02, hem), n.inv(shirt)); legs = n.m('MAXIMUM', legs, n.mul(n.ramp(ws, .3, .5), n.ramp(wa, .2, .1), n.ramp(Z, hem, hem - .004), n.inv(shirt)))
-        if o['pants']: q = n.new('VectorMath', operation='SCALE'); q.inputs[0].default_value = hx(o['pants']); n.put(q.inputs['Scale'], n.m('ADD', .55, n.m('MULTIPLY', L, 6.), clamp=False)); q2 = n.new('VectorMath', operation='MINIMUM'); n.put(q2.inputs[0], q.outputs[0]); q2.inputs[1].default_value = tuple(min(1, 1.5 * v) for v in hx(o['pants'])); c = n.mix(n.mul(legs, n.ramp(Z, .058, .064)), c, q2.outputs[0])
+        if o['pants']: q = n.new('VectorMath', operation='SCALE'); q.inputs[0].default_value = hx(o['pants']); n.put(q.inputs['Scale'], n.m('ADD', .55, n.m('MULTIPLY', L, 6.), clamp=False) if AO is None else n.m('ADD', .30, n.m('MULTIPLY', AO, .9))); q2 = n.new('VectorMath', operation='MINIMUM'); n.put(q2.inputs[0], q.outputs[0]); q2.inputs[1].default_value = tuple(min(1, 1.5 * v) for v in hx(o['pants'])); c = n.mix(n.mul(legs, n.ramp(Z, .058, .064)), c, q2.outputs[0])
         bare = 0.
         if o['shorts']: bare = n.mul(legs, n.ramp(Z, .165, .160), n.ramp(Z, .062, .068)); t = sk[0] if sk else (206, 150, 120); c = n.mix(bare, c, l3([v * .92 for v in t]))
         if o['shoes']: c = n.mix(n.mul(n.ramp(wl, .3, .5), n.ramp(Z, .062, .058)), c, n.mix(n.ramp(Z, .013, .016), (.75, .74, .7), hx(o['shoes'])))
@@ -276,13 +282,13 @@ class Fig:
             if shut:
                 zo = .004 if o['eyes'] == 'half' else -.030; q = n.m('SQRT', n.m('ADD', n.m('POWER', n.m('ABSOLUTE', n.m('DIVIDE', dx, .034)), 2.), n.m('POWER', n.m('ABSOLUTE', n.m('DIVIDE', dz, .024)), 2.))); a = n.mul(n.ramp(q, 1.06, .92), front, n.ramp(dz, zo - .002, zo + .001)); lid = a if lid is None else n.m('MAXIMUM', lid, a)
                 cv = n.m('ADD', dz, n.m('SUBTRACT', .009 if zo < 0 else -zo, n.m('MULTIPLY', n.m('MULTIPLY', dx, dx), 11. if zo < 0 else -4.))); b = n.mul(n.ramp(n.m('ABSOLUTE', cv), .0030, .0014), n.ramp(n.m('ABSOLUTE', dx), .029, .024), front); lash = b if lash is None else n.m('MAXIMUM', lash, b)
-        eyeball = n.mul(eb, n.ramp(sa, .52, .30))
+        eyeball = n.mul(eb, n.ramp(sa, .52, .30)) if not orm else n.ramp(EYE, .3, .6)
         if lid is not None:
             t = np.array(l3((sk[0] if sk else (205, 150, 122)))) * .86; c = n.mix(lid, c, tuple(t)); c = n.mix(lash, c, (.012, .006, .004)); eyeball = n.mul(eyeball, n.inv(lid)); skin = n.m('MAXIMUM', skin, lid)
-        else: c = n.mix(eyeball, c, n.mix(1., c, (1.2, 1.2, 1.22), 'MULTIPLY'))
+        elif not orm: c = n.mix(eyeball, c, n.mix(1., c, (1.2, 1.2, 1.22), 'MULTIPLY'))
         if o['blush']: q = n.mul(skin, n.ramp(wh, .5, .8), n.ramp(Y, -.05, -.09), n.ramp(n.m('ABSOLUTE', n.m('SUBTRACT', Z, ez - .055)), .05, .01)); c = n.mix(n.m('MULTIPLY', q, o['blush']), c, n.mix(1., c, (1.25, .45, .42), 'MULTIPLY'))
         p = n.new('BsdfPrincipled'); n.put(p.inputs['Base Color'], c); skn = n.mul(skin, n.inv(slv)) if o['sleeves'] else skin
-        ro = n.m('ADD', n.m('MULTIPLY', skn, .47), n.m('MULTIPLY', n.inv(skn), .76)); ro = n.m('SUBTRACT', ro, n.m('MULTIPLY', hair, .22)); ro = n.m('SUBTRACT', ro, n.m('MULTIPLY', eyeball, .35), clamp=True)
+        ro = n.m('ADD', n.m('MULTIPLY', skn, .455), n.m('MULTIPLY', n.inv(skn), .76)); ro = n.m('SUBTRACT', ro, n.m('MULTIPLY', hair, .34)); ro = n.m('SUBTRACT', ro, n.m('MULTIPLY', eyeball, .35), clamp=True)
         if cloth_s.get('rough') is not None: ro = n.m('ADD', n.m('MULTIPLY', ro, n.inv(shirt)), n.m('MULTIPLY', shirt, cloth_s['rough']))
         n.put(p.inputs['Roughness'], ro); n.put(p.inputs['Specular IOR Level'], n.m('ADD', n.m('MULTIPLY', skn, .12), .34)); p.subsurface_method = 'RANDOM_WALK'; n.put(p.inputs['Subsurface Weight'], n.m('MULTIPLY', skn, .5)); p.inputs['Subsurface Radius'].default_value = (1., .36, .2); p.inputs['Subsurface Scale'].default_value = .011
         if cloth_s.get('metal') is not None: n.put(p.inputs['Metallic'], n.mul(shirt, cloth_s['metal']))
@@ -300,7 +306,7 @@ class Fig:
         if not k: c = n.mix(0., a, a); return n.mix(n.ramp(n.noise(rest, 9., 3), .35, .7), c, tuple(v * .82 for v in a)), {}
         a = a or (.03, .03, .035); b = hx(q.get('c2', '#e2232a')); d = hx(q.get('c3', '#f4f0e8')); hem = HEM.get(F.key, .355)
         if k == 'panel':    # darts shirt: side panels, shoulder yoke, thin piping, a pattern low on the body
-            c = n.mix(n.ramp(ax, .098, .101), a, b); c = n.mix(n.mul(n.band(ax, .096, .100, .0008), n.ramp(Z, .60, .59)), c, d); yo = n.m('SUBTRACT', Z, n.m('MULTIPLY', ax, -.35)); c = n.mix(n.ramp(yo, .640, .642), c, b); c = n.mix(n.band(yo, .634, .640, .0008), c, d)
+            c = n.mix(n.ramp(ax, .098, .101), a, b); yo = n.m('SUBTRACT', Z, n.m('MULTIPLY', ax, -.35)); c = n.mix(n.ramp(yo, .640, .643), c, b); c = n.mix(n.ramp(ax, .150, .153), c, b)
             pt = q.get('pat')
             if pt == 'chev': v = n.m('FRACT', n.m('MULTIPLY', n.m('ADD', Z, n.m('MULTIPLY', ax, .9)), 26.)); c = n.mix(n.mul(n.ramp(v, .5, .52), n.ramp(Z, .50, .40), n.ramp(ax, .098, .096), .85), c, b)
             if pt == 'flame': v = n.m('ADD', Z, n.m('MULTIPLY', n.noise(n.scale(rest, (26, 26, 7)), 1., 2), -.16)); c = n.mix(n.ramp(v, .372, .366), c, n.mix(n.ramp(v, .35, .32), b, d))

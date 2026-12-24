@@ -8,7 +8,7 @@ OUT = os.environ.get('OUT', '/tmp/cards/out'); AR = 1050 / 750
 CAM = {}
 
 def reset():
-    bpy.ops.wm.read_factory_settings(use_empty=True); K.MATS.clear(); K.MGRP.clear(); P.IMG.clear(); CAM.clear(); CAM.update(ev=0., glow=.12, vig=.30, temp=0., sat=.94, lift=1., grain=.010, contrast=1.0, dmax=None)
+    bpy.ops.wm.read_factory_settings(use_empty=True); K.MATS.clear(); K.MGRP.clear(); P.IMG.clear(); CAM.clear(); CAM.update(ev=0., glow=.12, vig=.30, box=None, temp=0., sat=.94, lift=1., grain=.010, contrast=1.0, dmax=None)
     s = bpy.context.scene; s.render.engine = 'CYCLES'; w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; world((.012, .014, .02), 1.); return s
 def world(col, k=1.): bg = next(n for n in bpy.context.scene.world.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (*col[:3], 1); bg.inputs[1].default_value = k
 def sky(stops, k=1., sun=None, clouds=0., cam=1.):
@@ -29,6 +29,32 @@ def shot(look, size, az=0, el=4, lens=75, f=2., roll=0, focus=None, up=0.):
     fd = (Vector(focus) - loc).dot((L - loc).normalized()) if focus is not None else D
     if f: c.dof.use_dof = True; c.dof.focus_distance = fd; c.dof.aperture_fstop = f; c.dof.aperture_blades = 9; c.dof.aperture_rotation = .3
     bpy.context.scene.camera = o; CAM['fd'] = fd; CAM['size'] = size; return o
+
+def boxfront(kind):
+    """the living-miniature front for epic and legendary cards: a real moulding with depth, seen in the camera's own frame, and an engraved-label plate at the base (the game writes the name on it)"""
+    from mathutils import Matrix
+    cam = bpy.context.scene.camera; Z = CAM['size']; vf = 17. / cam.data.lens; d = CAM['fd'] - .34 * Z; hh = d * vf; hw = hh * 750 / 1050; W = K.World(9); L = kind == 'legendary'
+    K.wood('wd_box', '#1c0d06', '#4a2712', '#7a4824', rough=(.12, .28), coat=1., wear=.35, dirt=.3, tone=.1); K.simple('lac_box', '#0b0c0f', .16, coat=1., bump=.05, var=.1); K.metal('gold_box', '#dba843', .15, '#6e4a14', .3); K.metal('br_box', '#c99a45', .20, '#5a3a12', .4)
+    s = hh / .64      # moulding sizes were drawn for a bust card (half height .64 m)
+    x0, x1, y0, y1, R = -hw * .925, hw * .925, -hh * .585, hh * .945, hw * .09; per = []
+    for cx, cy, a0 in ((x1 - R, y1 - R, 0), (x0 + R, y1 - R, 90), (x0 + R, y0 + R, 180), (x1 - R, y0 + R, 270)):
+        for i in range(9): a = math.radians(a0 + i * 90 / 8); per.append((cx + R * math.cos(a), cy + R * math.sin(a), math.cos(a), math.sin(a)))
+    per.append(per[0]); t = .20 * Z; body = 'wd_box' if L else 'lac_box'; bead = 'gold_box' if L else 'br_box'
+    def ring(m, prof):
+        n = len(per); V = np.array([[(px + nx * o, py + ny * o, c) for o, c in prof] for px, py, nx, ny in per]); T = np.gradient(np.array(prof, float), axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); N = np.array([[(-T[j][1] * nx, -T[j][1] * ny, T[j][0]) for j in range(len(prof))] for px, py, nx, ny in per]); k = len(prof)
+        W._put(m, V.reshape(-1, 3), N.reshape(-1, 3), [[i * k + j, (i + 1) * k + j, (i + 1) * k + j + 1, i * k + j + 1] for i in range(n - 1) for j in range(k - 1)])
+    W.st.append(cam.matrix_world @ Matrix.Translation((0, 0, -d)))
+    ring(body, [(0, -t), (0, -t * .5), (0, -.012 * s), (.002 * s, -.004 * s), (.007 * s, 0)]); ring(bead, [(.007 * s, 0), (.008 * s, .003 * s), (.011 * s, .0055 * s), (.014 * s, .003 * s), (.015 * s, 0)]); ring(body, [(.015 * s, 0), (.022 * s, .0015 * s), (.6 * s, .0015 * s)]); ring(bead, [(.0262 * s, .0015 * s), (.0268 * s, .0028 * s), (.0282 * s, .0028 * s), (.0288 * s, .0015 * s)])
+    W.box(body, (hw * 2.8, hh * .9, .01 * s), (0, -hh * 1.12, -.0035 * s), r=.001)
+    pw, ph, py = hw * 1.66, hh * .262, -hh * .795; W.box(bead, (pw, ph, .010 * s), (0, py, .005 * s), r=.004 * s, seg=4)
+    for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)): p = (a * (pw / 2 - .020 * s), py + b * (ph / 2 - .018 * s), .0098 * s); W.lathe(bead, [(0, .0026 * s), (.004 * s, .0022 * s), (.0058 * s, 0)], p, seg=16); W.box('void' if 'void' in K.MATS else (K.simple('void', '#020202', 1., spec=0., bump=0.) or 'void'), (.0085 * s, .0010 * s, .0006 * s), (p[0], p[1], p[2] + .0025 * s), (0, 0, .5 + a), r=.0001)
+    W.st.pop(); ob = list(W.build().values()); col = bpy.data.collections.new('boxfront'); bpy.context.scene.collection.children.link(col)
+    for o in ob: o.visible_shadow = False; o.visible_diffuse = False; col.objects.link(o)
+    m = cam.matrix_world; q = lambda x, y, z: m @ Vector((x, y, z)); c = q(0, 0, -d)
+    for p, w, cl, sz in (((-hw * 1.5, hh * 1.9, -d + 1.1 * Z), 26, (1., .90, .78), .7), ((hw * 2.2, -hh * .4, -d + .7 * Z), 9, (.72, .84, 1.), .5), ((0, hh * .5, -d + 1.9 * Z), 7, (1., .95, .9), 1.6)):
+        o = light('AREA', q(*p), w * Z * Z, cl, sz * Z, c, name='boxl')
+        try: o.light_linking.receiver_collection = col
+        except Exception as e: print('light linking', e); o.data.energy *= .25
 
 def rel(look, az, el, d): a, e = math.radians(az), math.radians(el); return Vector(look) + Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))) * d
 def key(look, az=-42, el=38, d=1.7, p=70, col=(1., .82, .62), size=.7, **k): return light('AREA', rel(look, az, el, d), p, col, size, look, name='key', **k)

@@ -272,16 +272,20 @@ def helmet(W, F, col='#c8202a', z=None, stripe='#f4f0e8'):
     with W.m4(F.head()):
         with W.at(cx, cy, z - .02): _dome(W, n, (0, 0), rx, ry, 0, rx * 1.05, 2.0); W.tube('blk_paint', [(rx * math.cos(a), ry * math.sin(a), 0) for a in np.linspace(0, 2 * pi, 49)[:-1]], .006, 8, True); W.grid('hm_st', lambda u, v: ((u - .5) * .05, -ry * 1.012 * math.cos(pi * v), rx * 1.062 * math.sin(pi * v)), 5, 30)
         for sx in (-1, 1): W.tube('blk_paint', [(cx + sx * rx * .96, cy, z - .02), (cx + sx * rx * .86, cy - .02, z - .13), (cx + sx * .02, cy - ry * .72, F.eyez() - .155)], .0045, 6)
+def tintlens(name, col, thru=.6):
+    """see-through coloured lens with a real reflection"""
+    if name in MATS: return
+    m = Mat(name); t = m.n('BsdfTransparent', 0, None, Color=tuple(thru * v ** .5 for v in lin(col)[:3]) + (1,)); g = m.n('BsdfGlossy', 0, None, Color=(.9, .9, .9, 1), Roughness=.05); f = m.t.nodes.new('ShaderNodeFresnel'); f.inputs[0].default_value = 1.6; x = m.t.nodes.new('ShaderNodeMixShader'); m.t.links.new(f.outputs[0], x.inputs[0]); m.t.links.new(t, x.inputs[1]); m.t.links.new(g, x.inputs[2]); m.surf(x.outputs[0]); MATS[name] = m.m
 def shades(W, F, kind='wrap', col='#0c0c0e', up_=0., lens=None):
     """glasses on the nose. kind: wrap, aviator, round, square, reader. up_: pushed up on the head (rest units)"""
     ez = F.eyez() + up_; ex = F.eyex(); lens = lens or ('#0b0c10' if kind in ('wrap', 'aviator', 'square') else None); fr = 'gf_' + col[1:]; (metal if kind in ('aviator', 'round') and col != '#0c0c0e' else simple)(fr, col, .2); yy = min(F.face(e, ez + dz) for e in ex for dz in (.012, 0., -.02)) - .006 if not up_ else F.face((ex[0] + ex[1]) / 2, ez) - .008
-    if lens: simple('ln_' + lens[1:], lens, .04, coat=1., bump=0., spec=.9)
+    if lens: tintlens('ln_' + lens[1:], lens, .62 if kind in ('aviator', 'round') else .06)
     else: glass('ln_clear', '#f6faf8', .0, 1.2, smudge=.1)
     ln = 'ln_' + lens[1:] if lens else 'ln_clear'; cx = (ex[0] + ex[1]) / 2; a, b = dict(wrap=(.041, .025), aviator=(.037, .033), round=(.031, .031), square=(.037, .028), reader=(.034, .023))[kind]; a = min(a, abs(ex[1] - ex[0]) * .50); e = dict(wrap=3., aviator=2.4, round=2., square=5., reader=3.)[kind]
     sq = lambda t, p: math.copysign(abs(math.cos(t)) ** (2 / p), math.cos(t)); sn = lambda t, p: math.copysign(abs(math.sin(t)) ** (2 / p), math.sin(t)); P = F.head_rest; Q = P[(np.abs(P[:, 2] - ez) < .02) & (P[:, 1] < (P[:, 1].min() + P[:, 1].max()) / 2 - .01)]; side = np.percentile(np.abs(Q[:, 0] - cx), 97)
     with W.m4(F.head()):
         for g in (-1, 1):
-            c = cx + g * abs(ex[1] - ex[0]) / 2 * 1.02; wr = .30; q = lambda t, k=1.: (c + a * sq(t, e) * k, yy + wr * (abs(c - cx) + g * a * sq(t, e) * k) ** 2, ez + (b * sn(t, e) - (.010 if kind == 'aviator' and math.cos(t) * g > 0 and math.sin(t) < 0 else 0)) * k); W.tube(fr, [q(t) for t in np.linspace(0, 2 * pi, 41)[:-1]], .0030 if kind != 'round' else .0022, 8, True); W.grid(ln, lambda u, v: (lambda z: (z[0], z[1] - .002 * (1 - v * v), z[2]))(q(2 * pi * u, max(.001, v))), 41, 8, False)
+            c = cx + g * abs(ex[1] - ex[0]) / 2 * 1.02; wr = .30; q = lambda t, k=1.: (c + a * sq(t, e) * k, yy + wr * (abs(c - cx) + g * a * sq(t, e) * k) ** 2, ez + (b * sn(t, e) - (.010 if kind == 'aviator' and math.cos(t) * g > 0 and math.sin(t) < 0 else 0)) * k); W.tube(fr, [q(t) for t in np.linspace(0, 2 * pi, 41)[:-1]], .0030 if kind != 'round' else .0022, 8, True); W.grid(ln, lambda u, v: (lambda z: (z[0], z[1] - .002 * (1 - v * v), z[2]))(q(2 * pi * u, max(.001, v))), 41, 8, True)
             t0 = (c + g * a, yy + wr * (abs(c - cx) + a) ** 2, ez + b * .5); W.tube(fr, [t0, (cx + g * max(side + .003, abs(t0[0] - cx) - .004), yy + .055, ez + b * .5), (cx + g * (side + .005), yy + .13, ez + .006)], .0028, 8)
         W.tube(fr, [(cx - (abs(ex[1] - ex[0]) / 2 - a * .92), yy, ez + b * .35), (cx, yy - .003, ez + b * .5), (cx + (abs(ex[1] - ex[0]) / 2 - a * .92), yy, ez + b * .35)], .0026, 8)
 def band(W, F, col='#c01f26', z=None, h=.016, knot=True):

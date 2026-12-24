@@ -7,9 +7,20 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 A = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); W = int(A.get('w', 750)); SP = int(A.get('samples', 320)); OUT = os.environ['OUT']
-import base as K, people as P, studio as S
+def rebuilt():
+    """the improved figures live on the characters branch until it lands: take them from s4/look/chars here, else from that branch, else the shipped ones"""
+    root = os.path.abspath(os.path.join(HERE, '..', '..')); d = os.path.join(root, 's4/look/chars')
+    if os.path.exists(os.path.join(d, 'tcody.glb')): return d
+    import subprocess
+    for ref in ('look-chars', 'look-chars-wip'):
+        if subprocess.run(['git', '-C', root, 'fetch', '-q', '--depth=1', 'origin', ref], capture_output=True).returncode: continue
+        q = '/tmp/chars_new'; os.makedirs(q, exist_ok=True); r = subprocess.run('git -C "%s" archive FETCH_HEAD s4/look/chars | tar -x -C %s' % (root, q), shell=True)
+        if os.path.exists(q + '/s4/look/chars/tcody.glb'): print('figures from', ref, flush=True); return q + '/s4/look/chars'
+    return ''
+os.environ.setdefault('CHARS', rebuilt())
 J = json.load(open(os.path.join(HERE, '..', 'cards', 'cards.json')))
-SH = {}
+import base as K, people as P, studio as S
+RAR = {c['id']: c['rarity'] for c in J['cards']}; SH = {}
 for f in sorted(glob.glob(os.path.join(HERE, '..', 'cards', 'shots_*.py'))):
     try: m = importlib.import_module(os.path.basename(f)[:-3]); SH.update(m.SHOTS)
     except Exception: traceback.print_exc()
@@ -20,7 +31,7 @@ def sheet(done, name, w=300, cols=6):
     im.save(os.path.join(OUT, name), quality=86)
 
 def one(cid, fn, conf):
-    t = time.time(); S.reset(); K.random.seed(sum(map(ord, cid))); fn(); tb = time.time() - t; a, z = S.render(cid, W, SP, conf); p = Image.fromarray((S.develop(a, cid) * 255 + .5).astype('uint8')); print('CARD', cid, 'build', round(tb), 'render', round(time.time() - t - tb), flush=True); return p, z
+    t = time.time(); S.reset(); K.random.seed(sum(map(ord, cid))); fn(); RAR.get(cid) in ('epic', 'legendary') and S.boxfront(RAR[cid]); tb = time.time() - t; a, z = S.render(cid, W, SP, conf); p = Image.fromarray((S.develop(a, cid) * 255 + .5).astype('uint8')); print('CARD', cid, 'build', round(tb), 'render', round(time.time() - t - tb), flush=True); return p, z
 
 if __name__ == '__main__':
     done = []; os.makedirs(os.path.join(OUT, 'cards/t'), exist_ok=True); os.makedirs(os.path.join(OUT, 'cards/d'), exist_ok=True); err = []
