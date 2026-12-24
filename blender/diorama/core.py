@@ -166,11 +166,16 @@ def prism(W, m, prof, x0, x1, r=0., sc=1.):
     for x, s_ in ((x0, -1), (x1, 1)): k = len(V); V += [(x, *q) for q in P]; N += [(s_, 0, 0)]*n; F.append(list(range(k, k+n)))
     W._put(m, V, N, F, np.array(V)+np.array([W.rs.uniform(-20, 20), W.rs.uniform(-1, 1), .8*sc]))
 
-TILT = 15.
+TILT = 15.; SOIL = .34
 def plinth(S, W, m=.32, h=.98, T=.15):
     """walnut plinth: felt, foot, body whose front leans back like a trophy base, lip; brass plate with four screws and an engraved border. Records the plate's text area in the set frame."""
-    U = S.U; m, h = m*U, h*U; X, Y0, Y1 = S.W/2+m, -S.D/2-m, S.D/2+T+m; D = Y1-Y0; cy = (Y0+Y1)/2; z0 = -.17; tl = math.radians(TILT)
+    U = S.U; m, h = m*U, h*U; X, Y0, Y1 = S.W/2+m, -S.D/2-m, S.D/2+T+m; D = Y1-Y0; cy = (Y0+Y1)/2; z0 = -.17-SOIL*U; tl = math.radians(TILT)
     bigwood('walnut', '#1a0d06', '#4a2a15', '#8a5830', s=22.*U); felt('felt_ug', s=22.*U); plate_brass('plate', s=22.*U); K.metal('screw', '#d9b36a', .22, amt=.2); K.simple('engrave', '#120b05', .6, bump=.1)
+    K.paint('soil', '#4a3423', .95, .5, 1.2, .8, scale=2.); K.paint('soil_d', '#33231a', .95, .5, 1.2, .8, scale=2.); [K.paint('stone%d' % i, c, .8, .3, .8, .4) for i, c in enumerate(('#8a8378', '#6b645a', '#a39b8c'))]; r = W.rs; sx_, sy0, sy1 = S.W/2+.10*U, -S.D/2-.10*U, S.D/2+T+.10*U; h1 = SOIL*U; zz = -.165
+    W.box('soil', (2*sx_, sy1-sy0, h1*.62), (0, (sy0+sy1)/2, zz-h1*.31), r=.03*U, seg=3); W.box('soil_d', (2*sx_-.03*U, sy1-sy0-.03*U, h1*.5), (0, (sy0+sy1)/2, zz-h1*.75), r=.02*U, seg=2)
+    for i in range(110):
+        q = r.uniform(.025, .075)*U; z = zz-r.uniform(.12, .9)*h1; sd = r.choice((0, 0, 0, 1, 2)); P = (r.uniform(-sx_+.1, sx_-.1), sy0+.012*U, z) if sd == 0 else ((1 if sd == 1 else -1)*(sx_-.012*U), r.uniform(sy0+.1, sy1-.1), z)
+        W.lathe('stone%d' % (i % 3), [(q*math.sin(t)*r.uniform(.92, 1.05), -q*.62*math.cos(t)) for t in np.linspace(0, pi, 7)], P, (W.jit(.4), W.jit(.4), 0), 10, sx=r.uniform(.9, 1.6))
     lip, foot = .15*U, .19*U; zt, zf = z0-lip+.03*U, z0-h+foot-.05*U; run = (zt-zf)*math.tan(tl); ye = Y0+.06*U; yb = ye-run
     W.box('walnut', (2*X, D, lip), (0, cy, z0-lip/2+.02), r=.05*U, seg=5, pith=2.5*U)
     prism(W, 'walnut', [(ye, zt), (yb, zf), (Y1-.06*U, zf), (Y1-.06*U, zt)], -X+.06*U, X-.06*U, sc=U)
@@ -186,7 +191,7 @@ def studio(S, k=1., lampz=None):
     """bench, big soft key from a real lamp in shot, a cool window behind, a card for the brass"""
     U = S.U; W = S.world(); zb = S.bench; bench('bench', s=22.*U); L = lambda *a, **q: K.light(*a, **dict(dict(grp='studio'), **q))
     y = -34*U
-    while y < 46*U: w = 3.4*U; W.box('bench', (110*U, w-.05*U, .8*U), (W.jit(4), y+w/2, zb-.4*U+W.jit(.012*U)), (0, 0, W.jit(.0015)), r=.05*U, seg=3, pith=3.); y += w
+    while y < 24*U: w = 3.4*U; W.box('bench', (110*U, w-.05*U, .8*U), (W.jit(4), y+w/2, zb-.4*U+W.jit(.012*U)), (0, 0, W.jit(.0015)), r=.05*U, seg=3, pith=3.); y += w
     # things a model maker leaves out, at their real size next to a 1:24 room
     K.simple('jar_g', '#e8efe9', .1, coat=.3); K.glass('gl_big', '#eef6f2', .0, 1.47, smudge=.3)
     def pot(x, yy, col, lid='#e9e6de', r=.42*U, h=.66*U, open_=False):
@@ -201,17 +206,9 @@ def studio(S, k=1., lampz=None):
         W.tube(n, q[:4], [.05*U, .075*U, .09*U, .055*U], 14); W.tube('screw', q[3:5]+[q[4]+d*.3*U], [.062*U, .066*U, .07*U], 14); W.tube('dio_blk', [q[4]+d*.25*U, q[4]+d*.45*U, q[4]+d*.7*U], [.066*U, .075*U, .012*U], 12)
     # his pint, and the wall of the workshop: boards, a shelf of finished sets' boxes, tins and jars, all thrown out of focus
     with W.at(-H-4.6*U, E+7.*U, zb, .4, 0, 0, 23*U): K.pint(W, 0, 0, 0, .62, 'beer_ale')
-    K.paint('ws_wall', '#1d2a26', .7, .3, .6, .6, scale=1/(22.*U)); wy = 27*U; W.box('ws_wall', (110*U, .5*U, 60*U), (0, wy+.3*U, zb+28*U), r=.02)
-    for z in (4.4, 11.0): W.box('bench', (80*U, 3.6*U, .5*U), (0, wy-1.8*U, zb+z*U), r=.06*U)
-    r = W.rs; cs = ('#7a1d1a', '#c79a3a', '#1c3a5e', '#d9d2c0', '#123f2a', '#4a2a15', '#8f8a7c', '#a3521f')
-    for z in (4.65, 11.25):
-        x = -24.
-        while x < 24:
-            w = r.uniform(.9, 2.4); h = r.uniform(1.4, 4.2); c = r.choice(cs); n = 'ws'+c[1:]; K.simple(n, c, .4, coat=.2)
-            if r.random() < .5: W.lathe(n, [(0, 0), (w/2*U, 0), (w/2*U, h*.7*U), (w*.44*U, h*.74*U), (0, h*.74*U)], (x*U, wy-1.8*U, zb+z*U), seg=28)
-            elif r.random() < .85: W.box(n, (w*U, 1.8*U, h*U), (x*U, wy-1.7*U, zb+(z+h/2)*U), (0, 0, r.uniform(-.1, .1)), r=.04*U)
-            x += w+r.uniform(.1, 1.1)
-    for x, st in ((-7.5, 1.), (6.5, .7)): L('SPOT', S.p(x*U, wy-7*U, zb+15*U), 1500*st*k*U*U, kelvin(2700), .5*U, S.p(x*1.1*U, wy, zb+5.*U), spot=62, blend=1., name='st_shelf')
+    K.simple('ws_wall', '#20283a', .75, var=.05, bump=0.); v = [(6, 0)]+[(6+9*math.sin(q), 9*(1-math.cos(q))) for q in np.linspace(.08, pi/2, 14)]+[(15, 44)]; v = [((y+14)*U, zb+z*U+.02) for y, z in v]     # home's sweep: the bench runs out into night blue
+    for (y0, z0), (y1, z1) in zip(v, v[1:]): d = V3((0, -(z1-z0), y1-y0)).normalized(); W._put('ws_wall', [(-90*U, y0, z0), (90*U, y0, z0), (90*U, y1, z1), (-90*U, y1, z1)], [d[:]]*4, [[0, 1, 2, 3]])
+    L('AREA', S.p(-3*U, 17*U, zb+13*U), 1500*k*U*U, (.24, .36, .78), 12*U, S.p(1*U, 29*U, zb+6*U), name='st_shelf', size_y=5*U)
     # a real dart, put down by the maker: the scale gives the game away
     with W.at(-H*.25, -E-3.3*U, zb+.085*U*1.0, .33, 0, 0): dart_big(W, 23*U)
     W.build()
@@ -222,7 +219,7 @@ def studio(S, k=1., lampz=None):
     K.emit('lampbulb', kelvin(3400), 0., 9.*k); W.lathe('lampbulb', [(0, .28*U), (.3*U, .34*U), (.42*U, .62*U), (.3*U, .95*U), (.14*U, 1.3*U)], tuple(lp), seg=32); o = W.build(); [setattr(q, 'lightgroup', 'studio') for q in o.values()]; o['lampbulb'].visible_shadow = False
     # the rest of the workshop: a few warm bulbs and jars far behind, only ever seen as soft discs
     W = S.world(); r = W.rs
-    for i, (x, z, c, st) in enumerate(((-9, 5.6, 2300, 5.), (-7.2, 6.3, 2500, 3.), (-5.2, 5.9, 2200, 6.), (5.1, 6.4, 2300, 4.), (7.4, 5.7, 2600, 5.), (9.3, 6.2, 2200, 3.), (-8.2, 1.2, 2900, 1.2), (6.4, 1.6, 5200, .9), (8.4, .8, 2500, 1.3))): n = 'bk%d' % i; K.emit(n, kelvin(c), 0., st*.35*k); W.lathe(n, [(.16*U*math.sin(t), -.16*U*math.cos(t)) for t in np.linspace(0, pi, 9)], (x*1.5*U, (30+r.uniform(-4, 6))*U, z*1.25*U), seg=14)
+    for i, (x, z, c, st) in enumerate(((-6.2, 3.0, 2300, 3.), (-5.2, 2.6, 2500, 2.), (-4.1, 2.8, 2200, 3.), (4.4, 3.0, 2300, 2.5), (5.4, 2.6, 2600, 3.))): n = 'bk%d' % i; K.emit(n, kelvin(c), 0., st*.35*k); W.lathe(n, [(.16*U*math.sin(t), -.16*U*math.cos(t)) for t in np.linspace(0, pi, 9)], (x*1.5*U, (24+r.uniform(-2, 2))*U, z*1.25*U), seg=14)
     for q in W.build().values(): q.lightgroup = 'studio'; q.visible_shadow = q.visible_diffuse = False
     A = U*U; tgt = S.p(0, 0, 0)
     L('SPOT', S.p(lp.x, lp.y, lp.z+.35*U), 5200*k*A, kelvin(3500), .42*U, S.p(lp.x*.4, lp.y*.4, 0), spot=118, blend=.55, name='st_lamp')
@@ -286,8 +283,10 @@ def setup(samples, world=(.35, .5, 1.), wk=.006, thr=.02):
     fo.format.media_type = 'IMAGE'; fo.format.file_format = 'OPEN_EXR'; fo.format.color_mode = 'RGB'; fo.format.color_depth = '16'; fo.format.exr_codec = 'ZIP'
     for g in GR:
         n = t.nodes.new('CompositorNodeDenoise'); t.links.new(rl.outputs['Combined_'+g], n.inputs['Image']); t.links.new(rl.outputs['Denoising Albedo'], n.inputs['Albedo']); t.links.new(rl.outputs['Denoising Normal'], n.inputs['Normal']); fo.file_output_items.new('RGBA', g); t.links.new(n.outputs[0], fo.inputs[g])
-def shoot():
+def shoot(alpha=False):
     s = bpy.context.scene; d = s['exr']; [os.remove(f) for f in glob.glob(d+'/*')]; s.render.filepath = os.path.join(K.TMP, 'd.png'); bpy.ops.render.render(write_still=True); return {g: K.load_exr(sorted(glob.glob(d+'/*%s*.exr' % g))[0]) for g in GR}
+def alpha_png():
+    im = bpy.data.images.load(os.path.join(K.TMP, 'd.png')); w, h = im.size; a = np.empty(w*h*4, 'f'); im.pixels.foreach_get(a); bpy.data.images.remove(im); return a.reshape(h, w, 4)[::-1, :, 3].copy()
 def grade(L, house=1., st=1., ev=.75, glow=.10, vig=.22, grain=.004, seed=7, lift=True):
     a = (L['house']*house+L['studio']*st)*2.**ev; h, w = a.shape[:2]; a = K.lens(a, glow, h/1280.); yy, xx = np.mgrid[-1:1:h*1j, -1:1:w*1j]; a = a*(1-vig*np.clip((xx**2*.8+yy**2-.3)/1.5, 0, 1)**1.2)[..., None]; y = K.film(a, False)
     if lift: y = np.array([.026, .027, .030])+(1-np.array([.026, .027, .030]))*y      # darkest parts land at 7 to 8 of 255, neutral

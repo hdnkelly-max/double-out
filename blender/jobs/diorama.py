@@ -6,7 +6,8 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 from core import *
 import importlib; from PIL import Image
 key, what = sys.argv[1], sys.argv[2]; sc = float(sys.argv[3]) if len(sys.argv) > 3 else 1.; sm = int(sys.argv[4]) if len(sys.argv) > 4 else 96; fig = 'fig' in sys.argv; OUT = os.environ.get('OUT', '/tmp/dio/out'); os.makedirs(OUT, exist_ok=True)
-Q = importlib.import_module('venue_'+key); S = Q.build(show=fig); tag = getattr(Q, 'EV', .75); lamp = studio(S, getattr(Q, 'ST', 1.)); [setattr(o, 'lightgroup', 'studio') for o in bpy.data.objects if o.type in ('MESH', 'LIGHT') and o.lightgroup not in GR]
+Q = importlib.import_module('venue_'+key); S = Q.build(show=fig); SET_ = set(bpy.data.objects); tag = getattr(Q, 'EV', .75); lamp = studio(S, getattr(Q, 'ST', 1.)); [setattr(o, 'lightgroup', 'studio') for o in bpy.data.objects if o.type in ('MESH', 'LIGHT') and o.lightgroup not in GR]
+STUDIO = [o for o in bpy.data.objects if o not in SET_ and o.type == 'MESH']
 setup(sm, thr=.05 if sm < 80 else .02); print('built', round(time.time()-T0), 's', flush=True)
 U = S.U; f = V3(S.fig['pos']); E3 = lambda x: x*x*(3-2*x); mix = lambda a, b, t: a+(b-a)*t; mv = lambda a, b, t: [mix(p, q, t) for p, q in zip(a, b)]
 END = dict(tgt=[0., .1*U, 1.65*U], az=18., el=17., d=26.*U, vfov=33., blur=.030); END.update(getattr(Q, 'END', {})); ST = dict(tgt=[f.x+.10, f.y, 1.12], az=S.fig['yaw']*57.3*.55, el=3., d=3.0, vfov=44., blur=.045); ST.update({k: v for k, v in getattr(Q, 'START', {}).items() if v is not None})
@@ -34,5 +35,17 @@ elif what.startswith('reveal'):
 elif what.startswith('turn'):
     _, a, b, n = what.split(':'); a, b, n = int(a), int(b), int(n); J = {}; W0, H0 = int(640*sc)//2*2, int(800*sc)//2*2; bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = W0, H0
     for i in range(a, min(b, n)):
-        t = [0, .1*U, .75*U]; C = dict(pos=orbit(t, 24+360*i/n, 20, 23*U), tgt=t, vfov=26, focus=[0, 0, .6*U], blur=.022); im, L = one(C, dict(house=.85, st=1.), W0, H0, 'turn %d' % i, seed=1); save(im, f'{OUT}/{key}_t{i:03d}.webp', 36); save(Image.fromarray(grade(L, house=0., st=1.1, ev=tag, seed=1)), f'{OUT}/{key}_o{i:03d}.webp', 26); J[i] = cam_json(S, C, W0, H0); json.dump(J, open(f'{OUT}/{key}.t{a:03d}.json', 'w'))
+        t = [0, .1*U, .75*U]; C = dict(pos=orbit(t, 18+360*i/n, 17, 25*U), tgt=t, vfov=26, focus=[0, 0, .6*U], blur=.022); im, L = one(C, dict(house=.85, st=1.), W0, H0, 'turn %d' % i, seed=1); save(im, f'{OUT}/{key}_t{i:03d}.webp', 36); save(Image.fromarray(grade(L, house=0., st=1.1, ev=tag, seed=1)), f'{OUT}/{key}_o{i:03d}.webp', 26); J[i] = cam_json(S, C, W0, H0); json.dump(J, open(f'{OUT}/{key}.t{a:03d}.json', 'w'))
+elif what == 'extras':
+    X = {}; END_C, END_G = pull(1.)
+    # the picture for his mates: closer, the plate readable
+    C = dict(pos=orbit([0, 0, .95*U], 15, 15, 21*U), tgt=[0, 0, 1.0*U], vfov=26.5, focus=[f.x*.6, -S.D/2, .3*U], blur=.024); W1, H1 = 1080, 1350; bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = int(W1*sc), int(H1*sc); im, L = one(C, dict(house=.85, st=1.), 0, 0, 'share'); save(im, f'{OUT}/{key}_share.webp', 260); X['share'] = dict(w=1080, h=1350, cam=cam_json(S, C, 1, 1), house=.85, st=1.)
+    # the object cut out of the bench, lights on and off, for the drop and the shelf
+    bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = W0, H0; hid = list(STUDIO)
+    cam_set(S, cam, dict(END_C, blur=.004)); st_ = bpy.context.scene; [setattr(o, 'visible_camera', False) for o in hid]; st_.render.film_transparent = True; st_.render.image_settings.color_mode = 'RGBA'; L = shoot(); al = alpha_png(); ys, xs = np.nonzero(al > .5); X['cut'] = dict(x0=int(xs.min()), x1=int(xs.max()), y0=int(ys.min()), y1=int(ys.max())); pr = lambda x, y, z: (lambda q: [round(q.x*720, 1), round((1-q.y)*1280, 1)])(__import__('bpy_extras.object_utils', fromlist=['x']).world_to_camera_view(st_, cam, S.p(x, y, z))); m = .32*U; X['cut']['foot'] = [pr(-S.W/2-m, S.D/2+m, S.bench), pr(-S.W/2-m, -S.D/2-m-.2*U, S.bench), pr(S.W/2+m, -S.D/2-m-.2*U, S.bench), pr(S.W/2+m, S.D/2+m, S.bench)]
+    for nm, G in (('cut', dict(house=.85, st=1.)), ('cut_off', dict(house=0., st=1.05))): a = grade(L, ev=tag, glow=.04, vig=0., grain=0., lift=False, **G); q = Image.fromarray(np.dstack([a, np.uint8(np.clip(al, 0, 1)*255+.5)]), 'RGBA'); q.save(f'{OUT}/{key}_{nm}.webp', 'WEBP', quality=86, method=6, alpha_quality=90)
+    a = Image.open(f'{OUT}/{key}_cut.webp').convert('RGBA'); a = a.crop(a.getbbox()); z = 480/max(a.size); a.resize((round(a.width*z), round(a.height*z)), Image.LANCZOS).save(f'{OUT}/{key}_thumb.webp', 'WEBP', quality=88, method=6)
+    [setattr(o, 'visible_camera', True) for o in hid]; st_.render.film_transparent = False; st_.render.image_settings.color_mode = 'RGB'; im, _ = one(END_C, END_G, W0, H0, 'still'); save(im, f'{OUT}/{key}_still.webp', 90)
+    if 'bench' in sys.argv: [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o not in hid and o.type == 'MESH']; L = shoot(); Image.fromarray(grade(L, house=0., ev=tag)).save(f'{OUT}/bench.webp', 'WEBP', quality=88, method=6)
+    json.dump(X, open(f'{OUT}/{key}.x.json', 'w'))
 json.dump(dict(fig=S.fig, plate=S.plate, occ=S.occ, U=U, W=S.W, D=S.D, bench=S.bench, pose=POSE, fist=FIST, ev=tag, light=light_json(S, getattr(Q, 'AMB', None))), open(f'{OUT}/{key}.set.json', 'w')); print('done', round(time.time()-T0), 's')
