@@ -20,6 +20,7 @@ html.look:not(#_) .lkv{position:absolute;left:0;right:0;top:calc(44px + env(safe
 html.look:not(#_) .lkv .lkf{position:absolute;bottom:-30%;width:78%;height:130%}
 html.look:not(#_) .lkv .a{left:-12%}html.look:not(#_) .lkv .b{right:-12%}html.look:not(#_) .lkv .b>img{transform:scaleX(-1)}
 html.look:not(#_) .lkv.one .a{left:11%;bottom:-18%;height:118%}
+html.look:not(#_) .s4s5.lkp-up .lkv.one .a{left:-4%;right:-4%;width:auto;bottom:-52%;height:152%}
 html.look:not(#_) .s4s5.lkp.mm .lkv{height:calc(54% - 44px)}html.look:not(#_) .s4s5.lkp.s5exh .lkv{height:calc(45% - 44px)}html.look:not(#_) .s4s5.lkp.s5exh .lkv.one .a{bottom:-46%;height:146%}
 html.look:not(#_) .s4s5.lkp .low{gap:14px}
 html.look:not(#_) .s4s5.lkp .tagp{padding:0;border:0;border-radius:0;background:none!important;color:var(--lk-text)!important;font:600 14px/1.2 var(--lk-body);letter-spacing:0;text-transform:none}

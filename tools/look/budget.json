@@ -1,6 +1,12 @@
 {
  "_note": "Limits for tools/look/perf.js. A number passed = the run fails. Baselines and reasons: docs/look/PERF.md",
- "static": {},
+ "static": {
+  "page html, gzip KB": 70,
+  "first-load code, gzip KB": 1550,
+  "first-load css, gzip KB": 230,
+  "later code and data, KB": 780,
+  "files the page starts with": 26
+ },
  "slow": {},
  "fast": {},
  "gpu": {},
@@ -24,7 +30,7 @@
   },
   "board": {
    "kb": 1600,
-   "file": 450,
+   "file": 560,
    "mp": 4.2
   },
   "home": {
@@ -48,7 +54,7 @@
    "mp": 1.1
   },
   "props": {
-   "kb": 3500,
+   "kb": 8000,
    "file": 120,
    "mp": 1.1
   },

@@ -24,10 +24,10 @@ Owners: title, home, ui, hud, feel, light, venues, board, chars, cast, moments, 
 ## 2. First run
 | Surface | Where | Owner | New look |
 |---|---|---|---|
-| Choose your player | tc/s4cr2, tc/s4set2 #creator | rest | part: Hayden and Aroha have their own shelf picture; Matt, Graham, Tāne and Priya stand on the plinth as a live bust until pick_<key> or their cast stills exist |
+| Choose your player | tc/s4cr2, tc/s4set2 #creator | rest | yes: all six stand on the plinth. Hayden and Aroha have their own shelf picture, the other four are their cast stills on the empty shelf (640 px previews) |
 | Your name (field on the stage) | tc/s4set2 #cName | rest | yes |
 | Step chip (1 of 3) and Jonno note | tc/s4first .s4fr-tk .s4fr-jon | rest | part: wired, no still yet |
-| Jonno's messages | game4 showMsg #msg, tc/s4ftp | rest | part: his face is the live render until tgraham has a cast still |
+| Jonno's messages | game4 showMsg #msg, tc/s4ftp | rest | yes: one face per person (Jonno, Deano, Kev, Anika, the three partners), same as the cards |
 | Throwing lesson, six darts | game4 #lesson | rest | part: one line at a time now; the board and dock behind it are hud and board |
 | Lesson done | game4 lessonFinish | rest | yes |
 | First throw coaching over the board (aim, pull, let go) | tc/s4first #s4Ft, tc/s4tips, tc/s4ring | hud (position), rest (look) | no: hud |
@@ -58,13 +58,13 @@ Owners: title, home, ui, hud, feel, light, venues, board, chars, cast, moments, 
 | Circuit: this week, results, leaderboards | tc/s4phone | ui | see ui |
 | Level ladder, city posters, season map | tc/s4phone goal | career | see career |
 | Palace season screen | rb/s4palace | career | see career |
-| Rivals | rb/s4living rivals | rest | yes (rivals without a cast still show the live render) |
+| Rivals | rb/s4living rivals | rest | yes |
 | A rival's profile | rb/s4living profile | rest | yes |
-| The Back Page and a story | rb/s4living gazette, story | rest | yes (black and white press photo is wired, no still yet) |
+| The Back Page and a story | rb/s4living gazette, story | rest | yes |
 | Hall of Fame, a season, a plaque | rb/s4living hof, plaque | rest | yes |
 | Hall of Fame loading, failed, empty | rb/s4living | rest | part: wired, no still yet |
 | No rivals yet, no paper yet | rb/s4living | rest | part: wired, no still yet |
-| Pairs night: pick your partner | tc/s4pick .s4pk | rest | part: wired, no still yet |
+| Pairs night: pick your partner | tc/s4pick .s4pk | rest | yes |
 | Sponsor offers | tc/s4spons sheet list | rest | part: wired, no still yet |
 | Contract | tc/s4spons contract | rest | part: wired, no still yet |
 | Signed | tc/s4spons reveal | rest | part: wired, no still yet |
@@ -150,7 +150,7 @@ Found by reading every picture path in the built game with this branch and look-
 | | Screen where the old picture shows | Old files | Owner | Ready |
 |---|---|---|---|---|
 | A | Match: room behind the player and the walk to the oche | s3/plates/*_oche, *_walk, plates/mb/* | venues, light | yes, look-venues-a/b/c-wip |
-| A | Match: rival figures without a cast still, sleeves, hands | live GLB renders | chars, cast | 10 of 29 done; look-cast3-wip queued |
+| A | Match: live 3D rivals, sleeves, hands | live GLB models | chars | part. Stills: all 29 are in, 19 of them as 640 px previews |
 | A | Title and sign-in | s3/town/art/title/title_tunnel.webp, img/splash.jpg, img/menu_0 to 3.jpg, assets/rb/t_arena, t_hero | title | yes, look-title-wip |
 | A | Home rooms, inside and outside | s4/home/stages/*, s3/town/art/home/** (about 250 files) | home | part, look-home-wip |
 | A | Circuit header, event cards, ladder strips, promotion, paper photos | s3/assets/rb/venue_t0 to t6.jpg, tn_t*.jpg | ui, career, rest | yes, venue cards from look-venues-*; my screens switch by themselves when `s4/look/venues/<key>_card.webp` lands |
@@ -158,7 +158,6 @@ Found by reading every picture path in the built game with this branch and look-
 | B | Binder, packs, card viewer: block people, old frames and back | assets/cards/art/* (186), frame_*, back, foil, glitter | cards | part, look-cards-*-wip |
 | B | Big Stage crowd and MC | s3/s4stage/art/crowd_*, mc, walkway_palace, stage_palace | studio, venues | part |
 | B | Shop and Locker room behind the goods | s3/assets/rb/lk_plate, lk_m, lk_f, shirt.jpg | ui | no |
-| B | Choose your player row and shelf: four players | s3/assets/ui/pl_tmatt, pl_tgraham, pl_ttane, pl_tpriya | rest, cast | needs their stills |
 | A | Title: the three tiles (Play a mate, The Run, Practice) | assets/ui/th_practice.webp, venue_t0, venue_t2 | title | yes, look-title-wip |
 | C | Practice cards on the old hub | assets/ui/ic_star, ic_chalk, ic_trophy, ic_barrel | rest | yes, the new practice page is wired |
 | B | Town map | s3/town/art/town_*.webp, home_props.webp | home | no |

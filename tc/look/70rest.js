@@ -12,9 +12,11 @@
   const first = n => String(n || '').replace(/'[^']*'/g, '').trim().split(/\s+/)[0] || '';
   const me = n => { try { const u = String(n || '').toUpperCase(), s = String(save.name || '').toUpperCase(); return !!u && (u === 'YOU' || u === s || (!!s && u.split(' ')[0] === s)); } catch (e) { return false; } };
   const FRIEND = { DAVID: 1, LEE: 1, GENE: 1 };
+  /* David, Lee and Gene are the mates; David Bowers on the DPNZ list is not */
+  const friend = n => { const f = first(n).toUpperCase(); if (!FRIEND[f]) return false; if (String(n).trim().toUpperCase() === f) return true; try { return !TOPS_CASTPIN.key(n, null); } catch (e) { return true; } };
   /* kind: face | bust | hero | win. '' = nothing yet, ask again later */
   function url(name, kind) {
-    const mine = me(name), n = mine ? ((() => { try { return save.name || 'You'; } catch (e) { return 'You'; } })()) : FRIEND[first(name).toUpperCase()] ? first(name) : name;
+    const mine = me(name), n = mine ? ((() => { try { return save.name || 'You'; } catch (e) { return 'You'; } })()) : friend(name) ? first(name) : name;
     try { const C = window.TOPS_CASTART; if (C) { if (mine) { const u = C.me(kind); if (u) return u; } else { const k = C.keyFor(n, null); if (k && C.has(k, kind)) return C.url(k, kind); } } } catch (e) {}
     try { const lk = mine ? save.look : (typeof lookFor === 'function' ? lookFor(n) : null); if (!lk || typeof V === 'undefined') return ''; if (kind === 'face' || !V.heroShot) return V.portrait(lk, n, 0, 0) || ''; return V.heroShot(lk, n, 0, kind === 'hero' ? { stand: true, flight: '' } : '') || ''; } catch (e) { return ''; } }
   const face = (name, kind, cls) => `<span class="lkf ${cls || ''}" data-lkf="${esc(name)}" data-k="${kind || 'bust'}"><em>${esc(ini(name))}</em></span>`;
