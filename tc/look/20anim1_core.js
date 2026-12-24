@@ -264,9 +264,9 @@
       qa(_t, 0, DF[0], DF[1], DF[2], m * tw * D); qv(_n, 0, _t, 0, _n, 0); for (let q = 0; q < 3; q++) _f[q] = DF[q]; if (fl || dv) { crs(_i, 0, _f, 0, _n, 0); qa(_t, 0, _i[0], _i[1], _i[2], fl * D); qv(_f, 0, _t, 0, _f, 0); qv(_n, 0, _t, 0, _n, 0); if (dv) { qa(_t, 0, _n[0], _n[1], _n[2], m * dv * D); qv(_f, 0, _t, 0, _f, 0); } }
       fr(_u, 0, _f, 0, _n, 0); if (it === 3) break; /* the last pass only settles the wrist against the body for the hand as it now is */ if (wa >= 1) for (let q = 0; q < 4; q++) AQ[q] = _u[q]; else if (wa <= 0) for (let q = 0; q < 4; q++) AQ[q] = HQ[q]; else qnl(AQ, 0, HQ, 0, _u, 0, wa);
       if (!tr && over.q) for (let q = 0; q < 4; q++) AQ[q] = over.q[q];
-      wristIn(AQ, DF); if (it === 2) { g.wpull = g.wpull || new F(2); g.wpull[i] = _wo[0]; } // how many degrees the wrist was held back from what the clip asked
+      wristIn(AQ, DF, _u); if (it === 2) { g.wpull = g.wpull || new F(2); g.wpull[i] = _wo[0]; } // how many degrees the wrist was held back from what the clip asked
     }
-    wristIn(AQ, DF);
+    wristIn(AQ, DF, _u);
     // wrist limits: the hand may not bend past what a wrist does; the rest of the turn goes to the forearm
     bone(g, S.Ar, S.fa, DU, POL); place(g, S.Fo); bone(g, S.Fo, S.ff, DF, POL); g.tw = g.tw || new F(2);
     // hand turn = AQ * inv(rest hand frame)
@@ -285,8 +285,8 @@
   /* what a wrist can do: bend back WL[0], forward WL[1], to the side WL[2] degrees (a clip can set its own: wristMax). q = the hand frame wanted (x fingers, y palm), d = the way the forearm points. Past the limit the
      fingers swing back toward the line of the forearm by the shortest turn; the last fifth of each range gets softer, so nothing stops dead */
   const _wo = new F(1), WL = new F([45, 50, 20]), _wa = new F(3), _wb = new F(3), _wq = new F(4), _wr = new F(4);
-  function wristIn(q, d) { qvi(_wa, 0, q, 0, d, 0); const a = Math.atan2(-_wa[1], _wa[0]) / D, s = Math.asin(cl(_wa[2], -1, 1)) / D; _wo[0] = 0; if (a > WL[0] * -.8 && a < WL[1] * .8 && s < WL[2] * .8 && s > WL[2] * -.8) return; const a2 = soft(a, a < 0 ? WL[0] : WL[1]) * D, s2 = soft(s, WL[2]) * D; if (Math.abs(a2 / D - a) + Math.abs(s2 / D - s) < 1e-7) { _wo[0] = 0; return; } _wo[0] = Math.abs(a2 / D - a) + Math.abs(s2 / D - s); const c = Math.cos(s2); _wa[0] = c * Math.cos(a2); _wa[1] = -c * Math.sin(a2); _wa[2] = Math.sin(s2); qv(_wa, 0, q, 0, _wa, 0);
-    crs(_wb, 0, _wa, 0, d, 0); _wq[0] = _wb[0]; _wq[1] = _wb[1]; _wq[2] = _wb[2]; _wq[3] = Math.max(1e-4, 1 + dot(_wa, 0, d, 0)); qn(_wq, 0); qm(_wr, 0, _wq, 0, q, 0); for (let k = 0; k < 4; k++) q[k] = _wr[k]; qn(q, 0); }
+  function wristIn(q, d, own) { qvi(_wa, 0, q, 0, d, 0); const back_ = (.17 - _wa[0]) / .85; /* asked further than any wrist goes (80 deg and on): it lets go of the asked hand and takes the arm's own straight one, so it never has to flip from one side to the other */ const a = Math.atan2(-_wa[1], _wa[0]) / D, s = Math.asin(cl(_wa[2], -1, 1)) / D; _wo[0] = 0; if (a > WL[0] * -.8 && a < WL[1] * .8 && s < WL[2] * .8 && s > WL[2] * -.8) return; const a2 = soft(a, a < 0 ? WL[0] : WL[1]) * D, s2 = soft(s, WL[2]) * D; if (Math.abs(a2 / D - a) + Math.abs(s2 / D - s) < 1e-7) { _wo[0] = 0; return; } _wo[0] = Math.abs(a2 / D - a) + Math.abs(s2 / D - s); const c = Math.cos(s2); _wa[0] = c * Math.cos(a2); _wa[1] = -c * Math.sin(a2); _wa[2] = Math.sin(s2); qv(_wa, 0, q, 0, _wa, 0);
+    crs(_wb, 0, _wa, 0, d, 0); _wq[0] = _wb[0]; _wq[1] = _wb[1]; _wq[2] = _wb[2]; _wq[3] = Math.max(1e-4, 1 + dot(_wa, 0, d, 0)); qn(_wq, 0); qm(_wr, 0, _wq, 0, q, 0); for (let k = 0; k < 4; k++) q[k] = _wr[k]; qn(q, 0); if (back_ > 0) qnl(q, 0, q, 0, own, 0, sm(back_ > 1 ? 1 : back_)); }
   const _id = new Int32Array(4), _w4 = new F(4), _w5 = new F(4), _w6 = new F(3);
   /* where the elbow points (look-acting, 24 Dec). A fixed "down and out" direction lines up with an arm that hangs out and back, and the elbow flips there. Instead the elbow of a forward reach is
      carried round with the arm by the shortest turn: back when the arm hangs, down and back when it goes out, forward and out when it goes up. The one bad spot is behind and above his head */
