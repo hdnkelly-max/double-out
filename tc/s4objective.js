@@ -122,7 +122,7 @@
       return { kind: 'card', text: 'Palace place: ' + money(have) + ' of ' + money(TOP32_MONEY) + ' prize money', have, need: TOP32_MONEY, pct: pct(have, TOP32_MONEY), gold: true, icon: 'up' };
     }
     if (L.id === 'palace') { const w = (num(c.week) - 1) % 52 + 1, left = 52 - w, held = CIR.reigning && CIR.reigning(c), when = left ? ' in ' + plural(left, 'week', 'weeks') : ' this week';   // S5: the Worlds with a date on it, and a champion is told to defend it, not to go and win it
-      return { kind: 'palace', text: held ? 'World Champion. Defend it' + when : CIR.champs && CIR.champs(c) ? 'Get it back: the Worlds are' + when : 'The World Championship is' + when, have: w, need: 52, pct: pct(w, 52), gold: true, icon: 'trophy' }; }
+      return { kind: 'palace', text: held ? 'World Champion. Defend it' + when : CIR.champs && CIR.champs(c) ? 'Get it back: the Worlds are' + when : 'The Worlds are' + when, have: w, need: 52, pct: pct(w, 52), gold: true, icon: 'trophy' }; }
     const t = firstSentence(L.up || L.s); return t ? { kind: 'level', text: t, have: 0, need: 0, pct: null, gold: false, icon: 'dart' } : null;
   }
 

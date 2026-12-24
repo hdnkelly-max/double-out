@@ -1,3 +1,4 @@
+// 24 Dec (look sound): run with the new sound engine (tc/look/40audio*.js) on; the checks are unchanged.
 // S4 walk-ons (Engine): the creator's Walk-on step and the entrance screen, behind ?s4=1. usage: node tests/s4-walkon.js [dir]
 // YouTube is unreachable here (every request to it is aborted): exactly the case the walk-on must handle honestly.
 //  P  the link parser (watch, youtu.be, shorts, embed, live, music., m., bare IDs, t/start in s, 1m30s, 1h2m3s; junk -> null)

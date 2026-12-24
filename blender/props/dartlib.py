@@ -46,8 +46,8 @@ def profile(kind, t, R, L, ns=('cone', 8)):
     r = np.where(X < nose, e0 + (r - e0) * f, r)
     tail = 3.2; y = np.clip((L - X) / tail, 0, 1); r = np.where(L - X < tail, 2.5 + (r - 2.5) * np.sqrt(1 - (1 - y) ** 2), r); return r
 
-def barrel(sp):
-    L, R = sp['L'], sp['D'] / 2 * FAT; nt, na = (620, 220) if PREV else (int(L / .031), 600); t = np.linspace(0, 1, nt); a = np.arange(na) / na; T, A = np.meshgrid(t, a, indexing='ij'); X = T * L
+def grids(sp, nt, na):
+    L, R = sp['L'], sp['D'] / 2 * FAT; t = np.linspace(0, 1, nt); a = np.arange(na) / na; T, A = np.meshgrid(t, a, indexing='ij'); X = T * L
     r = np.repeat(profile(sp.get('shape', 'straight'), t, R, L, sp.get('nose', ('cone', 8)))[:, None], na, 1); base = M4(sp['base']); C = np.ones((nt, na, 4)); C[..., :3] = base[0]; Q = np.ones((nt, na, 4)); Q[..., 0], Q[..., 1], Q[..., 2] = base[1], base[2], base[3]
     def lay(k, m): m = M4(m); k = k[..., None]; C[..., :3] = C[..., :3] * (1 - k) + np.array(m[0]) * k; Q[..., :3] = Q[..., :3] * (1 - k) + np.array(m[1:4]) * k
     for lo, hi, m in sp.get('reg', []): lay(sstep(lo * L - .05, lo * L + .05, X) * (1 - sstep(hi * L - .05, hi * L + .05, X)), m)
@@ -56,7 +56,7 @@ def barrel(sp):
         d, k = cuts(g, X, A, r, L); dep = np.maximum(dep, d); fill = (g[3] if len(g) > 3 else {}).get('fill', sp.get('fill', DEEP.get(sp['base'])))
         if fill: lay(sstep(.30, .75, k), fill)
     if sp.get('vial'):
-        lo, hi = sp['vial']; k = sstep(lo * L - .1, lo * L + .1, X) * (1 - sstep(hi * L - .1, hi * L + .1, X)); dep = np.maximum(dep, k * 1.2); lay(k, 'pwhite')
+        lo, hi = sp['vial']; k = sstep(lo * L - .1, lo * L + .1, X) * (1 - sstep(hi * L - .1, hi * L + .1, X)); dep = np.maximum(dep, k * 1.2); lay(k, 'vial')
     # narrow turned lines that separate the zones, as on every real barrel
     for x0 in sp.get('lines', []): k = 1 - sstep(.10, .20, np.abs(X - x0 * L)); dep = np.maximum(dep, k * .16); lay(k, sp.get('linec', 'pblack'))
     if sp.get('txt'):
@@ -68,6 +68,9 @@ def barrel(sp):
                 s += 2
             d.text((pw / 2, ph / 2), tx, font=font(f, s), fill=255, anchor='mm'); I = np.asarray(im.filter(ImageFilter.GaussianBlur(.7))).astype(float) / 255
             u = (X / L - lo) / (hi - lo) * pw; v = ((A + (ang[0] if ang else 0) + .5) % 1.) * ph; ok = (u >= 0) & (u < pw - 1); k = I[np.clip(v, 0, ph - 1).astype(int), np.clip(u, 0, pw - 1).astype(int)] * ok; lay(k, col); dep = np.maximum(dep, k * .03)
+    return X, A, r, dep, C, Q
+def barrel(sp):
+    L, R = sp['L'], sp['D'] / 2 * FAT; nt, na = (620, 220) if PREV else (int(L / .031), 600); X, A, r, dep, C, Q = grids(sp, nt, na); base = M4(sp['base'])
     r = r - dep; ang = A * 2 * np.pi; P = np.stack([X - L / 2, -r * np.sin(ang) * -1, r * np.cos(ang)], -1) / 10
     # A = 0 faces +Z (roll later), text runs tip to tail and reads the right way round from outside
     P[..., 1] = -r * np.sin(ang) / 10

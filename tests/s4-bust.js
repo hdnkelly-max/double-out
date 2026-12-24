@@ -5,6 +5,7 @@
 //     "BACK TO <visit-start score>", the game state holds that score, the dock/bug score shows it, the cue stays about 1.2 s (also across the next turn start) and is gone within 5 s on a slow runner (the 1000 ms floor is the real check), the game's own bust band (#lkBand.lk-bust) stays quiet
 //   - a missed match dart (D20 aimed at 40 with one leg to win; hit S20, and an off-board miss): the beat shows "So close", the score drops as the game says, a visit
 //     that ends on the miss starts the next turn no later than with the flag off + 0.8 s; a leg dart (legs not one short) and a bust on a match dart show no beat
+//   (24 Dec, look-hud: the cue stands on the line between the two pictures now, so the fake overlay is put there)
 //   - another overlay up (a fake .s4nine over the board): the beat is skipped and a bust falls back to the game's own callout; the cue never overlaps another overlay
 //   - no page errors, no request leaves for supabase.co
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
@@ -34,7 +35,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   // land a dart at a board segment from a chosen state; watch the cue and the game callout from the throw on
   const dart = async (p, o) => p.evaluate(async o => {
     const ORD = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5]; const pos = (n, ring) => { if (ring === 'off') return [0, -300]; const a = (90 - ORD.indexOf(n) * 18) * Math.PI / 180, r = ring === 'D' ? 166 : ring === 'T' ? 103 : 135; return [r * Math.cos(a), -r * Math.sin(a)]; };
-    document.querySelectorAll('.fake-ov').forEach(e => e.remove()); if (o.fake) { const f = document.createElement('div'); f.className = 'fake-ov'; f.id = 's4Toasts'; f.style.cssText = 'position:fixed;left:6%;top:22%;z-index:9'; f.innerHTML = '<div style="width:300px;height:120px;background:#123;color:#fff">x</div>'; document.body.appendChild(f); }
+    document.querySelectorAll('.fake-ov').forEach(e => e.remove()); if (o.fake) { const f = document.createElement('div'); f.className = 'fake-ov'; f.id = document.body.classList.contains('s4m') ? 's4Moment' : 's4Toasts'; f.style.cssText = 'position:fixed;left:6%;top:' + (getComputedStyle(document.documentElement).getPropertyValue('--hu-sy') ? 'calc(var(--hu-sy) - 110px)' : '22%') + ';z-index:9'; f.innerHTML = '<div style="width:300px;height:120px;background:#123;color:#fff">x</div>'; document.body.appendChild(f); }
     const me = S.p[0], need = Math.ceil(S.bestOf / 2); me.score = o.score; me.legs = o.legs === 'm' ? need - 1 : o.legs; S.cur = 0; S.dart = o.dart || 1; S.visit = (o.pre || []).map(l => ({ label: l, v: 1, bust: false })); S.visitStart = o.vs || o.score; S.busy = false; S.aimLabel = o.aim || ''; S.turnN = (S.turnN || 0) + 10; updateUI();
     const cue = () => document.getElementById('bustCue'), cv = () => { const e = cue(); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; };
     const m = { shown: null, hidden: null, text: '', cls: '', calloutShown: false, rect: null, overlap: [], hud: [] }; const t0 = performance.now(); const n0 = window.__st.length; let on = false, nt = 0;

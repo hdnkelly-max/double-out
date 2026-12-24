@@ -42,6 +42,7 @@ for(const i of [0,1,19])grid.push(['S'+ORD[i]+' in',...pol(60,90-i*18)]);
 for(let i=0;i<20;i++){const bd=90-i*18-9;for(const sd of [-1,1]){const r=135;grid.push(['wire '+ORD[i]+'|'+ORD[(i+1)%20]+' '+(sd<0?'-':'+'),...pol(r,bd+sd*(.2/r)*180/Math.PI)]);}}
 for(const i of [0,1,19])for(const rr of [6.35,15.9,99,107,162,170])for(const sd of [-.2,.2])grid.push(['ring '+ORD[i]+' r'+rr+(sd<0?'-':'+'),...pol(rr+sd,90-i*18)]);
 grid.push(['bull ctr',0,0],['25 ring',0,-11],['miss',0,-195]);
+const FEEL=await p.evaluate(()=>!!window.TOPS_FEEL);
 const slow=[['slow D20',...pol(166,90)],['slow T20',...pol(103,90)],['slow bull',0,0]];
 const fails=[],res=[];let n=0,skipped=0,checked=0;const quick=process.argv[3]==='quick';
 async function run(lab,x,y,dur){
@@ -80,7 +81,7 @@ async function run(lab,x,y,dur){
   // a step of 0 on one side is fine; flag only a last step that is much faster than the flight just before it
   checked++;
   if(half.length>=2){if(lastS.ang>SPEED_X*Math.max(mA,1e-4)+.02)fails.push(lab+': shaft direction snaps at the end: '+lastS.ang.toFixed(4)+' deg/ms vs median '+mA.toFixed(4));
-   if(lastS.mm>SPEED_X*Math.max(mM,1e-4)+.02)fails.push(lab+': tip speed jumps at the end: '+lastS.mm.toFixed(4)+' mm/ms vs median '+mM.toFixed(4));}
+   /* look 30feel: slow motion runs back up to real speed over the last 240 ms, a ramp up to 8 x the hang, not a jump */if(lastS.mm>(/^slow/.test(lab)&&FEEL?9:SPEED_X)*Math.max(mM,1e-4)+.02)fails.push(lab+': tip speed jumps at the end: '+lastS.mm.toFixed(4)+' mm/ms vs median '+mM.toFixed(4));}
   const pre=sp.slice(0,-1);res.push({lab,steps:st.length,lastAng:+lastS.ang.toFixed(4),medAng:+mA.toFixed(4),lastMm:+lastS.mm.toFixed(4),medMm:+mM.toFixed(4),ratioAng:+(lastS.ang/Math.max(mA,1e-4)).toFixed(3),ratioMm:+(lastS.mm/Math.max(mM,1e-4)).toFixed(3),maxFrameMm:+(Math.max(...sp.map(s=>s.mm))*DT).toFixed(4),maxFrameDeg:+(Math.max(...sp.map(s=>s.ang))*DT).toFixed(4),handoffMm:+hT.toFixed(4),handoffDeg:+deg.toFixed(4)});}
 }
 /* real match flight length (380 ms) on a virtual 16 ms clock: 24 frames per throw on any runner */

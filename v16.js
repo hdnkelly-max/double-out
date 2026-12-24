@@ -30,7 +30,7 @@ const live=()=>typeof S!=='undefined'&&S&&!S.done;
    on it belongs anyway. Same saves-first rules, same fallback. */
 const QUIET=(()=>{try{const v=new URLSearchParams(location.search).get('quietreset');if(v==='0'||v==='1')localStorage.setItem('tops_quietreset',v);return localStorage.getItem('tops_quietreset')!=='0';}catch(e){return true;}})();
 let played=false,lastOnline=false,busy=false,watchT=null;
-const RS=window.TOPS_RESET={state:()=>({played:played&&(!QUIET||busy||!!watchT),/* what the hub's own pop-ups wait on: no reload is coming while the player is on it */owed:played,quiet:QUIET,busy,off:off(),pending:!!watchT}),progress:(p,t)=>bar(p,t),last:null};
+const RS=window.TOPS_RESET={state:()=>({played:played&&(!QUIET||busy),/* what the hub's own pop-ups wait on: no reload is coming while the player is on it */owed:played,quiet:QUIET,busy,off:off(),pending:!!watchT}),progress:(p,t)=>bar(p,t),last:null};
 
 /* ---- after a match: wait for a clear hub, then save and reload ---- */
 /* the watch starts with the match and acts once it's over: the hub is often shown under the result screen at the match's end, and the

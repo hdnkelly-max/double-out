@@ -1,0 +1,87 @@
+/* TOPS LOOK · 70 the screens nobody else owns: a player's picture, and the older sheets and notices brought onto one sheet */
+html.look:not(#_) .lkf{position:relative;display:block;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#2a2e35,#15171B 75%);color:var(--lk-muted)}
+html.look:not(#_) .lkf>em{position:absolute;inset:0;display:grid;place-items:center;font:400 24px/1 var(--lk-disp);font-style:normal;letter-spacing:.04em;color:#6b6e76;transition:opacity var(--lk-t1)}
+html.look:not(#_) .lkf.on>em{opacity:0}
+html.look:not(#_) .lkf>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;opacity:0;transition:opacity var(--lk-t2)}
+html.look:not(#_) .lkf.on>img{opacity:1}
+html.look:not(#_) .lkf.free{overflow:visible;background:none}html.look:not(#_) .lkf.free>em{display:none}
+html.look:not(#_) .lkf.free>img{object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55))}
+/* no studio still yet: the game's own render is a bust, so it stands on the bottom edge */
+html.look:not(#_) .lkf.free.fb>img{object-fit:contain;object-position:50% 100%}
+html.look:not(#_) :is(.lkv,.lkg-p,.lkl-vs,.lkl-one)>.lkf.free.fb{bottom:-4%!important;height:82%!important}html.look:not(#_) .ph>.lkf.free.fb{bottom:-6%!important;height:96%!important}
+html.look:not(.kb):not(#_) :is(button,a,[role=button],[tabindex]):focus,html.look:not(.kb):not(#_) :is(button,a,[role=button],[tabindex]):focus-visible{outline:0!important}
+/* ---------- confirm ---------- */
+html.look:not(#_) .lkr-cf .lk-sheet-in{display:flex;flex-direction:column;gap:10px}
+html.look:not(#_) .lkr-cf h2{margin:0;font:400 36px/.95 var(--lk-disp);letter-spacing:.01em;color:var(--lk-text)}
+html.look:not(#_) .lkr-cf p{margin:0 0 8px;font:500 16px/1.45 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) .lkr-cf .pic{height:180px;margin:-24px -16px 8px;background:50% 40%/cover no-repeat;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
+html.look:not(#_) .lk-btn.bad{color:var(--lk-down)}
+/* ---------- the older sheets: one bottom sheet, one title size, hairlines, no white focus boxes ---------- */
+html.look:not(#_) :is(#carSheet,#sgResume,#verGate,#nameGate,#s4Keep,.s4pk){background:rgba(5,6,7,.7)!important;backdrop-filter:none!important}
+html.look:not(#_) :is(#carSheet,#sgResume,#verGate,#nameGate,#s4Keep){position:fixed!important;inset:0!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0!important;font-family:var(--lk-body)!important}
+html.look:not(#_) :is(#carSheet,#sgResume,#verGate,#nameGate,#s4Keep)[hidden]{display:none!important}
+html.look:not(#_) :is(#carSheet .cs-card,#sgResume>div,#verGate>.vg,#nameGate>.ng-card,#s4Keep>.kc){box-sizing:border-box;width:100%!important;max-width:560px!important;max-height:calc(100dvh - 40px);overflow:auto;margin:0!important;padding:26px 16px calc(20px + env(safe-area-inset-bottom,0px))!important;border:0!important;border-radius:16px 16px 0 0!important;background:var(--lk-surface)!important;color:var(--lk-text)!important;box-shadow:var(--lk-sh-2)!important;text-align:left!important;transform:none!important;animation:lkUp var(--lk-t2) var(--lk-ease) both}
+html.look:not(#_) :is(#carSheet h2,#verGate .vg>b,#nameGate h2,#s4Keep h3){display:block;margin:0 0 8px!important;font:400 36px/.95 var(--lk-disp)!important;letter-spacing:.01em!important;text-transform:uppercase;color:var(--lk-text)!important;text-align:left}
+html.look:not(#_) :is(#carSheet p,#verGate p,#nameGate p,#s4Keep p){margin:0 0 16px!important;font:500 16px/1.45 var(--lk-body)!important;color:var(--lk-muted)!important;text-align:left}
+html.look:not(#_) #nameGate .ng-k{display:block;margin:0 0 6px;font:600 13px/1 var(--lk-body)!important;letter-spacing:0!important;text-transform:none!important;color:var(--lk-muted)!important}
+html.look:not(#_) :is(#verGate #vgGo,#nameGate #ngGo,#s4Keep .kp,#carSheet .cs-b.pri,#sgResume :is(#sgYes,#sgBack)){display:flex;align-items:center;justify-content:center;width:100%;min-height:56px!important;margin:0!important;padding:0 16px;border:0!important;border-radius:var(--lk-r)!important;background:var(--lk-red)!important;color:#fff!important;font:400 24px/1 var(--lk-disp)!important;letter-spacing:.03em!important;text-transform:uppercase;box-shadow:none!important;outline-offset:2px}
+html.look:not(#_) :is(#verGate #vgLater,#nameGate #ngCancel,#s4Keep .kn,#carSheet .cs-b,#sgResume :is(#sgNo,#sgSure)){display:flex;align-items:center;justify-content:center;width:100%;min-height:48px!important;margin:8px 0 0!important;padding:0 16px;border:0!important;border-radius:var(--lk-r)!important;background:var(--lk-raised)!important;color:var(--lk-text)!important;font:400 20px/1 var(--lk-disp)!important;letter-spacing:.03em!important;text-transform:uppercase;box-shadow:none!important}
+html.look:not(#_) #carSheet .cs-acts{gap:0;margin-top:8px}html.look:not(#_) #carSheet .cs-acts .cs-b.pri{margin:0!important}
+html.look:not(#_) :is(#carSheet .cs-b.bad,#sgResume #sgSure){color:var(--lk-down)!important}
+html.look:not(#_) #carSheet :is(.cs-cur,.cs-row){margin:0 0 16px;padding:14px 0;border:0;border-top:1px solid var(--lk-line);border-bottom:1px solid var(--lk-line);border-radius:0;background:none;color:var(--lk-text);font:600 18px/1.2 var(--lk-body)}
+html.look:not(#_) #carSheet .cs-row+.cs-row{border-top:0;margin-top:-16px}
+html.look:not(#_) #carSheet .cs-row{display:block}html.look:not(#_) #carSheet .cs-row .cs-b,html.look:not(#_) #carSheet .cs-row .cs-b.pri{width:100%;margin:12px 0 0!important}
+html.look:not(#_) #carSheet .cs-row small{font:500 14px/1.3 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #s4Keep .kd{display:block;width:100%;min-height:44px;margin:4px 0 -8px;border:0;background:none;color:var(--lk-muted);font:500 14px/1 var(--lk-body)}
+html.look:not(#_) #s4KeepPill{border:0;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-muted);font:500 13px/1.2 var(--lk-body);box-shadow:var(--lk-sh-2)}html.look:not(#_) #s4KeepPill b{color:var(--lk-text);font-weight:600}
+/* resume: the score is the headline */
+html.look:not(#_) #sgResume>div>div:nth-child(1){font:600 13px/1 var(--lk-body)!important;letter-spacing:0!important;color:var(--lk-muted)!important;text-transform:none}
+html.look:not(#_) #sgResume>div>div:nth-child(2){margin:0 0 6px!important;font:400 36px/.95 var(--lk-disp)!important;text-transform:uppercase}
+html.look:not(#_) #sgResume>div>div:nth-child(3){font:400 24px/1.1 var(--lk-disp)!important;color:var(--lk-text)!important}
+html.look:not(#_) #sgResume>div>div:nth-child(4){margin:4px 0 18px!important;font:500 14px/1.3 var(--lk-body)!important;color:var(--lk-muted)!important}
+html.look:not(#_) #sgNote{left:16px!important;right:16px!important;border:0!important;border-radius:var(--lk-r)!important;background:var(--lk-raised)!important;color:var(--lk-text)!important;font:500 14px/1.4 var(--lk-body)!important;box-shadow:var(--lk-sh-2)}
+html.look:not(#_) #sgNote button{background:var(--lk-text)!important;color:#15171B!important;font:600 14px/1 var(--lk-body)!important}
+/* name first */
+html.look:not(#_) :is(#nameGate input,#onName,.lkc-name input){box-sizing:border-box;width:100%;min-height:56px;margin:0;padding:0 14px;border:0;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-text);font:400 28px/1 var(--lk-disp);letter-spacing:.02em}
+html.look:not(#_) #nameGate .ng-err{display:block;min-height:22px;margin:6px 0;font:500 14px/1.3 var(--lk-body);color:var(--lk-down)}html.look:not(#_) #nameGate .ng-acts{display:flex;flex-direction:column-reverse;gap:0}
+/* move offer: two homes, big */
+html.look:not(#_) #rbApp .s4hh-mv{display:grid;grid-template-columns:1fr;gap:8px;margin:0 -16px 12px}
+html.look:not(#_) #rbApp .s4hh-mv .mv{position:relative;display:flex!important;height:176px;padding:0 16px 14px;border:0;border-radius:0;overflow:hidden;text-align:left;background:#000;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:4px}
+html.look:not(#_) #rbApp .s4hh-mv .th{position:absolute;inset:0;width:auto;height:auto;margin:0;border-radius:0;background-size:cover!important;background-position:50% 45%!important}
+html.look:not(#_) #rbApp .s4hh-mv .mv::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(11,12,14,0) 30%,rgba(11,12,14,.86))}
+html.look:not(#_) #rbApp .s4hh-mv .mv>b{position:relative;left:0;bottom:0;z-index:1;margin:0;font:400 36px/1 var(--lk-disp);text-transform:uppercase;color:#fff}
+html.look:not(#_) #rbApp .s4hh-mv .mv>small{position:relative;left:0;right:0;bottom:0;z-index:1;margin:0;max-width:30em;text-align:left;font:500 14px/1.2 var(--lk-body);color:var(--lk-text)}
+/* reset the house, inside the menu */
+html.look:not(#_) #rbMenuSheet .s4rs-cf{margin:0;padding:16px 0 4px;border:0;border-top:1px solid var(--lk-line);border-radius:0;background:none}
+html.look:not(#_) #rbMenuSheet .s4rs-cf b{font:400 28px/1 var(--lk-disp);text-transform:uppercase}html.look:not(#_) #rbMenuSheet .s4rs-cf p{margin:6px 0 14px;font:500 15px/1.45 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #rbMenuSheet .s4rs-cf>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.look:not(#_) #rbMenuSheet .s4rs-cf button{min-height:48px;border:0;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-text);font:400 20px/1 var(--lk-disp);letter-spacing:.03em;text-transform:uppercase;text-align:center;justify-content:center}html.look:not(#_) #rbMenuSheet .s4rs-cf [data-yes]{color:var(--lk-down)}
+/* ---------- small notices ---------- */
+html.look:not(#_) :is(#rbApp .s4hh-toast,.s4sp-note){left:16px!important;right:16px!important;width:auto!important;max-width:420px!important;margin:0 auto!important;transform:none!important;box-sizing:border-box;padding:14px 16px!important;border:0!important;border-radius:var(--lk-r)!important;background:var(--lk-text)!important;color:#15171B!important;font:600 15px/1.3 var(--lk-body)!important;letter-spacing:0!important;text-transform:none!important;text-align:left;box-shadow:var(--lk-sh-2)!important}
+html.look:not(#_) #rbApp .s4hh-toast{top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+html.look:not(#_) #s4off{padding:10px 14px;border-left:0;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-text);font:600 14px/1.25 var(--lk-body);box-shadow:var(--lk-sh-2)}html.look:not(#_) #s4off small{font:500 13px/1.3 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #s4off::before{content:"";float:left;width:8px;height:8px;margin:5px 10px 0 0;border-radius:50%;background:var(--lk-gold)}html.look:not(#_) #s4off.ok::before{background:var(--lk-green)}html.look:not(#_) #s4off.warn::before{background:var(--lk-red)}
+html.look:not(#_) #vgPill{top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;width:max-content;max-width:calc(100vw - 32px);padding:0 18px!important;white-space:nowrap;min-height:44px;border-radius:var(--lk-r)!important;background:var(--lk-text)!important;color:#15171B!important;font:600 14px/1 var(--lk-body)!important;box-shadow:var(--lk-sh-2)!important}
+html.look:not(#_) :is(#s4Maint,#s4hold){border:0!important;border-bottom:1px solid var(--lk-line2)!important;background:var(--lk-surface)!important;color:var(--lk-text)!important;font:500 14px/1.4 var(--lk-body)!important}
+html.look:not(#_) :is(#s4Maint,#s4hold) b{font:600 16px/1.2 var(--lk-body)!important}html.look:not(#_) :is(#s4Maint,#s4hold) :is(span,small){color:var(--lk-muted)!important}
+html.look:not(#_) :is(#s4Maint,#s4hold) button{min-height:44px;border:0!important;border-radius:var(--lk-r)!important;background:var(--lk-raised)!important;color:var(--lk-text)!important;font:600 14px/1 var(--lk-body)!important}
+/* ---------- the achievement strip on menus ---------- */
+html.look:not(#_) #achToasts .ach-t{border:0;border-radius:var(--lk-r);background:var(--lk-raised);box-shadow:var(--lk-sh-2)}
+/* ---------- timing, credits, no 3D ---------- */
+html.look:not(#_) :is(#calib,#credits){background:var(--lk-canvas)}
+html.look:not(#_) #calib .cal-card{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 16px;border:0;border-radius:0;background:radial-gradient(ellipse 80% 50% at 50% 48%,#1d2025,var(--lk-canvas));text-align:center}
+html.look:not(#_) #calib h2{margin:0;font:400 44px/.95 var(--lk-disp);text-transform:uppercase}html.look:not(#_) #calib p{margin:0;max-width:34ch;font:500 16px/1.45 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #calib .cal-tap{position:relative;width:236px;height:236px;margin:16px 0;border:0;border-radius:50%;background:radial-gradient(circle at 50% 38%,#25282e,#121417 72%);color:var(--lk-text);font:400 56px/1 var(--lk-disp);letter-spacing:.04em;box-shadow:inset 0 0 0 10px #0d0e10,0 24px 48px rgba(0,0,0,.6)}
+html.look:not(#_) #calib .cal-tap i{position:absolute;inset:4px;border-radius:50%;border:3px solid rgba(255,214,160,.16);box-shadow:none;transition:border-color .12s,box-shadow .12s}html.look:not(#_) #calib .cal-tap i.on{border-color:#ffe2b8;box-shadow:0 0 34px rgba(255,205,140,.55),inset 0 0 34px rgba(255,205,140,.35)}
+html.look:not(#_) #calib .cal-out{min-height:46px;color:var(--lk-text)}html.look:not(#_) #calib #calClose{min-height:48px;min-width:200px;border:0;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-text);font:400 20px/1 var(--lk-disp);letter-spacing:.03em;text-transform:uppercase}
+html.look:not(#_) #credits .cred-card{border:0;border-radius:0;background:none;color:var(--lk-text);font:500 15px/1.55 var(--lk-body);padding:calc(28px + env(safe-area-inset-top,0px)) 16px 24px;max-width:560px}html.look:not(#_) #credits h2{margin:0 0 16px;font:400 44px/1 var(--lk-disp);text-transform:uppercase}html.look:not(#_) #credits :is(p,li){color:var(--lk-muted)}html.look:not(#_) #credits a{color:var(--lk-text)}
+html.look:not(#_) #credits .big{min-height:48px;border:0;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-text);font:400 20px/1 var(--lk-disp);clip-path:none}
+html.look:not(#_) #noGL{padding:16px;border:0;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-muted);font:500 15px/1.45 var(--lk-body)}html.look:not(#_) #noGL b{display:block;margin-bottom:4px;color:var(--lk-text);font:400 24px/1.05 var(--lk-disp);text-transform:uppercase}
+html.look:not(#_) #mgLoad{background:var(--lk-canvas)!important;color:var(--lk-text)!important;font:400 32px/1 var(--lk-disp)!important;letter-spacing:.02em!important}
+@media (min-width:900px){html.look:not(#_) :is(#carSheet,#sgResume,#verGate,#nameGate,#s4Keep){align-items:center!important}html.look:not(#_) :is(#carSheet .cs-card,#sgResume>div,#verGate>.vg,#nameGate>.ng-card,#s4Keep>.kc){border-radius:16px!important;padding:28px!important}}
+@media (prefers-reduced-motion:reduce){html.look:not(#_) :is(#carSheet .cs-card,#sgResume>div,#verGate>.vg,#nameGate>.ng-card,#s4Keep>.kc,.lkf>img,.lkf>em){animation:none;transition:none}}
+/* round 5: a notice never lies on top of the thing it talks about */
+html.look:not(#_) #nameGate :is(#ngGo,#ngCancel){flex:none!important;height:auto}
+html.look:not(#_) #credits .big{background:var(--lk-raised)!important;width:100%}
+html.look:not(#_) #noGL:not([hidden]){position:fixed;z-index:60;left:16px;right:16px;top:auto;bottom:calc(20px + env(safe-area-inset-bottom,0px));max-width:528px;margin:0 auto;box-shadow:var(--lk-sh-2)}
+html.look:not(#_) :is(#s4Maint,#s4hold){padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px!important}
