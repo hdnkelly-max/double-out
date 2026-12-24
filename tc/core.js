@@ -8,6 +8,10 @@
      match the wear_ciggie smoke). It changes art people see with the flag off, so it's its own file (s3/assets/cards/art/kev_s4.webp) and
      only the S4 flag points the card at it; at launch it can replace kev.webp. */
   try { if (window.TOPS_S4FLAG) { const k = D.CARDS.find(c => c.id === 'kev'); if (k && !Object.isFrozen(k) && /cards\/art\/kev\.webp$/.test(k.art || '')) k.art = k.art.replace(/kev\.webp$/, 'kev_s4.webp'); } } catch (e) {}
+  /* HELD SETS (producer, 25 Dec): After Dark is out of packs until Hayden decides. A held set behaves like the never-rolled ones: no pack or pick offers it, the counts and the binder leave it out,
+     and a card somebody already owns stays theirs and still shows. Switch: window.TOPS_HELD_SETS = [] (or ?afterdark=1) puts it back. */
+  const HELD = new Set(Array.isArray(window.TOPS_HELD_SETS) ? window.TOPS_HELD_SETS : /[?&]afterdark=1/.test(location.search) ? [] : ['s4_after_dark']);
+  D.CARDS.forEach(c => { if (HELD.has(c.set) && !Object.isFrozen(c)) { c.exclusive = true; c.held = true; } }); D.SETS.forEach(s => { if (HELD.has(s.id) && !Object.isFrozen(s)) { s.exclusive = true; s.held = true; } });
   const CARD = Object.fromEntries(D.CARDS.map(c => [c.id, c]));
   // a card the server knows but this build doesn't (catalogue ahead of the app): never crash the reveal
   const cardOf = id => CARD[id] || { id, no: 0, name: 'New card', set: '', setName: 'Refresh to see it', rarity: 'common', cosmetic: null, exclusive: false, art: 'assets/cards/back.webp' };
@@ -81,6 +85,7 @@
       if (!p) return res(null);
       if (p.sid) return res(srvChoose(t, p, pos));
       if (p.chosen == null) {
+        p.opts = p.opts.map(id => { const c = CARD[id]; if (!c || !c.held) return id; const same = D.CARDS.filter(x => x.rarity === c.rarity && !x.exclusive); return same.length ? same[(Math.random() * same.length) | 0].id : id; });   /* a pack from before the hold: same rarity, another card */
         p.chosen = pos; p.done = Date.now();
         const kept = p.keepAll ? p.opts : [p.opts[pos]];
         let gotLeg = false; kept.forEach(id => { grant(id, 'pick'); if (CARD[id] && CARD[id].rarity === 'legendary') gotLeg = true; });
@@ -480,7 +485,7 @@
     { const tb = el.querySelector('#tcTradeBtn'); if (tb) { tb.onclick = () => trades(); tradeCount().then(n => { const b = tb.querySelector('.tc-tradebadge'); if (n) { b.hidden = false; b.textContent = n + ' new'; } }); } }
     el.querySelector('#tcWhat').onclick = () => cardsIntro(null);
     const chips = el.querySelector('#tcChips'), grid = el.querySelector('#tcGrid');
-    const sets = D.SETS.filter(s => D.CARDS.some(c => c.set === s.id));
+    const sets = D.SETS.filter(s => D.CARDS.some(c => c.set === s.id && (!c.held || t.own[c.id])));
     chips.innerHTML = [['all', 'All']].concat(sets.map(s => [s.id, s.name])).map(([id, n]) => `<button type="button" data-s="${id}" aria-pressed="${id === filt}">${esc(n)}</button>`).join('');
     const draw = () => {
       grid.innerHTML = '';
