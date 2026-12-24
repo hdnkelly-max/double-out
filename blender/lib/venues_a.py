@@ -363,6 +363,17 @@ SHIRT = {   # the shipped figures all wear the same grey polo; a room full of th
  'tpita': ('hoop', '#7a1420', '#d8cdb0'), 'tmatt': ('check', '#2c4a78', '#c9c2ae'), 'trangi': ('plain', '#6d2f3a', '#6d2f3a'), 'tmaree': ('plain', '#35606a', '#35606a'), 'tgaz': ('check', '#7c2418', '#1c1a1a'), 'tgraham': ('plain', '#e2dccb', '#e2dccb'), 'ttane': ('hoop', '#14223f', '#b8a14e'),
  'taroha': ('plain', '#a8742a', '#a8742a'), 'tshazza': ('plain', '#8c3f5c', '#8c3f5c'), 'tpriya': ('check', '#2f5a45', '#d2c9a8'), 'tdave': ('plain', '#38485c', '#38485c'), 'tscott': ('check', '#5a4a34', '#b0a07c'), 'ttama': ('hoop', '#1c4a34', '#d6cfb8'), 'tfallon': ('plain', '#93613a', '#93613a'),
  'tkane': ('plain', '#e06a1a', '#e06a1a'), 'thone': ('plain', '#2a2c36', '#2a2c36'), 'tblair': ('check', '#6a7c8c', '#26303c'), 'tjosh': ('hoop', '#a88a2c', '#1c1c20'), 'tpete': ('check', '#3a4a30', '#a8a084'), 'tcody': ('plain', '#4a6a7c', '#4a6a7c'), 'tjonny': ('plain', '#5c5a3a', '#5c5a3a')}
+SKIN = {'tbigmal': .66, 'tmatt': .8, 'hayden': 1.}
+def skin(objs, sat):
+    """no wet patches (a low-roughness fleck under the eye reads as a tear in lamp light) and no sunburn"""
+    done = set()
+    for o in objs:
+        for mm in o.data.materials:
+            if mm.name in done: continue
+            done.add(mm.name); m = Mat.__new__(Mat); m.m = mm; m.t = mm.node_tree; b = [n for n in m.t.nodes if n.type == 'BSDF_PRINCIPLED'][0]; r = b.inputs['Roughness']
+            if r.is_linked: m._set(r, m.math('MAXIMUM', r.links[0].from_socket, .38))
+            c = b.inputs['Base Color']
+            if c.is_linked and sat < 1: h = m.t.nodes.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = sat; m.t.links.new(c.links[0].from_socket, h.inputs['Color']); m.t.links.new(h.outputs[0], c)
 def dress(objs, pat, c1, c2):
     for o in objs:
         me = o.data; A = me.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); v = np.empty(len(me.vertices)*3, 'f'); me.vertices.foreach_get('co', v); A.data.foreach_set('vector', v)
@@ -414,6 +425,7 @@ def figure(key, loc, yaw=0., pose='stand', height=1.72, seat=.46, look=0., nod=0
         k = sd[0]; _aim(arm, sd+'Arm', d3(A[k], sg)); _aim(arm, sd+'ForeArm', d3(FA[k], sg)); _aim(arm, sd+'Hand', d3(FA[k], sg))
     if look: _turn(arm, 'Neck', up, look*.4); _turn(arm, 'Head', up, look*.6)
     if nod: _turn(arm, 'Head', l, nod)
+    skin([o for o in new if o.type == 'MESH'], SKIN.get(key, .92))
     if shirt is None: shirt = SHIRT.get(key)
     if shirt: dress([o for o in new if o.type == 'MESH'], *shirt)
     return root, arm, {k: arm.matrix_world @ arm.pose.bones['mixamorig:%sHandMiddle1' % ('Left' if k == 'L' else 'Right')].head for k in 'LR'}

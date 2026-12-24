@@ -7,7 +7,7 @@ PY = math.radians(-12); YB = -.5; OCHE = 2.37; BY = (YB, YB+1.62, YB+3.24)
 FM = lambda n: lambda s: __import__('PIL.ImageFont', fromlist=['x']).truetype(FONT(n), s)
 
 @reg
-def carpet(m, path, size=.92, path_y=None):
+def carpet(m, path, size=.66, path_y=None):
     """Axminster: pattern from a tile, tufts from noise, trodden flat and greyer down the walk"""
     W = m.pos(); t = m.t.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path, check_existing=True); t.extension = 'REPEAT'; wob = m.math('MULTIPLY', m.math('SUBTRACT', m.noise(W, 90., 2.), .5), .006)
     m.t.links.new(m.scale(m.add(W, m.comb(wob, wob, 0.)), (1/size, 1/size, 1.)), t.inputs[0]); c = t.outputs[0]
@@ -29,18 +29,18 @@ def goldleaf(m, path, dark, mid, light):
     """Varnished timber panel with gold leaf lettering from a mask"""
     P = m.gp(); stk = m.noise(m.scale(P, (1.3, 46., 46.)), 1., 5., .62); fib = m.noise(m.scale(P, (5., 420., 420.)), 1., 3., .7); f = m.math('ADD', m.math('MULTIPLY', stk, .7), m.math('MULTIPLY', m.noise(m.scale(P, (2.2, 9., 9.)), 1., 4., .6), .35)); c = m.ramp(f, (.34, lin(dark)), (.56, lin(mid)), (.8, lin(light))); c = m.mix(m.rng(fib, .36, .6), m.mix(.5, c, lin(dark)), c)
     t = m.t.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(path, check_existing=True); t.image.colorspace_settings.name = 'Non-Color'; t.interpolation = 'Cubic'; m.t.links.new(m.attr('uvw', 'Vector'), t.inputs[0]); k = m.xyz(t.outputs[0], 0); k = m.math('MULTIPLY', k, m.rng(m.noise(m.pos(), 300., 3., .7), .30, .42, .35, 1.))
-    c = m.mix(k, c, m.mix(m.noise(m.pos(), 60., 3.), lin('#e9b64a'), lin('#b5802a'))); ro = m.math('ADD', m.math('MULTIPLY', m.math('SUBTRACT', 1., k), .20), .24)
-    m.pbr(Base_Color=c, Metallic=k, Roughness=ro, Coat_Weight=.5, Coat_Roughness=.12, Normal=m.bump(m.math('ADD', m.math('MULTIPLY', k, 1.), m.math('MULTIPLY', fib, .2)), .0010, .6))
+    c = m.mix(k, c, m.mix(m.noise(m.pos(), 60., 3.), lin('#f0bd52'), lin('#c08a30'))); ro = m.math('ADD', m.math('MULTIPLY', m.math('SUBTRACT', 1., k), .20), .24)
+    m.pbr(Base_Color=c, Metallic=m.math('MULTIPLY', k, .3), Roughness=ro, Coat_Weight=.5, Coat_Roughness=.12, Normal=m.bump(m.math('ADD', m.math('MULTIPLY', k, 1.), m.math('MULTIPLY', fib, .2)), .0010, .6))
 
 def art():
     from PIL import Image, ImageDraw, ImageFilter, ImageChops
     r = random.Random(9); A = {}; S = 1024
     # ---- carpet tile: burgundy ground, navy lattice, gold and cream motifs, drawn wrapped so it repeats
-    im = Image.new('RGB', (S, S), (74, 14, 24)); d = ImageDraw.Draw(im)
+    im = Image.new('RGB', (S, S), (15, 21, 42)); d = ImageDraw.Draw(im)
     def wrap(f):
         for ox in (-S, 0, S):
             for oy in (-S, 0, S): f(ox, oy)
-    NV, GD, CR, RD, GN = (20, 26, 58), (172, 122, 48), (196, 172, 128), (128, 24, 34), (30, 66, 50)
+    NV, GD, CR, RD, GN = (30, 42, 76), (158, 112, 46), (186, 164, 122), (112, 20, 30), (92, 18, 28)
     def motif(cx, cy, s, a, b, c2):
         def f(ox, oy):
             x, y = cx+ox, cy+oy; q = lambda R, n, ph, k: [(x+R*(1+k*math.cos(n*t))*math.cos(t+ph), y+R*(1+k*math.cos(n*t))*math.sin(t+ph)) for t in np.linspace(0, 2*pi, 160)[:-1]]
@@ -103,8 +103,8 @@ def art():
 
 def mats(A):
     wood('ven', '#3a2413', '#6b4726', '#94683a', rough=(.28, .5), coat=.35, wear=.4, dirt=.35, rings=9., tone=.13, spread=.05); wood('ven_d', '#1a100a', '#3b2616', '#5f4129', rough=(.25, .45), coat=.4, wear=.6, dirt=.4); wood('hon', '#1d0f08', '#45260f', '#6d421e', rough=(.2, .4), coat=.7, wear=.5, tone=.1); wood('fr_dark', '#170e08', '#40281a', '#6b492b', rough=(.2, .4), coat=.6, wear=.5)
-    carpet('crp', A['carpet']); actile('act'); simple('tbar', '#d6d2c6', .4, bump=.2); paint('wl_cream', '#bdb090', .55, .16, .5, .7, low=.3); paint('wl_blue', '#24364e', .5, .2, .5, .6, low=.3); metal('chrome', '#d8dadc', .12, '#5a5a5c', .35); metal('brass', '#b8863b', .2); metal('silver', '#e4e2dc', .10, '#6b5f4c', .4); metal('alu', '#b4b6b8', .35, '#6a6a6a', .3, brushed=1.)
-    vinyl('v_blue', '#1c3350'); vinyl('v_burg', '#4c1420'); simple('lam', '#b9a27c', .28, var=.12, bump=.1, coat=.3); simple('lam_edge', '#1b1512', .4); simple('blk_paint', '#0d0c0b', .45, bump=.5); simple('void', '#020202', 1., spec=0., bump=0.); simple('rubber', '#141414', .8, bump=.6); simple('whitepl', '#d9d7cf', .35, coat=.3, bump=0.); cloth('baize', '#17402c', '#0f2f20'); simple('mount_w', '#e9e6dc', .9); glass('cab_gl', '#f2f7f4', .0, 1.45, smudge=.5)
+    carpet('crp', A['carpet']); actile('act'); simple('tbar', '#d6d2c6', .4, bump=.2); paint('wl_cream', '#a79f86', .55, .16, .5, .7, low=.3); paint('wl_blue', '#24364e', .5, .2, .5, .6, low=.3); metal('chrome', '#d8dadc', .12, '#5a5a5c', .35); metal('brass', '#b8863b', .2); metal('silver', '#e4e2dc', .10, '#6b5f4c', .4); metal('alu', '#b4b6b8', .35, '#6a6a6a', .3, brushed=1.)
+    vinyl('v_blue', '#1c3350'); vinyl('v_burg', '#4c1420'); simple('lam', '#b9a27c', .28, var=.12, bump=.1, coat=.3); simple('lam_edge', '#1b1512', .4); simple('blk_paint', '#0d0c0b', .45, bump=.5); simple('void', '#020202', 1., spec=0., bump=0.); simple('rubber', '#141414', .8, bump=.6); simple('whitepl', '#d9d7cf', .35, coat=.3, bump=0.); cloth('baize', '#17402c', '#0f2f20'); cloth('baize_d', '#0d2a22', '#081c17'); simple('mount_w', '#e9e6dc', .9); glass('cab_gl', '#f4f8f6', .0, 1.45, smudge=.0)
 
 def stack_chair(W, x, y, rz=0., v='v_blue', fr='chrome'):
     """Stackable function chair, sitter faces -y"""
@@ -150,7 +150,7 @@ def shield(W, x, z, y=0., w=.2):
     W.tube('hon', [(a+x, y-.009, b+z) for a, _, b in V], .010, 8, True); W.lathe('silver', [(.055*w/.2, 0), (.05*w/.2, .006), (0, .010)], (x, y-.018, z+.02), (pi/2, 0, 0), 32)
     for k in range(9): a = k*2*pi/9; W.lathe('silver', [(.014, 0), (.011, .004), (0, .005)], (x+math.sin(a)*w*.40*.92, y-.018, z+.0+math.cos(a)*w*.40), (pi/2, 0, 0), 14)
 
-def troffer(W, x, y, on=1., k=4000, w=1.2, h=.6, pw=62):
+def troffer(W, x, y, on=1., k=4000, w=1.2, h=.6, pw=46):
     """1200x600 prismatic panel. on = brightness; a dead one shows its yellowed lens"""
     nm = 'tube%d' % round(on*10)
     if nm not in MATS:
@@ -189,11 +189,19 @@ def hung_flag(W, m, x, y, z, w=1.5, h=.85, rz=0., gather=.42):
             p = Vector((0, -.95, .75)).lerp(Vector((0, -.95+h*.72, .75-h*.66)), u); drop = v*w; fold = .055*math.sin(u*16+v*2)*min(1, v*2)+.03*math.sin(u*31+v*5)*v; sq = 1-gather*min(1, v*1.6); return (fold, p.y*sq-.40*(1-sq), p.z*(1-min(1, v*2.2)*.75)+min(1, v*2.2)*.75*.42-drop*.92)
         W.grid(m, f, 70, 60)
 
+def stand_flag(W, m, x, y, rz=0., H=2.35):
+    """Flag on a parade pole in a floor stand, hanging in folds"""
+    with W.at(x, y, 0, rz):
+        W.lathe('brass', [(0, 0), (.16, 0), (.165, .012), (.13, .03), (.05, .05), (.03, .10), (.022, .16), (0, .16)], seg=36); W.tube('hon', [(0, 0, .05), (0, 0, H)], .015, 14); W.lathe('brass', [(.018, 0), (.022, .02), (.012, .035), (.030, .075), (.018, .11), (0, .18)], (0, 0, H-.01), seg=20)
+        h = .92; f = lambda u, v: ((.02+.34*v**.75*(1-.25*u)+.02*math.sin(u*7))*1., -.03+.085*math.sin(v*15+u*2.2)*min(1, v*3)*(1-.35*u)+.02*math.sin(v*34+u*5), H-.05-h*u-1.02*v**1.15*(1-.10*u)*.95+.02*math.sin(v*15+1))
+        W.grid(m, lambda a, b: f(1-b, a), 90, 60)
+        for sg in (-1, 1): W.tube('cord', [(0, -.02, H-.05), (sg*.03, -.05, H-.35), (sg*.02, -.055, H-.62)], .004, 6) if simple('cord', '#c79a3a', .5) else 0
+
 def build(view):
     A = art(); W = World(23); mats(A); r = W.rs; MGRP.clear(); MGRP.update({'win_dusk0.png': 'b', 'win_dusk1.png': 'b', 'telly': 'b', 'exit': 'b', 'fridge': 'b', 'bulb': 'rest'})
     W._put('crp', [(0, Y0, 0), (X1, Y0, 0), (X1, Y1, 0), (0, Y1, 0)], [(0, 0, 1)]*4, [[0, 1, 2, 3]])
     # ---- suspended ceiling: real grid, tiles a hair out of level, one missing, one sagging
-    nx, ny = int(X1/.6), int((Y1-Y0)/.6); on = {(2, 6): 1., (2, 10): .9, (7, 6): 1., (7, 11): 0., (7, 2): .85, (12, 6): 0., (12, 10): .8, (12, 2): 0., (17, 6): .55, (17, 11): 0., (17, 2): .8, (21, 6): 0.}
+    nx, ny = int(X1/.6), int((Y1-Y0)/.6); on = {(2, 6): .0, (2, 11): .9, (7, 6): 1., (7, 11): 0., (7, 2): .85, (12, 6): 0., (12, 10): .8, (12, 2): 0., (17, 6): .55, (17, 11): 0., (17, 2): .8, (21, 6): 0.}
     skip = {(i+k, j) for i, j in on for k in (0, 1)}
     for i in range(nx+1): W.box('tbar', (.024, Y1-Y0, .03), (i*.6, (Y0+Y1)/2, ZC-.006), r=.002)
     for j in range(ny+1): W.box('tbar', (X1, .024, .03), (X1/2, Y0+j*.6, ZC-.0062), r=.002)
@@ -203,6 +211,7 @@ def build(view):
             W.box('act', (.585, .585, .015), (i*.6+.3, Y0+j*.6+.3, ZC+.010), (W.jit(.006), W.jit(.006), 0) if (i, j) != (9, 8) else (.05, .02, 0), r=.003)
     W.box('void', (X1, Y1-Y0, .02), (X1/2, (Y0+Y1)/2, ZC+.35), r=.001)
     for (i, j), k in on.items(): troffer(W, (i+1)*.6, Y0+j*.6+.3, k)
+    fl = image('flag_m', A['flag'], .8, bump=.05)
     # ---- walls: tall veneer panels with shadow gaps on the board wall, cream above veneer elsewhere
     win = [(3.6, 1.65, 1.7, 1.15), (6.9, 1.65, 1.7, 1.15), (10.2, 1.65, 1.7, 1.15)]
     hat = (5.0, 1.62, 2.6, 1.10)
@@ -263,21 +272,23 @@ def build(view):
             for sz in (-1, 1): W.box('hon', (w+.13, .055, .055), (0, -.024, sz*(h/2+.02)), r=.012, seg=4)
             W.box('hon', (w+.22, .085, .035), (0, -.035, h/2+.065), r=.012, seg=4); W.box('brass', (.012, .01, .012), (-w/2+.01, -.034, -h/2+.01), r=.003)
             with W.at(0, -.02, h/2+.10): pic_lamp(W, min(.6, w*.55), 15)
-    honb('hon2', 2.86, 1.66, .74, .95); honb('hon1', 7.75, 1.68, 1.10, 1.0); honb('hon3', 9.35, 1.66, .74, .95); honb('hon4', 10.6, 1.66, .70, .95)
+    stand_flag(W, 'flag_m', 2.30, Y1-.32, .25); honb('hon2', 2.98, 1.66, .74, .95); honb('hon1', 7.75, 1.68, 1.10, 1.0); honb('hon3', 9.35, 1.66, .74, .95); honb('hon4', 10.6, 1.66, .70, .95)
     # trophy cabinet in the corner by the boards
     with W.at(1.18, Y1-.24, 0):
-        w, d, H = 1.7, .42, 2.05; W.box('hon', (w, d, .72), (0, 0, .36), r=.008, seg=3); W.box('hon', (w+.06, d+.04, .05), (0, -.01, .74), r=.012, seg=4); W.box('hon', (w+.08, d+.06, .09), (0, -.01, H), r=.014, seg=4); W.box('ven_d', (w, .02, H-.75), (0, d/2-.01, (H+.75)/2), r=.002)
+        w, d, H = 1.7, .42, 2.05; W.box('hon', (w, d, .72), (0, 0, .36), r=.008, seg=3); W.box('hon', (w+.06, d+.04, .05), (0, -.01, .74), r=.012, seg=4); W.box('hon', (w+.08, d+.06, .09), (0, -.01, H), r=.014, seg=4); W.box('baize_d', (w, .02, H-.75), (0, d/2-.01, (H+.75)/2), r=.002)
         for sx in (-1, 0, 1): W.box('hon', (.05, .045, H-.76), (sx*(w/2-.025), -d/2+.022, (H+.76)/2), r=.007, seg=3)
         for sx in (-1, 1): W.box('hon', (.045, d, H-.76), (sx*(w/2-.022), 0, (H+.76)/2), r=.007, seg=3); W.box('hon', (w/2-.09, .03, .60), (sx*w/4, -d/2-.006, .37), r=.012, seg=3); W.lathe('brass', [(.008, 0), (.012, .012), (0, .02)], (sx*.07, -d/2-.022, .5), (pi/2, 0, 0), 14); W.box('cab_gl', (w/2-.06, .004, H-.85), (sx*w/4, -d/2+.018, (H+.74)/2), r=.001)
         for z in (1.12, 1.52): W.box('cab_gl', (w-.08, d-.09, .008), (0, .01, z), r=.002)
-        light('AREA', W.M @ Vector((0, -.10, H-.07)), 22, kelvin(3600), w-.2, W.M @ Vector((0, .05, .8)), size_y=.05, name='cabinet'); light('AREA', W.M @ Vector((0, -.14, 1.50)), 7, kelvin(3600), w-.2, W.M @ Vector((0, .05, .8)), size_y=.03, name='cabinet2')
+        light('AREA', W.M @ Vector((0, -.12, H-.07)), 30, kelvin(3600), w-.2, W.M @ Vector((0, .05, .8)), size_y=.05, name='cabinet'); light('AREA', W.M @ Vector((0, -.15, 1.50)), 14, kelvin(3600), w-.2, W.M @ Vector((0, .05, .8)), size_y=.03, name='cabinet2')
         for z, S in ((.768, 1.), (1.126, .92), (1.526, .95)):
             x = -w/2+.15
             while x < w/2-.12:
                 if abs(x) > .07: cup(W, x, W.jit(.05)+.02, z, S*r.uniform(.55, 1.0), r.choice(['silver', 'silver', 'silver', 'brass']), r.random() > .25, r.random() > .7)
                 x += r.uniform(.15, .22)
-        cup(W, -.35, 0, H+.045, 1.35, 'silver', True, True); cup(W, .42, .02, H+.045, .9, 'brass')
-    with W.at(6.85 if False else 3.52, Y1-.004, 2.38): W.lathe('hon', [(.175, 0), (.178, .02), (.165, .04), (.150, .045), (.150, .03)], (0, 0, 0), (pi/2, 0, 0), 48); W.pic(image('clockf', A['clock'], .4), .212, .212, (0, -.03, 0)); W.lathe('cab_gl', [(.150, .042), (.08, .048), (0, .05)], (0, 0, 0), (pi/2, 0, 0), 40)
+        cup(W, -.60, 0, H+.045, 1.25, 'silver', True, True); cup(W, .62, .02, H+.045, .95, 'brass'); W.pic(image('lest', A['lest'], .35, coat=.5), .44, .108, (0, -.02, H+.105)); W.box('hon', (.48, .03, .15), (0, 0, H+.105), r=.006, seg=3)
+    with W.at(1.18, Y1-.02, 2.46): poppy_wreath(W, .15)
+    with W.at(1.18, Y1-.24, 0): w, d, H = 1.7, .42, 2.05
+    with W.at(7.02, Y1-.004, 2.44): W.lathe('hon', [(.175, 0), (.178, .02), (.165, .04), (.150, .045), (.150, .03)], (0, 0, 0), (pi/2, 0, 0), 48); W.pic(image('clockf', A['clock'], .4), .212, .212, (0, -.03, 0)); W.lathe('cab_gl', [(.150, .042), (.08, .048), (0, .05)], (0, 0, 0), (pi/2, 0, 0), 40)
     # telly over the hatch, exit sign
     m = image('telly', A['telly'], 0., 4.6)
     with W.at(6.72, Y1-.25, 2.32, -.5, .14): W.box('blk_paint', (.80, .05, .47), (0, .03, 0), r=.008, seg=3); W.pic(m, .76, .43, (0, .003, .004)); W.tube('blk_paint', [(0, .05, 0), (0, .28, .04)], .022, 10); light('AREA', W.M @ Vector((0, -.02, 0)), 9, (.6, .85, 1.), .74, W.M @ Vector((0, -2, 0)), size_y=.41, name='tv', grp='b')
@@ -291,7 +302,6 @@ def build(view):
             for k in range(int(h/.042)): W.box('slat', (w-.03, .046, .0016), (0, .012, h/2-.03-k*.042), (a+W.jit(.05), W.jit(.004), 0), r=.0007)
             for sx in (-1, 1): W.tube('slat', [(sx*w*.33, .012, h/2), (sx*w*.33, .012, -h/2)], .0012, 4)
         light('AREA', (x, Y0+.08, z), 15, (.34, .55, 1.), w, (x, 0, .4), size_y=h, name='winl', grp='b')
-    fl = image('flag_m', A['flag'], .8, bump=.05)
     for x in (5.25, 8.55): hung_flag(W, fl, x, Y0+.03, 2.05, 1.5, .85, pi)
     with W.at(2.05, Y0+.004, 0, pi):
         with W.at(0, 0, 1.92): poppy_wreath(W)
@@ -328,7 +338,7 @@ def build(view):
         pane=dict(loc=tuple(pc), look=tuple(fx), vfov=20.9, focus=3.5, fstop=1.7, clip=1.2),
         card=dict(loc=(11.4, -3.9, 1.55), look=(.4, 1.6, 0), vfov=38, shift=(0, .02), focus=7., fstop=5.6), env=dict(loc=(OCHE+.18, YB, 1.42), look=tuple(fx+fw*5)))
     J['camera'] = {k: dict(height=v['loc'][2], vfov=v.get('vfov'), lensEq=round(12/math.tan(math.radians(v['vfov'])/2)) if v.get('vfov') else None, shiftY=v.get('shift', (0, 0))[1]) for k, v in cams.items()}; J['groupNames'] = dict(a='tubes', b='windows and telly')
-    return dict(cams=cams, json=J, exposure=.9, veil=(.006, .006, .0065), glow=.08, fig=dict(loc=(OCHE+.18, YB, 0), yaw=-pi/2), world=(.012, .013, .016))
+    return dict(cams=cams, json=J, exposure=.7, veil=(.0035, .0036, .0042), glow=.08, fig=dict(loc=(OCHE+.18, YB, 0), yaw=-pi/2), world=(.012, .013, .016))
 
 def people(view):
     S = lambda k, x, y, yaw, **q: figure(k, (x, y, 0), yaw, **q); elbow = dict(A=dict(R=(.25, .75, -.55)), F=dict(R=(-.35, .55, .75)))
