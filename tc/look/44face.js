@@ -31,12 +31,13 @@ function tidy(w) { const b = Math.min(1, Math.max(w.blinkL || 0, w.blinkR || 0))
     const lid = n0 + add.length, nl = B.lm.length / H.lw; for (let i = 0; i < nl; i++) { const m = []; let s = 0; for (let j = 0; j < H.lw; j++) { const w = B.lw[i * H.lw + j]; if (w) { m.push([B.lm[i * H.lw + j], w]); s += w; } } m.forEach(x => { x[1] /= s; }); add.push(m); } for (let t = 0; t < B.lt.length; t += 3) { I.push(B.lt[t], B.lt[t + 1], B.lt[t + 2]); pr.push(H.lprim); }
     return { n0, off, own, add, I, pr, lid, cutTo, n: n0 + add.length, cut: B.cut, mv };
   }
-  const API = { EXPR, mix, tidy, open, replay };
+  const HAVE = new Set('hayden tbigmal tdavid tgaz tgene tlee tpita'.split(' ')); // heads with a face file (the page's own list holds pictures only); tools/act/face_fit.js checks it against the folder
+  const API = { HAVE, EXPR, mix, tidy, open, replay };
   if (NODE) { module.exports = API; root.TOPS_FACE = API; return; }
 
   /* ---------- in the game ---------- */
-  const T3 = root.THREE; if (!T3) return; const DATA = {}, FILES = new Set(root.TOPS_LOOK_FILES || []), url = k => { const u = 's4/look/faces/' + k + '.bin', h = (root.TOPS_S3V || {})[u]; return u + '?v=' + (h || root.TOPS_BUILD || 'dev'); };
-  const get = k => DATA[k] || (DATA[k] = (FILES.size && !FILES.has('faces/' + k + '.bin')) || !root.DecompressionStream ? Promise.resolve(null) : fetch(url(k)).then(r => { if (!r.ok) throw new Error(r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(open).catch(e => { console.warn('face', k, e.message); API.err = k + ': ' + e.message; return null; }));
+  const T3 = root.THREE; if (!T3) return; const DATA = {}, url = k => { const u = 's4/look/faces/' + k + '.bin', h = (root.TOPS_S3V || {})[u]; return u + '?v=' + (h || root.TOPS_BUILD || 'dev'); };
+  const get = k => DATA[k] || (DATA[k] = !HAVE.has(k) || !root.DecompressionStream ? (API.err = k + (HAVE.has(k) ? ': this phone cannot unpack it' : ': no face made yet'), Promise.resolve(null)) : fetch(url(k)).then(r => { if (!r.ok) throw new Error(r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then(open).catch(e => { console.warn('face', k, e.message); API.err = k + ': ' + e.message; return null; }));
   const GEO = new Map(); // one rebuilt set per key and source geometry, shared by every copy of that figure until its face first moves
   function rebuild(H, ms) {
     const R = replay(H, ms.map(m => ({ n: m.geometry.attributes.position.count, index: m.geometry.index.array }))); if (!R) return null; const loc = new Int32Array(R.n).fill(-1), base = ms.map(() => []); // which new points each part owns
