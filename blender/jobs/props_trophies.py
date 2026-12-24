@@ -106,9 +106,9 @@ def pro_tour():            # Players Championship: a great silver bowl, gilt ins
 @tro(1.0, tilt=5, dist=4.4)
 def palace(name='WORLD CHAMPION'):   # World Champion: the great silver cup. Lidded, gilt, swan handles, two tier plinth of winners
     lq = lacquer(); sv = metal('sb', SIL, .11); gd = metal('gd', GOLD, .12); z, r = round_base(18.6, 8.4, lq); [ring(18.6 * .885 - .1, q, .42, .18, sv) for q in (2.05, 6.2)]; year_shields(r + .1, 4.3, 15, metal('y', SIL, .14), 2.9, -1.5, 1.5)
-    z2, r2 = round_base(14.4, 7.6, lq, z); plate(name, 15.6, 3.6, r2, z + 3.9, col=GOLD); [ring(14.4 * .885 - .1, z + q, .42, .18, gd) for q in (1.8, 5.6)]; z = z2; h = 47
-    f = cup('wide', h, z, 1.10, relief=[(emblem('boardarts'), z + h * .625, 24, 1.0, [0], 23.6), (emblem('ferns'), z + h * .625, 17, .8, [1.9, -1.9], 23.6)], gad=[(z + h * .298, z + h * .455, 40, 1.0), (z + h * .035, z + h * .075, 44, .4)], bands=((.80, .7, .40), (.485, .7, .32), (.985, .6, .38), (.24, .7, .34)), rs=.10)
-    handle(f(.44) - .4, z + h * .405, f(.90) - .3, z + h * .86, 10.6, metal('h', GOLD, .12), 1.05, 'swan'); bead_row(f(.865) + .18, z + h * .865, 72, .36, gd); R = f(.99); lid(R * .97, z + h * .995, 13, metal('ld', SIL, .10, attr=False), 'ball', gd); bead_row(R * 1.0, z + h * 1.004, 84, .32, gd); shoot_h.v = z + h + 14
+    z2, r2 = round_base(14.4, 7.6, lq, z); plate(name, 15.6, 3.6, r2, z + 3.9, col=GOLD); [ring(14.4 * .885 - .1, z + q, .42, .18, gd) for q in (1.8, 5.6)]; z = z2; h = 54
+    f = cup('wide', h, z, .96, relief=[(emblem('boardarts'), z + h * .625, 24, 1.0, [0], 23.6), (emblem('ferns'), z + h * .625, 17, .8, [1.9, -1.9], 23.6)], gad=[(z + h * .298, z + h * .455, 40, 1.0), (z + h * .035, z + h * .075, 44, .4)], bands=((.80, .7, .40), (.485, .7, .32), (.985, .6, .38), (.24, .7, .34)), rs=.10)
+    handle(f(.44) - .4, z + h * .405, f(.90) - .3, z + h * .86, 8.8, metal('h', GOLD, .12), .95, 'swan'); bead_row(f(.865) + .18, z + h * .865, 72, .36, gd); R = f(.99); lid(R * .97, z + h * .995, 19, metal('ld', SIL, .10, attr=False), 'ball', gd); bead_row(R * 1.0, z + h * 1.004, 84, .32, gd); shoot_h.v = z + h + 20
 class shoot_h: v = 40
 # =============================================================== event trophies
 @tro(.62, tilt=9)
@@ -185,9 +185,10 @@ def ev_dpnz_akl():         # Auckland: crystal sail
     z = dp('AUCKLAND'); prism('s1', [(-4.6, z), (4.4, z), (4.9, z + 5), (2.2, z + 17), (-3.2, z + 27)] , 3.4, crystal(), .3); etched(emblem('boardarts'), 6.4, -.6, z + 9.0, k=1.6); setm(prism('s2', [(5.2, z), (6.0, z), (3.4, z + 19), (-2.0, z + 29), (2.4, z + 18), (5.0, z + 7)], .7, metal('q', GOLD, .12, turned=False), .08, 0), metal('q', GOLD, .12, turned=False)); shoot_h.v = z + 28
 @tro(.82, exposure=0)
 def ev_dpnz_rot():         # Rotorua: a geyser in blown glass
-    z = dp('ROTORUA'); rs = np.random.RandomState(5); g = crystal((.90, .97, 1)); 
-    for k in range(9):
-        a = k / 9 * 6.28; h = 14 + 9 * rs.rand() if k % 2 else 19 + 6 * rs.rand(); r = 1.2 + 1.2 * (k % 3); P = catmull([(r * .5 * math.cos(a), r * .5 * math.sin(a), z), (r * .7 * math.cos(a), r * .7 * math.sin(a), z + h * .45), (r * 1.5 * math.cos(a), r * 1.5 * math.sin(a), z + h * .85), (r * 2.4 * math.cos(a), r * 2.4 * math.sin(a), z + h)], 12); t = np.linspace(0, 1, len(P)); setm(sweep('g', P, (.95 * (1 - t) ** .6 + .12) * (1 + .15 * np.sin(t * 9 + k)), 24), g)
+    z = dp('ROTORUA'); rs = np.random.RandomState(5); g = crystal((.88, .96, 1))
+    for k in range(6):
+        a = k / 6 * 6.28 + .3; h = (25, 17, 21, 16, 23, 18)[k]; t = np.linspace(0, 1, 60); tw = a + t * 1.5; rr = .9 + 1.3 * np.sin(np.pi * t * .8) + 2.6 * t ** 4; P = np.stack([rr * np.cos(tw), rr * np.sin(tw), z + h * t], -1); setm(sweep('g', P, 1.75 * np.sin(np.pi * np.clip(t * .86 + .14, 0, 1)) ** .8 * (1 - t ** 5 * .7) + .10, 32), g)
+    for k in range(9): bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=.25 + .35 * rs.rand(), location=(rs.uniform(-5, 5), rs.uniform(-2, 1), z + rs.uniform(18, 26))); o = bpy.context.object; o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); setm(o, g)
     ring(3.2, z, .9, 1.0, metal('r', GOLD, .14)); shoot_h.v = z + 25
 @tro(.82)
 def ev_dpnz_chc():         # Christchurch: slim silver cup

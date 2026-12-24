@@ -2,7 +2,7 @@
 import sys, os; os.system(sys.executable + ' -m pip install -q matplotlib scipy') if os.environ.get('GITHUB_ACTIONS') else 0; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'props'))
 from proplib import *
 from mathutils.geometry import delaunay_2d_cdt
-sc = reset(480, 480, 8); STEP = float(os.environ.get('STEP', '1.0'))
+sc = reset(480, 480, 8); STEP = float(os.environ.get('STEP', '.85'))
 def line(a, b): n = max(1, round(math.dist(a, b) / STEP)); return [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n)]
 def curve(P): Q = catmull(P, 40); s = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]; n = max(2, round(s[-1] / STEP)); t = np.linspace(0, s[-1], n + 1)[:-1]; return [(np.interp(x, s, Q[:, 0]), np.interp(x, s, Q[:, 1])) for x in t]
 # right half of the outline, neck point round to centre hem (cm, z down is negative)
@@ -35,13 +35,13 @@ def ell(p, s): bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=24, 
 def cap(a, b, r0, r1, n=14):
     for t in np.linspace(0, 1, n): ell(tuple(np.array(a) * (1 - t) + np.array(b) * t), (r0 + (r1 - r0) * t,) * 3)
 ell((0, 0, -68), (17.5, 11.5, 16)); ell((0, -.3, -50), (16.2, 11.4, 20)); ell((0, -.8, -27), (18.0, 11.8, 19)); ell((0, 1.2, -9), (14.5, 7.0, 7.0)); cap((0, .8, -8), (0, -.6, 9), 6.6, 6.0, 8)
-for s in (1, -1): ell((s * 17.2, .3, -12.5), (6.6, 6.8, 7.2)); cap((s * 18.6, .3, -13), (s * 31.5, -1.5, -42), 5.7, 4.9)
+for s in (1, -1): ell((s * 17.2, .3, -12.5), (6.6, 6.8, 7.2)); cap((s * 18.6, .3, -13), (s * 29, -1.8, -43), 5.6, 4.8)
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in O]; bpy.context.view_layer.objects.active = O[0]; bpy.ops.object.join(); man = bpy.context.object; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 r = man.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = .9; s = man.modifiers.new('s', 'SMOOTH'); s.iterations = 12; s.factor = .7; bpy.ops.object.convert(target='MESH'); man = bpy.context.object
 c = man.modifiers.new('c', 'COLLISION'); man.collision.thickness_outer = .28; man.collision.thickness_inner = .4; man.collision.cloth_friction = 6
 # cloth
-m = polo.modifiers.new('cloth', 'CLOTH'); q = m.settings; q.quality = 9; q.mass = .32; q.tension_stiffness = 22; q.compression_stiffness = 14; q.shear_stiffness = 9; q.bending_stiffness = 1.1; q.tension_damping = 8; q.compression_damping = 8; q.shear_damping = 6; q.bending_damping = .6; q.air_damping = 2.5; q.use_sewing_springs = True; q.sewing_force_max = 14
-cs = m.collision_settings; cs.collision_quality = 4; cs.distance_min = .22; cs.use_self_collision = True; cs.self_distance_min = .28; cs.self_friction = 4; N = int(os.environ.get('FRAMES', '130')); m.point_cache.frame_end = N + 1; sc.frame_end = N; sc.gravity = (0, 0, -9.8)
+m = polo.modifiers.new('cloth', 'CLOTH'); q = m.settings; q.quality = 9; q.mass = .32; q.tension_stiffness = 18; q.compression_stiffness = 9; q.shear_stiffness = 5; q.bending_stiffness = .12; q.tension_damping = 8; q.compression_damping = 8; q.shear_damping = 6; q.bending_damping = .3; q.air_damping = 1.6; q.use_sewing_springs = True; q.sewing_force_max = 14
+cs = m.collision_settings; cs.collision_quality = 4; cs.distance_min = .22; cs.use_self_collision = True; cs.self_distance_min = .28; cs.self_friction = 4; N = int(os.environ.get('FRAMES', '150')); m.point_cache.frame_end = N + 1; sc.frame_end = N; sc.gravity = (0, 0, -9.8)
 q.effector_weights.gravity = 0; q.effector_weights.keyframe_insert('gravity', frame=1); q.effector_weights.keyframe_insert('gravity', frame=26); q.effector_weights.gravity = 1; q.effector_weights.keyframe_insert('gravity', frame=44)
 import time; t0 = time.time()
 for f in range(1, N + 1):

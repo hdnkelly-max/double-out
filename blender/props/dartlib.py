@@ -168,12 +168,12 @@ def flight_art(f, sh, mirror, turn=False):
     elif p == 'pin':
         for k in range(3): poly([(8 + k * 1.6, 0), (8.5 + k * 1.6, 0), (27.5 + k * 1.6, 19), (27 + k * 1.6, 19)], ac)
     # brand in type
-    L = wrap_words(f['tx'], f.get('n', 9)); fn = f.get('f', 'Anton'); s = 20; ht = SHAPES[sh]; top = max(y for _, y in ht); box_w = (24 if sh not in ('kite', 'ar') else 21) * S; box_h = min(8.6, top * .54) * S
+    L = wrap_words(f['tx'], f.get('n', 9)); fn = f.get('f', 'Anton'); s = 20; ht = SHAPES[sh]; top = max(y for _, y in ht); box_w = {'kite': 20, 'ar': 20, 'shot': 17.5, 'vapor': 19, 'slim': 22, 'tenx': 21}.get(sh, 22) * S; box_h = min(8.6, top * .54) * S
     while s < 400:
         F = font(fn, s + 4); bw = max(d.textlength(l, font=F) for l in L); bh = (s + 4) * .98 * len(L)
         if bw > box_w or bh > box_h * (1.0 if len(L) > 1 else .92): break
         s += 4
-    F = font(fn, s); lay = Image.new('L', (W, H), 0); dl = ImageDraw.Draw(lay); cx = X({'kite': 25, 'ar': 26, 'pear': 28}.get(sh, 30)); cy = Y(top * .50)
+    F = font(fn, s); lay = Image.new('L', (W, H), 0); dl = ImageDraw.Draw(lay); cx = X({'kite': 25, 'ar': 26, 'pear': 28, 'shot': 26, 'vapor': 32, 'slim': 32, 'tenx': 31}.get(sh, 30)); cy = Y(top * .50)
     for i, l in enumerate(L): dl.text((cx, cy + (i - (len(L) - 1) / 2) * s * .98), l, font=F, fill=255, anchor='mm')
     if f.get('it', 1): lay = lay.transform(lay.size, Image.AFFINE, (1, .16, -.16 * cy, 0, 1, 0), Image.BICUBIC)
     if turn: lay = lay.transform(lay.size, Image.AFFINE, (-1, 0, 2 * cx, 0, -1, 2 * cy), Image.BICUBIC)
@@ -185,7 +185,7 @@ def flights(sp, xb):
     f = sp['fl']; sh = f.get('sh', 'std'); ys, xl, xr = outline(sh); nx = 46; s = np.linspace(0, 1, nx); XX = xl[:, None] + (xr - xl)[:, None] * s; YY = np.repeat(ys[:, None], nx, 1); uv = np.stack([XX / 48, YY / 19], -1); out = []; x0 = xb - .98
     ms = []
     for mir, fl_ in ((0, 0), (1, 0), (0, 1), (1, 1)):
-        m = mat('fl%d' % mir, rough=f.get('ro', .30), coat=.30, coatr=.12, spec=.45); tex(m, flight_art(f, sh, bool(mir), bool(fl_))); b = bs(m); N = m.node_tree.nodes; lk = m.node_tree.links
+        m = mat('fl%d' % mir, rough=f.get('ro', .5), coat=.55, coatr=.09, spec=.12); tex(m, flight_art(f, sh, bool(mir), bool(fl_))); b = bs(m); N = m.node_tree.nodes; lk = m.node_tree.links
         if f.get('metal'): b.inputs['Metallic'].default_value = f['metal']
         bump(m, (1, 1, 1), 1.6, .10, .05, 2); t = N.new('ShaderNodeBsdfTranslucent'); mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .22; im = [n for n in N if n.type == 'TEX_IMAGE'][0]; lk.new(im.outputs[0], t.inputs[0]); o = [n for n in N if n.type == 'OUTPUT_MATERIAL'][0]; lk.new(b.outputs[0], mx.inputs[1]); lk.new(t.outputs[0], mx.inputs[2]); lk.new(mx.outputs[0], o.inputs[0]); ms.append(m)
     edge = mat('fle', tuple(min(1, c * 1.1 + .34) for c in hexc(f['bg'])), 0, .4)
@@ -226,9 +226,10 @@ def studio(x, v, u, metal, print_, k=1.0, span=70, wings=()):
          card(-46, 40, 5, .7, (1, .88, .76), .8, 0)]           # low warm fill
     only(A, metal, 'metal')
     def spot(d, w, h, p, c): d = Vector(d); return softbox(d, x * 5, w, h, p, c, edge=.6)
-    B = [spot((-16, -30, 26), 34, 30, 6.0 * k, (1, .96, .90)), spot((26, 22, 20), 26, 26, 5.0 * k, (.70, .82, 1)), spot((14, -26, -20), 30, 24, 2.4 * k, (1, .93, .86))]
+    B = [spot((-16, -30, 26), 34, 30, 7.5 * k, (1, .96, .90)), spot((26, 22, 20), 26, 26, 5.0 * k, (.70, .82, 1)), spot((14, -26, -20), 30, 24, 2.4 * k, (1, .93, .86))]
+    for b_ in B: b_.visible_glossy = False       # these shape the colour only; the gloss is the one streak below
     for w in wings:
-        n = Vector(w).normalized(); vw = Vector((0, -1, 0)); n = n if n.dot(vw) > 0 else -n; d = (2 * n.dot(vw) * n - vw).normalized(); c = x * 7 + d * 34; t_ = (x + n.cross(x) * .9).normalized(); B.append(softbox(c, x * 7, 44, 3.4, 8.5 * k, (1, .985, .96), edge=.8, along=t_))
+        n = Vector(w).normalized(); vw = Vector((0, -1, 0)); n = n if n.dot(vw) > 0 else -n; d = (2 * n.dot(vw) * n - vw).normalized(); c = x * 7 + d * 34; t_ = (x + n.cross(x) * .9).normalized(); B.append(softbox(c, x * 7, 44, 2.2, 7.0 * k, (1, .985, .96), edge=.8, along=t_))
     only(B, print_, 'print')
     world((.055, .06, .07), (.010, .010, .012))
 def wing_dirs(M): return [M.to_3x3() @ Vector((0, 0, 1)), M.to_3x3() @ Vector((0, 1, 0))]

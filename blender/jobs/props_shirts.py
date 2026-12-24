@@ -4,7 +4,9 @@ if 'prev' in sys.argv: os.environ['PREV'] = '1'; sys.argv.remove('prev')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'props'))
 from proplib import *
 from mathutils.bvhtree import BVHTree
+if 'resim' in sys.argv: sys.argv.remove('resim'); import subprocess; subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'props_polo_sim.py')], check=True); os.replace(f'{OUT}/polo.npz', f'{HERE}/polo.npz'); import shutil; shutil.copy(f'{HERE}/polo.npz', f'{OUT}/polo.npz')
 Z = np.load(f'{HERE}/polo.npz'); X, F, UV, SIDE, SEAM, NF = Z['X'].astype(float), Z['F'], Z['uv'], Z['side'], Z['seam'], int(Z['nf'])
+X0 = X
 # (id, base, trim, design, chest text or None). Hex ids: SHIRTS (game4.js) and SH_X (career3.js); sp_: sponsor kits
 GAME = ['1c1c1c', '274a7a', '7a2a2a', '133a66', '4a2a7a', '2f6b3a', 'b8641a', 'e0e0e0']
 SHX = ['0b3d2e', '3a1f5c', 'c9a227', '5a5a5a', '0e6ba8', '8a1c1c', 'f4f1ea', 'ff6b00', '111a3a', 'd6336c', '2d6a4f', 'b08968', '6c757d', 'e63946', '1d3557', 'ffb703', '023047', '9d0208', '4a4e69', '000000']
@@ -55,6 +57,13 @@ def cloth(name, base=None, tex_=None, rib=False):
     lk(mp.outputs[0], w.inputs['Vector']); b = N.new('ShaderNodeBump'); b.inputs['Strength'].default_value = .35 if rib else .45; b.inputs['Distance'].default_value = .05; lk(h, b.inputs['Height']); lk(b.outputs[0], bs(m).inputs['Normal']); return m
 def build(b, t, des, tx):
     B = hexc(b); T_ = hexc(t); lift = lambda c: tuple(max(x, .006) for x in c)
+    # drag lines from the armpits across the chest and at the waist, on top of the solved drape
+    X = X0.copy(); fr_ = SIDE == 0; rs = np.random.RandomState(4)
+    for s in (1, -1):
+        dx, dz = X[:, 0] - s * 22, X[:, 2] + 25; r_ = np.hypot(dx, dz); an = np.arctan2(dz, -s * dx); f_ = np.zeros(len(X))
+        for a0, w_, am in ((.75, .10, .55), (.35, .08, .5), (-.05, .09, .6), (-.5, .11, .55), (-.95, .10, .4)): f_ += am * np.exp(-((an - a0 - .012 * r_) / w_) ** 2) * sstep(1, 6, r_) * (1 - sstep(8 + 14 * am, 30, r_))
+        X[:, 1] += np.where(fr_, -1, 1) * f_
+    for z0_, x0_, am in ((-52, 14, .5), (-57, -12, .55), (-62, 6, .4), (-47, -17, .4)): X[:, 1] += np.where(fr_, -1, 1) * am * np.exp(-((X[:, 2] - z0_ - .22 * (X[:, 0] - x0_)) / 1.5) ** 2) * np.exp(-((X[:, 0] - x0_) / 9) ** 2)
     # the shirt, seams welded
     rep = np.arange(len(X)); rep[SEAM + NF] = SEAM; keep = np.unique(rep); new = -np.ones(len(X), int); new[keep] = np.arange(len(keep)); faces = [tuple(dict.fromkeys(new[rep[f]])) for f in F]; ok = [i for i, f in enumerate(faces) if len(f) >= 3]
     me = bpy.data.meshes.new('polo'); me.from_pydata([tuple(p) for p in X[keep]], [], [faces[i] for i in ok]); L = me.uv_layers.new(name='UV'); fu = np.concatenate([(UV[F[i]][:len(faces[i])] + (46, 76)) / (92, 78) for i in ok]); L.uv.foreach_set('vector', fu.astype(np.float32).ravel()); fs = np.array([SIDE[F[i][0]] for i in ok]); me.materials.append(cloth('front', tex_=art(b, t, des, tx))); me.materials.append(cloth('back', tex_=art(b, t, des, tx, True))); me.polygons.foreach_set('material_index', fs.astype(np.int32)); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.update()
@@ -75,6 +84,12 @@ def build(b, t, des, tx):
             if h[0] is not None:
                 gap = (p - h[0]).dot(o_)
                 if gap < .42: V[i, j] = h[0] + o_ * .42
+    for _ in range(3):                               # relax the fall along the neck so it lies in one clean curve, never through the cloth
+        for i in range(6, V.shape[0]):
+            for _q in range(6): V[i, 1:-1] = V[i, 1:-1] * .5 + (V[i, :-2] + V[i, 2:]) * .25
+            for j in range(0, n):
+                p = Vector(V[i, j]); o_ = Vector(out[j]); h = tree.ray_cast(p + o_ * 9, -o_, 12)
+                if h[0] is not None and (p - h[0]).dot(o_) < .34: V[i, j] = h[0] + o_ * .34
     K = np.stack([np.repeat((tt)[None], len(V), 0), np.repeat(np.linspace(0, 8, len(V))[:, None], n, 1)], -1); cb = shade(b, .82) if lum(b) > 90 else b; col = grid_mesh('collar', V, uv=K); col.data.uv_layers[0].name = 'K'; cm = cloth('collar', lift(hexc(cb)), rib=True); setm(col, cm); x = col.modifiers.new('s', 'SMOOTH'); x.factor = .4; x.iterations = 2; x = col.modifiers.new('sub', 'SUBSURF'); x.levels = x.render_levels = 1 if PREV else 2; solid(col, .22, 0)
     tip = V[-1]; e = V[-2] * .35 + V[-1] * .65; tp = sweep('tip', np.stack([tip[i] * .86 + V[-2, i] * .14 + out[i] * .14 for i in range(n)]), .11, 8, .5); setm(tp, cloth('tip', lift(T_), rib=False)); tp.data.uv_layers.new(name='K')
     # placket and buttons, laid on the draped front
