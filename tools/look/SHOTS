@@ -1,3 +1,7 @@
-ui 390
-ui 360
-ui d
+# rest groups
+rest new
+rest pop
+rest circ
+rest sys
+rest run
+rest deal
