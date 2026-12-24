@@ -30,8 +30,8 @@ html.look:not(#_) #carSheet .cs-acts{gap:0;margin-top:8px}html.look:not(#_) #car
 html.look:not(#_) :is(#carSheet .cs-b.bad,#sgResume #sgSure){color:var(--lk-down)!important}
 html.look:not(#_) #carSheet :is(.cs-cur,.cs-row){margin:0 0 16px;padding:14px 0;border:0;border-top:1px solid var(--lk-line);border-bottom:1px solid var(--lk-line);border-radius:0;background:none;color:var(--lk-text);font:600 18px/1.2 var(--lk-body)}
 html.look:not(#_) #carSheet .cs-row+.cs-row{border-top:0;margin-top:-16px}
+html.look:not(#_) #carSheet .cs-row{display:block}html.look:not(#_) #carSheet .cs-row .cs-b,html.look:not(#_) #carSheet .cs-row .cs-b.pri{width:100%;margin:12px 0 0!important}
 html.look:not(#_) #carSheet .cs-row small{font:500 14px/1.3 var(--lk-body);color:var(--lk-muted)}
-html.look:not(#_) #carSheet .cs-row .cs-b{width:auto;min-height:44px!important;font-size:18px!important}
 html.look:not(#_) #s4Keep .kd{display:block;width:100%;min-height:44px;margin:4px 0 -8px;border:0;background:none;color:var(--lk-muted);font:500 14px/1 var(--lk-body)}
 html.look:not(#_) #s4KeepPill{border:0;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-muted);font:500 13px/1.2 var(--lk-body);box-shadow:var(--lk-sh-2)}html.look:not(#_) #s4KeepPill b{color:var(--lk-text);font-weight:600}
 /* resume: the score is the headline */
@@ -61,7 +61,7 @@ html.look:not(#_) :is(#rbApp .s4hh-toast,.s4sp-note){left:16px!important;right:1
 html.look:not(#_) #rbApp .s4hh-toast{top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 html.look:not(#_) #s4off{padding:10px 14px;border-left:0;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-text);font:600 14px/1.25 var(--lk-body);box-shadow:var(--lk-sh-2)}html.look:not(#_) #s4off small{font:500 13px/1.3 var(--lk-body);color:var(--lk-muted)}
 html.look:not(#_) #s4off::before{content:"";float:left;width:8px;height:8px;margin:5px 10px 0 0;border-radius:50%;background:var(--lk-gold)}html.look:not(#_) #s4off.ok::before{background:var(--lk-green)}html.look:not(#_) #s4off.warn::before{background:var(--lk-red)}
-html.look:not(#_) #vgPill{min-height:44px;border-radius:var(--lk-r)!important;background:var(--lk-text)!important;color:#15171B!important;font:600 14px/1 var(--lk-body)!important;box-shadow:var(--lk-sh-2)!important}
+html.look:not(#_) #vgPill{top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;width:max-content;max-width:calc(100vw - 32px);padding:0 18px!important;white-space:nowrap;min-height:44px;border-radius:var(--lk-r)!important;background:var(--lk-text)!important;color:#15171B!important;font:600 14px/1 var(--lk-body)!important;box-shadow:var(--lk-sh-2)!important}
 html.look:not(#_) :is(#s4Maint,#s4hold){border:0!important;border-bottom:1px solid var(--lk-line2)!important;background:var(--lk-surface)!important;color:var(--lk-text)!important;font:500 14px/1.4 var(--lk-body)!important}
 html.look:not(#_) :is(#s4Maint,#s4hold) b{font:600 16px/1.2 var(--lk-body)!important}html.look:not(#_) :is(#s4Maint,#s4hold) :is(span,small){color:var(--lk-muted)!important}
 html.look:not(#_) :is(#s4Maint,#s4hold) button{min-height:44px;border:0!important;border-radius:var(--lk-r)!important;background:var(--lk-raised)!important;color:var(--lk-text)!important;font:600 14px/1 var(--lk-body)!important}
@@ -80,3 +80,8 @@ html.look:not(#_) #noGL{padding:16px;border:0;border-radius:var(--lk-r);backgrou
 html.look:not(#_) #mgLoad{background:var(--lk-canvas)!important;color:var(--lk-text)!important;font:400 32px/1 var(--lk-disp)!important;letter-spacing:.02em!important}
 @media (min-width:900px){html.look:not(#_) :is(#carSheet,#sgResume,#verGate,#nameGate,#s4Keep){align-items:center!important}html.look:not(#_) :is(#carSheet .cs-card,#sgResume>div,#verGate>.vg,#nameGate>.ng-card,#s4Keep>.kc){border-radius:16px!important;padding:28px!important}}
 @media (prefers-reduced-motion:reduce){html.look:not(#_) :is(#carSheet .cs-card,#sgResume>div,#verGate>.vg,#nameGate>.ng-card,#s4Keep>.kc,.lkf>img,.lkf>em){animation:none;transition:none}}
+/* round 5: a notice never lies on top of the thing it talks about */
+html.look:not(#_) #nameGate :is(#ngGo,#ngCancel){flex:none!important;height:auto}
+html.look:not(#_) #credits .big{background:var(--lk-raised)!important;width:100%}
+html.look:not(#_) #noGL:not([hidden]){position:fixed;z-index:60;left:16px;right:16px;top:auto;bottom:calc(20px + env(safe-area-inset-bottom,0px));max-width:528px;margin:0 auto;box-shadow:var(--lk-sh-2)}
+html.look:not(#_) :is(#s4Maint,#s4hold){padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px!important}

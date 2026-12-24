@@ -8,17 +8,17 @@ Owners: title, home, ui, hud, feel, light, venues, board, chars, cast, moments, 
 | Page loader (percent bar, tips) | tc/s4boot.html, head3.html #loading | title | see title |
 | "Getting your player ready" card between matches | game4.js #mgLoad | rest | part: wired, no still yet |
 | Loader help in Messenger and other in-app browsers | v16.js #ldIab | rest | no: plain old sheet |
-| No 3D on this phone | body4 #noGL | rest | part: wired, no still yet |
+| No 3D on this phone | body4 #noGL | rest | part: seen, fault fixed, fix not in a still |
 | Sign in | body4 #login, tc/s4set1 | title | see title |
 | Title | body4 #title, tc/s4set1 | title | see title |
 | Season welcome (returning player, once) | rb/s3 #s3Wel, tc/s4set4 | season | see season |
 | "New look, same you" card (once per account) | rb/s3 #s3V3New | rest | gone when look-season is in (its opening replaces it) |
 | First night back (last season's plaque) | rb/s4living .s4l-first | rest | gone when look-season is in; dressed until then |
 | Season rollover, two careers found, guest career kept | tc/rollover #s4hold, conflict sheet | rest | part: wired, no still yet |
-| Season paused notice | tc/launch #s4Maint | rest | part: wired, no still yet |
-| Bring back a previous career, start again confirm | v15 #carSheet | rest | part: wired, no still yet |
-| Resume a match that was cut off | game4 #sgResume, #sgNote | rest | part: wired, no still yet |
-| Credits | body4 #credits | rest | part: wired, no still yet |
+| Season paused notice | tc/launch #s4Maint | rest | yes |
+| Bring back a previous career, start again confirm | v15 #carSheet | rest | part: seen, fault fixed, fix not in a still |
+| Resume a match that was cut off | game4 #sgResume, #sgNote | rest | yes |
+| Credits | body4 #credits | rest | part: seen, fault fixed, fix not in a still |
 | Privacy, terms (plain pages on the site root) | main: privacy.html, terms.html | rest | no (not in src) |
 
 ## 2. First run
@@ -32,7 +32,7 @@ Owners: title, home, ui, hud, feel, light, venues, board, chars, cast, moments, 
 | Lesson done | game4 lessonFinish | rest | yes |
 | First throw coaching over the board (aim, pull, let go) | tc/s4first #s4Ft, tc/s4tips, tc/s4ring | hud (position), rest (look) | no: hud |
 | First result, first cards note | tc/s4first #s4Rw | moments | see moments |
-| Tap timing check | game4 #calib | rest | part: wired, no still yet |
+| Tap timing check | game4 #calib | rest | yes |
 
 ## 3. Home and what appears over it
 | Surface | Where | Owner | New look |
@@ -65,12 +65,12 @@ Owners: title, home, ui, hud, feel, light, venues, board, chars, cast, moments, 
 | Hall of Fame loading, failed, empty | rb/s4living | rest | part: wired, no still yet |
 | No rivals yet, no paper yet | rb/s4living | rest | part: wired, no still yet |
 | Pairs night: pick your partner | tc/s4pick .s4pk | rest | yes |
-| Sponsor offers | tc/s4spons sheet list | rest | part: wired, no still yet |
-| Contract | tc/s4spons contract | rest | part: wired, no still yet |
-| Signed | tc/s4spons reveal | rest | part: wired, no still yet |
-| Sponsor's parcel | tc/s4spons parcel | rest | part: wired, no still yet |
+| Sponsor offers | tc/s4spons sheet list | rest | yes |
+| Contract | tc/s4spons contract | rest | yes |
+| Signed | tc/s4spons reveal | rest | yes |
+| Sponsor's parcel | tc/s4spons parcel | rest | part: seen, fault fixed, fix not in a still |
 | Sponsor row on the Circuit | tc/s4spons card | ui | see ui |
-| Match bets, slip, settled, shut | tc/s4house tabSheet, tc/tab | rest | part: wired, no still yet |
+| Match bets, slip, settled, shut | tc/s4house tabSheet, tc/tab | rest | yes |
 | Money match offer | tc/s4set5 #s4mm | rest | yes |
 | Exhibition poster | tc/core poster, tc/s4set5 | rest | yes |
 | Moved up, moved down card | rb/s3 promo, tc/s4set5, tc/s4promo | rest | part: sunburst and coin removed, room plate still old until venues merges |
@@ -119,7 +119,7 @@ Owners: title, home, ui, hud, feel, light, venues, board, chars, cast, moments, 
 | Surface | Where | Owner | New look |
 |---|---|---|---|
 | Play online, room, lobby, rules, records | body4 #friends | online | see online |
-| Your name first | game4 #nameGate | rest | part: wired, no still yet |
+| Your name first | game4 #nameGate | rest | part: seen, fault fixed, fix not in a still |
 | Pick your walk-on before the bull | v09 #walkAsk | online | see online |
 | Cup night bracket | v10 #cupBox | online | see online |
 | Pub rules, side bets, ability cards, sips | game4 #betRound #betReveal, v09 #rulesOv | online | see online |
@@ -128,8 +128,8 @@ Owners: title, home, ui, hud, feel, light, venues, board, chars, cast, moments, 
 ## 9. When something is wrong
 | Surface | Where | Owner | New look |
 |---|---|---|---|
-| Offline, saved on this phone, back online | tc/s4offline #s4off | rest | part: wired, no still yet |
-| Update ready, update pill | v09 #verGate #vgPill | rest | part: wired, no still yet |
+| Offline, saved on this phone, back online | tc/s4offline #s4off | rest | part: styled, but the notice did not show in its still |
+| Update ready, update pill | v09 #verGate #vgPill | rest | part: seen, fault fixed, fix not in a still |
 | Page opened with no connection | (missing) offline page | rest | part: offline.html is drawn but nothing serves it. look-perf's service worker (tools/split/sw.js) keeps the game itself for no signal; it needs one fallback line, and release.yml has to copy both files |
 | Save paused, save conflict | tc/rollover | rest | part: wired, no still yet |
 | Broken picture or model (stand-in) | tc/s4fallback | chars | see chars |
