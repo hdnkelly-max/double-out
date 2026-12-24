@@ -1,3 +1,2 @@
-match 0
-match 6
-menus
+feel throw,match
+test look-feel.js,s4-bust.js,s4-bigstage.js,s4-payoff.js,s4-set5.js
