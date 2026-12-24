@@ -83,10 +83,10 @@ class Build:
         """the crease between arm and side was never seen by the picture maker: black noise that opens up when the arm lifts. There the hem is a clean ring round the arm: skin past it, shirt before it"""
         s = b.s; ao = b.aomap; g = s.g; B = b.m['bones']; at = getattr(s, 'armt', None); b.occ = np.zeros((S, S), 'f4'); b.occA = b.occ
         if at is None: return
-        sm = fillr(blur(fillr(ao, s.cov), 2), s.cov); arm = ss(.47, .53, g[..., 3]) * (at < 5); y, x = s.pos[..., 1], np.abs(s.pos[..., 0]); ay = B['RightArm'][1]; A = ss(.58, .40, sm) * arm; sk = ss(-.012, .012, np.where(at < 5, at, 0)) * ss(.80, .93, g[..., 3]);      # where the weights change hands the pixels stretch: all shirt
+        sm = fillr(blur(fillr(ao, s.cov), 2), s.cov); near = 1 - ss(.095, .125, np.minimum(np.linalg.norm(s.pos - B['RightArm'], axis=2), np.linalg.norm(s.pos - B['LeftArm'], axis=2))); arm = ss(.47, .53, g[..., 3]) * (at < 5) * near; y, x = s.pos[..., 1], np.abs(s.pos[..., 0]); ay = B['RightArm'][1]; A = ss(.58, .40, sm) * arm; sk = ss(-.012, .012, np.where(at < 5, at, 0)) * ss(.80, .93, g[..., 3]);      # where the weights change hands the pixels stretch: all shirt
         s.skin = (s.skin + (sk - s.skin) * A).astype('f4'); s.cloth = (s.cloth + (1 - sk - s.cloth) * A).astype('f4')
         T_ = ss(.50, .34, sm) * (g[..., 0] + g[..., 3] > .6) * (1 - ss(.47, .53, g[..., 3])) * ss(.045, .06, x) * ss(ay - .16, ay - .13, y) * (1 - ss(ay + .0, ay + .02, y))
-        tr = ss(.06, .14, g[..., 3]) * (1 - ss(.86, .93, g[..., 3])) * (1 - ss(ay - .035, ay - .022, y)) * ss(.93, .80, sm) * ss(.045, .06, x) * ss(.85, .65, np.abs(s.nor[..., 2])); T_ = np.maximum(T_, tr)
+        tr = ss(.06, .14, g[..., 3]) * (1 - ss(.86, .93, g[..., 3])) * (1 - ss(ay - .035, ay - .022, y)) * ss(.93, .80, sm) * ss(.045, .06, x) * ss(.85, .65, np.abs(s.nor[..., 2])); T_ = np.maximum(T_, tr) * near
         s.skin = (s.skin * (1 - T_)).astype('f4'); s.cloth = np.maximum(s.cloth, T_).astype('f4'); b.occA = A.astype('f4'); b.occ = np.maximum(A, T_).astype('f4'); b.aomap = ao + (np.maximum(ao, .66) - ao) * b.occ
     def slivers(b, L):
         """UV slivers that lie under another chart took that chart's colour: a triangle corner that now disagrees with the same point's other triangles, where the source agreed, gets their colour"""
