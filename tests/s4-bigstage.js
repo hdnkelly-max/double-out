@@ -163,6 +163,6 @@ const dir = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) || path.r
     console.log('perf ' + JSON.stringify({ p50_on_off: out.perf.p50, p95_on_off: out.perf.p95, darts_on_off: [R.on.map(r => r.darts), R.off.map(r => r.darts)], bs_made: R.on.map(r => r.pend && r.pend.made), bs_pending_in_play: R.on.map(r => [r.pend && r.pend.total, r.pend2 && r.pend2.total]), bs_ms_per_dart: R.on.map(r => r.cost) }));
   }
   await b.close(); srv.close();
-  if (fail.length) { console.log('s4-bigstage FAIL\n - ' + fail.join('\n - ')); console.log(JSON.stringify(out, null, 1).slice(0, 4000)); process.exit(1); }
+  if (fail.length) { console.log(JSON.stringify(out).slice(0, 4000)); console.log('s4-bigstage FAIL\n - ' + fail.join('\n - ')); process.exit(1); }
   console.log('s4-bigstage PASS (walk-on cuts by level in the pane, disposed after; tap skips and is swallowed at 390/360; win cut holds the result then releases and disposes; caller ladder; off with ?s4=0 and ?bs=0' + (NO_PERF ? '' : '; frame time over throws unchanged on v off') + ')');
 })();

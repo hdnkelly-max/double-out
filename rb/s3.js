@@ -342,6 +342,7 @@
     const d = document.createElement('div'); d.id = 's3Toast'; d.className = 's3-toast'; d.setAttribute('role', 'status'); d.innerHTML = html;
     (document.getElementById('rbApp') || document.body).appendChild(d); setTimeout(() => { if (d.isConnected) d.classList.add('s3-out'); }, 2600); setTimeout(() => d.remove(), 3100);
   }
+  const titleNight = () => { try { return !!(window.TOPS_SPINE_UI && TOPS_SPINE_UI.titleNight && TOPS_SPINE_UI.titleNight()); } catch (e) { return false; } };
   function announce(c) {
     if ($id('s3Sheet')) return;
     const p = pending(c); if (!p) return;
@@ -352,6 +353,7 @@
       toast(`<b>Through</b><span>${esc(nm)} next · opponent avg ${PLAYS(o.avg, o.tier != null ? o.tier : c.level)}</span>`); return;
     }
     if (p.kind === 'done') {
+      if (titleNight()) { seenSet(snap(c)); return; }   /* the World title had its page and gets its reel: no 'Winner, OK' slip between them */
       const r = p.rec, won = r.fin === 'W', L = C.LEVELS[r.level];
       const head = `<span class="rb-kick">${esc(r.n)}</span><span class="s3-fin ${won ? 's3-gold' : ''}">${won ? 'Winner' : esc(C.FIN_NAME[r.fin])}</span>
         <div class="s3-kv"><div><b>${r.prize ? '+' + money(r.prize) : '$0'}</b><span>prize money</span></div>${r.id === 'qschool' ? `<div><b>${(C.cardWon ? C.cardWon(r.fin) : ['W', 'F', 'SF'].includes(r.fin)) ? 'Won' : 'No'}</b><span>Tour Card</span></div>` : `<div><b>${r.pts ? '+' + r.pts : (L.oom ? 'OOM' : L.id === 'tt' || L.id === 'palace' ? '–' : '0')}</b><span>${r.pts ? 'points' : L.oom ? 'ranking' : L.id === 'palace' ? 'no ranking' : 'ranking'}</span></div>`}<div><b>${money(c.bank)}</b><span>tour budget</span></div></div>`;
@@ -377,7 +379,7 @@
       b.innerHTML = `<small>${d.kind === 'equal' ? 'Equals the Season 3 record' : 'New Season 3 record'}</small><b>${+d.darts || ''} darts</b>`; document.body.appendChild(b);
       setTimeout(() => b.classList.add('s3-out'), 3600); setTimeout(() => b.remove(), 4200); } catch (x) {} });
   function bestLeg() {
-    if ($id('s3Sheet')) return; let d = null; try { d = JSON.parse(lsGet('tops_s3_bl') || 'null'); } catch (e) {} if (!d || !d.darts) return;
+    if ($id('s3Sheet')) return; let d = null; try { d = JSON.parse(lsGet('tops_s3_bl') || 'null'); } catch (e) {} if (!d || !d.darts) return; if (titleNight()) { lsSet('tops_s3_bl', null); blAt = 0; return; }   /* the title page already says New best, and the Circuit table keeps it */
     const eq = d.kind === 'equal';
     sheet(`<span class="rb-kick">${eq ? 'Equals the Season 3 record' : 'New Season 3 record'}</span><span class="s3-recn">${d.darts}<small>darts</small></span><span class="rb-sub">${eq ? `Level with the best leg this season (${d.prev} darts).` : d.prev ? `The best leg this season was ${d.prev} darts.` : 'The first best leg of the season.'} It's on the Circuit table now.</span>`, 'See the table', () => { lsSet('tops_s3_bl', null); blAt = 0; render(); setTimeout(() => { const t = $id('s3Bl'); if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 50); }, 's3-win s3-recm');
   }

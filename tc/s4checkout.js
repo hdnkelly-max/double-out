@@ -40,5 +40,9 @@
     const t = topNow(); if (t !== lastTop) { el.style.top = t + 'px'; lastTop = t; }
   }
   setInterval(tick, 140);
+  /* 25 Dec: a phone short of time can hold a timer back, and the old words then stood over a new score or a dart in the air. The words now also follow the game's own redraw
+     (every score, turn and dart), and go the moment a dart leaves the hand ('tops:feel' throw). Reads only, as before */
+  try { if (typeof updateUI === 'function') { const _u = updateUI; updateUI = function () { const r = _u.apply(this, arguments); try { tick(); } catch (e) {} return r; }; } } catch (e) {}
+  window.addEventListener('tops:feel', e => { try { if (e.detail && e.detail.kind === 'throw' && el) { el.classList.remove('ck-on'); lastTxt = ''; } } catch (x) {} });
   window.TOPS_CHECKOUT = { on: true, compute, tick };
 })();
