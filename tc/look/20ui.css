@@ -60,6 +60,9 @@ html.look:not(#_) #rbApp{
   .lk-bet{align-self:center}.lk-btn.is-q{flex-direction:row;gap:8px}
   .lk-btn .lk-ic{width:20px;height:20px}
   .lk-also .lk-btn{min-width:76px}.lk-also .lk-row{min-height:64px}.lk-also .lk-row-t>b{font:400 24px/1 var(--lk-disp);letter-spacing:.02em}.lk-also .lk-row-t>small{font-size:14px}
+  .lk-cities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .lk-cities button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:52px;padding:0 14px;border:0;border-radius:var(--lk-r);background:var(--lk-surface);color:var(--lk-text);transition:background var(--lk-t1)}.lk-cities button:active{background:var(--lk-raised)}.lk-cities button:disabled{opacity:.45}
+  .lk-cities b{font:400 20px/1 var(--lk-disp);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lk-cities span{font:600 14px/1 var(--lk-body);color:var(--lk-muted)}
   .s4h-skip{width:100%;min-height:48px;border:0;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-text);padding:8px 16px}
   /* sponsor row (tc/s4spons.js) */
   .s4sp{margin:0;padding:0;border:0;background:none}
@@ -193,7 +196,7 @@ html.look:not(#_) #rbApp{
   .lk-v .cup{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;border:0;padding:0;background:none;color:var(--lk-text);min-width:0}
   .lk-v .cup::before{content:"";position:absolute;left:0;right:0;top:-22px;bottom:54px;background:radial-gradient(ellipse 60% 70% at 50% 70%,rgba(255,196,120,.26),transparent 72%);opacity:0}
   .lk-v .cup.won::before{opacity:1}.lk-v .cup.cur::before{opacity:.45}
-  .lk-v .cup img{position:relative;width:auto;height:118px;max-width:100%;object-fit:contain;object-position:50% 100%;margin-bottom:14px;filter:brightness(.2) saturate(.2)}
+  .lk-v .cup img{position:relative;width:auto;height:118px;max-width:100%;object-fit:contain;object-position:50% 100%;margin-bottom:14px;filter:brightness(.34) saturate(.25)}
   .lk-v .cup.won img{filter:drop-shadow(0 6px 5px rgba(0,0,0,.6))}.lk-v .cup.cur img{filter:brightness(.55) saturate(.55)}
   .lk-v .shelf.n1 .cup img{height:190px}
   .lk-v .cup b{font:400 18px/1 var(--lk-disp);height:20px;white-space:nowrap}.lk-v .cup small{font:500 12px/1 var(--lk-body);color:var(--lk-muted);height:18px}.lk-v .cup.won small{color:var(--lk-gold)}.lk-v .cup.cur small{color:var(--lk-text)}
@@ -208,12 +211,12 @@ html.look:not(#_) #rbApp{
 /* ---------- wide: two columns, pictures keep to their column ---------- */
 @media (min-width:1000px) and (min-height:560px){
   html.look:not(#_) #rbApp{
-    .lk-v{--lk-l1:14px;width:100%;max-width:1120px;margin:0 auto;padding-top:24px;gap:28px}
+    .lk-v{--lk-l1:14px;width:100%;max-width:1120px;margin:0 auto;padding-top:20px;gap:24px}
     .lk-2c{display:grid;grid-template-columns:minmax(0,1.150fr) minmax(0,1fr);gap:48px;align-items:start}.lk-2c.one{display:block;max-width:760px}
     :is(.lk-lad,.lk-ev .pic,.lk-stage,.lk-me,.lk-pack,.lk-case,.lk-rail,.lk-stick){margin-left:0;margin-right:0;border-radius:var(--lk-r)}
     .lk-rail{padding:0}.lk-form{width:100%;margin:0}
-    .lk-lad{height:164px;overflow:hidden}.lk-lad li>span{font-size:20px}.lk-lad .nm{font-size:56px}.lk-lad .tx{left:24px;right:24px;bottom:22px}
-    .lk-ev .pic{height:250px;overflow:hidden}.lk-ev .hd{left:24px;right:24px;bottom:8px}.lk-ev h2{font-size:72px}.lk-ev .pic>.lk-chip{left:24px;top:24px}
+    .lk-lad{height:132px;overflow:hidden}.lk-lad li>span{font-size:20px}.lk-lad .nm{font-size:48px}.lk-lad .tx{left:24px;right:24px;bottom:18px}
+    .lk-ev .pic{height:220px;overflow:hidden}.lk-ev .hd{left:24px;right:24px;bottom:8px}.lk-ev h2{font-size:72px}.lk-ev .pic>.lk-chip{left:24px;top:24px}
     .lk-wall{grid-template-columns:repeat(4,minmax(0,1fr))}.lk-now{height:300px}.lk-now .lk-dart.xl{width:64%}.lk-now .cap{left:28px;bottom:24px}.lk-now .cap b{font-size:64px}
     .lk-stage.tall{height:440px}.lk-setup .lk-stage{height:360px}.lk-setup .lk-stage .cap{left:24px;bottom:20px}.lk-opts{grid-template-columns:repeat(2,minmax(0,1fr))}
     .lk-me{height:480px}.lk-me img{height:640px;bottom:-170px}.lk-me img.cast{height:960px;bottom:-433px}.lk-me img.half{height:470px;bottom:0}.lk-me .tx{left:24px;bottom:22px}.lk-me h2{font-size:88px}.lk-me .lk-btn{right:24px;bottom:24px}

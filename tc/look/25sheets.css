@@ -27,7 +27,7 @@ html.look:not(#_) #rbApp .s4oc-more{margin:4px 0 0;font:500 13px/1.3 var(--lk-bo
 /* ---------- personal bests and one trophy ---------- */
 html.look:not(#_) #rbApp .xph-g{gap:20px 16px}html.look:not(#_) #rbApp .xph-t{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:0;border:0;background:none}
 html.look:not(#_) #rbApp .xph-t b{margin:0 0 2px;font:400 36px/.95 var(--lk-disp)}html.look:not(#_) #rbApp .xph-t :is(small,em){font:500 13px/1.3 var(--lk-body);color:var(--lk-muted)}
-html.look:not(#_) #rbApp .xph-k{margin:24px 0 10px;font:400 24px/1 var(--lk-disp);color:var(--lk-text)}
+html.look:not(#_) #rbApp .xph-c .xph-box .xph-k{margin:28px 0 8px;font:400 24px/1 var(--lk-disp);color:var(--lk-text)}
 html.look:not(#_) #rbApp .xph-f{height:84px;padding:0;border:0;background:none}html.look:not(#_) #rbApp .xph-p i{border:0;background:var(--lk-raised)}
 html.look:not(#_) #rbApp .trw-hd{flex-direction:column;align-items:center;gap:8px;text-align:center;margin:-20px -16px 16px;padding:28px 16px 0;background:radial-gradient(ellipse 60% 62% at 50% 44%,rgba(255,196,120,.24),transparent 74%)}
 html.look:not(#_) #rbApp .trw-im{width:200px!important;height:220px!important;flex:none!important;border:0!important;background-color:transparent!important;background-size:contain!important;background-position:50% 100%!important;filter:drop-shadow(0 14px 12px rgba(0,0,0,.6))}

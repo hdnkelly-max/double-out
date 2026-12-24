@@ -22,3 +22,8 @@ html.look:not(#_) .tc-load .tc-load-list .tc-lrow :is(b,b.tc-none){font:600 16px
 html.look:not(#_) .tc-load .tc-load-name{font:400 56px/.85 var(--lk-disp)}
 html.look:not(#_) .tc-load{background:linear-gradient(180deg,rgba(11,12,14,0) 0,rgba(11,12,14,0) 30vh,rgba(11,12,14,.9) calc(30vh + 60px),var(--lk-canvas) calc(30vh + 90px))!important}
 @media (min-width:1000px){html.look:not(#_) .tc-binder .tc-sh-in{max-width:1120px;padding:32px}html.look:not(#_) .tc-binder .tc-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 16px}}
+/* an empty slot says what it is, once */
+html.look:not(#_) .tc-load .tc-load-list .tc-lrow:has(b.tc-none) b{display:none!important}html.look:not(#_) .tc-load .tc-load-list .tc-lrow:has(b.tc-none) small{font:600 16px/1.2 var(--lk-body)!important;color:var(--lk-text)}
+html.look:not(#_) .tc-load .tc-load-list .tc-lrow:has(b.tc-none) .tc-lthumb{height:44px!important;border-radius:var(--lk-r-s);box-shadow:none;background:var(--lk-raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A6A8AE' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") 50%/24px no-repeat!important}
+html.look:not(#_) .tc-load .tc-load-list{display:flex!important;flex-direction:column}html.look:not(#_) .tc-load .tc-load-list .tc-lrow:has(b:not(.tc-none)){order:-1}
+@media (min-width:1000px){html.look:not(#_) .tc-load .tc-load-stage{height:46vh}}
