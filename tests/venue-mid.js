@@ -1,3 +1,4 @@
+// 24 Dec (look sound): run with the new sound engine (tc/look/40audio*.js) on; the checks are unchanged.
 // ENG-7 (QA-B3): a venue rebuild or a late character file during a match must not blank the board face in the top board view.
 // node tests/venue-mid.js [dir] [runs]   env MODE=venue|all|char (default char), W/H (default 360x640)
 //   venue: call V.buildVenue(tier) 3 s into the player's turn (what charsChanged does);

@@ -1,0 +1,48 @@
+/* LOOK · the pieces around the title (branch look-title): welcome, New career confirm, How to throw, the card between matches */
+/* ---- first-night welcome: the same stage as the title ---- */
+html.look:not(#_) #s3Wel{background:#07080a!important;font-family:var(--lk-body,Barlow,sans-serif)}
+html.look:not(#_) #s3Wel :is(.s3-welart,.s3-welsh){display:none!important}
+html.look:not(#_) #s3Wel .s3-welbox{position:relative;z-index:3;max-width:none!important;margin:0!important;padding:0 16px calc(18px + env(safe-area-inset-bottom,0px))!important}
+html.look:not(#_) #s3Wel .s3-welk{position:static!important;align-self:flex-start;height:auto!important;padding:0!important;background:none!important;color:var(--lk-gold,#E8B84A)!important;font:600 14px/1 var(--lk-body,Barlow,sans-serif)!important;letter-spacing:0!important;text-transform:none!important}
+html.look:not(#_) #s3Wel>.s3-welk{position:absolute!important;left:16px;top:calc(18px + env(safe-area-inset-top,0px));z-index:4}
+html.look:not(#_) #s3Wel h2{margin:0 0 12px!important;font:400 clamp(44px,14vw,60px)/.9 var(--lk-disp,'Bebas Neue',sans-serif)!important;letter-spacing:.01em!important;font-style:normal!important;color:#F4F0E8!important;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+html.look:not(#_) #s3Wel h2 em{color:inherit!important;font-style:normal!important}
+html.look:not(#_) #s3Wel :is(li,li span,.s4fr-lede,.s4fr-in,.s4fr-in button){font-family:var(--lk-body,Barlow,sans-serif)!important}
+html.look:not(#_) #s3Wel .s4fr-lede{margin:0 0 16px!important;font:500 16px/1.45 var(--lk-body,Barlow,sans-serif)!important;color:#E4E1DA!important}
+html.look:not(#_) #s3Wel li i{border:0!important;background:none!important;width:22px!important;color:var(--lk-gold,#E8B84A)!important;font-size:26px!important}
+html.look:not(#_) #s3Wel #s3WelGo{min-height:66px!important;border-radius:10px!important;background:var(--lk-red,#E2232A)!important;box-shadow:0 10px 34px rgba(226,35,42,.28)!important}
+html.look:not(#_) #s3Wel #s3WelGo b{font:400 29px/1 var(--lk-disp,'Bebas Neue',sans-serif)!important;letter-spacing:.025em}html.look:not(#_) #s3Wel #s3WelGo small{font:500 14px/1.2 var(--lk-body,Barlow,sans-serif)!important}
+@media (min-aspect-ratio:4/5){html.look:not(#_) #s3Wel .s3-welbox{width:clamp(330px,36vw,480px)!important;padding:0 0 clamp(18px,8vh,88px)!important;margin-left:clamp(28px,5vw,88px)!important}html.look:not(#_) #s3Wel h2{font-size:clamp(40px,4.6vw,68px)!important}}
+/* ---- New career? : a sheet, two honest buttons, the safe one first ---- */
+html.look:not(#_) #carSheet{background:rgba(7,8,10,.72)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:0!important}
+html.look:not(#_) #carSheet .cs-card{max-width:520px!important;border:0!important;border-radius:18px 18px 0 0!important;background:#15171B!important;padding:24px 20px calc(20px + env(safe-area-inset-bottom,0px))!important;font:500 16px/1.45 var(--lk-body,Barlow,sans-serif)!important;color:#F4F0E8!important;box-shadow:0 -20px 60px rgba(0,0,0,.6)!important}
+html.look:not(#_) #carSheet h2{margin:0 0 10px!important;font:400 40px/1 var(--lk-disp,'Bebas Neue',sans-serif)!important;letter-spacing:.01em!important}
+html.look:not(#_) #carSheet p{color:#C9C8C6!important}
+html.look:not(#_) #carSheet .cs-cur{padding:0 0 0 14px!important;border:0!important;border-left:3px solid var(--lk-gold,#E8B84A)!important;border-radius:0!important;background:none!important;font:600 17px/1.4 var(--lk-body,Barlow,sans-serif)!important}
+html.look:not(#_) #carSheet .cs-row{border:0!important;border-top:1px solid rgba(255,255,255,.08)!important;border-radius:0!important;background:none!important;padding:14px 0!important}
+html.look:not(#_) #carSheet .cs-b{min-height:54px!important;border:0!important;border-radius:10px!important;background:#1D2025!important;color:#F4F0E8!important;font:400 23px/1 var(--lk-disp,'Bebas Neue',sans-serif)!important;letter-spacing:.03em!important}
+html.look:not(#_) #carSheet .cs-b.pri{background:#F4F0E8!important;color:#0B0C0E!important}
+html.look:not(#_) #carSheet .cs-b.bad{background:none!important;color:#FF8A8D!important}
+@media (min-aspect-ratio:4/5){html.look:not(#_) #carSheet{align-items:center!important}html.look:not(#_) #carSheet .cs-card{border-radius:18px!important}}
+/* ---- How to throw ---- */
+html.look:not(#_) #lesson{border:0!important;border-radius:14px!important;background:rgba(15,16,19,.94)!important;box-shadow:0 14px 40px rgba(0,0,0,.55)!important;padding:12px 16px 16px!important;gap:6px!important;font-family:var(--lk-body,Barlow,sans-serif)!important}
+html.look:not(#_) #lesson .ls-k{font:600 13px/1 var(--lk-body,Barlow,sans-serif)!important;letter-spacing:0!important;text-transform:none!important;color:#A6A8AE!important}
+html.look:not(#_) #lesson .ls-skip{min-height:44px!important;margin:-6px -10px -6px 0;padding:0 10px!important;border:0!important;background:none!important;color:#F4F0E8!important;font:600 14px/1 var(--lk-body,Barlow,sans-serif)!important;letter-spacing:0!important;text-transform:none!important}
+html.look:not(#_) #lesson .ls-t{font:400 30px/1 var(--lk-disp,'Bebas Neue',sans-serif)!important;letter-spacing:.01em;color:#F4F0E8!important}
+html.look:not(#_) #lesson .ls-l{font:500 16px/1.4 var(--lk-body,Barlow,sans-serif)!important;color:#DAD8D2!important}
+html.look:not(#_) #lesson .ls-prog{height:4px!important;background:rgba(255,255,255,.14)!important;margin-top:8px!important}html.look:not(#_) #lesson .ls-prog b{background:var(--lk-red,#E2232A)!important}
+html.look:not(#_) #lesson .ls-acts :is(.big,.ghost){min-height:50px!important;border:0!important;border-radius:10px!important;box-shadow:none!important;font:400 22px/1 var(--lk-disp,'Bebas Neue',sans-serif)!important;letter-spacing:.03em!important}
+html.look:not(#_) #lesson .ls-acts .ghost{background:#1D2025!important;color:#F4F0E8!important}
+/* ---- between matches: the room you are walking into, both faces big, one line of stakes ---- */
+html.look:not(#_) #loading .s4ld{background:#07080a!important;font-family:var(--lk-body,Barlow,sans-serif)!important;--l-hd:var(--lk-disp,'Bebas Neue',sans-serif);--l-hb:var(--lk-body,Barlow,sans-serif)}
+html.look:not(#_) #loading .s4ld-sh{background:linear-gradient(180deg,rgba(7,8,10,.70) 0,rgba(7,8,10,.10) 24%,rgba(7,8,10,.10) 46%,rgba(7,8,10,.88) 74%,#07080a 100%)!important}
+html.look:not(#_) #loading.s4ld-on .ld-logo{width:clamp(110px,30vw,140px)!important}
+html.look:not(#_) #loading .s4ld-ring{width:min(38vw,164px)!important;height:min(38vw,164px)!important;border:0!important;box-shadow:0 0 0 2px rgba(244,240,232,.9),0 18px 40px rgba(0,0,0,.65)!important;background:#15171B!important}
+html.look:not(#_) #loading .s4ld-p b{font:400 30px/.95 var(--lk-disp,'Bebas Neue',sans-serif)!important;letter-spacing:.01em!important;color:#F4F0E8}
+html.look:not(#_) #loading .s4ld-p small{font:500 14px/1.3 var(--lk-body,Barlow,sans-serif)!important;color:#C9C8C6!important}
+html.look:not(#_) #loading .s4ld-x{color:#F4F0E8!important;font:400 34px/1 var(--lk-disp,'Bebas Neue',sans-serif)!important}
+html.look:not(#_) #loading .s4ld-k{font:600 14px/1.3 var(--lk-body,Barlow,sans-serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--lk-gold,#E8B84A)!important;background:none!important;padding:0!important;max-width:none!important}
+html.look:not(#_) #loading .s4ld-cells{display:flex!important;gap:28px!important;background:none!important;border:0!important}
+html.look:not(#_) #loading .s4ld-cells>div{background:none!important;border:0!important;padding:0!important;text-align:left!important;flex:none!important}
+html.look:not(#_) #loading .s4ld-cells b{font:400 30px/1 var(--lk-disp,'Bebas Neue',sans-serif)!important;color:#F4F0E8!important}html.look:not(#_) #loading .s4ld-cells :is(small,span){font:500 13px/1.3 var(--lk-body,Barlow,sans-serif)!important;letter-spacing:0!important;text-transform:none!important;color:#A6A8AE!important}
+html.look:not(#_) #loading .s4ld-bl{font:500 14px/1.3 var(--lk-body,Barlow,sans-serif)!important;color:#F4F0E8!important}

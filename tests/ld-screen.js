@@ -24,7 +24,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     if (!r.card || !r.cardOnce) fail.push(`${W}: Next up card not shown once`); if (!(a1 > a0 && a1 <= 32.5)) fail.push(`${W}: creep ${a0}→${a1} (must move, ≤ step + 12 %)`);
     if (r.label !== 'Loading the venue…') fail.push(`${W}: label ${r.label}`); if (!r.noBack) fail.push(`${W}: bar went backwards`);
     if (r.pct !== '60%') fail.push(`${W}: % shows ${r.pct}, real is 60`); if (!(r.jump >= 60 && r.capped <= 72.5 && r.capped > r.jump)) fail.push(`${W}: after 60 %: ${r.jump} → ${r.capped}`); if (r.full !== 100 || !r.gone) fail.push(`${W}: done() ${r.full}% gone ${r.gone}`);
-    if (r.safe.footBottom > r.safe.H - 20 || r.safe.logoTop < 40 || r.safe.side < 16) fail.push(`${W}: layout ${JSON.stringify(r.safe)}`); if (pe.length) fail.push(`${W}: page errors ${pe.join('; ').slice(0, 120)}`);
+    if (r.safe.footBottom > r.safe.H - 20 || r.safe.logoTop < 12/* the mark sits where the title's does, 14 px under the safe area (branch look-title) */ || r.safe.side < 16) fail.push(`${W}: layout ${JSON.stringify(r.safe)}`); if (pe.length) fail.push(`${W}: page errors ${pe.join('; ').slice(0, 120)}`);
     // the game's own .gone (old path) fills the bar first
     // the game's own path: #loading.gone without done() still shows a full bar while it fades (ChatGPT P2); the % shows real progress, not the creep
     await p.evaluate(() => { const L = document.getElementById('loading'); L.classList.remove('gone', 'ld-done'); });

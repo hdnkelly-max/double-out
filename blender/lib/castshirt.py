@@ -9,7 +9,8 @@ HEM = dict(hayden=.362, tdavid=.352, tgene=.385, tlee=.312)      # black polo ov
 OWN = dict(tgaz=(.86, .16, .12), ttama=(.475, .055, .04))       # shirts that came out coloured: hue centre (turned half round), outer and inner width
 DARKHAIR = {'trangi', 'tpriya'}                                  # long black hair lies on the shirt and is as grey as the cloth
 def hem(key): return HEM[key] if key in HEM else HEMC[key][0] + HEMC[key][1] + HEMC[key][3]
-def mask(nt, col, key, skin=None):
+def mask(nt, col, key, skin=None, cloth=None):
+    """cloth=1.: the shirt already has its colour (rebuilt figures in s4/look/chars), so everything above the hem that is not skin or head is shirt; needs a real skin mask"""
     N, K = nt.nodes, nt.links
     def new(t, **kw):
         n = N.new('ShaderNode' + t)
@@ -28,6 +29,7 @@ def mask(nt, col, key, skin=None):
         line = M('ADD', M('ADD', a, M('MULTIPLY', M('COSINE', t), b)), M('ADD', M('MULTIPLY', M('SINE', t), c), M('ADD', M('MULTIPLY', M('COSINE', t2), d), M('MULTIPLY', M('SINE', t2), e))))
     else: line = HEM[key]
     out = M('MULTIPLY', M('MULTIPLY', ramp(M('SUBTRACT', Z, line), -.0065, -.0035), ramp(at('whead', 'Fac'), .55, .35)), inv(skin))
+    if cloth is not None: return M('MULTIPLY', out, cloth, True)
     if key in OWN: c, o, i = OWN[key]; cloth = M('MAXIMUM', ramp(at('warm', 'Fac'), .55, .45), M('MULTIPLY', ramp(sa, .30, .45), ramp(M('ABSOLUTE', M('SUBTRACT', turn, c)), o, i)))
     else: cloth = ramp(sa, .34, .22)
     if key in DARKHAIR: cloth = M('MULTIPLY', cloth, M('MAXIMUM', ramp(va, .26, .33), ramp(Z, .56, .54)))

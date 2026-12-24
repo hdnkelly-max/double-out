@@ -17,6 +17,14 @@
      Before: header bar (44) / board / player / dock. After: board from y 0 with the header over it / player / dock. The board pane gains the header's
      44 px and the notch, so the board is drawn bigger (its size follows min(width, pane height)): 390x844 with a notch 305 -> 350 px across, 360x640 216 -> 255.
      The pull pad stays the player pane less 10 px a side, and is never smaller than it was on a short phone. */
+  /* the header stands on the top of the board pane, so the camera is lifted by a share of it: what you aim at sits in the middle of the board you can see, and on the
+     treble 20 the 5, 20 and 1 come out whole under the bar. Metres to add to the camera's height; y = how far above the bull it looks now, vis = metres the pane shows, h and hdr in px.
+     Same scale, same drag: only the height moves, never during a pull (the aim camera stands still then). It lets go while a ton or a win is held, whose graphics need the lower half */
+  window.TOPS_BOARDLIFT = (y, vis, h, hdr) => {
+    const px = h / Math.max(.01, vis), t = Math.max(0, Math.min(1, (y * 1000 - 35) / 55)), base = hdr / 2, need = Math.min(h * .22, hdr + 8 - (h / 2 - (.212 - y) * px));
+    let s = base + Math.max(0, need - base) * t * t * (3 - 2 * t);
+    try { const H = window.TOPS_FEEL && TOPS_FEEL.dbg && TOPS_FEEL.dbg().hold; if (H && (H.z >= .2 || H.z < 0)) s *= 1 - Math.max(0, Math.min(1, H.k)); } catch (e) {}
+    return s / px; };
   window.TOPS_LAYOUT = function (R, o) {
     const W = o.W, H = o.H, sat = o.sat | 0, safeB = o.safeB | 0, st = o.st, set = (k, v) => st.setProperty(k, v + 'px');
     if (o.phone) {
@@ -44,7 +52,7 @@
   const chips = (r, alt) => r.map((x, k) => `<b class="${k === r.length - 1 ? 'db' : ''}${alt ? ' a' : ''}">${esc(x === 'BULL' ? 'Bull' : x)}</b>`).join('');
   const wob = i => { try { const P = S.pub, d = P && P.p[i]; return d ? { lv: Math.min(8, d.lvl | 0), cards: (P.cards && P.cards.n[S.p[i].key]) | 0 } : null; } catch (e) { return null; } };   // Games night: how wobbly, how many cards
   window.TOPS_HUDVIEW = function (d) {
-    icons(); const S = d.S, z = d.z, bull = !!S.bull, act = bull ? -1 : S.cur, N = S.p.length; level(tierNo());
+    icons(); const S = d.S, z = d.z, bull = !!S.bull, act = bull ? -1 : S.cur, upB = bull && !(S.cur === 0 && S.bull.me != null) ? S.cur : -1, N = S.p.length; level(tierNo());
     const sides = S.teams ? [[0, 2], [1, 3]].map(a => a.filter(i => S.p[i])) : S.p.map((_, i) => [i]), many = sides.length > 2, on = sides.findIndex(a => a.includes(act));
     // a dart that landed since the last draw drops into its slot; a redraw of the same visit does not play it again
     const key = act + '|' + (S.turnN | 0), n = S.visit.length; if (key !== seenKey) { seenKey = key; seenDarts = 0; } const fresh = n > seenDarts ? n - 1 : -1; seenDarts = n;
@@ -58,15 +66,15 @@
       return `<em class="av1">Avg <u>${d.avgOf(S.p[av], av)}</u></em>${last}${extra}`; };
     const cell = (v, l, c) => `<span class="bn${c || ''}"><small>${l}</small>${v}</span>`;
     const row = a => { const i = a[0], live = a.includes(act), nm = label(a), p = S.p[i], up = S.teams && live ? d.nm1(d.nameOf(S.p[act])) : '';
-      return `<div class="brow${live ? ' on' : ''} ${i ? 'op' : 'me'}${p.left ? ' left' : ''}"><span class="bmk"></span><div class="bnm"><div class="bnl"><b class="${nm.length > 14 ? 'xl' : nm.length > 9 ? 'lg' : ''}">${esc(nm)}</b><small>${up ? `<em><u>${esc(up)}</u> to throw</em>` : stat(a)}</small></div>${live ? slots : ''}</div>`
+      return `<div class="brow${live || a.includes(upB) ? ' on' : ''} ${i ? 'op' : 'me'}${p.left ? ' left' : ''}"><span class="bmk"></span><div class="bnm"><div class="bnl"><b class="${nm.length > 14 ? 'xl' : nm.length > 9 ? 'lg' : ''}">${esc(nm)}</b><small>${up ? `<em><u>${esc(up)}</u> to throw</em>` : stat(a)}</small></div>${live ? slots : ''}</div>`
         + (z ? cell(z.won[i] || 0, 'Sets', ' s') : '') + cell(p.legs || 0, 'Legs') + `<span class="bsc">${p.score}</span></div>`; };
     // three to five players: the thrower's row, then everyone else side by side in throwing order
     const rest = () => { const from = on < 0 ? 0 : on + 1, a = sides.map((_, k) => sides[(from + k) % sides.length]).filter(q => !q.includes(act)); let nx = on >= 0;
       return `<div class="hp-rest n${a.length}">${a.map(q => { const i = q[0], p = S.p[i], w = wob(i), next = nx && !p.left; if (next) nx = false;
-        return `<span class="hp-c${i === 0 ? ' me' : ''}${p.left ? ' left' : ''}"><small>${esc(d.first(p))}${next ? ' <em>next</em>' : ''}</small><b>${p.score}</b><i>${p.legs || 0}</i>${w ? `<u style="--w:${w.lv / 8}"></u>` : ''}</span>`; }).join('')}</div>`; };
+        return `<span class="hp-c${i === upB ? ' on' : ''}${i === 0 ? ' me' : ''}${p.left ? ' left' : ''}"><small>${esc(d.first(p))}${next ? ' <em>next</em>' : ''}</small><b>${p.score}</b><i>${p.legs || 0}</i>${w ? `<u style="--w:${w.lv / 8}"></u>` : ''}</span>`; }).join('')}</div>`; };
     const last = document.body.classList.contains('dcd-on'), need = last ? 'Deciding leg' : z ? `Set ${z.setNo || 1}, leg ${d.legNo}` : `${d.pair ? 'Pairs, leg ' : 'Leg '}${d.legNo}`, ft = z ? `first to ${z.toWin} sets` : d.need === 1 ? 'one leg' : `first to ${d.need}`;
     const st = bull ? '' : d.stake(S.cur), F = window.TOPS_FEEL; let strip, cls = '';
-    if (bull) { cls = ' bl'; const mineUp = S.cur === 0; strip = `<span class="bt"><b>${mineUp && S.bull.me == null ? 'Throw one dart at the bull' : S.bull.op == null ? 'Your bull is in' : 'Bull up'}</b> Closest throws first</span>`; }
+    if (bull) { cls = ' bl'; strip = '<span class="bt"><b>Nearest the bull</b> throws first</span>'; }
     else if (d.mine && d.opened && d.left && st && d.oneDart(d.s)) { cls = ' pr'; strip = `<span class="bt"><b>${st === 'set' ? 'Set dart' : 'Match dart'}</b></span><span class="bco"><b class="db">${d.dbl(d.s) === 'BULL' ? 'Bull' : d.dbl(d.s)}</b></span>`; }
     else if (d.sug) { const own = d.mine || d.mateT; cls = ' hh' + (own ? '' : ' op');
       strip = `<span class="bhint${own ? '' : ' op'}"><span class="hl"><i class="hk">${own ? 'Out' : `${esc(d.first(S.p[S.cur]))} needs ${d.s}`}</i>${chips(d.sug)}</span>`
@@ -130,7 +138,7 @@
       const fig = (look, nm, me) => { const u = art(look, nm); return u ? `<img class="pt cast${me && turns(look, nm) ? ' flip' : ''}" src="${esc(u)}" alt="">` : face(look, nm, opts.tier); };
       const side = (c, nm, look, a, tag) => `<div class="pl ${c}"><div class="ph">${fig(look, nm, c === 'me')}</div><div class="pt-n"><b class="nm${cls(nm)}">${esc(nm)}</b>${a == null ? '' : `<span class="av"><small>${opts.pairs ? 'Team average' : 'Average'}</small>${a.toFixed(1)}</span>`}</div></div>`;
       const ps = (() => { try { return S && S.p && S.p.length > 2 ? S.p : null; } catch (e) { return null; } })(), mates = ps ? ps.map((p, i) => side(i % 2 ? 'op' : 'me', i ? (p.disp || p.name || '').split(' ')[0] : o.me, i ? p.look : save.look, null)).join('') : '';
-      const st = o.boss ? '' : stake(), bg = `${asset(`s3/plates/${PLATE[lv]}_walk.webp`)}`, nw = window.TOPS_ART ? TOPS_ART(`venues/${PLATE[lv]}_walk.webp`) : '';   /* the rendered room when it is in the build, else today's plate */
+      const st = o.boss ? '' : stake(), bg = `${asset(`s3/plates/${PLATE[lv]}_walk.webp`)}`, nw = window.TOPS_ART ? TOPS_ART(`venues/${PLATE[lv]}_walk.webp`, '') || TOPS_ART(`venues/${PLATE[lv]}_oche.webp`, '') : '';   /* the rendered room when it is in the build, else today's plate */
       return `<div class="card fo" role="dialog" aria-label="Match intro"><div class="fo-bg" style="background-image:${nw ? `url(${nw}),` : ''}url(${bg})"></div><div class="fo-sh"></div>
         <div class="hdr">${o.boss || o.round ? `<span class="t">${esc(o.boss ? 'Mini boss' : o.round)}</span>` : ''}<div class="evn${o.ev.length > 20 ? ' long' : ''}">${esc(o.ev)}</div><span class="ev">${esc(o.at)}</span></div>
         <div class="vs${o.them ? '' : ' solo'}${mates ? ' many' : ''}">${mates || side('me', o.me, save.look, o.meAvg)}${!mates && o.them ? `<i class="v">V</i>${side('op', o.them, p1 && p1.look, o.themAvg)}` : ''}</div>
