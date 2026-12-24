@@ -195,7 +195,7 @@
   /* ================= 4. CARD PACK (tc/cards.js + s4rip.js) ================= */
   function pack(ov) { if (ov.dataset.mo) return; ov.dataset.mo = '1'; const st = stage(ov, { tier: tierNow(), mood: 'pack' }); st.querySelector('.mo-fig').remove();
     const n = (ov.querySelector('.tcpk__count') || {}).textContent || '', m = /of\s+(\d+)/.exec(n); ov.classList.toggle('mo-one', !m || +m[1] < 2);
-    const dress = () => { const pk = ov.querySelector('.s4rip .pk'); if (!pk || pk.querySelector('.mo-pk')) return !!pk; const c = m ? +m[1] : 1; pk.insertAdjacentHTML('beforeend', `<i class="mo-pk in"></i><i class="mo-pk pb"></i><i class="mo-pk pt"></i><i class="mo-pk foil"></i>${c > 1 ? `<span class="mo-ct"><b>${c}</b> picks inside</span>` : ''}`); return true; };
+    const dress = () => { const pk = ov.querySelector('.s4rip .pk'); if (!pk || pk.querySelector('.mo-pk')) return !!pk; const c = m ? +m[1] : 1; pk.insertAdjacentHTML('beforeend', `<i class="mo-pk in"></i><i class="mo-pk mo-pkb"></i><i class="mo-pk mo-pkt"></i><i class="mo-pk foil"></i>${c > 1 ? `<span class="mo-ct"><b>${c}</b> picks inside</span>` : ''}`); return true; };
     if (!dress()) { let k = 0; const iv = setInterval(() => { if (dress() || ++k > 20 || !ov.isConnected) clearInterval(iv); }, 50); }
     ov.addEventListener('click', ev => { if (ev.target.closest('.s4rip') && !RM()) { cue(st, 'win', 1500); } }, true);
     /* a rare pull gets the room: flashes for a rare, the lot for a legendary */

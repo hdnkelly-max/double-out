@@ -252,7 +252,7 @@ html.look:not(#_) .s4rip .pk{width:min(74vw,310px);aspect-ratio:.62;filter:drop-
 @keyframes moPk{0%,100%{transform:perspective(1100px) rotateY(-9deg) rotateX(3deg) translateY(0)}50%{transform:perspective(1100px) rotateY(9deg) rotateX(-2deg) translateY(-10px)}}
 html.look:not(#_) .s4rip .pk>.top,html.look:not(#_) .s4rip .pk>.body{display:none!important}html.look:not(#_) .s4rip .pk{background:none!important;border:0!important;box-shadow:none!important}html.look:not(#_) .s4rip .mo-pk{background-color:transparent!important}html.look:not(#_) .s4rip .pk>.mo-pk{border:0;border-radius:0;box-shadow:none}
 html.look:not(#_) .mo-pk{position:absolute;inset:0;background:center/100% 100% no-repeat}
-html.look:not(#_) .mo-pk.pb{background-image:url(s4/look/moments/pack_body.webp)}html.look:not(#_) .mo-pk.pt{background-image:url(s4/look/moments/pack_top.webp);transform-origin:10% 8%}
+html.look:not(#_) .mo-pk.mo-pkb{background-image:url(s4/look/moments/pack_body.webp)}html.look:not(#_) .mo-pk.mo-pkt{background-image:url(s4/look/moments/pack_top.webp);transform-origin:10% 8%}
 /* the light that runs over the foil as it turns, kept inside the pack's own outline */
 html.look:not(#_) .mo-pk.foil{-webkit-mask:url(s4/look/moments/pack_body.webp) center/100% 100% no-repeat;mask:url(s4/look/moments/pack_body.webp) center/100% 100% no-repeat;mix-blend-mode:color-dodge;background:linear-gradient(112deg,transparent 34%,rgba(255,240,220,.16) 43%,rgba(255,255,255,.62) 50%,rgba(255,220,200,.16) 57%,transparent 66%) 50% 0/300% 100% no-repeat;animation:moFoil 5.2s ease-in-out infinite}
 @keyframes moFoil{0%,100%{background-position:100% 0}50%{background-position:0 0}}
@@ -261,11 +261,11 @@ html.look:not(#_) .mo-ct{position:absolute;right:-10px;bottom:9%;padding:8px 12p
 html.look:not(#_) .s4rip .cta{font:600 16px/1 var(--mo-b);letter-spacing:0;text-transform:none;color:var(--mo-ink)}
 html.look:not(#_) .s4rip .tear{top:11.5%;height:2px;left:1%;width:98%;z-index:3}
 html.look:not(#_) .s4rip .glow{top:11.5%;background:radial-gradient(circle,rgba(255,248,232,.98) 0%,rgba(255,226,176,.55) 16%,rgba(255,214,150,.12) 34%,transparent 52%);z-index:-1}
-html.look:not(#_) .s4rip.rip .mo-pk.pt{animation:moTop .62s .26s cubic-bezier(.3,.1,.4,1) forwards}
+html.look:not(#_) .s4rip.rip .mo-pk.mo-pkt{animation:moTop .62s .26s cubic-bezier(.3,.1,.4,1) forwards}
 @keyframes moTop{0%{transform:none}35%{transform:translate(6px,-16px) rotate(-7deg) scaleX(.98)}100%{transform:translate(120px,-210px) rotate(46deg);opacity:0}}
 html.look:not(#_) .s4rip.rip .mo-pk.in{opacity:1;animation:moOut .5s .36s cubic-bezier(.2,.9,.3,1) forwards}
 @keyframes moOut{to{transform:translateY(-34%)}}
-html.look:not(#_) .s4rip.rip .pk{animation:s4ripSqueeze .16s ease-out}html.look:not(#_) .s4rip.out .mo-pk.pb,html.look:not(#_) .s4rip.out .mo-pk.foil{transform:translateY(150px) scale(.92);transition:transform .45s cubic-bezier(.5,0,.8,.4)}
+html.look:not(#_) .s4rip.rip .pk{animation:s4ripSqueeze .16s ease-out}html.look:not(#_) .s4rip.out .mo-pk.mo-pkb,html.look:not(#_) .s4rip.out .mo-pk.foil{transform:translateY(150px) scale(.92);transition:transform .45s cubic-bezier(.5,0,.8,.4)}
 
 /* ================= the in-engine final ceremony: our type, not Georgia ================= */
 html.look:not(#_) #s4Cer .s4-ttl b,html.look:not(#_) #s4Cer .s4-gs b{font:400 64px/.9 var(--mo-d);letter-spacing:.01em;font-style:normal;text-transform:uppercase}
