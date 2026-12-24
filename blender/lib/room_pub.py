@@ -254,7 +254,7 @@ def build(view):
         oche=dict(loc=(2.0, YB-5.2, 1.44), look=(1.08, 3.6, 0), vfov=54, shift=(0, -.07), focus=5.4, fstop=4., clip=1.45),
         pane=dict(loc=tuple(pc), look=tuple(fx), vfov=20.9, focus=3.5, fstop=1.7, clip=1.2),
         card=dict(loc=(10.0, -3.75, 1.62), look=(.6, 1.1, 0), vfov=40, shift=(0, -.02), focus=5., fstop=4.), env=dict(loc=(OCHE+.18, YB, 1.42), look=tuple(fx+fw*5)))
-    J['camera'] = {k: dict(height=v['loc'][2], vfov=v.get('vfov'), lensEq=round(12/math.tan(math.radians(v['vfov'])/2)) if v.get('vfov') else None, shiftY=v.get('shift', (0, 0))[1]) for k, v in cams.items()}
+    J['camera'] = {k: dict(height=v['loc'][2], vfov=v.get('vfov'), lensEq=round(12/math.tan(math.radians(v['vfov'])/2)) if v.get('vfov') else None, shiftY=v.get('shift', (0, 0))[1], pitch=v.get('pitch', 0)) for k, v in cams.items()}
     J['floor'] = dict(y=0., player=[round(OCHE+.18, 3), YB], toPane=3.5); J['palette'] = 'walnut, bottle green, amber'
     return dict(cams=cams, json=J, exposure=.75, veil=(.007, .0052, .0038), glow=.10, fig=dict(loc=(OCHE+.18, YB, 0), yaw=-pi/2), world=(.012, .014, .022))
 

@@ -342,7 +342,7 @@ def build(view):
         oche=dict(loc=(2.0, YB-5.1, 1.46), look=(1.08, 4.2, 0), vfov=54, shift=(0, -.07), focus=5.4, fstop=4., clip=.95),
         pane=dict(loc=tuple(pc), look=tuple(fx), vfov=20.9, focus=3.5, fstop=1.7, clip=1.2),
         card=dict(loc=(11.4, -3.9, 1.55), look=(.4, 1.6, 0), vfov=38, shift=(0, .02), focus=7., fstop=5.6), env=dict(loc=(OCHE+.18, YB, 1.42), look=tuple(fx+fw*5)))
-    J['camera'] = {k: dict(height=v['loc'][2], vfov=v.get('vfov'), lensEq=round(12/math.tan(math.radians(v['vfov'])/2)) if v.get('vfov') else None, shiftY=v.get('shift', (0, 0))[1]) for k, v in cams.items()}; J['groupNames'] = dict(a='tubes', b='windows and telly')
+    J['camera'] = {k: dict(height=v['loc'][2], vfov=v.get('vfov'), lensEq=round(12/math.tan(math.radians(v['vfov'])/2)) if v.get('vfov') else None, shiftY=v.get('shift', (0, 0))[1], pitch=v.get('pitch', 0)) for k, v in cams.items()}; J['groupNames'] = dict(a='tubes', b='windows and telly')
     J['floor'] = dict(y=0., player=[round(OCHE+.18, 3), YB], toPane=3.5); J['palette'] = 'burgundy, aged brass, warm white'
     return dict(cams=cams, json=J, exposure=.7, veil=(.0035, .0036, .0042), glow=.08, fig=dict(loc=(OCHE+.18, YB, 0), yaw=-pi/2), world=(.012, .013, .016))
 
