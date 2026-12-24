@@ -11,6 +11,7 @@
   const X = V._feel, T = X.T, RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const now = () => performance.now(), clamp = (x, a, b) => x < a ? a : x > b ? b : x, ease = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k), out3 = k => 1 - Math.pow(1 - clamp(k, 0, 1), 3);
   const safe = f => { try { return f(); } catch (e) { return undefined; } };
+  const snd = f => { if (!window.TOPS_SND) safe(f); };   // the sound layer (40audio) plays the whole match when it is there; these are the stand-ins from the old sounds
   const cur = () => (typeof S !== 'undefined' ? S : null);
 
   /* ---------- 1. the numbers (ms) ---------- */
@@ -71,7 +72,7 @@
   F.throwing = (s, i) => { style = s.cine ? 'cine' : i.wins ? 'slow' : ''; mark(s); };
   F.oppThrowing = (s, i) => { style = i.big ? 'cine' : ''; };
   F.flyMs = (s, who, big) => { if (who === 1) return big ? 1500 : hurry > 1 ? 200 : F.OPPFLY; return s.cine ? 1500 : style === 'slow' ? 640 : F.FLY; };
-  F.flight = f => { f.warp = f.dur > 1000 ? SLOW : f.dur > 500 ? LEAN : null; if (f.who === 0 || !cur() || !cur().online) safe(() => { if (f.dur > 1000) riser(); else noiseBurst({ dur: .13, freq: 1500, q: .7, gain: f.who === 0 ? .07 : .03, delay: Math.max(0, f.dur / 1000 - .2) }); }); };
+  F.flight = f => { f.warp = f.dur > 1000 ? SLOW : f.dur > 500 ? LEAN : null; if (f.who === 0 || !cur() || !cur().online) snd(() => { if (f.dur > 1000) riser(); else noiseBurst({ dur: .13, freq: 1500, q: .7, gain: f.who === 0 ? .07 : .03, delay: Math.max(0, f.dur / 1000 - .2) }); }); };
   const riser = () => { sfxSwell(.22, 1.3, 520, 1.1, 0); thump(52, .14, .42, .1); thump(47, .12, .3, .27); thump(52, .14, .42, .85); thump(47, .12, .3, 1.02); };
 
   /* the follow camera for a 171+ visit, a ton-plus out and the match dart: it rides just behind and above the dart with the board growing ahead of it, then climbs over the
@@ -80,7 +81,7 @@
   F.chaseFov = 40;
   F.chase = (t, c, pos, look) => { const fl = X.flights[0], tgt = X.mm(c.x, c.y); if (!ch || ch.c !== c) ch = { c, t0: t, hit: 0 };
     if (fl) { const d = fl.d.position.lengthSq() < 1e-6 ? fl.from : fl.d.position, k = clamp((t - fl.t0) / fl.dur, 0, 1), left = clamp((d.z - tgt.z) / 2, 0, 1), e = ease(1 - left / .34); vA.copy(O0).lerp(O1, e); pos.copy(d).add(vA); vB.copy(d); vB.z -= .34; vB.y += (tgt.y - d.y) * .3 - .062; vB.x += (tgt.x - d.x) * .3; look.copy(vB).lerp(vA.set(tgt.x, tgt.y - .012, tgt.z + .055), e); F.chaseFov = 47 - 9 * ease(k * 1.6); ch.p = (ch.p || new T.Vector3()).copy(pos); ch.l = (ch.l || new T.Vector3()).copy(look); return true; }
-    if (!ch.p) return false; if (!ch.hit) ch.hit = t; const s = Math.max(0, (t - ch.hit - F.fz) / 1000), j = RM ? 0 : .0045 * Math.exp(-s * 8), a = ease(s / 1.6); pos.copy(ch.p); pos.x += .05 * a + j * Math.sin(s * 61); pos.y += .012 * a + j * Math.cos(s * 53); pos.z -= .045 * a + j * 1.6; look.copy(ch.l); look.y += j * .5 * Math.sin(s * 47); F.chaseFov = 38 - 3 * a; return true; };
+    if (!ch.p) return false; if (!ch.hit) ch.hit = t; const s = Math.max(0, (t - ch.hit - F.fz) / 1000), j = RM ? 0 : .0045 * Math.exp(-s * 8), a = ease(s / 1.6); pos.copy(ch.p); pos.x += .05 * a + j * Math.sin(s * 61); pos.y += .012 * a + j * Math.cos(s * 53); pos.z -= .045 * a + j * 1.6; look.copy(ch.l); look.y += j * .5 * Math.sin(s * 47); F.chaseFov = 38 * (1 - .04 * out3(s / .25)) - 1.5 * a; return true; };
 
   /* ---------- 5. the hit ---------- */
   const kick = { t0: -1e9, a: 0, x: 0, y: 0, r: 0 };
@@ -105,12 +106,12 @@
   function stepBits(t) { stepWire(t); stepBounce(t); for (let i = bits.length - 1; i >= 0; i--) { const m = bits[i], u = m.userData, s = (t - u.t0) / 1000, k = (t - u.t0) / u.life; if (k >= 1) { X.dartsG.remove(m); m.material.dispose(); bits.splice(i, 1); continue; } if (s <= 0) continue;
       const drag = (1 - Math.exp(-s * 6)) / 6; m.position.set(u.p0.x + u.vx * drag * 2.2, u.p0.y + u.vy * drag * 2.2 - (u.dust ? 0 : .9 * s * s), u.p0.z + u.vz * drag); if (u.dust) { m.scale.setScalar(.008 + .026 * out3(k) * u.k); m.material.opacity = .2 * (1 - k); } else { m.rotation.z += u.w * .016; m.material.opacity = .95 * (1 - k * k); } } }
   F.impact = (piv, p, h, who) => { const t = now(), s = cur(), mine = who === 0, hit = h && h.v, big = mine && style === 'cine', slow = mine && style === 'slow'; const a = (big ? 2.6 : slow ? 2 : !hit ? .55 : h.m === 3 || h.label === 'BULL' ? 1.5 : h.m === 2 ? 1.3 : 1) * (mine ? 1 : .6);
-    const fz = big ? 90 : slow ? 60 : F.FREEZE; F.fz = fz; const u = piv.userData; u.t0 = t + fz; u.amp = (.055 + Math.random() * .03) * (mine ? 1.15 : .9); u.hz = 13 + Math.random() * 3; u.dk = 8.5;
+    const fz = big ? 100 : slow ? 60 : F.FREEZE; F.fz = fz; const u = piv.userData; u.t0 = t + fz; u.amp = (.055 + Math.random() * .03) * (mine ? 1.15 : .9); u.hz = 13 + Math.random() * 3; u.dk = 8.5;
     if (!RM) { kick.t0 = t + fz; kick.a = a; kick.x = p.x; kick.y = p.y; kick.r = (Math.random() < .5 ? -1 : 1) * .0032 * a; }
-    if (s && !RM && !s.bull && (mine ? s.boNext : s.aiBo)) { u.t0 = 0; bounce = { d: piv, t0: t + 40, x: piv.position.x, y: piv.position.y, z: piv.position.z, s: Math.random() < .5 ? -1 : 1 }; safe(() => { LOOK.tone(2900, 2500, .09, .1, 'triangle', .01); noiseBurst({ dur: .03, freq: 5600, q: 4, gain: .3 }); noiseBurst({ dur: .05, freq: 1900, q: 2, gain: .12, delay: .55 }); }); }
+    if (s && !RM && !s.bull && (mine ? s.boNext : s.aiBo)) { u.t0 = 0; bounce = { d: piv, t0: t + 40, x: piv.position.x, y: piv.position.y, z: piv.position.z, s: Math.random() < .5 ? -1 : 1 }; snd(() => { LOOK.tone(2900, 2500, .09, .1, 'triangle', .01); noiseBurst({ dur: .03, freq: 5600, q: 4, gain: .3 }); noiseBurst({ dur: .05, freq: 1900, q: 2, gain: .12, delay: .55 }); }); }
     fibres(p, h, big ? 1.7 : slow ? 1.4 : 1); wireFlash((p.x - X.board.x) * 1000, -(p.y - X.board.y) * 1000, h); ringLand(t); if (mine && !(s && s.practice && s.drill && false)) safe(() => LOOK.vib(big ? [30, 40, 30] : slow ? 25 : hit ? 8 : 5)); };
   /* the sound of the hit: the game's own thunk stays; a point tick goes in front of it, the cabinet under it, and the room behind it (small pub, big hall) */
-  if (typeof sfxDartHit === 'function') { const _h = sfxDartHit; sfxDartHit = function (kind, far) { const r = _h.apply(this, arguments); safe(() => { const v = far ? .4 : 1, tr = LOOK.tier(); if (kind !== 'miss') { noiseBurst({ dur: .02, freq: 5200, q: 2.2, gain: .15 * v }); thump(70, .12, .3 * v, .004); } else noiseBurst({ dur: .05, freq: 700, q: 1.6, gain: .22 * v, delay: .012 });
+  if (typeof sfxDartHit === 'function') { const _h = sfxDartHit; sfxDartHit = function (kind, far) { const r = _h.apply(this, arguments); snd(() => { const v = far ? .4 : 1, tr = LOOK.tier(); if (kind !== 'miss') { noiseBurst({ dur: .02, freq: 5200, q: 2.2, gain: .15 * v }); thump(70, .12, .3 * v, .004); } else noiseBurst({ dur: .05, freq: 700, q: 1.6, gain: .22 * v, delay: .012 });
       noiseBurst({ dur: [.12, .12, .22, .3, .5, .4, .5][tr] || .12, freq: 620, q: .6, gain: (.035 + tr * .006) * v, delay: .03 }); }); return r; }; }
 
   /* ---------- 6. the ring you earned ---------- */
@@ -127,7 +128,7 @@
 
   /* ---------- 7. the darts come out ---------- */
   /* between turns the darts are pulled, one after another, instead of vanishing */
-  F.pullOut = (list, drop) => { const s = cur(); if (RM || !s || s.done || !document.body.classList.contains('lk-match')) { list.forEach(drop); return; } const t = now(); leaving.splice(0).forEach(l => drop(l.d)); list.forEach((d, i) => { d.userData.t0 = 0; leaving.push({ d, drop, t0: t + i * 45, z: d.position.z, y: d.position.y, r: d.rotation.x }); }); safe(() => { for (let i = 0; i < list.length; i++) noiseBurst({ dur: .025, freq: 2300 + i * 260, q: 3, gain: .06, delay: i * .045 }); }); };
+  F.pullOut = (list, drop) => { const s = cur(); if (RM || !s || s.done || !document.body.classList.contains('lk-match')) { list.forEach(drop); return; } const t = now(); leaving.splice(0).forEach(l => drop(l.d)); list.forEach((d, i) => { d.userData.t0 = 0; leaving.push({ d, drop, t0: t + i * 45, z: d.position.z, y: d.position.y, r: d.rotation.x }); }); snd(() => { for (let i = 0; i < list.length; i++) noiseBurst({ dur: .025, freq: 2300 + i * 260, q: 3, gain: .06, delay: i * .045 }); }); };
   function stepLeaving(t) { for (let i = leaving.length - 1; i >= 0; i--) { const l = leaving[i], k = (t - l.t0) / 190; if (k >= 1) { l.drop(l.d); leaving.splice(i, 1); continue; } if (k <= 0) continue; const e = k * k; l.d.position.z = l.z + .55 * e; l.d.position.y = l.y - .07 * e; l.d.rotation.x = l.r + .5 * e; } }
 
   /* ---------- 8. the board camera ---------- */
