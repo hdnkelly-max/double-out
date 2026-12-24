@@ -114,7 +114,7 @@ def stone(kind='black'):
     base, vein = dict(black=((.010, .010, .012), (.38, .35, .30)), green=((.012, .055, .035), (.45, .55, .42)), white=((.72, .71, .69), (.25, .25, .27)), red=((.16, .020, .016), (.60, .42, .32)))[kind]
     m = mat('stone', base, 0, .12, coat=.6, coatr=.03); nt = m.node_tree; N = nt.nodes; lk = nt.links.new; tc = N.new('ShaderNodeTexCoord'); n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = .30; n.inputs['Detail'].default_value = 9; n.inputs['Roughness'].default_value = .62; n.inputs['Distortion'].default_value = 1.1; r = N.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position = .47; e[0].color = (*base, 1); e[1].position = .53; e[1].color = (*base, 1); x = e.new(.50); x.color = (*vein, 1); x = e.new(.36); x.color = (*[c * 1.9 + .004 for c in base], 1); lk(tc.outputs['Object'], n.inputs['Vector']); lk(n.outputs[0], r.inputs[0]); lk(r.outputs[0], bs(m).inputs['Base Color']); return m
 def lacquer(c=(.008, .008, .009)): m = mat('lacq', c, 0, .22, coat=1, coatr=.03); rough_noise(m, .16, .30, 1.3); return m
-def crystal(tint=(1, 1, 1), rough=0): return mat('crystal', tint, 0, rough, trans=1, ior=1.52, **{'Transmission Dispersion Scale': .55, 'Specular IOR Level': .55})
+def crystal(tint=(1, 1, 1), rough=0): return mat('crystal', tint, 0, rough, trans=1, ior=1.52, **{'Transmission Dispersion Scale': .12, 'Specular IOR Level': .55})
 
 # ---------------------------------------------------------------- turned bodies
 def body(name, prof, m, relief=None, seg=0, gad=(), rib=None, attr=True, zscale=1):
@@ -168,7 +168,7 @@ def plate(text, w, h, r, z, m=None, flat_y=None, col=BRASS, dark=True, f='Cinzel
         sz.append(s)
     if len(L) > 1: sz = [sz[0]] + [min(q, int(sz[0] * .72)) for q in sz[1:]]
     tot = sum(sz) * 1.12; y = (ph - tot) / 2
-    for l, s in zip(L, sz): d.text((pw / 2, y + s * .56), l, font=font(f, s), fill=255, anchor='mm'); y += s * 1.12
+    for l, s in zip(L, sz): d.text((pw / 2, y + s * .56), l, font=font(f, s), fill=255, anchor='mm', stroke_width=max(1, s // 26) if f == 'Cinzel' else 0, stroke_fill=255); y += s * 1.12
     d.rounded_rectangle([18, 18, pw - 18, ph - 18], 34, outline=170, width=5)
     if flat_y is None: w = min(w, 1.22 * r)          # never further round than the lens can see
     n = 60; u = np.linspace(-.5, .5, n); v = np.linspace(-.5, .5, 24); U, V = np.meshgrid(u, v); c = cr * 1.0; X = U * w; Zp = V * h; lim = np.clip(np.abs(Zp) - (h / 2 - c), 0, c); ex = w / 2 - (c - np.sqrt(np.clip(c * c - lim * lim, 0, None))); X = U * 2 * ex

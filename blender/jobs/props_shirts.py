@@ -132,10 +132,10 @@ def build(b, t, des, tx):
     y = bk[len(bk) // 2]; lb = grid_mesh('label', np.array([[[a, y[1] - .55, y[2] - 1.0 - z_] for a in (-1.35, 1.35)] for z_ in (0, 2.6)]), uv=np.array([[[0, 1], [1, 1]], [[0, 0], [1, 0]]])); li = Image.new('RGB', (270, 260), (18, 19, 22)); mk = Image.open(f'{HERE}/tops_mark.png').convert('RGBA').resize((190, 190), Image.LANCZOS); li.paste(mk, (40, 40), mk); lm = mat('label', (0, 0, 0), 0, .6); tex(lm, li); setm(lb, lm)
 def studio():
     """soft window from the left for the folds, cool rim right, almost no fill"""
-    c = (0, 0, -34); softbox((-80, -62, 34), c, 66, 84, 6.6, (1, .95, .88), edge=.6); softbox((88, 26, 6), c, 34, 110, 9.0, (.66, .80, 1), edge=.6); softbox((-74, 52, 10), c, 30, 100, 5.0, (1, .86, .70), edge=.6); softbox((40, -110, -20), c, 90, 90, .55, (.86, .92, 1), edge=.8); softbox((0, -20, 90), c, 80, 50, 2.0, (1, .97, .93), edge=.7); world((.05, .053, .06), (.02, .02, .022))
+    c = (0, 0, -34); softbox((-80, -62, 34), c, 46, 84, 9.0, (1, .95, .88), edge=.6); softbox((88, 26, 6), c, 34, 110, 9.0, (.66, .80, 1), edge=.6); softbox((-74, 52, 10), c, 30, 100, 5.0, (1, .86, .70), edge=.6); softbox((40, -110, -20), c, 90, 90, .55, (.86, .92, 1), edge=.8); softbox((0, -20, 90), c, 80, 50, 2.0, (1, .97, .93), edge=.7); world((.05, .053, .06), (.02, .02, .022))
 if __name__ == '__main__':
     a = sys.argv[1] if len(sys.argv) > 1 else ''; ids = list(S_)
     if '/' in a: n, m = map(int, a.split('/')); ids = ids[n::m]
     elif a: ids = a.split(',')
     for i in ids:
-        L = lum(S_[i][0]); reset(700, 800, 512, exposure=.75 if L < 45 else .35 if L < 110 else -.05 if L > 200 else .15); build(*(('dfb04a',) + S_[i][1:] if i == 'c9a227' else S_[i])); studio(); P = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('sb')]; camera((-34, -250, -14), (0, 0, -34), 85); fit(P, (.95, .95)); render(f'{OUT}/shirts/{i}.webp', 67)
+        L = lum(S_[i][0]); reset(700, 800, 512, exposure=.95 if L < 45 else .6 if L < 110 else .1 if L > 200 else .35); build(*(('dfb04a',) + S_[i][1:] if i == 'c9a227' else S_[i])); studio(); P = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('sb')]; camera((-34, -250, -14), (0, 0, -34), 85); fit(P, (.95, .95)); render(f'{OUT}/shirts/{i}.webp', 67)
