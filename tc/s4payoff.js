@@ -64,7 +64,7 @@
     const snapS = S; if (!big) setTimeout(() => { try { if (gone(snapS)) return; if (typeof sfxPerfect === 'function') sfxPerfect(9); } catch (e) {} }, 90);
     try { if (typeof V !== 'undefined' && V.lookReact) V.lookReact(900); } catch (e) {}
     if (!big) { const l = (labels && labels.length) ? labels[labels.length - 1] : '';
-      mount('py-win', `<i class="py-hit"></i><div class="py-dbl"><small>${match ? 'GAME SHOT · THE MATCH' : 'GAME SHOT'}</small><b>${dblName(l)}</b></div>`, STAMP); }
+      mount('py-win', `<i class="py-hit"></i><div class="py-dbl${match ? ' mt' : ''}"><small>${match ? 'GAME SHOT · THE MATCH' : 'GAME SHOT'}</small><b>${dblName(l)}</b>${window.TOPS_LOOK && vs0 > 1 ? `<em>${vs0 | 0} checkout</em>` : ''}</div>`, STAMP); }
     else mount('py-win py-quiet', '<i class="py-hit"></i>', 380);
     LOGIT('s4_payoff', { k: 'win', big, match: !!match });
   }

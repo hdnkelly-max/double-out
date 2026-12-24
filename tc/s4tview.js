@@ -9,8 +9,9 @@
    Majors are wc_pairs, grand_slam, tt_bne (and the Premier League play-offs); pt_euro is Premier. */
 (function (root) {
   'use strict';
-  const WORLD = ['worlds'], MAJOR = ['tt_bne', 'wc_pairs', 'grand_slam', 'pl_playoffs'], STD = ['pub_night', 'club_night', 'interclub', 'pub_killer', 'pub_cricket'];
+  const WORLD = ['worlds'], MAJOR = ['tt_bne', 'wc_pairs', 'grand_slam', 'pl_playoffs', 'matchplay', 'champ_inv'], STD = ['pub_night', 'club_night', 'interclub', 'pub_killer', 'pub_cricket'];
   const FAMILY = id => /^dpnz_/.test(id) ? 'dpnz' : /^pc_|^qschool$/.test(id) ? 'card' : /^pl_|^pt_|^wc_|^grand|^worlds$/.test(id) ? 'palace' : null;
+  const ART_OF = { matchplay: 'grand_slam', champ_inv: 'pl_playoffs' };   // S5: until these two have a cup of their own (s4/home/trophies/tr_ev_<id>.webp), they borrow one that exists
   const FAM_LVL = ['pub', 'club', 'opens', 'dpnz', 'tt', 'card', 'palace'];
   const clsOf = id => WORLD.includes(id) ? 'world' : MAJOR.includes(id) ? 'major' : STD.includes(id) ? 'std' : 'prem';
   const BADGE_CAP = 99, badge = n => n >= 2 ? 'x' + Math.min(n, BADGE_CAP) : '';
@@ -20,7 +21,7 @@
   function defs(opt) {
     opt = opt || {}; const C = opt.circuit || CIRC(), TR = opt.troph || TROPHIES(); if (!C || !TR) return [];
     if (!opt.circuit && !opt.troph && cache) return cache;
-    const out = [], add = (e, lvl, dormant) => out.push({ id: 'ev_' + e.id, ev: e.id, cls: clsOf(e.id), lvl, n: e.n, art: 'tr_ev_' + e.id, family: FAMILY(e.id) || FAM_LVL[lvl], dormant: !!dormant });
+    const out = [], add = (e, lvl, dormant) => out.push({ id: 'ev_' + e.id, ev: e.id, cls: clsOf(e.id), lvl, n: e.n, art: 'tr_ev_' + (ART_OF[e.id] || e.id), family: FAMILY(e.id) || FAM_LVL[lvl], dormant: !!dormant });
     C.LEVELS.forEach((L, i) => L.events.forEach(e => add(e, i, false)));
     // dormant events (Killer, Cricket) get defs now, hidden until owned, so lifting `off` later needs no migration
     ['pub_killer', 'pub_cricket'].forEach(id => { const e = C.eventOf && C.eventOf(id); if (e && !out.some(d => d.ev === id)) add(e, e.level || 0, true); });

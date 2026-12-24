@@ -32,3 +32,7 @@ Draw depth stops in front of the mouth (approved): on these heads a hand further
 
 ## Checks
 `node --expose-gc tests/look-anim.js`; `python3 tools/anim/shot.py strip|mp4 hayden,tpita out '{"W":300}'` films the shipped runtime offline; rig group `film 0 me,Pita_Lelei` steps a whole visit through the real game.
+
+## How the two camera files fit together (integrator, 24 Dec)
+`game4.js` makes one call, `TOPS_SHOT.cam()`. look-anim's numbers above frame every throw. look-light's `11shot.js` runs first underneath: it supplies the match-dart push, the reaction cut (`TOPS_SHOT.react(ms)`, 47 degrees, ends when a pull starts), and the whole framing for a figure that has no throw performance loaded yet.
+Light on the profile: the key sits about 55 degrees round from the lens on the board side, 35 up; it draws the nose and cheekbone and lets the ear side fall to about a third. Edge light from behind, right.
