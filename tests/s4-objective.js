@@ -1,4 +1,4 @@
-// Career objective line on the debrief (backlog 17 and 48): tc/s4objective.js, flag ?objective=1. usage: node tests/s4-objective.js [dir]
+// Career objective line on the debrief (backlog 17 and 48): tc/s4objective.js, on by default since Season 5, ?objective=0 off. usage: node tests/s4-objective.js [dir]
 //  P pure rules: 400 random careers, every step: no impossible target (numbers match the save and the Circuit rules, the "win the X" claim really promotes, nothing at levels with no rule)
 //  A flag off: the debrief has no objective line and the page is the same as without the file
 //  B new player after match 1 (won): the line is the next round of the live event, with first trophy wording
@@ -72,13 +72,13 @@ const clone = o => JSON.parse(JSON.stringify(o));
   const stills = process.env.OBJ_STILLS; const shot = async (p, name) => { if (stills) { require('fs').mkdirSync(stills, { recursive: true }); await p.screenshot({ path: path.join(stills, name + '.png') }); } };
   const model = async p => p.evaluate(() => { const i = document.querySelector('#s4deb .s4d-me img, #s4deb .s4d-wf img'); return [...document.querySelectorAll('#s4deb img')].map(x => (x.getAttribute('src') || '').slice(0, 80)); });
 
-  // A flag off (the 390 run, or all)
-  if (!process.env.OBJ_VP || process.env.OBJ_VP === '390') { const p = await mk(390, 844); await p.goto(BASE, { waitUntil: 'commit', timeout: 120000 }); await p.waitForFunction(() => window.TOPS_S4OBJ && window.TOPS_CIRCUIT && typeof save !== 'undefined' && document.getElementById('btnContinue'), null, { timeout: 150000 }); await p.waitForTimeout(4000); await seed(p); await p.evaluate(() => { window.__won = true; }); const ok = await debrief(p, 'k.week=1;'); const r = await read(p);
+  // A flag off (the 390 run, or all). Season 5: the line is ON by default, ?objective=0 turns it off for the tab, and off still draws nothing
+  if (!process.env.OBJ_VP || process.env.OBJ_VP === '390') { const p = await mk(390, 844); await p.goto(BASE + '&objective=0', { waitUntil: 'commit', timeout: 120000 }); await p.waitForFunction(() => window.TOPS_S4OBJ && window.TOPS_CIRCUIT && typeof save !== 'undefined' && document.getElementById('btnContinue'), null, { timeout: 150000 }); await p.waitForTimeout(4000); await seed(p); await p.evaluate(() => { window.__won = true; }); const ok = await debrief(p, 'k.week=1;'); const r = await read(p);
     if (!ok) f.push('A the debrief did not open (test setup)'); else if (r.line) f.push('A flag off: an objective line is on the debrief: ' + r.line);
     const same = await p.evaluate(() => !document.getElementById('s4o-css') && !document.querySelector('.s4o')); if (!same) f.push('A flag off: objective css or element exists');
     await p.context().close(); }
   const VP = process.env.OBJ_VP; for (const [w, h] of [[390, 844], [360, 640]].filter(v => !VP || String(v[0]) === VP)) { const tag = w + 'x' + h + ' ';
-    const p = await mk(w, h); await p.goto(BASE + '&objective=1', { waitUntil: 'commit', timeout: 120000 }); await p.waitForFunction(() => window.TOPS_S4OBJ && window.TOPS_CIRCUIT && typeof save !== 'undefined' && document.getElementById('btnContinue'), null, { timeout: 150000 }); await p.waitForTimeout(4000); await seed(p);
+    const p = await mk(w, h); await p.goto(BASE + (w === 390 ? '' : '&objective=1'), {   /* 390: the default, no flag in the address; 360: asked for */ waitUntil: 'commit', timeout: 120000 }); await p.waitForFunction(() => window.TOPS_S4OBJ && window.TOPS_CIRCUIT && typeof save !== 'undefined' && document.getElementById('btnContinue'), null, { timeout: 150000 }); await p.waitForTimeout(4000); await seed(p);
     const pass = (n, r, re, o = {}) => { if (!r.line) { f.push(tag + n + ': no objective line'); return false; }
       if (!re.test(r.line)) f.push(tag + n + ': line "' + r.line + '" does not match ' + re); if (r.fs < 12) f.push(tag + n + ': text under 12px: ' + r.fs); if (r.col !== want.white) f.push(tag + n + ': text is not white: ' + r.col);
       if (r.barCol !== want.green) f.push(tag + n + ': bar is not green: ' + r.barCol); if (r.gold !== !!o.gold || (r.gold && r.icCol !== want.gold) || (!r.gold && r.icCol === want.gold)) f.push(tag + n + ': gold only for promotion: ' + JSON.stringify({ gold: r.gold, ic: r.icCol }));
