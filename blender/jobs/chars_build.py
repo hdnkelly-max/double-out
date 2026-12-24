@@ -16,8 +16,8 @@ for k in sys.argv[1].split(','):
     try:
         t = time.time(); geo = f'{SITE}/assets/chars/{k}.glb'; tex = geo
         if k in SRC:
-            br, p = SRC[k]; tex = f'/tmp/src_{k}.glb'
-            if not os.path.exists(tex): sh(f'git -C {ROOT} fetch -q --depth=1 origin +refs/heads/{br}:refs/remotes/origin/{br}'); sh(f'git -C {ROOT} show refs/remotes/origin/{br}:{p} > {tex}')
+            br, p = SRC[k]; tex = f'{OUT}/src_{k}.glb'
+            if not os.path.exists(tex) and sh(f'git -C {ROOT} show refs/remotes/origin/{br}:{p} > {tex}').returncode: sh(f'git -C {ROOT} fetch -q --depth=1 origin +refs/heads/{br}:refs/remotes/origin/{br}'); sh(f'git -C {ROOT} show refs/remotes/origin/{br}:{p} > {tex}')
         b = charbuild.Build(geo, tex, k, LM[k], MV[k]).run(); mate = charbuild.key_is_mate(k)
         i1 = charexport.pack(geo, f'{OUT}/chars/{k}.glb', b.color, b.nrm, b.orm, b.mask, 2048, 2048, 1024, 1024, 88, 84); i2 = charexport.pack(geo, f'{OUT}/chars/m/{k}.glb', b.color, b.nrm, b.orm, b.mask, 1536, 1024, 1024, 512, 84, 86)
         u = charexport.u8; q = dict(b.m, T=b.T, col=u(b.color), orm=u(b.orm), nrm=u(b.nrm)); im = np.hstack([view(q, 420, 0, .5, .62), view(q, 420, 40, .5, .62), view(q, 420, 0, .3, .3), view(q, 420, 20, -.28, 1.35), view(q, 420, 180, -.28, 1.35), np.asarray(Image.fromarray(u(b.color)).resize((420, 420)))]); Image.fromarray(im).save(f'{OUT}/pv_{k}.jpg', quality=92)

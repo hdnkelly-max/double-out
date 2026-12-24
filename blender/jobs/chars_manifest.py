@@ -1,0 +1,16 @@
+# s4/look/chars/manifest.json: file hashes, picture layout, eye positions. usage: chars_manifest.py <folder of assets/chars glbs>
+import json, glob, os, hashlib, sys, numpy as np
+H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H + '/../lib'); import glb as G
+D = os.path.abspath(H + '/../../s4/look/chars') + '/'; h = lambda q: hashlib.sha1(open(q, 'rb').read()).hexdigest()[:10]; f = {}; eyes = {}
+M = json.load(open(H + '/../data/chars_view.json')); LM = json.load(open(H + '/../data/chars_landmarks.json'))
+for p in sorted(glob.glob(D + '*.glb')):
+    k = os.path.basename(p)[:-4]; m = D + 'm/' + k + '.glb'; f[k] = dict(bytes=os.path.getsize(p), sha=h(p), m_bytes=os.path.getsize(m), m_sha=h(m))
+    q = G.mesh(sys.argv[1] + '/' + k + '.glb'); mt = M[k]; P, N, I = q['P'], q['N'], q['I']; fl = mt['W'] / 2 * mt['d'] / mt['half']; W = mt['W']; c = P[I].mean(1); n = N[I].mean(1); ok = (n[:, 2] > .2) & (c[:, 1] > q['bones']['Head'][1]); c = c[ok]; z = mt['d'] - c[:, 2]; px = W / 2 + c[:, 0] * fl / z; py = W / 2 - (c[:, 1] - mt['cy']) * fl / z; e = []
+    for i, rim in ((468, range(469, 473)), (473, range(474, 478))):
+        a = LM[k][i]; r = np.mean([np.hypot(LM[k][j][0] - a[0], LM[k][j][1] - a[1]) for j in rim]); s = np.argsort(np.hypot(px - a[0], py - a[1]))[:14]; s = s[c[s, 2] > np.median(c[s, 2]) - .02]; z0 = float(np.median(c[s, 2])); zz = mt['d'] - z0; e.append([round(float(v), 4) for v in ((a[0] - W / 2) * zz / fl, mt['cy'] - (a[1] - W / 2) * zz / fl, z0, r * zz / fl)])
+    eyes[k] = dict(right=e[0], left=e[1])
+json.dump(dict(version=2, updated='2026-12-24', note='A changed sha means the file and its pictures changed. Skeleton, vertex order, positions, weights, UVs, triangles, clips and heights are identical to assets/chars.', warning='Do not find skin by colour: shirts are now orange, brick, brown and yellow. mask.r is the skin.',
+ textures=dict(color='sRGB. Shirt colour, kit cut, crest, back print and a light cavity shade are in the picture; no runtime tint', orm=dict(R='ambient occlusion, open 1', G='roughness: eyes .08, buttons .30, nails .34, T-zone .42, lips .43, hair .45, skin .50, cloth .86', B='eye mask (metalness is always 0)'), normal='OpenGL, green up: pores, knit, stitching, nails and creases are in it', mask=dict(R='skin 1; cloth, hair, eyes 0', G='surface curvature / 80 for a figure of height 1. Multiply by 80 / figure height for 1/m', B='thinness exp(-thickness / 0.02 height), skin only: ears, nostrils and fingers near 1')),
+ runtime=dict(maps='window.TOPS_LC.maps[key] = {color, orm, normal, mask} (flipY false; read orm, normal and mask as raw linear values). key = fig.userData.ck', mask='also material.emissiveMap of the loaded template, emissive black', glsl='vec3 k=texture2D(uMask,vUv).rgb; float skin=k.r, curv=k.g*80./1.78, thin=k.b; vec3 orm=texture2D(uOrm,vUv).rgb; float ao=orm.r, rough=orm.g, eye=orm.b;'),
+ eyes=dict(note='iris [x, y, z, radius] in the bind pose: height 1, feet at 0, facing +z, his left +x; right = his right eye', at=eyes), sizes=dict(desktop=dict(color=2048, normal=2048, orm=1024, mask=1024), mobile=dict(color=1536, normal=1024, orm=1024, mask=512)), files=f), open(D + 'manifest.json', 'w'), indent=1)
+print(len(f), 'figures, desktop', sum(x['bytes'] for x in f.values()) // 1024, 'KB, phone', sum(x['m_bytes'] for x in f.values()) // 1024, 'KB')
