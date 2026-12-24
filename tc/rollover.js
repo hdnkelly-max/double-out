@@ -121,7 +121,7 @@
   const plainLook = l => { const o = Object.assign({}, l); ['wear', 'cel', 'tkit', 'title'].forEach(k => delete o[k]); return o; };
   function seedFrom(identity, from, sum) {
     const s = JSON.parse(SAVE_FRESH); s.season = SEASON;
-    if (identity) { if (identity.name) s.name = String(identity.name).slice(0, 40); if (identity.look && typeof identity.look === 'object') s.look = plainLook(identity.look); if (identity.lb && identity.lb.id) s.lb = identity.lb; }
+    if (identity) { if (identity.name) s.name = String(identity.name).slice(0, 40); if (identity.look && typeof identity.look === 'object') s.look = plainLook(identity.look); if (identity.vlook && typeof identity.vlook === 'object') s.vlook = identity.vlook; if (identity.lb && identity.lb.id) s.lb = identity.lb; }   // vlook: which player model they picked
     s[F.schema] = 1; s[F.born] = { at: new Date().toISOString(), from, v: 1 }; if (sum) s[F.sum] = sum; return s;
   }
   // a slot with a career in it (whatever its stamps say)
@@ -420,7 +420,7 @@
     else if (!seed || !seed[F.born]) {
       let g = null; try { g = JSON.parse(lsGet(L.slotOf('guest')) || 'null'); } catch (e) {}
       if (hasCareer(g) && await askGuest()) { chk(); st.seededGuest = uid; seed = strip(Object.assign(clone(g), { [F.schema]: 1, [F.born]: { at: new Date().toISOString(), from: 'guest', v: 1 } })); }
-      else { chk(); seed = seedFrom(mine.identity || { name: save.name, look: save.look }, mine.status === 'found' ? 'archive' : 'none', null); }
+      else { chk(); seed = seedFrom(mine.identity || { name: save.name, look: save.look, vlook: save.vlook }, mine.status === 'found' ? 'archive' : 'none', null); }
       if (!lsSet(pk, JSON.stringify(seed))) return { ok: false, why: 'storage' };
     }
     // 4
@@ -547,7 +547,7 @@
     if (hasCareer(save)) { repair(save); writeLocal(); }
     else if (L.who() === 'guest') {
       let d = null; try { d = JSON.parse(lsGet(L.slotOf('guest', N - 1)) || 'null'); } catch (e) {}
-      const s = seedFrom(d ? { name: d.name, look: d.look, lb: d.lb } : { name: save.name, look: save.look }, 'local', d ? localSummary(d) : null);
+      const s = seedFrom(d ? { name: d.name, look: d.look, vlook: d.vlook, lb: d.lb } : { name: save.name, look: save.look }, 'local', d ? localSummary(d) : null);
       save = Object.assign(s, { authSeen: save.authSeen, cloudUser: null }); writeLocal();
     }
   }

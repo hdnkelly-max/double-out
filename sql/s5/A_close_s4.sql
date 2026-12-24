@@ -75,17 +75,17 @@ create or replace view public.tops_history as
  SELECT CASE tops_players_preseason1.name WHEN 'Leemus'::text THEN 'Lee McKenzie'::text WHEN 'PhillipCallard'::text THEN 'Phillip Callard'::text ELSE tops_players_preseason1.name END AS who,
     1 AS season, tops_players_preseason1.name, tops_players_preseason1.tier, NULL::text AS title, tops_players_preseason1.best_avg, tops_players_preseason1.best_leg, tops_players_preseason1.matches,
     NULL::int AS titles, NULL::text AS worlds, NULL::int AS t180, NULL::int AS hf, NULL::boolean AS mixed, NULL::text AS pid,
-    NULL::int AS wins, NULL::numeric AS avg, NULL::int AS trophies, NULL::int AS rank, NULL::int AS worlds_won
+    NULL::int AS wins, NULL::numeric AS avg, NULL::int AS trophies, NULL::int AS rank, NULL::int AS worlds_won, NULL::text AS face
    FROM public.tops_players_preseason1 WHERE (tops_players_preseason1.matches > 0)
 UNION ALL
  SELECT tops_players_preseason3.name AS who, 2 AS season, tops_players_preseason3.name, tops_players_preseason3.tier, tops_players_preseason3.title, tops_players_preseason3.best_avg,
     tops_players_preseason3.best_leg, tops_players_preseason3.matches,
-    NULL::int, NULL::text, NULL::int, NULL::int, NULL::boolean, NULL::text, NULL::int, NULL::numeric, NULL::int, NULL::int, NULL::int
+    NULL::int, NULL::text, NULL::int, NULL::int, NULL::boolean, NULL::text, NULL::int, NULL::numeric, NULL::int, NULL::int, NULL::int, NULL::text
    FROM public.tops_players_preseason3 WHERE (tops_players_preseason3.matches > 0)
 UNION ALL
- SELECT h.who, 3 AS season, h.name, h.tier, h.title, h.best_avg::numeric(5,1), h.best_leg, h.matches, h.titles, h.worlds, h.t180, h.hf, h.mixed, h.pid, NULL::int, NULL::numeric, NULL::int, NULL::int, NULL::int FROM public.tops_hof_s3 h
+ SELECT h.who, 3 AS season, h.name, h.tier, h.title, h.best_avg::numeric(5,1), h.best_leg, h.matches, h.titles, h.worlds, h.t180, h.hf, h.mixed, h.pid, NULL::int, NULL::numeric, NULL::int, NULL::int, NULL::int, NULL::text FROM public.tops_hof_s3 h
 UNION ALL
- SELECT h.name AS who, 4 AS season, h.name, h.tier, CASE WHEN h.worlds_won > 0 THEN 'World Champion' END, h.best_avg::numeric(5,1), h.best_leg, h.matches, h.titles, h.worlds, h.t180, h.hf, false, h.pid, h.wins, h.avg, h.trophies, h.rank, h.worlds_won
+ SELECT h.name AS who, 4 AS season, h.name, h.tier, CASE WHEN h.worlds_won > 0 THEN 'World Champion' END, h.best_avg::numeric(5,1), h.best_leg, h.matches, h.titles, h.worlds, h.t180, h.hf, false, h.pid, h.wins, h.avg, h.trophies, h.rank, h.worlds_won, h.face
    FROM public.tops_hof_s4 h WHERE h.name IS NOT NULL;
 revoke all on public.tops_history from anon, authenticated; grant select on public.tops_history to anon, authenticated;
 

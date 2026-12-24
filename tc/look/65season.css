@@ -1,0 +1,46 @@
+/* TOPS LOOK · 65 the season's opening (tc/look/65season.js). One picture to the glass, one line of type over it, one red button. */
+html.look .so{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;overflow:hidden;background:var(--lk-canvas,#0B0C0E);color:var(--lk-text,#F4F0E8);font:500 16px/1.45 var(--lk-body,Barlow,sans-serif);touch-action:pan-y;animation:soIn .42s cubic-bezier(.2,.7,.2,1) both}
+html.look .so.out{opacity:0;transition:opacity .3s;pointer-events:none}
+html.look .so-pic{position:absolute;inset:0 0 26%;overflow:hidden}
+html.look .so-room{position:absolute;inset:0;background:50% 36%/cover no-repeat;animation:soPush 9s cubic-bezier(.2,.6,.3,1) both}
+html.look .so-fig{position:absolute;left:50%;bottom:0;height:82%;max-width:none;transform:translateX(-50%);animation:soRise .7s .12s cubic-bezier(.2,.7,.2,1) both}
+html.look .so-fig.full{height:96%}
+html.look .so-sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(11,12,14,.62) 0,rgba(11,12,14,0) 17%,rgba(11,12,14,0) 40%,rgba(11,12,14,.78) 60%,#0B0C0E 75%)}
+html.look .so-seg{position:relative;z-index:2;display:flex;gap:4px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0}
+html.look .so-seg i{flex:1;height:3px;border-radius:2px;background:rgba(244,240,232,.28)}
+html.look .so-seg i.done{background:rgba(244,240,232,.75)}html.look .so-seg i.on{background:#F4F0E8}
+html.look .so-skip{position:absolute;z-index:3;top:calc(18px + env(safe-area-inset-top,0px));right:6px;min-width:60px;min-height:44px;padding:0 12px;border:0;background:none;color:#F4F0E8;font:600 15px/1 var(--lk-body,Barlow,sans-serif);text-shadow:0 1px 6px rgba(0,0,0,.9)}
+html.look .so-skip[hidden]{display:none}
+html.look .so-body{position:relative;z-index:2;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;scrollbar-width:none}
+html.look .so-in{width:100%;max-width:560px;box-sizing:border-box;margin:auto auto 0;padding:46vh 20px 20px;animation:soText .46s .06s cubic-bezier(.2,.7,.2,1) both}
+html.look .so-k{display:block;margin:0 0 6px;font:600 14px/1.2 var(--lk-body,Barlow,sans-serif);color:#F4F0E8}
+html.look .so h2{margin:0;max-width:9.5em;font:400 clamp(56px,17.5vw,84px)/.86 var(--lk-disp,'Bebas Neue',sans-serif);letter-spacing:.005em;text-transform:uppercase;text-wrap:balance;color:#fff;text-shadow:0 2px 22px rgba(0,0,0,.55)}
+html.look .so p{margin:14px 0 0;max-width:34em;font:500 17px/1.42 var(--lk-body,Barlow,sans-serif);color:#F4F0E8;text-wrap:pretty}
+html.look .so-gold{display:flex;align-items:center;gap:8px;margin:8px 0 0;font:400 28px/1 var(--lk-disp,'Bebas Neue',sans-serif);letter-spacing:.02em;text-transform:uppercase;color:var(--lk-gold,#E8B84A)}
+html.look .so-gold svg{width:26px;height:26px;margin-top:-4px}
+html.look .so-ft{position:relative;z-index:2;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;padding:4px 20px calc(16px + env(safe-area-inset-bottom,0px));background:#0B0C0E}
+html.look .so-ft .lk-btn.is-q{margin:6px auto -6px;width:100%}
+/* the standings: names first, three numbers, hairlines */
+html.look .so-tbl{list-style:none;margin:16px 0 0;padding:0}
+html.look .so-tbl li{display:grid;grid-template-columns:24px minmax(0,1fr) 48px 40px 36px;align-items:center;gap:0 6px;min-height:50px;border-top:1px solid rgba(255,255,255,.1)}
+html.look .so-tbl li.hd{min-height:26px;border:0}
+html.look .so-tbl li.hd span{font:500 13px/1 var(--lk-body,Barlow,sans-serif);color:var(--lk-muted,#A6A8AE)}
+html.look .so-tbl i{font:400 22px/1 var(--lk-disp,'Bebas Neue',sans-serif);font-style:normal;color:var(--lk-muted,#A6A8AE)}
+html.look .so-tbl li:nth-child(2) i,html.look .so-tbl li:nth-child(2) b{color:var(--lk-gold,#E8B84A)}
+html.look .so-tbl b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 16px/1.2 var(--lk-body,Barlow,sans-serif)}
+html.look .so-tbl small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 13px/1.25 var(--lk-body,Barlow,sans-serif);color:var(--lk-muted,#A6A8AE)}
+html.look .so-tbl span{text-align:right;font:400 21px/1 var(--lk-disp,'Bebas Neue',sans-serif);font-variant-numeric:tabular-nums}
+html.look .so-tbl li.me{position:relative}
+html.look .so-tbl li.me::before{content:"";position:absolute;inset:0 -20px;background:rgba(244,240,232,.08);border-left:3px solid var(--lk-red,#E2232A)}
+html.look .so-tbl li.me>*{position:relative}
+html.look .so-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.1)}
+html.look .so-facts b{display:block;font:400 34px/1 var(--lk-disp,'Bebas Neue',sans-serif)}html.look .so-facts small{font:500 13px/1.2 var(--lk-body,Barlow,sans-serif);color:var(--lk-muted,#A6A8AE)}
+html.look .so[data-page="final"] .so-pic{inset:0 0 46%}
+html.look .so[data-page="final"] .so-sh{background:linear-gradient(180deg,rgba(11,12,14,.6) 0,rgba(11,12,14,0) 14%,rgba(11,12,14,0) 28%,rgba(11,12,14,.8) 43%,#0B0C0E 54%)}
+html.look .so[data-page="final"] .so-in{padding-top:31vh}
+html.look .so[data-page="final"] h2{font-size:clamp(44px,13.5vw,64px);max-width:none}
+@media (max-height:700px){html.look .so-in{padding-top:36vh}html.look .so h2{font-size:clamp(46px,15vw,64px)}html.look .so[data-page="final"] .so-in{padding-top:24vh}}
+@media (min-width:900px){html.look .so-pic,html.look .so[data-page="final"] .so-pic{inset:0}html.look .so-sh,html.look .so[data-page="final"] .so-sh{background:linear-gradient(90deg,rgba(11,12,14,.94) 0,rgba(11,12,14,.78) 34%,rgba(11,12,14,0) 66%)}
+  html.look .so-in,html.look .so[data-page="final"] .so-in{margin:auto 0;padding:24px 0 24px 7vw;max-width:calc(480px + 7vw)}html.look .so h2,html.look .so[data-page="final"] h2{font-size:84px}html.look .so-ft{margin:0;padding:0 0 7vh 7vw;max-width:calc(380px + 7vw);background:none}html.look .so-seg{max-width:380px;margin-left:7vw;padding:28px 0 0}html.look .so-skip{right:28px;top:20px}html.look .so-fig,html.look .so .mo-fig{left:70%}}
+@keyframes soIn{from{opacity:0}}@keyframes soPush{from{transform:scale(1.09)}}@keyframes soRise{from{opacity:0;transform:translate(-50%,18px)}}@keyframes soText{from{opacity:0;transform:translateY(16px)}}
+@media (prefers-reduced-motion:reduce){html.look .so,html.look .so-room,html.look .so-fig,html.look .so-in{animation:none}}

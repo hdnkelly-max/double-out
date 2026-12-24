@@ -125,10 +125,10 @@ revoke all on function public.tops_s4_career(jsonb), public.tops_fin_rank(text),
 
 -- THE STANDINGS, one rule used by the preview (live tables) and the archive (frozen tables). One row per player: everyone with a save that was played, joined to their
 -- leaderboard row by the save's own leaderboard id, plus anyone on the leaderboard with no save. The SAVE decides level, titles, Worlds and matches; the leaderboard
--- row supplies averages, high checkout, trophies and the best leg it kept across careers. Missing = null, never 0. 'You' (the placeholder) is never a name.
+-- row supplies averages (face = the player model they picked, so the wall can draw them), high checkout, trophies and the best leg it kept across careers. Missing = null, never 0. 'You' (the placeholder) is never a name.
 -- ORDER: World Championships won, furthest level, furthest at the Worlds, titles, average, name. Row 1 is the season's champion.
 create or replace function public.tops_s4_standings(p_saves regclass, p_players regclass)
-returns table (rank int, pid text, name text, tier int, worlds text, worlds_won int, titles int, trophies int, trophy_ids text[], avg numeric, best_avg numeric, best_leg int, matches int, wins int, t180 int, hf int, n9 int)
+returns table (rank int, pid text, name text, tier int, worlds text, worlds_won int, titles int, trophies int, trophy_ids text[], avg numeric, best_avg numeric, best_leg int, matches int, wins int, t180 int, hf int, n9 int, face text)
 language plpgsql stable security definer set search_path = '' as $$
 begin return query execute format($q$
   with s as (select x.user_id, x.data, public.tops_s4_summary(x.data) j from %s x),
@@ -136,14 +136,14 @@ begin return query execute format($q$
     select md5('u:' || s.user_id::text) pid, coalesce(nullif(pl.name, 'You'), nullif(nullif(s.j ->> 'name', ''), 'You')) nm, (s.j ->> 'level')::int lv, s.j ->> 'worldsFurthest' w, coalesce((s.j ->> 'worldsWon')::int, 0) ww, (s.j ->> 'titles')::int ti,
       pl.trophies tr, pl.trophy_ids tids, nullif(pl.avg, 0) av, nullif(pl.best_avg, 0) bav, least(pl.best_leg, (s.j ->> 'bestLeg')::int) leg,
       greatest(nullif((s.j ->> 'matches')::int, 0), pl.matches) m, case when coalesce((s.j ->> 'matches')::int, 0) >= coalesce(pl.matches, 0) then (s.j ->> 'wins')::int else pl.wins end wi,
-      nullif(greatest(pl.t180, (s.j ->> 'n180')::int), 0) n180, nullif(greatest(pl.hf, (s.j ->> 'hf')::int), 0) hf, nullif(pl.n9, 0) n9
+      nullif(greatest(pl.t180, (s.j ->> 'n180')::int), 0) n180, nullif(greatest(pl.hf, (s.j ->> 'hf')::int), 0) hf, nullif(pl.n9, 0) n9, substring(s.data #>> '{vlook,me}' from '^[a-z]{2,12}$') face
     from s left join %s pl on pl.id::text = (s.data #>> '{lb,id}')
     where coalesce((s.j ->> 'events')::int, 0) > 0 or coalesce((s.j ->> 'matches')::int, 0) > 0 or coalesce(pl.matches, 0) > 0
     union all
-    select md5('l:' || pl.id::text), nullif(pl.name, 'You'), pl.tier, null, 0, null, pl.trophies, pl.trophy_ids, nullif(pl.avg, 0), nullif(pl.best_avg, 0), pl.best_leg, pl.matches, pl.wins, nullif(pl.t180, 0), nullif(pl.hf, 0), nullif(pl.n9, 0)
+    select md5('l:' || pl.id::text), nullif(pl.name, 'You'), pl.tier, null, 0, null, pl.trophies, pl.trophy_ids, nullif(pl.avg, 0), nullif(pl.best_avg, 0), pl.best_leg, pl.matches, pl.wins, nullif(pl.t180, 0), nullif(pl.hf, 0), nullif(pl.n9, 0), null
     from %s pl where pl.matches > 0 and not exists (select 1 from s where (s.data #>> '{lb,id}') = pl.id::text))
   select (row_number() over (order by r.ww desc, r.lv desc nulls last, public.tops_fin_rank(r.w) desc, r.ti desc nulls last, r.av desc nulls last, r.nm nulls last, r.pid))::int,
-    r.pid, r.nm::text, r.lv, r.w, r.ww, r.ti, r.tr, r.tids, r.av::numeric(5,1), r.bav::numeric(5,1), r.leg, r.m, r.wi, r.n180, r.hf, r.n9 from r $q$, p_saves, p_players, p_players);
+    r.pid, r.nm::text, r.lv, r.w, r.ww, r.ti, r.tr, r.tids, r.av::numeric(5,1), r.bav::numeric(5,1), r.leg, r.m, r.wi, r.n180, r.hf, r.n9, r.face from r $q$, p_saves, p_players, p_players);
 end $$;
 revoke all on function public.tops_s4_standings(regclass, regclass) from public, anon, authenticated;
 
@@ -158,7 +158,7 @@ begin
   o := d;
   if o is null and to_regclass('public.tops_saves_s3_final') is not null then execute 'select data from public.tops_saves_s3_final where user_id = $1' into o using uid; end if;   -- sat Season 4 out: still the same player
   j := jsonb_build_object('status', case when d is null then 'none' else 'found' end);
-  if jsonb_typeof(o) = 'object' then j := j || jsonb_build_object('identity', jsonb_strip_nulls(jsonb_build_object('name', o -> 'name', 'lb', o -> 'lb',
+  if jsonb_typeof(o) = 'object' then j := j || jsonb_build_object('identity', jsonb_strip_nulls(jsonb_build_object('name', o -> 'name', 'lb', o -> 'lb', 'vlook', o -> 'vlook',
     'look', case when jsonb_typeof(o -> 'look') = 'object' then (o -> 'look') - 'wear' - 'cel' - 'tkit' - 'title' end))); end if;
   if d is null then return j; end if;
   execute 'select h.rank, h.pid, (select count(*) from public.tops_hof_s4) n from public.tops_hof_s4 h where h.pid = $1' into r using md5('u:' || uid::text);
