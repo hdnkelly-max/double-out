@@ -1,3 +1,3 @@
-title_logo.py 1400 256 && python jobs/title_palace.py hero tall hayden 1100 96 && python jobs/title_palace.py rim tall hayden 700 64
-title_palace.py bg tall hayden 1200 96
-title_palace.py bg wide hayden 760 96 && python jobs/title_palace.py beama wide hayden 480 32 && python jobs/title_palace.py phones tall hayden 700 48 && python jobs/title_palace.py depth tall hayden 700 24 && python jobs/title_palace.py beama tall hayden 700 32
+title_palace.py bg tall hayden 1200 64; python jobs/title_palace.py beama tall hayden 700 24; python jobs/title_palace.py beamb tall hayden 700 24; python jobs/title_palace.py phones tall hayden 700 32; python jobs/title_palace.py depth tall hayden 700 16
+title_logo.py 1400 256; python jobs/title_palace.py hero tall hayden 1200 96; python jobs/title_palace.py rim tall hayden 640 48; python jobs/title_palace.py group tall x 900 64; python jobs/title_palace.py grim tall x 600 32; python jobs/title_palace.py bg wide hayden 640 64
+title_kauri.py bg tall none 1100 96; python jobs/title_kauri.py beama tall none 700 48; python jobs/title_kauri.py phones tall none 700 24; python jobs/title_kauri.py depth tall none 700 16; python jobs/title_kauri.py bg wide none 640 64

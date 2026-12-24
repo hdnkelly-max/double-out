@@ -32,7 +32,7 @@ def led_floor():
     m=mat('ledf',(.010,.010,.012),.16,0,coat=.4); t=m.node_tree; N=t.nodes; L=t.links; b=N['Principled BSDF']; g=N.new('ShaderNodeNewGeometry'); k=N.new('ShaderNodeTexBrick'); k.offset=0; k.inputs['Color1'].default_value=(.012,.012,.014,1); k.inputs['Color2'].default_value=(.018,.018,.021,1); k.inputs['Mortar'].default_value=(.0,.0,.0,1); k.inputs['Scale'].default_value=1; k.inputs['Mortar Size'].default_value=.006; k.inputs['Brick Width'].default_value=.51; k.inputs['Row Height'].default_value=.51; L.new(g.outputs['Position'],k.inputs['Vector']); L.new(k.outputs[0],b.inputs['Base Color'])
     n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=5; n.inputs['Detail'].default_value=6; L.new(g.outputs['Position'],n.inputs['Vector']); mr=N.new('ShaderNodeMapRange'); mr.inputs[1].default_value=.35; mr.inputs[2].default_value=.7; mr.inputs[3].default_value=.12; mr.inputs[4].default_value=.34; L.new(n.outputs[0],mr.inputs[0]); L.new(mr.outputs[0],b.inputs['Roughness']); return m
 SET=layer=='bg'
-STAGEY=19
+STAGEY=19; back=STAGEY+6
 def build_set():
     fl=mat('floor',(.018,.018,.02),.32); red=mat('carpet',(.20,.006,.01),.95,sheen=.6); blk=mat('blk',(.012,.012,.014),.55); steel=mat('rail',(.6,.62,.65),.25,1); led=emat('led',(1,.96,.9),3.2); ledr=emat('ledr',(1,.03,.02),4.5); ledg=emat('ledg',(1,.55,.14),4.5); iron=mat('iron',(.05,.055,.07),.5,.6)
     mesh('floor',[(-30,-6,0),(30,-6,0),(30,40,0),(-30,40,0)],[(0,1,2,3)],fl); 
@@ -42,7 +42,7 @@ def build_set():
     # stage: black deck with a red lit lip, gold fins, a big lit board in the middle, two side screens
     box('deck',(0,STAGEY+5,.6),(20,10,1.2),blk); box('lip',(0,STAGEY-.02,1.16),(20,.05,.07),ledr); box('lip2',(0,STAGEY-.02,.1),(20,.05,.03),ledg)
     for i in range(4): box('step',(0,STAGEY-.35*(i+1)+.2,.6-.12*i-.1),(2.4,.36,1.0-.24*i),blk)
-    back=STAGEY+6; box('wall',(0,back+.4,5),(22,.4,10),mat('drape',(.012,.01,.014),.9))
+    box('wall',(0,back+.4,5),(22,.4,10),mat('drape',(.012,.01,.014),.9))
     for k in range(-6,7):
         if abs(k)<2: continue
         x=k*1.45; hh=6.6-abs(abs(k)-2)*.45; box('fin',(x,back,1.2+hh/2),(.5,.22,hh),mat('fin',(.05,.006,.008),.35,.2)); box('finl',(x+.29*(1 if k<0 else -1),back-.12,1.2+hh/2),(.055,.05,hh),ledg if k%2 else ledr)

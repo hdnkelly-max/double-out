@@ -54,7 +54,10 @@ def cam(loc,lens,sx=0,sy=0,focus=None,f=1.0,pitch=0):
     c=bpy.data.cameras.new('cam'); c.lens=lens; c.sensor_fit='VERTICAL'; c.sensor_height=36; c.shift_x=sx; c.shift_y=sy; c.clip_end=500
     if focus: c.dof.use_dof=True; c.dof.focus_distance=focus; c.dof.aperture_fstop=f; c.dof.aperture_blades=0
     o=link(bpy.data.objects.new('cam',c)); o.location=loc; o.rotation_euler=(math.pi/2+math.radians(pitch),0,0); bpy.context.scene.camera=o; return o
-def render(name): sc=bpy.context.scene; sc.render.filepath=os.path.join(OUT,name); bpy.ops.render.render(write_still=True); print('rendered',name,flush=True)
+def render(name):
+    sc=bpy.context.scene; sc.render.filepath=os.path.join(OUT,name)
+    if os.environ.get('DRY'): bpy.context.view_layer.update(); print('>> dry ok',name,len(bpy.data.objects)); return
+    bpy.ops.render.render(write_still=True); print('>> rendered',name,flush=True)
 
 # ---- figures
 def shrink(px):

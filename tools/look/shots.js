@@ -1,4 +1,4 @@
-// Look-dev stills. usage: node tools/look/shots.js "<group>" <outdir>     groups: menus | desktop | result | match <tier 0-6>
+// Look-dev stills. usage: node tools/look/shots.js "<group>" <outdir>     groups: menus | desktop | title [all] | result | match <tier 0-6>
 // Serves the built page over http, blocks every live service, seeds a mid-career save, and writes real screenshots (390x844 @2 unless said).
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const [grp, arg] = (process.argv[2] || 'menus').split(' '); const out = path.resolve(process.argv[3] || 'shots_out'); fs.mkdirSync(out, { recursive: true });
@@ -19,7 +19,7 @@ const QS = process.env.QS || '';
   const safe = async (n, f) => { try { await f(); } catch (e) { log.push(n + ': ' + e.message.split('\n')[0]); } };
   if (grp === 'menus' || grp === 'desktop') {
     const p = await (grp === 'menus' ? open(390, 844, 2, true) : open(1280, 800, 1, false)); const pre = grp === 'menus' ? '' : 'd_';
-    await boot(p); await p.waitForTimeout(3000); await shot(p, pre + '00_signin'); await seed(p); await boot(p); await p.evaluate(() => { try { $('login').hidden = true; } catch (e) {} }); await p.waitForTimeout(9000); await shot(p, pre + '01_title');
+    await boot(p); await p.waitForTimeout(3000); await shot(p, pre + '00_signin'); await seed(p); await boot(p); await p.evaluate(() => { try { $('login').hidden = true; showTitle(); } catch (e) {} }); /* offline, the boot stops at sign-in: open the title a returning player gets, not the bare board behind it */ await p.waitForTimeout(9000); await shot(p, pre + '01_title');
     await p.evaluate(() => { showHub('play'); }); await p.waitForTimeout(6000); await clear(p);
     /* homes: the shed as a new player sees it, then the penthouse and the lodge; the sponsor's move offer is answered so it stops covering every screen */
     const noOffer = () => p.evaluate(() => { document.querySelectorAll('.s4hh-sh [data-x]').forEach(e => e.click()); }); await noOffer(); await p.waitForTimeout(900); await shot(p, pre + '02_home_shed');
@@ -31,6 +31,19 @@ const QS = process.env.QS || '';
       if (t === 'locker') { const subs = await p.evaluate(() => [...document.querySelectorAll('#rbMain [role="tab"], #rbMain .rb-seg button')].map(e => e.textContent.trim())); for (const s of subs.slice(1, 5)) { await p.evaluate(s => { const e = [...document.querySelectorAll('#rbMain [role="tab"], #rbMain .rb-seg button')].find(x => x.textContent.trim() === s); if (e) e.click(); }, s); await p.waitForTimeout(2500); await shot(p, pre + '06_locker_' + s.replace(/\W+/g, '').toLowerCase()); } }
     });
     await safe('bank', async () => { await p.evaluate(() => { const e = document.getElementById('rbBank'); if (e) e.click(); }); await p.waitForTimeout(2000); await shot(p, pre + '08_money'); });
+  }
+  /* the first ten seconds (branch look-title): loader, sign-in (offline), new player, returning player, confirm, credits, at every shape. "title" = the three that matter most, "title all" = the rest too */
+  if (grp === 'title') {
+    const V6 = [['390', 390, 844, 2, true], ['360', 360, 640, 2, true], ['1568', 1568, 778, 1, false]].concat(arg === 'all' ? [['430', 430, 932, 3, true], ['land', 844, 390, 2, true], ['1280', 1280, 800, 1, false]] : []);
+    for (const [n, w, h, d, m] of V6) await safe('title ' + n, async () => { const p = await open(w, h, d, m);
+      const nav = p.goto(url, { waitUntil: 'commit', timeout: 240000 }).catch(() => {}); await nav; for (const t of [150, 1500]) { await p.waitForTimeout(t); await shot(p, `t_${n}_0_loader_${t}`); }
+      await boot(p); await p.waitForTimeout(5000); await shot(p, `t_${n}_1_signin`);
+      await p.evaluate(() => { save.authSeen = true; save.name = ''; save.career = null; $('login').hidden = true; showTitle(); }); await p.waitForTimeout(5500); await shot(p, `t_${n}_2_new`);
+      await seed(p); await p.evaluate(() => { showTitle(); }); await p.waitForTimeout(5500); await shot(p, `t_${n}_3_title`);
+      log.push(n + ' stage ' + JSON.stringify(await p.evaluate(() => window.TOPS_STAGE && TOPS_STAGE.state())) + ' wide ' + JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('#title *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('.lkt-stage') && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1); }).map(e => e.id || e.className).slice(0, 6))));
+      if (n === '390' || arg === 'all') { await p.evaluate(() => $('btnCredits').click()); await p.waitForTimeout(900); await shot(p, `t_${n}_4_credits`); await p.evaluate(() => $('btnCreditsClose').click());
+        await p.evaluate(() => { career().wins = 5; persist(); $('btnNewCareer').click(); }); await p.waitForTimeout(900); await shot(p, `t_${n}_5_confirm`); }
+      await p.context().close(); });
   }
   if (grp === 'match' || grp === 'result') {
     const tier = grp === 'match' ? +(arg || 0) : 1; const p = await open(390, 844, 2, true); await boot(p); await seed(p); await boot(p); await p.waitForFunction(() => V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }).catch(() => log.push('rig not ready'));
