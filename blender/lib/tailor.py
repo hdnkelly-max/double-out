@@ -7,7 +7,7 @@ BTN = dict(hayden=(.635, [(154, 129), (150, 190)]), taroha=(.721, [(147, 137), (
  tfallon=(.678, [(151, 114), (151, 155)]), tgaz=(.686, [(151, 147), (151, 190)]), tgene=(.663, [(152, 122), (149, 167)]), tgraham=(.709, [(156, 137), (156, 196)]), thaupai=(.670, [(149, 112), (149, 160)]), thone=(.670, [(147, 129), (147, 174)]), tjonny=(.663, [(149, 91), (150, 138)]), tjosh=(.674, [(148, 116), (148, 161)]), tkane=(.682, [(146, 124), (145, 175)]), tkayden=(.663, [(150, 115), (147, 161)]),
  tlee=(.635, [(136, 197)]), tmaree=(.706, [(151, 153), (150, 197)]), tmatt=(.666, [(147, 117), (147, 162)]), tpete=(.678, [(147, 112), (148, 160)]), tpita=(.709, [(151, 142), (149, 182)]), tpriya=(.674, [(157, 87), (155, 139)]), trangi=(.682, [(146, 114), (144, 157)]), tscott=(.666, [(149, 98), (148, 140)]), tshazza=(.655, [(153, 102), (150, 145)]), ttama=(.651, [(150, 108), (147, 160)]), ttane=(.666, [(150, 106), (150, 155)]))
 # kit cut per figure: (cut, second colour). The mates stay plain and dark
-CUT = dict(tbigmal=('sides', '#141b22'), tshazza=('sides', '#4a1229'), tpete=('hoop', '#e9dcc0'), tdave=('plain', None), tgaz=('sides', '#0f3a1c'), ttama=('yoke', '#4b0e16'), tbenrobb=('sides', '#142242'), thaupai=('hoop', '#0f1518'), tkayden=('yoke', '#d8d24a'), tjonny=('sides', '#17181c'), thone=('pin', '#ead9b8'), tblair=('yoke', '#4e1413'), tpita=('sides', '#4d0d13'), tscott=('pin', '#b9c0c8'), trangi=('hoop', '#e6b9a0'), tjosh=('yoke', '#f2f2ee'), tcody=('sides', '#2f361a'), tkane=('hoop', '#f2f2ee'), tfallon=('sides', '#134a66'), tmaree=('pin', '#efe9da'), tmatt=('hoop', '#e3c26a'), taroha=('pin', '#ecd9b0'), tgraham=('yoke', '#4a1b22'), ttane=('sides', '#17181c'), tpriya=('yoke', '#2c2150'))
+CUT = dict(tbigmal=('sides', '#141b22'), tshazza=('sides', '#4a1229'), tpete=('hoop', '#e9dcc0'), tdave=('plain', None), tgaz=('sides', '#0f3a1c'), ttama=('yoke', '#4b0e16'), tbenrobb=('sides', '#142242'), thaupai=('hoop', '#0f1518'), tkayden=('yoke', '#c3bd3e'), tjonny=('sides', '#17181c'), thone=('pin', '#ead9b8'), tblair=('yoke', '#4e1413'), tpita=('sides', '#4d0d13'), tscott=('pin', '#b9c0c8'), trangi=('hoop', '#e6b9a0'), tjosh=('yoke', '#f2f2ee'), tcody=('sides', '#2f361a'), tkane=('hoop', '#f2f2ee'), tfallon=('sides', '#134a66'), tmaree=('pin', '#efe9da'), tmatt=('hoop', '#e3c26a'), taroha=('pin', '#ecd9b0'), tgraham=('yoke', '#4a1b22'), ttane=('sides', '#17181c'), tpriya=('yoke', '#2c2150'))
 def ss(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def band(x, c, w, f=.0006): return ss(-w - f, -w + f, x - c) * (1 - ss(w - f, w + f, x - c))
 def over(L, lab, w): L += (lab - L) * w[..., None]
@@ -22,7 +22,7 @@ def tailor(b, L, ao, hx):
     cut, sec = CUT.get(b.key, ('plain', None)); lo = Y[(cl > .8) & (g[..., 3] < .3)].min(); hiy = neck - .035; ay = B['RightArm'][1]; crest_y = neck - .098; piping = None
     t0 = (torso > .8) & s.cov; zc = (np.percentile(Z[t0], 4) + np.percentile(Z[t0], 96)) / 2; wx, wz = np.percentile(np.abs(X[t0]), 92), (np.percentile(Z[t0], 96) - np.percentile(Z[t0], 4)) / 2; az = np.degrees(np.arctan2(np.abs(X) / wx, (Z - zc) / wz)); v = np.clip((Y - lo) / max(ay - .05 - lo, .05), 0, 1)
     if cut == 'sides': f = (24 - 13 * np.sin(np.pi * np.clip(v * .9 + .05, 0, 1))) - np.abs(az - 92); low = 1 - ss(ay - .050, ay - .046, Y); w = ss(-.5, .5, f) * torso * low; ink(lab(sec), w); piping = band(f, 0, 1.0, .35) * torso * low
-    if cut == 'yoke': f = Y - (ay - .016 - .055 * np.clip(np.abs(X) / .12, 0, 1.2)) ; w = ss(-.0006, .0006, f) * np.maximum(torso, cl * (g[..., 3] > .4) * 0) ; ink(lab(sec), w); piping = band(f, 0, .0016) * torso
+    if cut == 'yoke': f = Y - np.where(Z > zc, ay - .004 - .040 * np.clip(np.abs(X) / .12, 0, 1.2), neck - .052) ; w = ss(-.0006, .0006, f) * np.maximum(torso, cl * (g[..., 3] > .4) * 0) ; ink(lab(sec), w); piping = band(f, 0, .0016) * torso; crest_y = neck - .112
     if cut == 'hoop': y0 = neck - .165; w = np.clip(band(Y, y0, .016) + band(Y, y0 - .026, .0035), 0, 1) * torso; ink(lab(sec), w)
     if cut == 'pin': w = band(np.mod(X + .009, .018) - .009, 0, .00075, .0005) * torso * (np.abs(N[..., 2]) > .35); ink(lab(sec), w * .85); crest_y = neck - .10
     if piping is not None and c.get('trim'): ink(trim, np.clip(piping, 0, 1)); H += piping * .8
@@ -53,7 +53,7 @@ def tailor(b, L, ao, hx):
         rgb = np.where(al[..., None] > .02, smp[..., :3] / np.maximum(smp[..., 3:], .02), 0); lb = charseg.lab(np.clip(rgb, 0, 1).astype('f4')); th = np.sin((xs + Y * .35) * 2 * np.pi / .0016); lb[..., 0] += th * 3 + shade * .4; over(L, lb, al); H += al * (1.5 + .35 * th)
     crest_x = .052 * (np.percentile(np.abs(X[(torso > .8) & (np.abs(Y - crest_y) < .01) & (Z > 0)]), 95) / .095 if ((torso > .8) & (np.abs(Y - crest_y) < .01)).sum() > 200 else 1); dark = base[0] < 26 and abs(base[1]) < 8
     embroider('crest.png', crest_x, crest_y, .024, False, None if dark else lab('#0E1413'))
-    if b.key not in ('tfallon', 'trangi', 'tdave', 'tpriya'): embroider('word_dark.png', 0, neck - .085, .115, True, None)
+    if b.key not in ('tfallon', 'trangi', 'tdave', 'tpriya'): embroider('word_dark.png', 0, neck - (.108 if cut == 'yoke' else .085), .115, True, None)
     b.hgt = H; return L
 def _near(P, src, q, lim, S):
     o = np.full(S * S, 9.)

@@ -8,14 +8,14 @@ S = 2048
 def hx(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], 'f4') / 255
 # shirt: the figure's polo colour (None = keep the baked one). trim: collar / sleeve band. skin: [L, C, h] of the face in Lab, None = own value. hair/beard fixes by name
 CFG = {
- 'hayden': dict(iris=(42, -2, 1), shirt='#22252a', trim=None, skin=[70, 25.5, 55], beard='chin'), 'tdavid': dict(iris=(41, -4, -9), shirt='#1f2227', trim=None, skin=[69, 26, 53], beard='neutral'), 'tlee': dict(iris=(41, -6, -2), shirt='#22252a', trim=None, skin=[67, 29, 51]), 'tgene': dict(iris=(23, 7, 12), shirt='#1e2125', trim=None, skin=[70, 26, 50]),
+ 'hayden': dict(iris=(42, -2, 1), shirt='#22252a', trim=None, skin=[70, 25.5, 55], beard='chin'), 'tdavid': dict(iris=(39, -3, -5), shirt='#1f2227', trim=None, skin=[69, 26, 53], beard='neutral'), 'tlee': dict(iris=(38, -4, 1), shirt='#22252a', trim=None, skin=[67, 29, 51]), 'tgene': dict(iris=(23, 7, 12), shirt='#1e2125', trim=None, skin=[70, 26, 50]),
  'tbigmal': dict(shirt='#24303a', trim='#c8a24a'), 'tshazza': dict(iris=(38, -3, 9), shirt='#8e2a4c', trim='#f0e6e8'), 'tpete': dict(iris=(44, -3, -6), shirt='#1f5a55', trim='#e9dcc0'), 'tdave': dict(iris=(24, 9, 14), shirt=None, trim=None, skin=[59, 37, 52]), 'tgaz': dict(iris=(42, -5, 4), shirt=None, trim='#e7dfcb', skin=[66, 35, 48]), 'ttama': dict(shirt=None, trim='#e7dfcb', skin=[49, 32, 55]),
  'tbenrobb': dict(iris=(38, -4, 1), shirt='#22365e', trim='#e8e4da'), 'thaupai': dict(shirt='#1d5c66', trim='#0f1518'), 'tkayden': dict(iris=(42, -3, -7), shirt='#26272b', trim='#d8d24a'), 'tjonny': dict(shirt='#a8751a', trim='#17181c'), 'thone': dict(shirt='#6b3f22', trim='#ead9b8'), 'tblair': dict(iris=(42, -6, 10), shirt='#7a2320', trim='#e9dccb'),
  'tpita': dict(shirt='#8c1f27', trim='#f2ede2'), 'tscott': dict(iris=(28, 7, 12), shirt='#46525f', trim='#b9c0c8', skin=[62, 30, 49]), 'trangi': dict(shirt='#5b2550', trim='#e6b9a0'), 'tjosh': dict(shirt='#1d49a0', trim='#f2f2ee'), 'tcody': dict(iris=(38, -4, 2), shirt='#4f5a2c', trim='#e2d7b4'), 'tkane': dict(shirt='#5d82a3', trim='#f2f2ee'),
  'tfallon': dict(iris=(28, 8, 13), shirt='#2f7fa8', trim='#f4f2ee'), 'tmaree': dict(iris=(42, -3, -8), shirt='#2f6a45', trim='#efe9da'), 'tmatt': dict(iris=(42, -9, 8), shirt='#2a3b63', trim='#e3c26a', skin=[70, 28, 50]), 'taroha': dict(shirt='#1c5a5c', trim='#ecd9b0'), 'tgraham': dict(iris=(44, -3, -7), shirt='#76303a', trim='#e9dcc0', skin=[68, 27, 51]), 'ttane': dict(shirt='#8f421b', trim='#17181c'), 'tpriya': dict(iris=(20, 9, 13), shirt='#4b3a80', trim='#e9b949'),
 }
 HEM = dict(hayden=(.358, 0), tdavid=(.353, .008), tlee=(.3225, .004), tgene=(.389, .006))
-CLEAN = {'ttane', 'tjosh', 'tkane', 'tkayden', 'tblair', 'tmatt', 'tlee'}      # clean-shaven: a dark patch on the jaw is baked shade, not hair
+CLEAN = {'ttane', 'tjosh', 'tkane', 'tkayden', 'tblair', 'tmatt', 'tlee', 'tfallon', 'tshazza', 'trangi', 'tmaree', 'taroha', 'tpriya'}      # clean-shaven: a dark patch on the jaw is baked shade, not hair
 LONGHAIR = {'tdave', 'trangi', 'tfallon', 'tpriya'}
 def ss(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def blur(a, s): return cv2.GaussianBlur(a, (0, 0), s)
@@ -52,7 +52,7 @@ class Build:
         if b.key in HEM:
             q = (s.g[..., 0] + s.g[..., 4] > .5) & (y < s.m['bones']['Hips'][1] + .1); v = fillr(ss(-.0008, .0008, y - HEM[b.key][0] - HEM[b.key][1] * (np.abs(s.pos[..., 0]) / .1) ** 2).astype('f4'), s.cov); s.cloth = np.where(q, v, s.cloth).astype('f4'); s.pants = np.where(q, 1 - v, s.pants).astype('f4')
         if b.key in CLEAN:
-            hy, hh = s.hy, s.hh; h = blur(fillr((s.head & (y > -1)).astype('f4'), s.cov), 1) * (1 - ss(hy + .36 * hh, hy + .42 * hh, y)) * ss(-.012, .006, s.pos[..., 2] - (.02 if b.key == 'tblair' else 0)) * ss(neck + .006, neck + .02, y) * (1 - s.brow) * (1 - s.lips) * (1 - s.eye); s.skin = np.maximum(s.skin, h * (1 - s.cloth)); s.hair = s.hair * (1 - h)
+            hy, hh = s.hy, s.hh; h = blur(fillr((s.head & (y > -1)).astype('f4'), s.cov), 1) * (1 - ss(hy + .36 * hh, hy + .42 * hh, y)) * ss(-.012, .006, s.pos[..., 2] - (.022 if b.key in ('tblair', 'tfallon', 'tshazza', 'trangi', 'tmaree', 'taroha', 'tpriya') else 0)) * ss(neck + .006, neck + .02, y) * (1 - s.brow) * (1 - s.lips) * (1 - s.eye); s.skin = np.maximum(s.skin, h * (1 - s.cloth)); s.hair = s.hair * (1 - h)
         if b.key in LONGHAIR:
             sh = s.m['bones']['RightArm'][1]; ax, z = np.abs(s.pos[..., 0]), s.pos[..., 2]
             where = {'tpriya': (ax < .07) & (z < -.03) & (y > neck - .14), 'tfallon': (ax < .15) & (((z < .0) & (y > neck - .16)) | ((z < -.03) & (y > neck - .27))), 'trangi': ((z < -.02) | (y > sh - .05)) & (ax > .03) & (y > neck - .24) & (s.g[..., 3] < .6), 'tdave': ((z < -.02) | ((ax > .055) & (y > sh - .07))) & (y > neck - .20) & (s.g[..., 3] < .7)}[b.key]
@@ -107,10 +107,10 @@ class Build:
     def run(b):
         s, c = b.s, b.cfg; L = s.Lab.copy(); y = s.pos[..., 1]; skin, cloth, hair = s.skin, s.cloth, s.hair; rng = np.random.default_rng(7)
         # 1. skin: take the baked light out, one exposure from forehead to fingertip, the person's own tone kept (hue pulled into the human band)
-        f = np.median(L[s.faceseed], 0); C0, h0 = np.hypot(f[1], f[2]), np.degrees(np.arctan2(f[2], f[1])); t = c.get('skin') or [f[0], min(C0 * .88, 29.5), h0 + (52 - h0) * .45]; tl = np.array([t[0], t[1] * np.cos(np.radians(t[2])), t[1] * np.sin(np.radians(t[2]))]); b.tone = (f, tl)
+        f = np.median(L[s.faceseed], 0); C0, h0 = np.hypot(f[1], f[2]), np.degrees(np.arctan2(f[2], f[1])); t = c.get('skin') or [f[0], min(C0 * .85, 27.5), h0 + (52 - h0) * .45]; tl = np.array([t[0], t[1] * np.cos(np.radians(t[2])), t[1] * np.sin(np.radians(t[2]))]); b.tone = (f, tl)
         lo, _ = b.lowfield(L, np.where(s.lips > .3, 0, skin), .028); G = np.zeros((b.nw,)); np.maximum.at(G, b.weld, b.m['bones']['Head'][1] - .0 < b.m['P'][:, 1]); nk = b.m['bones']['Neck'][1]; isf = ss(nk - .01, nk + .05, y)      # from height on the body, never blurred in the picture: charts are neighbours there by accident
         lo = fillr(b.raster(lo[b.weld]), s.cov); al = .55 * isf + .86 * (1 - isf); tgtL = tl[0] - 2.5 * (1 - isf); dL = np.clip((tgtL - lo[..., 0]) * al, -10, 30); dab = (tl[1:] - lo[..., 1:]) * (.62 * isf + .85 * (1 - isf))[..., None]
-        k = skin ** 2 * (1 - s.lips * .85); L[..., 0] += dL * k; L[..., 1:] += dab * k[..., None]; st = hair * isf * ss(-1, 1, s.pos[..., 2] / .02) * 0
+        k = skin ** 1.3 * (1 - s.lips * .85); L[..., 0] += dL * k; L[..., 1:] += dab * k[..., None]; st = hair * isf * ss(-1, 1, s.pos[..., 2] / .02) * 0
         # a little life: cheeks, nose tip, ears and knuckles run slightly redder
         r = s.fw; red = sum(np.exp(-(((s.px - s.lm[i][0]) ** 2 + (s.py - s.lm[i][1]) ** 2) / (r * w) ** 2)) for i, w in ((50, .13), (280, .13), (4, .09))) * s.vis; b.red = red; L[..., 1] += 3.0 * np.clip(red, 0, 1) * skin; L[..., 0] -= .8 * np.clip(red, 0, 1) * skin
         L[..., 1] += .6 * s.lips
