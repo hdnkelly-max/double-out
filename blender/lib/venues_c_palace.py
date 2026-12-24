@@ -5,7 +5,7 @@ SZ = 1.6; HW = 20.; WALL = 12.; APEX = 22.; BACK = -78.; END = 17.; WZ = .16; WW
 wht, red, gld = (1, .97, .92), (1, .05, .035), (1, .60, .20)
 
 TH = dict(burst=[(214, 8, 14), (58, 1, 4), (166, 5, 9), (24, 1, 3)], ring=(255, 190, 90, 90), acc=(232, 184, 74), title='WORLD DARTS CHAMPIONSHIP', sub='ALEXANDRA PALACE  LONDON', wl=('PDC', 'WORLD'), wr=('TOPS', 'DARTS'), hd=[(110, 5, 10), (36, 2, 5)],
-          strip=['PDC', 'WORLD DARTS CHAMPIONSHIP', 'TOPS', 'ALEXANDRA PALACE'], sbg=(12, 4, 6), shi=(214, 28, 36), bhi=(140, 12, 17), c1=red, c2=gld, spill=(1, .60, .46), glow1=(1, .34, .22), glow2=(1, .28, .18), fin=(1, .70, .32), edge=(1, .80, .52), wk=((74, 5, 9), (226, 24, 30), (255, 200, 104), ('TOPS', 'WORLDS')), ring_led=(1, .93, .82), pyro=(1, .70, .34),
+          strip=['PDC', 'WORLD DARTS CHAMPIONSHIP', 'TOPS', 'ALEXANDRA PALACE'], sbg=(12, 4, 6), shi=(214, 28, 36), bhi=(140, 12, 17), c1=red, c2=gld, spill=(1, .60, .46), glow1=(1, .34, .22), glow2=(1, .28, .18), fin=(1, .70, .32), edge=(1, .80, .52), wk=((74, 5, 9), (226, 24, 30), (255, 226, 160), ('TOPS', 'WORLDS')), ring_led=(1, .93, .82), pyro=(1, .70, .34),
           bar=['WINMAU', 'PDC', 'TARGET', 'TOPS', 'RED DRAGON', 'WORLD CHAMPIONSHIP', 'UNICORN', 'TOPS'], relay=('180', 'MAXIMUM'))
 def g_burst(w, h, c, dimr=1.35):
     im = sunburst(w, h, c, TH['burst'], 20, dimr, soft=.9)
@@ -298,7 +298,7 @@ def farend():
 
 FULLSET = lambda v: v in ('walk', 'title', 'wide', 'card', 'heads')
 HALL = [hall]          # other venues swap this
-def crowdlib(full, pal='fans', hats=.3): return Crowd(pal, tris=3200 if full else 1600, near=16000 if full else 0, tex=512 if full else 256, keys=CROWD[::1 if full else 3], hats=hats)
+def crowdlib(full, pal='fans', hats=.3, cos=None): return Crowd(pal, cos=cos, tris=3200 if full else 1600, near=16000 if full else 0, tex=512 if full else 256, keys=CROWD[::1 if full else 3], hats=hats)
 def build(view, full=True, hero=False, pal='fans', hats=.3):
     reset(); HALL[0](); rig(); walkway(); crowdlight(); stage(FULLSET(view)); C = crowdlib(full, pal, hats); globals()['shot_' + view](C, full); print('PEOPLE', C.n, flush=True)
     if hero and view in HERO: put_hero(*HERO[view])

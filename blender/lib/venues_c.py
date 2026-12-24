@@ -479,10 +479,10 @@ def costume(kind, c, r):
         for sx in (-1, 1): p = c + V((sx * r * .5, 0, .06)); A.tube(p, p + V((sx * .02, 0, .13)), .026, 10, .04); A.tube(p + V((sx * .02, 0, .13)), p + V((sx * .04, .01, .25)), .04, 10, .006)
         A.lathe([(r * 1.0, .03), (r * 1.03, .04), (r * 1.0, .05)], c, 20); return [(A, mat('plushpink', (.62, .22, .30), .95, bump=.6, bscale=180))]
     if kind == 'tophat': A.lathe([(r * 1.6, .012), (r * 1.58, 0), (r * .98, .0), (r * .95, .06), (r * 1.02, .26), (r * .98, .27), (0, .27)], c, 24); B.lathe([(r * 1.0, .01), (r * 1.0, .055), (r * .97, .06)], c, 24); return [(A, mat('silk', (.012, .012, .014), .35)), (B, mat('hatred', (.45, .01, .015), .5))]
-    if kind in ('afro', 'afro2'):
+    if kind.startswith('afro'):
         rng = random.Random(3)
         for _ in range(46): a = rng.uniform(0, 6.28); e = rng.uniform(-.15, 1.4); p = c + V((math.cos(a) * math.cos(e) * r * 1.25, math.sin(a) * math.cos(e) * r * 1.2 + .02, math.sin(e) * r * 1.25 + .0)); q = .055; A.lathe([(0, -q), (q * .7, -q * .7), (q, 0), (q * .7, q * .7), (0, q)], p, 7)
-        return [(A, mat(kind, (.55, .02, .30) if kind == 'afro' else (.02, .16, .55), .95, bump=.9, bscale=90))]
+        return [(A, mat(kind, dict(afro=(.42, .02, .16), afro2=(.02, .12, .40), afrogreen=(.01, .22, .06), afrogold=(.60, .36, .02))[kind], .95, bump=.9, bscale=90))]
     if kind == 'party': A.tube(c + V((0, 0, .03)), c + V((.01, 0, .30)), r * .62, 18, .004); B.lathe([(0, -.03), (.03, 0), (0, .03)], c + V((.01, 0, .31)), 8); return [(A, mat('partyhat', (.05, .20, .50), .4)), (B, mat('goldhat', (.80, .52, .16), .3, 1., .1))]
     if kind == 'hard': A.lathe([(r * 1.35, .01), (r * 1.32, 0), (r * 1.06, .015), (r * 1.0, .09), (r * .7, .165), (0, .19)], c, 22); return [(A, mat('hardhat', (.80, .45, .01), .25, coat=.5))]
     if kind == 'boardhat':     # a dartboard worn as a halo
@@ -515,8 +515,8 @@ def bake(arm, meshes, extra=()):
 
 class Crowd:
     """Library of posed people as shared meshes: lib[lod][pose] = [(mesh, phone_local or None)]."""
-    def __init__(s, pal='fans', poses=('up', 'wave', 'pint', 'phone', 'sign', 'chest', 'point', 'stand', 'film', 'vee', 'fistup', 'reach', 'clap', 'scarf'), keys=None, tris=3200, hats=.0, tex=512, near=0):
-        s.lib = {}; keys = keys or CROWD; s.coll = bpy.data.collections.new('crowd'); bpy.context.scene.collection.children.link(s.coll); s.n = 0; s.k = 0
+    def __init__(s, pal='fans', poses=('up', 'wave', 'pint', 'phone', 'sign', 'chest', 'point', 'stand', 'film', 'vee', 'fistup', 'reach', 'clap', 'scarf'), keys=None, tris=3200, hats=.0, tex=512, near=0, cos=None):
+        cos = cos or COSTUMES; s.lib = {}; keys = keys or CROWD; s.coll = bpy.data.collections.new('crowd'); bpy.context.scene.collection.children.link(s.coll); s.n = 0; s.k = 0
         for lod, t in (('far', tris), ('near', near)):
             if not t: continue
             s.lib[lod] = {p: [] for p in poses}
@@ -544,7 +544,7 @@ class Crowd:
                         for o in me: ev = o.evaluated_get(dg); P += [o.matrix_world @ v.co for v in ev.data.vertices]
                         P = np.array([v[:] for v in P]); hz = P[:, 2]; near_ = (np.abs(P[:, 0] - hd.x) < .16) & (np.abs(P[:, 1] - hd.y) < .16) & (hz > hd.z)
                         Q = P[near_]; zt = Q[:, 2].max(); band = Q[Q[:, 2] > zt - .09]; cx, cy = (band[:, 0].min() + band[:, 0].max()) / 2, (band[:, 1].min() + band[:, 1].max()) / 2; r = max(np.ptp(band[:, 0]), np.ptp(band[:, 1])) / 2
-                        kind = COSTUMES[s.k % len(COSTUMES)]; s.k += 1; ex += costume(kind, (cx, cy, zt - .07), r * .98)
+                        kind = cos[s.k % len(cos)]; s.k += 1; ex += costume(kind, (cx, cy, zt - .07), r * .98)
                     s.lib[lod][p].append((bake(arm, me, ex), ph))
                 for o in me: bpy.data.objects.remove(o)
                 bpy.data.objects.remove(arm)

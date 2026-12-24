@@ -3,7 +3,7 @@ import venues_c_palace as P
 from venues_c_palace import *
 grn, gol = (.02, .85, .25), (1, .66, .10)
 P.TH.update(burst=[(0, 112, 46), (1, 28, 12), (226, 140, 4), (1, 18, 8)], ring=(255, 215, 90, 120), acc=(255, 196, 40), title='TRANS-TASMAN CHAMPIONSHIP', sub='AUSTRALIA  V  NEW ZEALAND', wl=('AUS', 'GREEN AND GOLD'), wr=('NZ', 'BLACK AND SILVER'), hd=[(0, 74, 34), (1, 24, 12)],
-            strip=['TOPS', 'TRANS-TASMAN CHAMPIONSHIP', 'WINMAU', 'AUSTRALIA V NEW ZEALAND'], sbg=(3, 12, 7), shi=(0, 112, 52), bhi=(0, 92, 44), c1=grn, c2=gol, spill=(1, .82, .42), glow1=(.45, 1, .40), glow2=(1, .75, .22), fin=(1, .74, .20), edge=(1, .80, .40), wk=((3, 46, 20), (0, 158, 66), (255, 200, 70), ('TOPS', 'TASMAN')), ring_led=(1, .94, .80), pyro=(1, .78, .32),
+            strip=['TOPS', 'TRANS-TASMAN CHAMPIONSHIP', 'WINMAU', 'AUSTRALIA V NEW ZEALAND'], sbg=(3, 12, 7), shi=(0, 112, 52), bhi=(0, 92, 44), c1=grn, c2=gol, spill=(1, .82, .42), glow1=(.45, 1, .40), glow2=(1, .75, .22), fin=(1, .74, .20), edge=(1, .80, .40), wk=((3, 46, 20), (0, 158, 66), (255, 224, 130), ('TOPS', 'TASMAN')), ring_led=(1, .94, .80), pyro=(1, .78, .32),
             bar=['WINMAU', 'TOPS', 'TARGET', 'SHOT', 'UNICORN', 'TRANS-TASMAN', 'HARROWS', 'TOPS'], relay=('180', 'MAXIMUM'))
 
 def star(d, c, r, n, fill, rot=-math.pi / 2, k=.45): d.polygon([(c[0] + (r if i % 2 == 0 else r * k) * math.cos(rot + math.pi * i / n), c[1] + (r if i % 2 == 0 else r * k) * math.sin(rot + math.pi * i / n)) for i in range(2 * n)], fill=fill)
@@ -79,7 +79,7 @@ def g_halo(w=6000, h=300):
     im = Image.new('RGB', (w, h), (3, 16, 9)); d = ImageDraw.Draw(im); n = 4; cw = w / n
     for i in range(n): x = i * cw; [d.polygon([(x + k * 60, 0), (x + 34 + k * 60, 0), (x + k * 60 - 60, h), (x - 34 + k * 60 - 60, h)], fill=(222, 142, 8) if k % 2 else (0, 122, 52)) for k in range(4)]; ctext(d, (x + cw / 2 + 80, h * .54), 'TRANS-TASMAN CHAMPIONSHIP', h * .74, (255, 252, 244), 10, fit=cw * .72)
     return im
-def halo_screen(BY, r=5.4, z=8.3, h=1.35):
+def halo_screen(BY, r=4.7, z=6.7, h=1.25):
     b = MB(); n = 96; m = led('halo_s', bimg('halo_s', g_halo()), 4.2, None); c = V((0, BY - 1.2, 0)); P = lambda t, zz, q=r: c + V((q * math.sin(t), -q * math.cos(t), zz))
     for i in range(n): a, e = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n; u = lambda t: (t / (2 * math.pi) * 4 + .5) / 4 % 1.0001; ua, ue = u(a), u(e); ue = ue if ue > ua else 1.; b.quad(P(a, z), P(e, z), P(e, z + h), P(a, z + h), ((ua, 0), (ue, 0), (ue, 1), (ua, 1)))
     b.obj('halo_s', m); ring_led('h1', c, r + .03, z - .10, .06, gol, 9., grp='led'); ring_led('h2', c, r + .03, z + h + .04, .06, grn, 7., grp='led'); f = MB(); f.lathe([(r - .02, z - .05), (r - .5, z - .05), (r - .5, z + h + .05), (r - .02, z + h + .05)], c, 96); f.obj('halo_f', mat('blackmetal')); k = MB()
@@ -89,7 +89,7 @@ def halo_screen(BY, r=5.4, z=8.3, h=1.35):
 
 def portals():
     """Lit arches over the runway: the walk-on goes through them."""
-    for k, y in enumerate((-7., -14.5, -22.)):
+    for k, y in enumerate((-7., -18.5)):
         b = MB(); f = MB(); n = 40; r = 3.4; p = lambda a, rr, dy=0.: V((rr * math.cos(a), y + dy, 1.7 + rr * math.sin(a))); A = np.linspace(0, math.pi, n + 1)
         for a, e in zip(A[:-1], A[1:]): b.tube(p(a, r), p(e, r), .035, 8, cap=False); [f.tube(p(a, r + .16, dy), p(e, r + .16, dy), .05, 8, cap=False) for dy in (-.12, .12)]; f.tube(p(a, r + .16, -.12), p(e, r + .16, .12), .02, 5, cap=False)
         for sx in (-1, 1): b.tube((sx * r, y, .9), (sx * r, y, 1.7), .035, 8); [f.tube((sx * (r + .16), y + dy, 0), (sx * (r + .16), y + dy, 1.7), .05, 8) for dy in (-.12, .12)]
@@ -111,7 +111,7 @@ def build(view, full=True, hero=False):
     P.HALL[0] = hall; P.tiers = tiers; reset(); hall(); rig(); walkway(); crowdlight(); set_ = P.FULLSET(view)
     stage_round() if set_ else stage(False)
     if set_: portals()
-    C = P.crowdlib(full, 'tasman', .16)
+    C = P.crowdlib(full, 'tasman', .20, ['sombrero', 'afrogreen', 'hard', 'crown', 'afrogold', 'tophat', 'party', 'viking', 'sombrero', 'ears'])
     if set_: backbowl(C); P.pyro_xs = (((-5.2, 1.2)), ((5.2, 1.2)))
     getattr(P, 'shot_' + view)(C, full); print('PEOPLE', C.n, flush=True)
     if hero and view in P.HERO: P.put_hero(*P.HERO[view])
