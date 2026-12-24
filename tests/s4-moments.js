@@ -31,8 +31,8 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
   const at = (p, t) => p.evaluate(t => { window.__s4maxHold = 1; const m = document.querySelector('.s4max'); if (!m) return null; m.getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = t; });
     const R = e => { if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
     const hr = [...document.querySelectorAll('body *')].find(e => /^\s*HR\s*\d/.test(e.textContent || '') && e.getBoundingClientRect().width > 60 && e.getBoundingClientRect().width < 260 && e.getBoundingClientRect().top > 100);
-    const nm = m.querySelector('.mx-nm b'), bn = m.querySelector('.mx-bn'), pf = m.querySelector('.mx-pf');
-    return { bg: getComputedStyle(m).backgroundColor, bgi: getComputedStyle(m).backgroundImage, nm: R(nm), lab: R(m.querySelector('.mx-nm small')), ch: R(m.querySelector('.mx-ch')), bn: R(bn), pf: R(pf), pfOp: pf ? +getComputedStyle(pf).opacity : null,
+    const nm = m.querySelector('.mx-nm b, .nb .mo-dg'), bn = m.querySelector('.mx-bn'), pf = m.querySelector('.mx-pf');
+    return { bg: getComputedStyle(m).backgroundColor, bgi: getComputedStyle(m).backgroundImage, nm: R(nm), lab: R(m.querySelector('.mx-nm small, .tg')), ch: R(m.querySelector('.mx-ch, .tg')), bn: R(bn), pf: R(pf), pfOp: pf ? +getComputedStyle(pf).opacity : null,
       hr: R(hr), pad: R(document.getElementById('pullPad')), callout: getComputedStyle(document.getElementById('callout') || document.body).visibility, cls: m.className }; }, t);
   const rel = p => p.evaluate(() => { window.__s4maxHold = 0; const m = document.querySelector('.s4max'); if (m) m.remove(); document.body.classList.remove('s4maxon'); });
   const hit = (a, b) => a && b && a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
@@ -44,7 +44,8 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     if (!out.first.el || !out.first.big) fail.push('first 180 did not play the full moment ' + JSON.stringify(out.first));
     out.during = await p.evaluate(() => ({ toasts: document.querySelectorAll('.ach-t').length, hr: [...document.querySelectorAll('.mx-hide')].length }));
     if (out.during.toasts) fail.push('an achievement toast shows during the 180'); if (!out.during.hr) fail.push('HR chip not hidden during the 180');
-    let g = out.me = await at(p, 220); if (SH) await p.screenshot({ path: SH + '_180_slam.png' });
+    /* 24 Dec look: the number lands at 350 ms after the freeze and the push in (critique/DIRECTION.md), so it is measured once it stands, not mid-slam */
+    let g = out.me = await at(p, 900); if (SH) await p.screenshot({ path: SH + '_180_slam.png' });
     if (!g) throw new Error('180 moment gone before it could be measured (runner too slow even with the hold)');
     if (!g || !/rgba\(0, 0, 0, 0\)|transparent/.test(g.bg) || g.bgi !== 'none') fail.push('180 overlay has a painted background ' + JSON.stringify(g && [g.bg, g.bgi]));
     clear('your 180', g, ['nm', 'lab']); if (g.hr == null || g.pad == null) fail.push('HUD not found ' + JSON.stringify([g.hr, g.pad]));
@@ -56,7 +57,8 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     if (!out.after.toast || out.after.hr) fail.push('after the 180: the queued toast / HR chip did not come back ' + JSON.stringify(out.after));
     out.gone = await p.evaluate(() => !document.querySelector('.s4max') && !document.body.classList.contains('s4maxon')); if (!out.gone) fail.push('180 overlay not removed');
     out.dur = await p.evaluate(async () => { const r = {}; for (const [k, f] of [['routine', () => TOPS_S4MAX.play(true, 'x', false)], ['big', () => TOPS_S4MAX.play(true, 'x', true)]]) { f(); r[k] = Math.round(Math.max(...document.querySelector('.s4max').getAnimations({ subtree: true }).map(a => a.effect.getComputedTiming().endTime))); const t0 = performance.now(); while (document.querySelector('.s4max') && performance.now() - t0 < 4000) await new Promise(x => setTimeout(x, 50)); } return r; });
-    if (out.dur.routine !== 850 || out.dur.big !== 1600) fail.push('durations ' + JSON.stringify(out.dur));
+    /* 24 Dec look: one length for every 180 of yours, 100 + 250 + 300 + 900 + 300 ms (was 850 routine, 1600 first or back to back). It is the third dart of the visit, so nothing waits for it */
+    if (out.dur.routine !== 1850 || out.dur.big !== 1850) fail.push('durations ' + JSON.stringify(out.dur));
     // the rival's 180: a banner in its own space
     await p.evaluate(() => { window.__vib = []; achVisit(1, { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }, 501); });
     g = out.opp = await at(p, 500); if (SH) await p.screenshot({ path: SH + '_180_rival.png' });
