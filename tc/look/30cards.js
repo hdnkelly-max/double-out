@@ -44,14 +44,14 @@
       <div class="tc__plate"><i class="tk-em">${d ? stamp(c) : ''}</i><div class="tc__name">${d ? nameH(d) : ''}</div><div class="tc__meta"><span class="tc__set">${d ? setLine(d) : ''}</span><span class="tc__rar">${d ? RAR[d.rarity] : ''}</span></div></div>`;
   }
   const setLine = d => `No. ${String(d.no).padStart(3, '0')}<span class="tc__setname"> · ${esc(d.setName || d.set)}</span>`;
-  const mask = d => url(d.id, 'd'), vars = d => `--sc:${(SET[d.set] || SET.kit)[0]};--nk:${nameK(d.name)};--nks:${nameK(short(d))}${mask(d) ? `;--dm:url(${mask(d)})` : ''}`;
+  const mask = d => url(d.id, 'd'), vars = d => `--stock:${(SET[d.set] || SET.kit)[0]};--nk:${nameK(d.name)};--nks:${nameK(short(d))}${mask(d) ? `;--dm:url(${mask(d)})` : ''}`;
   function make(def, thumb) {
     const c = document.createElement('div'); c.className = 'tc tk'; c.dataset.r = def ? def.rarity : 'common';
     c.innerHTML = `<div class="tc__tag"></div><div class="tc__inner"><div class="tc__face tc__back"></div><div class="tc__face tc__front">${front(null)}</div></div>`;
     if (def) fill(c, def, thumb); hand(c); return c;
   }
   function fill(c, d, thumb) {
-    c.dataset.r = d.rarity; c.dataset.id = d.id; const f = c.querySelector('.tc__front'); f.innerHTML = front(d, thumb); const s = c.style; s.setProperty('--sc', (SET[d.set] || SET.kit)[0]); s.setProperty('--nk', nameK(d.name)); s.setProperty('--nks', nameK(short(d))); if (mask(d)) s.setProperty('--dm', `url(${mask(d)})`); else s.removeProperty('--dm'); c.classList.toggle('tk-boxed', boxed(d));
+    c.dataset.r = d.rarity; c.dataset.id = d.id; const f = c.querySelector('.tc__front'); f.innerHTML = front(d, thumb); const s = c.style; s.setProperty('--stock', (SET[d.set] || SET.kit)[0]); s.setProperty('--nk', nameK(d.name)); s.setProperty('--nks', nameK(short(d))); if (mask(d)) s.setProperty('--dm', `url(${mask(d)})`); else s.removeProperty('--dm'); c.classList.toggle('tk-boxed', boxed(d));
     const im = f.querySelector('.tk-img'); if (im) im.addEventListener('error', () => { im.src = d.art; }, { once: true });
   }
   const html = (id, cls) => { const d = BY[id]; if (!d) return ''; return `<div class="tc tk is-flipped is-mini${boxed(d) ? ' tk-boxed' : ''} ${cls || ''}" data-r="${d.rarity}" data-id="${d.id}" style="${vars(d)}"><div class="tc__inner"><div class="tc__face tc__front">${front(d, true)}</div></div></div>`; };
@@ -131,7 +131,7 @@
   function reward(cos) {
     const o = D.COS && D.COS[cos]; if (!o) return ''; const f = 'cards/r/' + cos + '.webp', P = root.TOPS_PROPS, im = u => u ? `<span class="tk-rw"><img src="${esc(u)}" alt="" decoding="async"></span>` : '';
     if (F.has(f)) return im(ver(f));
-    if (o.kind === 'title') return `<span class="tk-rw tk-plate" aria-hidden="true"><b>${esc(o.n)}</b></span>`;
+    if (o.kind === 'title') return `<span class="tk-rw tk-plate"><b>${esc(o.n)}</b></span>`;
     if (P && o.flight) return im(P.url('flights', o.flight));
     if (P && /^barrel_/.test(cos)) return im(P.url('parts', cos));
     return '';

@@ -13,7 +13,7 @@ html.look:not(#_) .tc.tk .tc__art{position:absolute;inset:0;left:0;top:0;width:1
 html.look:not(#_) .tc.tk .tk-img,html.look:not(#_) .tc.tk .tk-gl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
 html.look:not(#_) .tc.tk .tk-gl{opacity:0;transition:opacity .25s}html.look:not(#_) .tc.tk .tk-gl.in{opacity:1}
 /* ---------- card stock edge ---------- */
-html.look:not(#_) .tc.tk .tk-rim{position:absolute;inset:0;border-radius:inherit;padding:2.6cqw;pointer-events:none;background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 82%,#fff),var(--sc) 32%,color-mix(in srgb,var(--sc) 78%,#000));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.look:not(#_) .tc.tk .tk-rim{position:absolute;inset:0;border-radius:inherit;padding:2.6cqw;pointer-events:none;background:linear-gradient(160deg,color-mix(in srgb,var(--stock) 82%,#fff),var(--stock) 32%,color-mix(in srgb,var(--stock) 78%,#000));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 html.look:not(#_) .tc.tk .tk-rim::after{content:"";position:absolute;inset:2.6cqw;box-shadow:inset 0 0 0 .35cqw rgba(0,0,0,.55),inset 0 1cqw 2.4cqw rgba(0,0,0,.45)}
 html.look:not(#_) .tc.tk[data-r="rare"] .tk-rim{background:linear-gradient(calc(100deg + 0deg),#5e656e,#eef3f8 calc(var(--gx) - 22%),#8b939d calc(var(--gx) - 6%),#ffffff var(--gx),#7c848e calc(var(--gx) + 14%),#dfe5eb calc(var(--gx) + 34%),#5e656e)}
 html.look:not(#_) .tc.tk[data-r="epic"] .tk-rim{padding:3.6cqw;background:linear-gradient(145deg,#2a2c33,#0b0c0f 30%,#17181d 70%,#050507)}
@@ -23,7 +23,7 @@ html.look:not(#_) .tc.tk.tk-boxed:is([data-r="epic"],[data-r="legendary"]) .tk-r
 html.look:not(#_) .tc.tk.tk-boxed:is([data-r="epic"],[data-r="legendary"]) .tk-rim::after{display:none}
 /* ---------- the label ---------- */
 html.look:not(#_) .tc.tk .tc__plate{position:absolute;left:8.6%;right:8.6%;top:83.4%;bottom:4%;margin:0;padding:0 3.2cqw 0 2.6cqw;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:2.4cqw;row-gap:.9cqw;color:#17181b;background:linear-gradient(178deg,#f3ecdc,#e6dcc6);border-radius:1cqw;box-shadow:0 .5cqw 1.6cqw rgba(0,0,0,.55),inset 0 0 0 .4cqw rgba(60,44,20,.22)}
-html.look:not(#_) .tc.tk .tk-em{grid-row:1/3;align-self:center;width:9.4cqw;height:9.4cqw;border-radius:50%;background:var(--sc);display:grid;place-items:center;color:#f4f0e8}
+html.look:not(#_) .tc.tk .tk-em{grid-row:1/3;align-self:center;width:9.4cqw;height:9.4cqw;border-radius:50%;background:var(--stock);display:grid;place-items:center;color:#f4f0e8}
 html.look:not(#_) .tc.tk .tk-em svg{width:66%;height:66%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 html.look:not(#_) .tc.tk .tc__plate .tc__name{display:block;font:400 calc(var(--nk)*100cqw)/.95 var(--lk-disp,'Bebas Neue',sans-serif);letter-spacing:.01em;text-transform:uppercase;color:inherit;white-space:nowrap;overflow:visible;text-overflow:clip;padding:0;align-self:end}
 html.look:not(#_) .tc.tk .tc__plate .tc__meta{display:flex;justify-content:space-between;gap:2cqw;font:600 3.5cqw/1 var(--lk-body,Barlow,sans-serif);letter-spacing:.01em;text-transform:none;color:rgba(23,24,27,.74);white-space:nowrap;flex-wrap:nowrap}
@@ -85,6 +85,8 @@ html.look:not(#_) .tk-rw.tk-plate b{display:block;font:400 24px/1 var(--lk-disp,
 html.look:not(#_) .tc-rew:has(.tk-plate)>b{display:none}
 /* ---------- pack row: 5:7 instead of 2:3 (look-moments owns the motion) ---------- */
 html.look:not(#_) .tcpk__row .tc.tk{position:absolute;--card-w:228px;margin:-160px 0 0 -114px}
+/* all three backs inside the frame at 390 and 360 */
+html.look:not(#_) .tcpk__row .tc.tk:not(.is-hero):not(.is-behind){--sc:.64;--tx:calc((var(--d,1) - 1)*min(27vw,122px))}
 /* ---------- the Card Room wall ---------- */
 html.look:not(#_) #rbApp .s4cr-c.has-tk{background:none;box-shadow:none;border-radius:0;aspect-ratio:5/7}
 html.look:not(#_) #rbApp .s4cr-c.has-tk .tc.tk{width:100%;height:100%;pointer-events:none}
