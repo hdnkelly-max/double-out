@@ -4,7 +4,7 @@
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = process.argv[2] || path.resolve(__dirname, '..'); const SH = process.env.SHOTS;
 (async () => {
-  if (!/TOPS_HSLOT/.test(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'))) { console.log('SKIP s4-homecat-page: this build has no house hub (eng-s4-screens tc/s4homeslots.js); run it on the merged build'); process.exit(0); }
+  if (!/TOPS_HSLOT/.test(fs.readFileSync(path.join(dir, 'double-out.html'), 'utf8'))) { console.log('SKIP s4-homecat-page: this build has no house hub (eng-s4-screens tc/s4homeslots.js); run it on the merged build'); process.exit(0); }
   const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/javascript' : /\.css$/.test(u) ? 'text/css' : /\.json$/.test(u) ? 'application/json' : /\.webp$/.test(u) ? 'image/webp' : 'application/octet-stream' }); r.end(d); }); }).listen(0);
   await new Promise(r => srv.on('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/index.html`;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] }); const fail = [], out = {};
