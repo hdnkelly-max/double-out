@@ -266,7 +266,7 @@ void main(){float a=ign(gl_FragCoord.xy)*.8; float k=occ(uShK,vK.xyz,.04,a)*.55,
 
   const _sz = new T.Vector2(), _vp = new T.Vector4();
   /* the room follows the camera's own push-in at half strength, as something far behind him would */
-  let W0 = 0; function plateZ(c) { const S = window.TOPS_SHOT, L = S && S.last; if (!L) return 1; const h = 2 * L.dist * Math.tan(c.fov * Math.PI / 360); if (!W0 || lastFig !== wF) { W0 = h; wF = lastFig; } return Math.max(1, Math.min(1.3, 1 + (W0 / h - 1) * .5)); } let wF = null;
+  let W0 = 0; function plateZ(c) { const S = window.TOPS_SHOT, L = S && S.last; if (S && S.zoom) return Math.max(1, Math.min(1.35, 1 + (S.zoom() - 1) * .5)); if (!L) return 1; const h = 2 * L.dist * Math.tan(c.fov * Math.PI / 360); if (!W0 || lastFig !== wF) { W0 = h; wF = lastFig; } return Math.max(1, Math.min(1.3, 1 + (W0 / h - 1) * .5)); } let wF = null;
   function plate(t, asp, hid, zoom, ax, ay, blur, dim) { const im = t.image, pa = im.width / im.height, va = asp / (1 - hid), sx = pa > va ? va / pa : 1, sy = pa > va ? 1 : pa / va, z = 1.05 * zoom, now = RM ? 0 : performance.now() / 1000;
     const dx = Math.sin(now * .21) * .010 + Math.sin(now * .083) * .008, dy = Math.sin(now * .17 + 1.3) * .006, mx = Math.max(0, .5 - sx / z / 2), my = Math.max(0, .5 - sy / z / 2), kx = Math.max(-mx, Math.min(mx, (ax - .5) + dx)), ky = Math.max(-my, Math.min(my, (ay - .5) + dy));
     /* the part of the viewport above the dock gets the whole plate; what is under the dock just continues it */

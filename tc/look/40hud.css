@@ -39,6 +39,7 @@ html.look body.s4m .s4m-ev{margin-right:var(--hu-ic,0px)!important}html.look bod
 
 /* ================= the split line: the player's half sits under the board, so the board drops a shadow on it. The Palace alone gets a gold rule ================= */
 html.look #huSplit{display:none}
+html.look body.s4m.lk-match:has(#hud .top .tr.open) #huSplit{visibility:hidden}
 html.look body.s4m.lk-match #huSplit{display:block;position:fixed;left:0;top:var(--hu-sy,50vh);width:var(--lk-bw,100vw);height:0;z-index:28;pointer-events:none}
 html.look #huSplit i{position:absolute;left:0;right:0;top:-1px;height:22px;background:linear-gradient(180deg,rgba(0,0,0,.7) 0 1px,rgba(0,0,0,.42) 2px,rgba(0,0,0,0))}
 html.look.hv6 #huSplit i{border-top:2px solid var(--hu-gold);top:-2px}
@@ -101,6 +102,7 @@ html.look:not(#_) #s4bug .hp .hlt{position:relative;pointer-events:auto;margin-l
 html.look:not(#_) #s4bug .hp .bmore{position:relative;margin:0 0 0 auto;height:22px;padding:0 9px;border:0;border-radius:3px;background:rgba(255,255,255,.12);color:var(--hu-ink);font:600 13px/22px var(--hu-b);letter-spacing:0;text-transform:none}
 html.look:not(#_) #s4bug .hp .bmore::before{left:-4px;right:-12px;top:-26px;bottom:-6px}html.look:not(#_) #s4bug .hp .bmore[aria-expanded="true"]{background:var(--hu-ink);color:#111316}
 html.look:not(#_) #s4bug .hp .bt.dc b{color:var(--hu-gold)}
+html.look:not(#_) body.lk-match.lk-phone #s4bug .hp .brow:not(.on) .bhr,html.look:not(#_) body.lk-match.lk-phone #s4bug .hp.sets .bhr{display:none}
 /* the match dart: the strip lights up */
 html.look:not(#_) #s4bug .hp .bft.pr{background:var(--hu-ink);border-top-color:transparent;color:#fff;justify-content:space-between}
 html.look:not(#_) #s4bug .hp .bft.pr .bt b{font:400 22px/1 var(--hu-d);letter-spacing:.05em;color:#111316;text-transform:uppercase}
@@ -139,18 +141,19 @@ html.look #s4bug .hp-c u{position:absolute;left:8px;right:8px;bottom:1px;height:
 /* ================= hints: one quiet line, on the strip, clear of the board and of people ================= */
 html.look:not(#_) body.s4m.lk-match .pa{z-index:31!important}
 html.look:not(#_) body.s4m.lk-match .pa #paLabel#paLabel,html.look:not(#_) body.s4m #s4Ft .pk,html.look:not(#_) body.s4m.lk-match .pa-ringhint{position:fixed!important;left:0!important;right:auto!important;top:auto!important;bottom:var(--lk-pull,0px)!important;transform:none!important;width:max-content!important;max-width:100vw!important;height:calc(var(--hu-strip) - 1px)!important;min-height:0!important;box-sizing:border-box;margin:0;padding:0 40px 0 14px!important;border:0!important;border-radius:0!important;background:linear-gradient(90deg,var(--hu-can) calc(100% - 34px),rgba(11,12,14,0))!important;box-shadow:none!important;color:var(--hu-ink)!important;font:600 14px/31px var(--hu-b)!important;letter-spacing:0!important;text-align:left!important;text-shadow:none!important;white-space:nowrap!important;text-transform:none!important;opacity:1!important}
-html.look:not(#_) body.s4m.lk-match .pa.opp #paLabel#paLabel{display:none!important}   /* the dock already says whose throw it is, in red */
+html.look:not(#_) body.lk-match .pa.opp #paLabel#paLabel{display:none!important}   /* the dock already says whose throw it is, in red */
 /* never two lines in one place: the bull, a finish and a match dart beat the resting hint; a live pull word beats everything */
 html.look:not(#_) body.s4m.lk-match:has(#s4bug .bft:is(.pr,.hh:not(.op),.bl)) .pa.ready #paLabel#paLabel{display:none!important}
 html.look:not(#_) body.s4m.lk-match:has(#s4bug .bft:is(.pr,.hh:not(.op))) #s4Ft .pk,html.look:not(#_) body.s4m.lk-match:has(#s4Ft.on):not(:has(#s4bug .bft:is(.pr,.hh:not(.op)))) #banter{display:none!important}
-html.look body.s4m.lk-match.lk-phone:not(.tips-off):has(.pa.ready):not(:has(#s4bug .bft:is(.pr,.hh,.bl))) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:has(.pa:is(.pulling,.late)) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:has(#s4Ft.on) #s4bug .bft:not(.pr):not(.hh)>*,html.look body.s4m.lk-match.lk-phone:has(#banter.show) #s4bug .bft:not(.pr):not(.hh:not(.op))>*{visibility:hidden}
+html.look body.s4m.lk-match.lk-phone:not(.tips-off):has(.pa.ready):not(:has(#s4bug .bft:is(.pr,.hh,.bl))) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:not(.feel-hold):has(.pa:is(.pulling,.late,.ptim)) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:not(.feel-hold):has(.pa.off.pt) #s4bug .bft:not(.ov)>*,html.look body.s4m.lk-match.lk-phone:has(#s4Ft.on) #s4bug .bft:not(.pr):not(.hh)>*,html.look body.s4m.lk-match.lk-phone:has(#banter.show) #s4bug .bft:not(.pr):not(.hh:not(.op))>*{visibility:hidden}
 html.look:not(#_) body.s4m.lk-match .pa.off #paLabel#paLabel{color:var(--hu-mut)!important}
 html.look:not(#_) body.s4m.lk-match .pa.off.ptim #paLabel#paLabel{color:var(--hu-ink)!important;font-style:normal}
 html.look:not(#_) body.s4m.lk-match .pa.pulling.inwin #paLabel#paLabel{color:var(--hu-grn)!important}
 html.look:not(#_) body.s4m:has(#s4bug .bft.ov) .pa.off.pt #paLabel#paLabel{display:none!important}
 html.look:not(#_) body.s4m.lk-match .pa.late #paLabel#paLabel{color:#FF8A84!important}
 html.look:not(#_) body.s4m.lk-match .pa-verdict{display:none!important}   /* the strip says the same word for longer */
-html.look:not(#_) body.s4m.lk-match .pa-ringhint{bottom:calc(var(--lk-pull,0px) + var(--hu-strip))!important;width:100vw!important;opacity:0!important}
+html.look:not(#_) body.s4m.lk-match .pa-ringhint{z-index:3!important;width:100vw!important;background:var(--hu-can)!important;opacity:0!important}
+html.look:not(#_) body.s4m.lk-match.ring-hint:has(.pa.pulling:not(.inwin)) .pa #paLabel#paLabel,html.look:not(#_) body.s4m.lk-match:has(.pa:is(.pulling,.late,.ptim)) #s4Ft .pk{visibility:hidden!important}   /* one line at a time, and never over the other player's row */
 html.look:not(#_) body.s4m.lk-match.ring-hint .pa.pulling:not(.inwin) .pa-ringhint{opacity:1!important}
 html.look #s4Ft .pk .ic,html.look #s4Ft .pk small{display:none!important}
 html.look #s4Ft .pk b{font:600 14px/31px var(--hu-b)!important}
@@ -384,3 +387,7 @@ html.look #s4Intro .pt-n{animation:foU .34s .24s cubic-bezier(.2,.9,.2,1) both}h
 
 /* practice and drills keep their own board; same ground, same type, square to the screen */
 html.look:not(#_) body.lk-match:not(.s4m) .sb{background:var(--hu-can)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+@media (max-width:370px){html.look:not(#_) body.lk-match.lk-phone #s4bug .hp.sets .brow:not(.on) .blv{display:none}}
+
+/* a tall phone with a notch: the figures stop growing at the width that keeps both faces clear of each other */
+@media (orientation:portrait) and (max-width:799px){html.look:not(#_) #s4Intro .vs:not(.many) .ph .cast,html.look:not(#_) #s4Intro .vs:not(.many) .pl.me .ph .cast{height:min(205%,194vw)}}
