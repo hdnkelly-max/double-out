@@ -11,6 +11,8 @@
   /* a level's picture: the new venue card when it is in the build, else the shipped plate */
   const VK = [['pub', 'kauri', 'kauri-arms', '0', 't0'], ['club', 'rsa', '1', 't1'], ['opens', 'regional', 'hall', '2', 't2'], ['dpnz', '3', 't3'], ['tt', 'tasman', 'transtasman', 'trans-tasman', '4', 't4'], ['tour', 'tc', 'protour', 'floor', '5', 't5'], ['palace', 'allypally', 'ally', '6', 't6']];
   const venue = i => { i = Math.max(0, Math.min(6, i | 0)); for (const k of VK[i]) if (ART.has('venues/' + k + '_card.webp')) return ART('venues/' + k + '_card.webp'); return `s3/assets/rb/venue_t${i}.jpg`; };
+  /* the same room, cut to one thing you can read at 48 px wide (road), and the view from the oche for tonight's card (night) */
+  const own = (n, i) => { i = Math.max(0, Math.min(6, i | 0)); return ART.has(`career/${n}_${i}.webp`) ? ART(`career/${n}_${i}.webp`) : ''; }, slice = i => own('road', i) || venue(i), night = i => own('night', i);
   const LV = ['Pub', 'Club', 'Opens', 'DPNZ', 'Tasman', 'Tour', 'Palace'];
   const face = (name, avg, lv) => { try { const C = window.TOPS_CASTART, k = C && C.keyFor && C.keyFor(name), u = k && C.url(k, 'face'); if (u) return u; } catch (e) {}
     try { const L = typeof oppLookFor === 'function' ? oppLookFor({ oppName: name, oppKey: name, oppAvg: avg }) : null; return L ? V.portrait(L, name, lv | 0, 0) || '' : ''; } catch (e) { return ''; } };
@@ -32,7 +34,7 @@
   document.addEventListener('tops-avatars', () => { const r = document.getElementById('rbMain'); if (r) darts(r); });
   const toast = (m, ms) => { const o = document.querySelector('.lk-toast'); if (o) o.remove(); const d = document.createElement('div'); d.className = 'lk-toast'; d.setAttribute('role', 'status'); d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2800); };
   const dName = b => b.n.replace(/ \d+g$/, '').replace(new RegExp('^' + String(b.brand).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' '), ''), dWt = b => (b.n.match(/(\d+)g$/) || [])[1];
-  const X = window.TOPS_LOOK_UI = { esc, money, s3, IC, ART, venue, LV, face, head, facts, h, seg, bar, dart, darts, render, toast, dName, dWt, wire: {} };
+  const X = window.TOPS_LOOK_UI = { esc, money, s3, IC, ART, venue, slice, night, LV, face, head, facts, h, seg, bar, dart, darts, render, toast, dName, dWt, wire: {} };
   /* Play online opens on the pub itself: the new room picture when it is in the build */
   try { if (typeof openMultiplayer === 'function') { const _o = openMultiplayer; openMultiplayer = function () { const r = _o.apply(this, arguments); try { const b = document.querySelector('#friends .s4r-band'), u = venue(0); if (b && /look\/venues/.test(u)) { b.style.backgroundImage = `url(${u})`; b.classList.add('lk-new'); } } catch (e) {} return r; }; } } catch (e) {}
   window.TOPS_LOOK_VIEWS = window.TOPS_LOOK_VIEWS || {};
