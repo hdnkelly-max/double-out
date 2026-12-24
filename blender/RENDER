@@ -1,8 +1,0 @@
-<<<<<<< HEAD
-venues_b_set.py "opens walk .5 96 fig" "opens fw .4 48" "opens env .5 64"
-venues_b_set.py "opens pane .7 96 fig" "opens f .5 48" "opens card .7 96"
-venues_b_set.py "dpnz walk .5 96 fig" "dpnz fw .4 48" "dpnz env .5 64"
-venues_b_set.py "dpnz pane .7 96 fig" "dpnz f .5 48" "dpnz card .7 96"
-=======
-# none
->>>>>>> refs/remotes/origin/look-all
