@@ -45,12 +45,12 @@ def build(fig=False, near=2600):
         w = g.world(); a = g.noise(w, .5, 6, .65); b = g.noise(w, 5, 5, .7); return {'Base Color': g.mix(g.rng(b, .3, .7, 0, 1), (.014, .014, .016), (.034, .034, .037)), 'Roughness': g.rng(a, .3, .7, .28, .6), 'Normal': g.bump(b, .08, .004)}
     MB().quad([(-17, -18, 0), (17, -18, 0), (17, 17, 0), (-17, 17, 0)], mat('conc', conc)).obj('floor')
     def vinyl(g, p):
-        w = g.world(); a = g.noise(w, 1.1, 6, .7); s = g.noise(g.scale(w, (9, 1.1, 1)), 1.6, 6, .75); sc_ = g.rng(s, .52, .72, 0, 1); foot = g.rng(g.noise(w, 7, 3), .6, .75, 0, 1)
-        return {'Base Color': g.mix(g.m('MULTIPLY', sc_, .35), (.010, .010, .012), (.06, .06, .064)), 'Roughness': g.m('ADD', g.rng(a, .3, .7, .09, .24), g.m('ADD', g.m('MULTIPLY', sc_, .16), g.m('MULTIPLY', foot, .06))), 'Normal': g.bump(g.noise(w, 1.7, 3), .035, .01)}
+        w = g.world(); a = g.noise(w, 1.1, 6, .7); s = g.noise(g.scale(w, (3.2, 1.6, 1)), 2.6, 6, .72, 1.5); sc_ = g.rng(s, .55, .78, 0, 1); foot = g.rng(g.noise(w, 7, 3), .6, .75, 0, 1)
+        return {'Base Color': g.mix(g.m('MULTIPLY', sc_, .35), (.010, .010, .012), (.06, .06, .064)), 'Roughness': g.m('ADD', g.rng(a, .3, .7, .15, .30), g.m('ADD', g.m('MULTIPLY', sc_, .16), g.m('MULTIPLY', foot, .06))), 'Normal': g.bump(g.noise(w, 1.7, 3), .035, .01)}
     vy = mat('vinyl', vinyl); f = MB(); f.box((0, -2, .012), (3.0, 20, .024), vy, bev=.004); e = emit('edge', RED, 5, 'a')
     for s in (-1, 1): f.box((s * 1.53, -2, .03), (.05, 20, .06), al, bev=.008); f.box((s * 1.498, -2, .034), (.012, 19.9, .022), e, bev=.002)
     gf = worn('gaffer', (.03, .03, .033), .55, bump=.5, bsc=260); wt = worn('wtape', (.6, .6, .58), .6)
-    for y in (-8.5, -4.5, -.5, 3.5): f.box((0, y, .026), (2.98, .055, .003), gf, bev=.001)
+    for y in (-9.5, -1.5, 3.0): f.box((0, y, .026), (2.98, .055, .003), gf, bev=.001)
     f.obj('walk')
     # stage: deck, fascia LED ribbon, steps, oche
     s_ = MB(); s_.box((0, (YS + 14.6) / 2, SH - .04), (SW, 14.6 - YS, .08), vy, bev=.006); s_.box((0, YS + .03, .16), (SW, .04, .3), k); s_.box((0, YS + .05, SH - .02), (SW + .02, .08, .05), al, bev=.012); rb = pic('ribbon', ribbon(), em=2.2, grid=(48, 2), g='b')
@@ -91,7 +91,7 @@ def build(fig=False, near=2600):
     for i, (x, tx, ty_, tz) in enumerate(((-5.4, -8.5, -4, 1.0), (-3.8, -3.4, -2, .5), (-2.2, .6, YW, SH), (2.2, -.6, YW, SH), (3.8, 3.4, -2, .5), (5.4, 8.5, -4, 1.0))): mover(x, 'goal', (tx, ty_, tz), RED if i in (1, 4) else WHITE)
     for i, (x, tx, tz) in enumerate(((-6, -12, 9.5), (-3.6, -6.5, 10), (3.6, 6.5, 10), (6, 12, 9.5))): mover(x, 'up', (tx, 2, tz), RED if i in (0, 3) else WHITE, 300, .06, 11, 6)
     for i, (x, tx, ty_) in enumerate(((-6.5, -2.6, YW - 1), (-4.6, -4.4, YW), (4.6, 4.4, YW), (6.5, 2.6, YW - 1))): mover(x, 'foh', (tx, ty_, SH), WHITE if i in (0, 3) else RED, 900, .05, 13, 7)
-    for i, (x, tx, ty_) in enumerate(((-6.6, -9, 4), (-3.4, -1.5, 5), (3.4, 1.5, 5), (6.6, 9, 4))): mover(x, 'rear', (tx, ty_, 0), WHITE if i in (0, 3) else RED, 500, .05, 13, 7)
+    for i, (x, tx, ty_) in enumerate(((-7.2, -13, 3), (-5.2, -8, 6), (-3.4, -4.5, 5), (-1.5, -9, 1), (1.5, 9, 1), (3.4, 4.5, 5), (5.2, 8, 6), (7.2, 13, 3))): mover(x, 'rear', (tx, ty_, .3), WHITE if i in (0, 2, 5, 7) else RED, 420, .055, 12, 6)
     # fixed stage light: cool profiles on the board and the oche; pars as blinders on the goal
     pw = par('spar', (.85, .92, 1), 30)
     for x, tx, tz, w, a_ in ((-1.9, 0, bz, 950, 9), (1.9, 0, bz, 950, 9), (-3.2, 0, SH + 1, 800, 20), (3.2, 0, SH + 1, 800, 20)): o = inst(pw, (x, 1.45, 6.95)); tg_ = (tx, YW if a_ < 10 else OCHE, tz); aim(o, tg_); o.scale = (1.4,) * 3; spot((x, 1.6, 6.9), tg_, w, COOL, a_, .5, .06, 'profile')
@@ -136,10 +136,10 @@ def build(fig=False, near=2600):
                 x = s * (2.75 + i * .72 + (.36 if j % 2 else 0)); 
                 if rr.random() < .94: person(x + rr.uniform(-.05, .05), y + rr.uniform(-.05, .05), 0, PI + s * .12 * (x * s) / 4, .1)
         rk = MB()    # side stands face the walk
-        for j in range(5): rk.box((s * (9.9 + j * .95), 0, .2 + j * .21), (.95, 17, .4 + j * .42), worn('riser', (.03, .03, .033), .7), bev=.01); rk.box((s * (9.43 + j * .95), 0, .38 + j * .42), (.03, 17, .03), emit('riserled', RED, 1.2, 'b'), bev=.004)
+        for j in range(5): rk.box((s * (9.9 + j * .95), 2.4, .2 + j * .21), (.95, 21.6, .4 + j * .42), worn('riser', (.03, .03, .033), .7), bev=.01); rk.box((s * (9.43 + j * .95), 2.4, .38 + j * .42), (.03, 21.6, .03), emit('riserled', RED, 1.2, 'b'), bev=.004)
         rk.obj('rake')
         for j in range(5):
-            for i in range(21):
+            for i in range(26):
                 if rr.random() < .9: person(s * (9.95 + j * .95), -7.6 + i * .8, .4 + j * .42, -s * PI / 2, .18)
     rk = MB()
     for j in range(7): rk.box((0, -12.2 - j * .9, .25 + j * .24), (16, .9, .5 + j * .48), worn('riser', (.03, .03, .033), .7), bev=.01)
@@ -154,13 +154,13 @@ def build(fig=False, near=2600):
     tc = tv_camera(); op = P[4].bake(C, ('idle', 10), ('talk', 80)); M0 = (1.15, 3.6, .02); inst(tc, M0, (0, 0, PI - .1), 1.06); inst(op, (1.2, 2.9, .02), (0, 0, PI), 1.72); inst(tc, (-5.2, YS + 1.1, SH), (0, 0, PI * .62)); inst(P[7].bake(C, ('idle', 40), ('talk', 120)), (-5.75, YS + .75, SH), (0, 0, PI * .62), 1.7)
     rp = MB(); 
     for i in range(3): rp.box((0, 5.9 + 0 * i, .035), (3.0, .32, .035), worn('ramp', (.02, .02, .021), .7, bump=.5, bsc=60), bev=.012); rp.box((-.9 + i * .9, 5.9, .056), (.5, .1, .012), worn('rampy', (.6, .42, .02), .6), bev=.004)
-    for s in (-1, 1): rp.box((s * 5.5, YS + .7, SH + .16), (.7, .42, .3), k, rot=(.5, 0, 0), bev=.03); rp.box((s * 5.5, YS + .49, SH + .19), (.62, .01, .24), worn('grille', (.03, .03, .032), .6, .5, bump=1, bsc=300), rot=(.5, 0, 0), bev=.002); [rp.box((s * 7.6, YS + .6, 1.0 + q * 1.0), (.75, .7, .96), k, bev=.03) for q in range(4)]
+    for s in (-1, 1): rp.box((s * 5.5, YS + .7, SH + .16), (.7, .42, .3), k, rot=(.5, 0, 0), bev=.03); rp.box((s * 5.5, YS + .49, SH + .19), (.62, .01, .24), worn('grille', (.03, .03, .032), .6, .5, bump=1, bsc=300), rot=(.5, 0, 0), bev=.002); [rp.box((s * 8.3, 6.6, 1.0 + q * 1.0), (.75, .7, .96), k, bev=.03) for q in range(4)]
     for i in range(5): rp.box((-4 + i * 1.9 + rr.random(), YS + 2 + rr.random(), SH + .001), (.05, .5 + rr.random(), .003), rr.choice((gf, wt)), rot=(0, 0, rr.uniform(-1.5, 1.5)), bev=.0005)
     c1 = cup('cup1', .55); rp.box((-3.1, YW - 1.5, SH + .5), (.5, .5, 1.0), bk, bev=.02); rp.obj('kit'); inst(c1, (-3.1, YW - 1.5, SH + 1.0)); spot((-3.1, YW - 5, 6.6), (-3.1, YW - 1.5, SH + 1.2), 120, (1, .93, .8), 7, .6, .04, 'trophy')
     # room tone, so black still has shape: faint cool top light on the crowd, LED spill for the big moments
-    area((0, 0, 9), (0, 0, 0), 60, (.45, .6, 1), 12, 14, 'tone'); lg(area((0, 4, 6), (0, -4, 0), 260, (.9, .95, 1), 10, 1, 'crowdlight'), 'b')
-    for s in (-1, 1): area((s * 4.5, 7, 3.2), (s * 5, -2, 1), 40, (1, .2, .18), 5, 1.5, 'spill')
-    P0 = Vector((0, OCHE - .05, SH)); Z = P0 + Vector((0, 0, 1.4)); area(P0 + Vector((1.5, 2.0, 2.6)), Z, 80, (.86, .93, 1), .7, name='key'); area(P0 + Vector((-1.7, -1.9, 2.5)), Z, 110, (1, .05, .05), .5, name='rim'); area(P0 + Vector((-1.9, 2.1, 1.3)), Z, 10, (.6, .75, 1), 1.4, name='fill')
+    area((0, -7.5, 8.4), (0, 1, 0), 240, (.62, .77, 1), 16, 1.2, 'tone'); lg(area((0, 4, 6), (0, -4, 0), 260, (.9, .95, 1), 10, 1, 'crowdlight'), 'b')
+    for s in (-1, 1): (area((s * 4.5, 7, 3.4), (s * 5, -2, 1), 70, (1, .32, .28), 5, 1.5, 'spill'), area((s * 7.2, 12.6, 6.2), (s * 11.5, 6.5, 1.5), 150, (.8, .88, 1), 1.6, 1.6, 'standkey'), area((s * 15, 4, 6.5), (s * 11, 7, 1.5), 90, (1, .12, .1), 5, .8, 'standrim'))
+    P0 = Vector((0, OCHE - .05, SH)); Z = P0 + Vector((0, 0, 1.4)); area(P0 + Vector((2.3, 1.35, 2.7)), Z, 95, (.86, .93, 1), .7, name='key'); area(P0 + Vector((-1.7, -1.9, 2.5)), Z, 110, (1, .05, .05), .5, name='rim'); area(P0 + Vector((-2.2, 1.8, 1.2)), Z, 7, (.6, .75, 1), 1.4, name='fill')
     for n_ in ('key', 'rim', 'fill'): bpy.data.objects[n_].light_linking.receiver_collection = figcol()
     if fig: hero(C, P0 if fig != 'walk' else Vector((0, -2.6, .024)), PZ if fig != 'walk' else 0, white=fig == 'white')
     return dict(P0=P0)
@@ -177,10 +177,10 @@ def signs():
 PZ = math.pi + .45 - .45
 _P = Vector((0, OCHE - .05, SH))
 SHOTS = {
-    'walk': dict(size=(1290, 2293), cam=dict(loc=(-.55, -6.4, 1.12), rot=(math.pi / 2, 0, math.radians(-2.5)), lens_v=74, shift=(0, .0), focus=15, fstop=2.0), kb=420, haze=.03),
-    'oche': dict(size=(1290, 2293), cam=dict(loc=(-2.95, YW - 1.75, SH + 1.6), rot=(math.pi / 2, 0, math.radians(-90 + 10)), lens_v=74, shift=(0, -.08), focus=3.4, fstop=1.8), kb=420, haze=.03),
-    'pane': dict(size=(1290, 1130), cam=dict(loc=_P + Vector((.25, 2.45, 1.2)), tgt=_P + Vector((-.02, 0, 1.36)), lens_v=36, focus=2.45, fstop=1.35), kb=420, haze=.035, dark=(.5, .42, .2, .34, .4)),
-    'card': dict(size=(1290, 726), cam=dict(loc=(-6.2, -3.6, 2.7), tgt=(.6, 10.6, 3.0), lens_v=44), kb=160, haze=.03)}
+    'walk': dict(size=(1290, 2293), cam=dict(loc=(-.6, -5.2, 1.12), rot=(math.pi / 2, 0, math.radians(-2.5)), lens_v=74, shift=(0, .0), focus=14, fstop=2.0), kb=420, haze=.014),
+    'oche': dict(size=(1290, 2293), cam=dict(loc=(-3.6, YW - 1.6, SH + 1.6), rot=(math.pi / 2, 0, math.radians(-90 + 5)), lens_v=74, shift=(0, -.08), focus=3.9, fstop=2.0), kb=420, haze=.014),
+    'pane': dict(size=(1290, 1130), cam=dict(loc=_P + Vector((.3, 2.45, 1.06)), tgt=_P + Vector((-.02, 0, 1.38)), lens_v=36, focus=2.45, fstop=1.35), kb=420, haze=.012, dark=(.5, .42, .2, .34, .4)),
+    'card': dict(size=(1290, 726), cam=dict(loc=(-5.6, -2.2, 2.75), tgt=(.55, 10.8, 3.15), lens_v=43, focus=13, fstop=2.8), kb=160, haze=.014)}
 ENVROT = math.pi
-META = dict(exposure=1.0, haze_col=(.0022, .0024, .003), black=.0, sat=1.05)
+META = dict(exposure=1.0, haze_col=(.001, .0011, .0013), black=.003, sat=1.05)
 JSON = dict(groups=dict(a=dict(name='lamps', rate=.55), b=dict(name='crowd', rate=1.7)), haze=.04)
