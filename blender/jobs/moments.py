@@ -175,7 +175,7 @@ def shirt():
     mc = bpy.data.meshes.new('collar'); bmc.to_mesh(mc); col = obj('collar', mc); col.modifiers.new('s', 'SUBSURF').render_levels = 2; t = col.modifiers.new('t', 'SOLIDIFY'); t.thickness = .007; smooth(col, 180)
     cmat = mat('collar', (.016, .016, .019), .75, 0, Sheen_Weight=.2); nbump(cmat, 500, .1, 2, .002); mc.materials.append(cmat)
     rig(1.0, (1, .97, .93), (.93, .97, 1), .35); cam((-.42, -3.1, .36), (0, 0, .105), 92)
-        render('shirt_base')
+    render('shirt_base')
     # gloss: the same light on black cloth, plus the badge in its real colours
     P(front).inputs['Sheen Weight'].default_value = .55
     for l in list(front.node_tree.links):
@@ -208,7 +208,7 @@ def darts():
     F, B = [], []
     for ang, x, y in ((-24, -.17, .05), (24, .17, .10), (0, 0, -.06)):
         M = Matrix.Translation((x, y, -.02)) @ Matrix.Rotation(math.radians(ang), 4, 'Y') @ Matrix.Rotation(math.radians(8), 4, 'X') @ Matrix.Rotation(math.radians(ang * 1.4 + 12), 4, 'Z'); f, b = dart(M); F.append(f); B += b
-    rig(1.0); cam((-.35, -3.4, .55), (0, 0, .02), 82);
+    rig(1.0); cam((-.35, -3.4, .55), (0, 0, .02), 82)
     render('darts_base')
     e = mat('white', (1, 1, 1)); P(e).inputs['Emission Color'].default_value = (1, 1, 1, 1); P(e).inputs['Emission Strength'].default_value = 1
     ho = bpy.data.materials.new('hold'); ho.use_nodes = True; nt = ho.node_tree; nt.nodes.clear(); h = nt.nodes.new('ShaderNodeHoldout'); u = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(h.outputs[0], u.inputs[0])
@@ -413,4 +413,8 @@ def boxx():
     dec((.56, .26), (.23, .0, .2315), (0, 0, 0)); dec((.40, .186), (.21, -.4315, -.20), (math.radians(90), 0, 0))
     rig(1.5); area((.6, -1.6, 2.6), (0, 0, .2), 1.6, 60); cam((-1.5, -3.2, 2.3), (0, 0, -.03), 78); render('box'); finish(['box'], min(SIZE, 400))
 
-{'shirt': shirt, 'darts': darts, 'pack': pack, 'cards': cards, 'cash': cash, 'bee': bee, 'title': title, 'point': point, 'cel': cel, 'box': boxx}[WHAT]()
+OBJ = {'shirt': shirt, 'darts': darts, 'pack': pack, 'cards': cards, 'cash': cash, 'bee': bee, 'title': title, 'point': point, 'cel': cel, 'box': boxx}
+import traceback
+for _o in (OBJ if WHAT == 'all' else WHAT.split(',')):
+    try: OBJ[_o]()
+    except Exception: print('FAILED', _o); traceback.print_exc()
