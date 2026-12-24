@@ -124,7 +124,7 @@ void main(){
   /* reflections */
   float f0=mix(mix(.026,.036,hair),.034,skin); vec3 Rf=reflect(-V,N); float lod=clamp(1.+rough*7.,0.,7.5);
   vec3 er=envS(Rf,lod)*uEnvG; float fE=f0+(max(1.-rough,f0)-f0)*fr; col+=er*fE*mix(1.,aoA,.8)*mix(.75,1.2,skin);
-  col+=uKeyC*PI*.32*shC*f0*min(ggx(N,V,L,rough)*mix(.5,1.,skin)+skin*.5*ggx(N,V,L,rough*.62),3.);
+  col+=uKeyC*PI*mix(.32,.25,skin)*shC*f0*min(ggx(N,V,L,rough)*mix(.5,1.,skin)+skin*.5*ggx(N,V,L,rough*.62),3.);
   col+=uRimC*PI*.05*(1.-.6*hair-.75*skin)*ggx(N,V,normalize(uRimD+vec3(0.,0.,.0)),max(rough,.38))*mix(.6,1.,skin);
   /* hair: a soft band across the strands */
   vec3 tg=normalize(cross(N,normalize(cross(vec3(0.,1.,0.)+N*.01,N)))); float th=dot(tg,normalize(V+L)); col+=hair*uKeyC*shC*(alb*1.25+.004)*(pow(sat(1.-th*th),60.)*.55+pow(sat(1.-th*th),10.)*.22)*sat(nl+.35);
