@@ -128,7 +128,7 @@
   }
   /* S4 switch: ?s4=1 in the page (window.TOPS_S4FLAG, set by v09), TOPS_S4=1 in node (tools/pacesim.js), or setS4(). Off = Season 3 exactly:
      every event marked s4 is hidden and s4at offsets are ignored. */
-  let S4 = false; try { S4 = !!((typeof window !== 'undefined' && window.TOPS_S4FLAG) || (typeof process !== 'undefined' && process.env && process.env.TOPS_S4 === '1')); } catch (e) {}
+  let S4 = true; try { if (typeof window !== 'undefined' && window.document) S4 = !!window.TOPS_S4FLAG; else if (typeof process !== 'undefined' && process.env && process.env.TOPS_S4 === '0') S4 = false; } catch (e) {}   /* S5: these ARE the rules now; off only in the Season 3 archive (?s4=0) */
   const setS4 = v => { S4 = !!v; return S4; };
   /* SPONSOR RETAINERS (doc 153, Hayden 10 Dec): a signed sponsor pays a weekly retainer for each career week you PLAY. ON since Season 5 (?spret=0 turns it off).
      Paid inside finish() as the week advances: no collect button, no wall-clock accrual. Rest weeks and skip-to pay nothing (RET_IDLE_PAYS). The payer is the
