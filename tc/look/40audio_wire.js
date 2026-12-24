@@ -131,10 +131,42 @@
   }
   setInterval(() => safe(room), 125);
 
+  /* ---------------- 5a. the beat ----------------
+     Every track we made starts on beat one of bar one and keeps one tempo (tools/audio/beats.py measures it), so the beat is worked out from the clock,
+     never detected: [bpm, first beat s, beats a bar, big section s]. Your own YouTube song has no readable audio: bpm is null and sure is false. */
+  const BEAT = { pub: [96, 0, 4, 10], club: [104, 0, 4, 27.7], opens: [128, 0, 4, 30], dpnz: [122, 0, 4, 63], tt: [112, 0, 4, 25.7], palace: [128, 0, 4, 30], arena: [128, 0, 4, 0], sing: [110, 0, 4, 0], beats: [124, 0, 4, 0], good: [116, 0, 4, 0], kiwi: [100, 0, 4, 0], riff: [140, 0, 4, 0],
+    energy: [125.2, .11, 4, 0], lounge: [103.1, .17, 4, 0], leerap: [87.2, .46, 4, 0], rock: [132, 0, 4, 0], stadium: [96, 0, 4, 0], club_bass: [124, 0, 4, 0], anthem: [110, 0, 4, 0] };
+  const LOOSE = { leerap: 1 };   /* no clear kick in the recording: the grid is a best fit */
+  let WK = null, OWN = null; const clk = new WeakMap(), subs = new Set(); let subT = 0, lastBeat = null;
+  /* a media element's clock moves in steps (up to a quarter second on iPhone): run a smooth one beside it and only correct a real drift */
+  function elTime(a) { const n = now(), t = a.currentTime; let c = clk.get(a); const g = c ? c.t + (n - c.n) / 1000 : 0; if (!c || a.paused || Math.abs(g - t) > .28) { c = { t, n }; clk.set(a, c); return t; } if (t !== c.last) { c.last = t; const e = t - g; if (Math.abs(e) > .02) { c.t = g + e * .15; c.n = n; } } return c.t + (n - c.n) / 1000; }
+  const keyOf = u => { const m = /s3\/music\/(walkon\/)?([a-z]+)\.mp3/.exec(u || ''); return m ? (m[1] && m[2] === 'rock' ? 'riff' : m[2]) : null; };
+  function beatOf(key, t, src) { const lat = E ? (E.ctx.outputLatency || E.ctx.baseLatency || 0) : 0, b = BEAT[key]; t = Math.max(0, t - Math.min(.35, lat)); if (!b) return { src, key, playing: true, sure: false, bpm: null, t, beat: null, phase: null, bar: null, inBar: null, next: null, hook: null };
+    const f = (t - b[1]) * b[0] / 60, i = Math.floor(f); return { src, key, playing: true, sure: !LOOSE[key], bpm: b[0], t, beat: i, phase: f - i, bar: Math.floor(i / b[2]), inBar: ((i % b[2]) + b[2]) % b[2], next: (1 - (f - i)) * 60000 / b[0], hook: b[3] }; }
+  /* what is sounding now, heard at the phone's speaker: the walk-on first, then the menus. null = no music */
+  function beat() { return safe(() => {
+    if (!E || !AU.on) return null; if (OWN && !OWN.dead) return beatOf(OWN.key, OWN.pos(), 'walk');
+    if (window.__walkOut && WK) { const k = WK.key === 'club' ? 'club_bass' : WK.key; return beatOf(k, E.ctx.currentTime - WK.t0, 'walk'); }
+    const w = window.TOPS_WALKON_API; if (w) { const st = w.state(); if (st.src && !st.paused && st.vol > .02) return beatOf(keyOf(st.src), elTime(w._el()), 'walk'); if (st.yt) return beatOf(null, (st.ms || 0) / 1000, 'walk'); }
+    const m = window.TOPS_MUSIC_API; if (m) { const st = m.state(); if (st.track && !st.paused) return beatOf(st.track, elTime(m._el()), 'menu'); } return null; }, null); }
+  /* fn({beat, bar, inBar, bpm, key, late}) as each beat is heard; returns the function that stops it. Runs only while someone listens */
+  function onBeat(fn) { subs.add(fn); if (!subT) subT = setInterval(() => { const b = document.hidden ? null : beat(); if (!b || b.beat == null || b.beat < 0) { lastBeat = null; return; } const id = b.key + ':' + b.beat; if (id === lastBeat) return; const first = lastBeat == null; lastBeat = id; if (first && b.phase > .3) return; subs.forEach(f => safe(() => f({ beat: b.beat, bar: b.bar, inBar: b.inBar, bpm: b.bpm, key: b.key, late: b.phase * 60000 / b.bpm }))); }, 20); return () => { subs.delete(fn); if (!subs.size && subT) { clearInterval(subT); subT = 0; lastBeat = null; } }; }
+  /* the walk-on bus: any screen can start a track on it. walk.play('arena' | a venue | 'energy' ..., {at s into the track (default its big section), gain dB, fade s, bpm, offset}) */
+  const URLS = { energy: 'assets/voice/walk_energy.mp3', lounge: 'assets/voice/walk_lounge.mp3', leerap: 'assets/voice/walk_lee.mp3' }; const s3v = p => { const h = (window.TOPS_S3V || {})[p]; return p + (h ? '?v=' + h : ''); };
+  let own = null; function ownEl() { if (own) return own; own = new Audio(); own.preload = 'auto'; own.volume = 0; own.playsInline = true; return own; }
+  const walk = {
+    play(key, o) { o = o || {}; if (!(E || attach()) || !AU.on || held()) return null; const u = o.url || URLS[key] || s3v('s3/music/' + (/^(arena|sing|beats|good|kiwi|riff)$/.test(key) ? 'walkon/' + (key === 'riff' ? 'rock' : key) : key) + '.mp3'); if (!o.url && !BEAT[key]) return null; if (o.bpm) BEAT[key] = [o.bpm, o.offset || 0, o.bar || 4, o.at || 0];
+      const a = ownEl(), g = media(a, E.V.walk), at = o.at != null ? o.at : (BEAT[key] || [])[3] || 0, W2 = OWN = { key, dead: false, pos: () => elTime(a), el: a }; safe(() => TOPS_walk.stopWalk()); window.TOPS_MUSIC_HOLD = true; clk.delete(a); const go = () => { if (W2.dead) return; try { a.currentTime = at; } catch (e) {} const p = a.play(); if (p && p.catch) p.catch(() => {}); if (g && g.gain) { const t = E.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(Math.pow(10, (o.gain == null ? -5 : o.gain) / 20), t + Math.max(.02, o.fade == null ? .12 : o.fade)); } else a.volume = .5; };
+      a.onended = () => walk.stop(0); if (a.getAttribute('data-u') === u && a.readyState >= 1) go(); else { a.setAttribute('data-u', u); a.src = u; a.addEventListener('loadedmetadata', go, { once: true }); a.load(); } return { key, el: a, stop: ms => { if (OWN === W2) walk.stop(ms); } }; },
+    stop(ms) { const w = OWN; if (!w) return; w.dead = true; OWN = null; ms = ms == null ? 900 : ms; const g = own && own.__g; if (g && g.gain && E) { const t = E.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, Math.max(.01, ms / 3000)); } setTimeout(() => { if (!OWN) { try { own.pause(); } catch (e) {} window.TOPS_MUSIC_HOLD = false; } }, ms + 60); },
+    playing: () => !!OWN, bus: () => E ? E.V.walk : null, tracks: () => Object.keys(BEAT),
+    level() { if (!E) return 0; if (!walk._a) { const a = walk._a = E.ctx.createAnalyser(); a.__snd = 1; a.fftSize = 1024; E.V.walk.connect(a); walk._d = new Float32Array(1024); } walk._a.getFloatTimeDomainData(walk._d); let e = 0; for (let i = 0; i < 1024; i++) e += walk._d[i] * walk._d[i]; return Math.min(1, Math.sqrt(e / 1024) * 4); } };
+  Object.assign(SND, { beat, onBeat, walk });
+
   /* ---------------- 5. music: two decks, crossfaded, through the mix ---------------- */
-  const media = el => { if (!E || el.__g) return el.__g; try { const c = E.ctx, n = c.createMediaElementSource(el), g = c.createGain(); n.__snd = g.__snd = 1; let v = el.volume; g.gain.value = v; n.connect(g); g.connect(E.V.music); el.volume = 1; Object.defineProperty(el, 'volume', { configurable: true, get: () => v, set: x => { v = Math.max(0, Math.min(1, +x || 0)); g.gain.setTargetAtTime(v, c.currentTime, .03); } }); el.__g = g; } catch (e) { ST.errors++; el.__g = false; } return el.__g; };
-  function toMusic(o) { try { if (o && !o.__snd && E) { o.disconnect(); o.__snd = 1; o.connect(E.V.music); } } catch (e) { ST.errors++; } }
-  { let v = window.__walkOut || null; try { Object.defineProperty(window, '__walkOut', { configurable: true, get: () => v, set: x => { v = x; if (x) toMusic(x); } }); } catch (e) {} }
+  const media = (el, bus) => { if (!E || el.__g) return el.__g; try { const c = E.ctx, n = c.createMediaElementSource(el), g = c.createGain(); n.__snd = g.__snd = 1; let v = el.volume; g.gain.value = v; n.connect(g); g.connect(bus || E.V.music); el.volume = 1; el.__n = n; Object.defineProperty(el, 'volume', { configurable: true, get: () => v, set: x => { v = Math.max(0, Math.min(1, +x || 0)); g.gain.setTargetAtTime(v, c.currentTime, .03); } }); el.__g = g; } catch (e) { ST.errors++; el.__g = false; } return el.__g; };
+  function toMusic(o) { try { if (o && !o.__snd && E) { o.disconnect(); o.__snd = 1; o.connect(E.V.walk); } } catch (e) { ST.errors++; } }
+  { let v = window.__walkOut || null; try { Object.defineProperty(window, '__walkOut', { configurable: true, get: () => v, set: x => { v = x; if (x) { toMusic(x); const k = safe(() => save.walkon, null), f = /^(leerap|energy|lounge)$/.test(k); WK = E ? { key: k, t0: E.ctx.currentTime + (f ? 0 : .05) } : null; } else WK = null; } }); } catch (e) {} }
   const API = window.TOPS_MUSIC_API; if (API && window.TOPS_MUSIC) {
     const TRIM = { pub: 0, club: .8, opens: -.1, dpnz: 0, tt: 1.8, palace: .7 }, LV = .28, FADE = 2.6, SIL = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
     /* the old player keeps its timers but drives a dummy: nothing it does reaches the network or the speaker */
@@ -157,10 +189,10 @@
     API.state = () => { const d = D[on]; return { track: d.k, vol: +(d.f * .32).toFixed(2), src: d.a.src, paused: d.a.paused, list: list.slice() }; }; API._el = () => D[on].a; SND.musicWait = ms => { wait = now() + ms; };
     if (typeof endMatch === 'function') { const _em = endMatch; endMatch = function () { wait = now() + 4200; return _em.apply(this, arguments); }; }   /* the menu track waits for the win to finish */
   } else SND.musicWait = () => {};
-  setInterval(() => { if (E && window.TOPS_WALKON_API && TOPS_WALKON_API.state().src) safe(() => media(TOPS_WALKON_API._el())); }, 250);
+  setInterval(() => { if (E && window.TOPS_WALKON_API && TOPS_WALKON_API.state().src) safe(() => media(TOPS_WALKON_API._el(), E.V.walk)); }, 250);
 
   /* ---------------- 6. mute, silent switch, interruptions ---------------- */
-  if (typeof persistAudio === 'function') { const _p = persistAudio; persistAudio = function () { const r = _p.apply(this, arguments); safe(() => { if (E && !AU.on) E.stopAll(60); else if (E && !AU.caller) E.quiet(60); }); return r; }; }
+  if (typeof persistAudio === 'function') { const _p = persistAudio; persistAudio = function () { const r = _p.apply(this, arguments); safe(() => { if (E && !AU.on) { E.stopAll(60); walk.stop(60); } else if (E && !AU.caller) E.quiet(60); }); return r; }; }
   function watch() { const c = AU.ctx; c.addEventListener('statechange', () => { if (c.state !== 'running') safe(() => E.quiet(10)); }); }
   const wake = () => safe(() => { const c = AU.ctx; if (!c || held() || document.hidden || c.state === 'running' || c.state === 'closed') return; ST.wakes++; const p = c.resume(); if (p && p.catch) p.catch(() => {}); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { safe(() => E && E.stopAll(40)); } else setTimeout(wake, 250); }); addEventListener('pageshow', e => { if (e.persisted) setTimeout(wake, 250); });

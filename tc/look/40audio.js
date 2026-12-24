@@ -10,7 +10,9 @@
    Ducking: the caller pushes the crowd down 7 dB, music 12 and a moment 5; a moment pushes music down 26. Nothing uses a timer that touches play.
    TOPS_SND.play(name, opts) -> handle {stop(ms)} or null. Names are in tools/audio/gen.py (tc/look/40audio_map.js). opts:
      gain dB | at seconds from now | rate | semi semitones | pan -1..1 | from seconds into the sound | send 0..1 | far true (the other player's end of the room)
-   Also: react(kind, {mine, at}) the venue's crowd; say(key) the caller; hush(on); setMix({music,crowd,caller,sfx}); mix(). */
+   Also: react(kind, {mine, at}) the venue's crowd; say(key) the caller; hush(on); setMix({music,crowd,caller,sfx}); mix().
+   Music clock (40audio_wire.js 5a): beat() -> {src:'walk'|'menu', key, bpm, sure, t, beat, phase 0..1, bar, inBar, next ms, hook s} or null; onBeat(fn) -> stop();
+   walk.play(key, {at, gain, fade}), walk.stop(ms), walk.level() 0..1, walk.bus(), walk.tracks(). */
 (function (root) {
   'use strict';
   if (!root.TOPS_LOOK) return;
@@ -26,7 +28,7 @@
     { n: 'DPNZ Tour', set: 'hall', bed: ['crowd', [1, 3], -17, 110, 3600], rev: [1.1, .016, 5800, .22, .2, .18], tone: [-62, 260], shots: {} },
     { n: 'Trans-Tasman', set: 'hall', bed: ['crowd', [2, 4], -14, 90, 5200], rev: [1.9, .026, 6000, .24, .26, .22], tone: [-60, 200], shots: {} },
     { n: 'Pro Tour floor', set: 'room', bed: ['crowd', [3, 2], -32, 200, 1100], rev: [1.55, .02, 7600, .26, .22, .3], tone: [-54, 520], shots: { thud: 16 } },
-    { n: 'Alexandra Palace', set: 'hall', bed: ['crowd', [1, 4], -11, 80, 7000], rev: [2.4, .034, 6200, .24, .28, .22], tone: [-60, 160], shots: {}, chant: 80 }
+    { n: 'Great Hall, Alexandra Palace', set: 'great', also: 'hall', bed: ['crowd', [1, 4], -9.5, 70, 7000], far: -13, rev: [3.4, .046, 5600, .22, .26, .24], tone: [-58, 150], shots: { thud: 1 }, chant: 70 }
   ];
   /* the crowd per room: [sound, dB, delay s]. lo = you scored under 30; ooh = a missed dart at the match; mc = you are introduced */
   const R = [
@@ -36,11 +38,11 @@
     { ton: [['b_clap', -8, .2]], big: [['b_cheer', -7, .12], ['b_clap', -3, .25]], max: [['b_cheer', 0, .35], ['b_clap', 0, .6]], leg: [['b_clap', -3, .2]], out: [['b_cheer', -2, .15]], match: [['b_roar', -5, .2]], bust: [['b_groan', -4, .15]], ooh: [['b_ooh', -1, .05]], mc: [['b_cheer', -4, .25]] },
     { ton: [['b_cheer', -9, .15]], big: [['b_cheer', -1, .1]], max: [['b_roar', -2, .32]], leg: [['b_cheer', -1, .15]], out: [['b_roar', -5, .12]], match: [['b_roar', 1, .15], ['b_cheer', 0, 1.6]], lo: [['b_groan', -10, .2]], bust: [['b_groan', -1, .12]], ooh: [['b_ooh', 1, .05]], mc: [['b_roar', -6, .2]] },
     { big: [['s_clap', -8, .35]], max: [['s_clap', -2, .5]], leg: [['s_clap', -10, .4]], out: [['s_clap', -5, .4]], match: [['s_clapmore', -5, .4]], mc: [] },
-    { ton: [['b_cheer', -6, .12]], big: [['b_cheer', 1, .08], ['b_roar', -9, .1]], max: [['b_roar', 1, .3], ['b_chant', 0, 3.6]], leg: [['b_cheer', 0, .12]], out: [['b_roar', -2, .1]], match: [['b_roar', 2, .12], ['b_cheer', 1, 2.0], ['b_chant', 1, 4.2]], lo: [['b_groan', -8, .2]], bust: [['b_groan', 0, .12]], ooh: [['b_ooh', 2, .04]], mc: [['b_roar', -3, .2]] }
+    { ton: [['b_cheer', -5, .12]], big: [['g_cheer', 0, .08], ['b_clap', -2, .3]], max: [['g_roar', 1, .28], ['g_chant', 0, 5.2]], leg: [['g_cheer', -1, .12]], out: [['g_roar', -4, .1]], match: [['g_roar', 2.5, .12], ['g_cheer', 0, 3.0], ['g_chant', 1, 5.6]], lo: [['b_groan', -8, .2]], bust: [['b_groan', 0, .12], ['g_ooh', -6, .08]], ooh: [['g_ooh', 1, .04]], mc: [['g_roar', -3, .2]] }
   ];
   const RANK = { lo: 0, ooh: 1, ton: 1, bust: 2, mc: 2, leg: 3, big: 3, out: 4, max: 5, match: 6 };
   const MOMENT = { ton: 1, ton40: 1, max180: 1, bullfin: 1, leg: 1, match: 1, levelup: 1, trophy: 1, promo: 1, lose: 1, pack: 1, gold: 1, walk: 1, decider: 1, riser: 1 };
-  const CAP = { hit: 3, clatter: 2, ui_tick: 3, ui_coin: 5, glass: 2, b_chant: 1, heart: 1 };
+  const CAP = { hit: 3, clatter: 2, ui_tick: 3, ui_coin: 5, glass: 2, g_chant: 1, heart: 1 };
 
   /* env: {ctx, master, load(url) -> Promise<ArrayBuffer>, map, on(), caller(), log?} */
   function make(env) {
@@ -58,9 +60,9 @@
 
     /* ---- buses ---- */
     const V = { sfx: G(1, M), crowdD: G(1, M), caller: G(1, M), musicD: G(1, M) };
-    V.crowd = G(1, V.crowdD); V.music = G(1, V.musicD); V.momentD = G(1, V.sfx); V.moment = G(1, V.momentD); V.board = G(1, V.sfx); V.ui = G(1, V.sfx);
+    V.crowd = G(1, V.crowdD); V.music = G(1, V.musicD); V.momentD = G(1, V.sfx); V.walk = G(1, V.music); V.moment = G(1, V.momentD); V.board = G(1, V.sfx); V.ui = G(1, V.sfx);
     const legLp = F('lowpass', 5200, .5, null), legD = G(1, V.sfx); V.leg = G(.62); V.leg.connect(legLp); legLp.connect(legD);   /* the older modules' own little synths: softened into the same room */
-    const hushG = G(1, V.crowd), bedLp = F('lowpass', 6500, .4, hushG), bedHp = F('highpass', 90, .4, bedLp), bed = G(0, bedHp);
+    const hushG = G(1, V.crowd), bedLp = F('lowpass', 6500, .4, hushG), bedHp = F('highpass', 90, .4, bedLp), bed = G(0, bedHp); const backG = G(0, hushG), backLp = F('lowpass', 700, .4, backG), backD = mine(c.createDelay(.3)); backD.delayTime.value = .11; bed.connect(backD); backD.connect(backLp);
     const pa = F('peaking', 2600, .8, V.caller); pa.gain.value = 2.5; const voiceIn = F('highpass', 130, .6, pa);
     /* the room */
     const conv = mine(c.createConvolver()); conv.normalize = false; const wet = G(1, M); conv.connect(wet);
@@ -69,7 +71,7 @@
 
     let venue = 0, toneG = null, toneLp = null, irFor = -1; const IRC = {};
     function impulse(i) {
-      if (IRC[i]) return IRC[i]; const [rt, pre, bright] = VENUES[i].rev, sr = c.sampleRate, n = Math.floor(sr * Math.min(2.4, rt * 1.05)), b = c.createBuffer(2, n, sr); let seed = 977 + i * 131;
+      if (IRC[i]) return IRC[i]; const [rt, pre, bright] = VENUES[i].rev, sr = c.sampleRate, n = Math.floor(sr * Math.min(3.4, rt * 1.05)), b = c.createBuffer(2, n, sr); let seed = 977 + i * 131;
       const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x3fffffff - 1; };
       const k1 = 1 - Math.exp(-2 * Math.PI * bright / sr), k2 = 1 - Math.exp(-2 * Math.PI * 1900 / sr), hp = 1 - Math.exp(-2 * Math.PI * 140 / sr), p0 = Math.floor(pre * sr), ramp = Math.floor(.012 * sr); let e2 = 0; const chs = [b.getChannelData(0), b.getChannelData(1)];
       for (let ch = 0; ch < 2; ch++) { const d = chs[ch]; let a = 0, l = 0, h = 0, eh = 1, el = 1; const dh = Math.exp(-6.9 / (rt * .5 * sr)), dl = Math.exp(-6.9 / (rt * sr));   /* the top of the tail dies twice as fast as the bottom */
@@ -83,8 +85,8 @@
       i = clamp(i | 0, 0, 6); venue = i; const v = VENUES[i], t = c.currentTime;
       if (irFor !== i) { irFor = i; try { conv.buffer = impulse(i); } catch (e) { ST.errors++; } }
       sSfx.gain.setTargetAtTime(v.rev[3], t, .05); sVox.gain.setTargetAtTime(v.rev[4], t, .05); sCrd.gain.setTargetAtTime(v.rev[5], t, .05);
-      bedHp.frequency.value = v.bed[3]; bedLp.frequency.value = v.bed[4]; pa.gain.value = i >= 2 ? 3.5 : 1.5;
-      load(v.set); if (i === 6) load('hall'); return v;
+      backG.gain.setTargetAtTime(v.far != null ? db(v.far + 9.5) : 0, t, .1); bedHp.frequency.value = v.bed[3]; bedLp.frequency.value = v.bed[4]; pa.gain.value = i >= 2 ? 3.5 : 1.5;
+      load(v.set); if (v.also) load(v.also); return v;
     }
     function tone(on) {
       if (on && !toneG) { try { toneG = G(0, V.crowd); toneLp = F('lowpass', 240, .3, toneG); const s = noiseLoop(); s.connect(toneLp); s.start(); } catch (e) { ST.errors++; } }
@@ -117,8 +119,8 @@
         const rate = (o.rate || 1) * Math.pow(2, (o.semi || 0) / 12) * (/^(hit|wire|whoosh|clatter|glass|pull_out)/.test(name) ? 1 + (Math.random() - .5) * .05 : 1), from = o.from || 0, t = c.currentTime + Math.max(0, o.at || 0);
         const n = mine(c.createBufferSource()), g = G(db(g0 + (o.gain || 0) + (o.far ? -6 : 0))); n.buffer = b; n.playbackRate.value = rate; n.connect(g);
         let out = g; if (o.pan && c.createStereoPanner) { const p = mine(c.createStereoPanner()); p.pan.value = clamp(o.pan, -1, 1); g.connect(p); out = p; }
-        const bus = o.bus || (MOMENT[name] ? 'moment' : /^ui_/.test(name) ? 'ui' : /^[sb]_/.test(name) ? 'crowd' : 'board');
-        out.connect(bus === 'crowd' ? (name === 'b_chant' ? hushG : V.crowd) : bus === 'far' ? farLp : V[bus] || V.board); if (o.far || o.send) { const e = G(o.far ? .5 : o.send, sSfx); out.connect(e); }
+        const bus = o.bus || (MOMENT[name] ? 'moment' : /^ui_/.test(name) ? 'ui' : /^[sbg]_/.test(name) ? 'crowd' : 'board');
+        out.connect(bus === 'crowd' ? (name === 'g_chant' ? hushG : V.crowd) : bus === 'far' ? farLp : V[bus] || V.board); if (o.far || o.send) { const e = G(o.far ? .5 : o.send, sSfx); out.connect(e); }
         const dur = Math.max(.02, len - from); n.start(t, Math.max(0, at0 + (OFF[s.b] || 0) + from), dur); const h = { name, s: n, g, t, end: t + dur / rate, dead: 0 }; h.stop = ms => kill(h, ms); live.push(h); ST.played++; if (env.log) env.log({ t, name, dur: dur / rate, bus });
         if (bus === 'moment' && name !== 'riser' && (o.gain || 0) > -8) duck('music', -26, t, h.end - .4, .05, .7);
         return h;
@@ -136,7 +138,7 @@
     function react(kind, o) {
       o = o || {}; const set = R[venue][kind]; if (!set || !set.length) return 0; const t = c.currentTime; if (t - lastR.t < 1.4 && (RANK[kind] || 0) <= (RANK[lastR.k] || 0)) return 0; lastR = { k: kind, t };
       const cut = o.mine === false ? (venue === 6 ? -3 : -6) : 0; if (o.mine === false && kind === 'lo') return 0;
-      set.forEach(([n, g, at]) => play(n, { gain: g + cut + (o.gain || 0), at: at + (o.at || 0), rate: 1 + (Math.random() - .5) * .06 })); if (RANK[kind] >= 3) { boost = kind === 'match' || kind === 'max' ? 2.2 : 1.5; boostT = t + (RANK[kind] >= 5 ? 5 : 2.6); } return set.length;
+      set.forEach(([n, g, at]) => play(n, { gain: g + cut + (o.gain || 0), at: at + (o.at || 0), rate: 1 + (Math.random() - .5) * .06 })); if (RANK[kind] >= 3) { boost = kind === 'match' || kind === 'max' ? 2.2 : 1.5; boostT = t + (RANK[kind] >= 5 ? (venue === 6 ? 7.5 : 5) : 2.6); } return set.length;
     }
     let boost = 1, boostT = 0, bedOn = false, bedK = 1, takes = [], bi = 0, next = 0, cur = null, chantT = 0;
     function setTakes(bufs) { takes = bufs; bi = 0; }
@@ -145,7 +147,7 @@
       if (!bedOn) return; hushG.gain.setTargetAtTime(t < boostT ? 1 : bedK, t, bedK < 1 ? .18 : .6);
       if (takes.length && t >= next - .05) { const b = takes[bi++ % takes.length], s = mine(c.createBufferSource()), g = G(0, bed), d = b.duration; s.buffer = b; s.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 1.2); g.gain.setValueAtTime(1, t + d - 1.4); g.gain.linearRampToValueAtTime(0, t + d - .08); s.start(t); s.stop(t + d); next = t + d - 1.4; cur = { s, g, b }; }
       const sh = v.shots; for (const k in sh) if (Math.random() < sh[k] / 60 * .125) { if (k === 'thud') play('hit', { bus: 'far', gain: -10 - Math.random() * 8, rate: .8 + Math.random() * .4, pan: Math.random() * 1.8 - .9 }); else play(k, { bus: 'crowd', gain: -Math.random() * 6, pan: Math.random() * 1.8 - .9, send: .2, rate: .9 + Math.random() * .25 }); }
-      if (v.chant && bedK > .7) { if (!chantT) chantT = t + 20 + Math.random() * 25; else if (t > chantT && t > boostT) { chantT = t + v.chant * (.7 + Math.random() * .8); play('b_chant', { gain: -5 }); } }
+      if (v.chant && bedK > .7) { if (!chantT) chantT = t + 20 + Math.random() * 25; else if (t > chantT && t > boostT) { chantT = t + v.chant * (.7 + Math.random() * .8); play('g_chant', { gain: -5 }); } }
     }
     function bedStop(fade) { const o = cur; cur = null; next = 0; if (!o) return; const t = c.currentTime, k = fade == null ? .3 : fade; try { const p = o.g.gain; if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { const x = p.value; p.cancelScheduledValues(t); p.setValueAtTime(x, t); } p.linearRampToValueAtTime(0, t + k); o.s.stop(t + k + .05); } catch (e) {} }
 

@@ -6,7 +6,8 @@
   core.mp3     mono    the dart, the board, the menu family (loaded on the first tap)
   moment.mp3   stereo  score and career moments (loaded in the hub)
   room.mp3     stereo  small-room crowd: the pub and the RSA (loaded with those venues)
-  hall.mp3     stereo  big-room crowd: regional halls to the Palace
+  hall.mp3     stereo  big-room crowd: regional halls to Trans-Tasman
+  great.mp3    stereo  the Great Hall at Alexandra Palace: 5,500 people, its own long room
 
 Each sprite starts with a one-sample-wide click at 0.050 s: the player finds it after decoding and measures every offset from it, so the
 encoder delay (which differs between phones) never moves an onset. `lv` in the table is the loudness the sound should have in the game's mix
@@ -393,15 +394,54 @@ def c_oohB():
 def c_chant():
     """the Palace sings: an original two-line terrace tune on "oh", with the room clapping on two and four"""
     r = np.random.default_rng(1160); beat = 60 / 112; out = st(9.4); tune = [(0, 57, 1), (1, 60, .5), (1.5, 62, 1.5), (3, 60, 1), (4, 57, 1), (5, 55, .5), (5.5, 57, 2.0), (8, 57, 1), (9, 60, .5), (9.5, 62, 1.0), (10.5, 64, .5), (11, 62, 1), (12, 60, .5), (12.5, 57, 3)]
-    for i in range(44):
-        fem = r.random() < .3; o = 12 if fem else 0; det = r.normal(0, .22); far = r.uniform(0, 1); pan = r.uniform(-.95, .95); lag = r.normal(0, .035); n = int(16.2 * beat * SR); f = np.full(n, 0.0); a = np.zeros(n); last = tune[0][1]
+    for i in range(110):
+        fem = r.random() < .3; o = 12 if fem else 0; det = r.normal(0, .26); far = r.uniform(0, 1); pan = r.uniform(-.95, .95); lag = r.normal(0, .045); n = int(16.2 * beat * SR); f = np.full(n, 0.0); a = np.zeros(n); last = tune[0][1]
         for b, m, l in tune:
             i0, i1 = int(max(0, b * beat + lag) * SR), int(min(16.1, b + l) * beat * SR); k = np.arange(i1 - i0) / SR; f[i0:i1] = hz(m + o + det) * 2 ** ((last - m) * np.exp(-k / .035) / 12); a[i0:i1] = np.minimum(1, k / .05) * np.clip((k[-1] - k) / .07, 0, 1) ** .6 * (.8 + .2 * np.exp(-k / .1)); last = m
-        f[f == 0] = hz(tune[0][1] + o); y = lp(voice(f, F_O if i % 3 else F_A, r, .07, .55) * a, 6200 - 3600 * far, 1); place(out, y, 0, (1 - .6 * far) * r.uniform(.6, 1) / 6.6, pan)
+        f[f == 0] = hz(tune[0][1] + o); y = lp(voice(f, F_O if i % 3 else F_A, r, .07, .55) * a, 6200 - 3600 * far, 1); place(out, y, 0, (1 - .6 * far) * r.uniform(.6, 1) / 10.5, pan)
     cl = st(9.4)
     for b in range(1, 16, 2):
-        for _ in range(60): place(cl, clap(r), max(0, b * beat + r.normal(0, .022)), r.uniform(.2, .7), r.uniform(-.95, .95))
-    return crowd(9.2, True, [(1, out), (.3, cl), (.28, layer(BIG, 9.2, 8, r, env(.6, 6.6, .9, 9.2)))], 90)
+        for _ in range(110): place(cl, clap(r), max(0, b * beat + r.normal(0, .022)), r.uniform(.2, .7), r.uniform(-.95, .95))
+    return great(9.2, [(1, out), (.3, cl), (.3, layer(BIG, 9.2, 10, r, env(.6, 6.6, .9, 9.2)))])
+
+
+# ---------------- the Great Hall: 5,500 people at long tables under a vaulted roof (the Worlds moved there this year) ----------------
+G_ROOM = lambda: ir(2.6, 2.6, .045, 5600, 1900, 23, 14, .11)
+
+
+def great(d, parts):
+    L = int(d * SR); out = np.zeros((L, 2))
+    for g, x in parts: x = x[:L]; out[:len(x)] += norm(x) * g
+    y = verb(out, G_ROOM(), .5, 1, 0.0)[:L]; return fade(hp(y, 75), .004, .5)
+
+
+def far(d, n, r, e, wash=1500):
+    """the back of the hall: thousands more, 40 m away, arriving late and dull"""
+    x = lp(layer(BIG, d, n, r, e, (.8, 1.05)), wash, 1); k = int(.09 * SR); return np.pad(x, ((k, 0), (0, 0)))[:len(x)]
+
+
+def tables(d, r, at0, at1):
+    """hands and glasses on trestle tables, all over the place"""
+    out = st(d)
+    for _ in range(int((at1 - at0) * 95)):
+        q = r.uniform(.8, 1.25); x = modes(.16, [118 * q, 240 * q, 410 * q], [1, .7, .4], [.12, .08, .05]) + bp(r.standard_normal(int(.16 * SR)), 700, 2600) * np.exp(-T(.16) / .004) * .5; place(out, x, at0 + (at1 - at0) * r.beta(1.4, 1.8), r.uniform(.2, 1), r.uniform(-1, 1))
+    return out
+
+
+def g_roar():
+    r = np.random.default_rng(1200); d = 7.6; v = crowd_vowel(5.0, 120, up(.88, 1.62, .4), F_A, r, .26, lambda t: np.minimum(1, t / .09) * (.72 + .28 * np.clip(t / 1.1, 0, 1)) * np.exp(-np.maximum(0, t - 3.4) / .9), 1.0, .95); w = st(d)
+    for i in range(14): place(w, whistle(r, r.uniform(.3, .9)), r.uniform(.3, 5.4), r.uniform(.25, .6), r.uniform(-1, 1))
+    return great(d, [(.8, np.pad(v, ((0, 3 * SR), (0, 0)))), (1.15, layer(BIG, d, 24, r, env(.18, 4.0, 1.1, d), (.9, 1.24))), (.75, far(d, 18, r, env(.5, 4.2, 1.2, d))), (.45, applause(d, 420, r, .8, .8, 1.0, .95)), (.3, tables(d, r, .3, 5.2)), (.08, w)])
+
+
+def g_cheer():
+    r = np.random.default_rng(1210); d = 3.6; v = crowd_vowel(2.0, 80, up(.95, 1.5, .22), F_E, r, .17, lambda t: np.minimum(1, t / .07) * np.exp(-np.maximum(0, t - 1.0) / .5), 1.0, .85)
+    return great(d, [(.8, np.pad(v, ((0, 2 * SR), (0, 0)))), (1, layer(BIG, d, 16, r, env(.15, 1.4, .8, d))), (.55, far(d, 12, r, env(.35, 1.5, .9, d))), (.4, applause(d, 260, r, .4, .65, 1.0, .95))])
+
+
+def g_ooh():
+    r = np.random.default_rng(1220); d = 2.4; v = crowd_vowel(1.2, 80, lambda t, b, q: b * (1 + .32 * np.sin(np.pi * np.clip(t / 1.0, 0, 1))), F_O, r, .1, lambda t: np.minimum(1, t / .08) * np.exp(-np.maximum(0, t - .5) / .35), 1.0, .15)
+    return great(d, [(1, np.pad(v, ((0, 2 * SR), (0, 0)))), (.4, layer(BIG, d, 10, r, env(.12, .6, .5, d))), (.35, far(d, 8, r, env(.2, .7, .6, d), 1100))])
 
 
 # ---------------- the table: name -> (sprite, maker(s), loudness in the mix, options) ----------------
@@ -431,9 +471,10 @@ add('chair', 'core', -40, chair)
 for k, l in dict(ui_tap=-32, ui_tab=-31, ui_on=-30, ui_off=-31, ui_open=-31, ui_close=-32, ui_go=-25, ui_deny=-28, ui_note=-27, ui_buy=-21, ui_coin=-31, ui_tick=-34, ui_stamp=-22, ui_pen=-32).items(): add(k, 'core', l, UI[k])
 for k, f, l in [('ton', m_ton, -21), ('ton40', m_ton40, -18), ('max180', m_max, -15), ('bullfin', m_bull, -16), ('leg', m_leg, -17), ('match', m_match, -15), ('levelup', m_level, -15), ('trophy', m_trophy, -15), ('promo', m_promo, -15), ('lose', m_lose, -20), ('pack', m_pack, -19), ('gold', m_gold, -15), ('walk', m_walk, -16.5), ('decider', m_decider, -18.5), ('riser', m_riser, -22)]: add(k, 'moment', l, f)
 add('s_clap', 'room', -25, lambda: c_clapS(0, 7, 2.0), lambda: c_clapS(1, 9, 2.1)); add('s_clapmore', 'room', -22, lambda: c_clapS(2, 24, 2.6)); add('s_cheer', 'room', -19, lambda: c_cheerS(0), lambda: c_cheerS(1)); add('s_groan', 'room', -24, c_groanS); add('s_ooh', 'room', -25, c_oohS)
-add('b_clap', 'hall', -21, c_clapB); add('b_cheer', 'hall', -18, lambda: c_cheerB(0), lambda: c_cheerB(1)); add('b_roar', 'hall', -15, c_roar); add('b_groan', 'hall', -22, c_groanB); add('b_ooh', 'hall', -23, c_oohB); add('b_chant', 'hall', -21, c_chant)
+add('b_clap', 'hall', -21, c_clapB); add('b_cheer', 'hall', -18, lambda: c_cheerB(0), lambda: c_cheerB(1)); add('b_roar', 'hall', -15, c_roar); add('b_groan', 'hall', -22, c_groanB); add('b_ooh', 'hall', -23, c_oohB)
+add('g_roar', 'great', -13.5, g_roar); add('g_cheer', 'great', -17, g_cheer); add('g_ooh', 'great', -21.5, g_ooh); add('g_chant', 'great', -20, c_chant)
 
-RATE = {'core': (1, '96k'), 'moment': (2, '112k'), 'room': (2, '80k'), 'hall': (2, '96k')}
+RATE = {'core': (1, '96k'), 'moment': (2, '112k'), 'room': (2, '80k'), 'hall': (2, '96k'), 'great': (2, '96k')}
 
 
 def main():
