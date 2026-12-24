@@ -21,10 +21,16 @@
   const seg = (attr, list, cur, label) => `<div class="lk-seg rb-seg" role="tablist"${label ? ` aria-label="${label}"` : ''}>${list.map(([k, n]) => `<button type="button" role="tab" ${attr}="${k}" aria-selected="${k === cur}">${n}</button>`).join('')}</div>`;
   const bar = (p, cls) => `<span class="lk-bar ${cls || ''}"><i style="width:${Math.max(0, Math.min(100, p)).toFixed(1)}%"></i></span>`;
   /* a dart's picture: the studio shot when it is in the build, else the game's own render of that barrel with your flights, drawn when it scrolls into view */
-  const shotOf = (id, part, pid) => { if (!part) for (const p of ['props/darts/' + id + '.webp', 'props/dart_' + id + '.webp', 'props/darts/' + id + '_side.webp']) if (ART.has(p)) return ART(p); return ''; };
+  const PR = (k, id, sz) => { try { return window.TOPS_PROPS ? TOPS_PROPS.url(k, id, sz) : ''; } catch (e) { return ''; } };
+  /* your own dart keeps the live render once you have changed a part or a colour: the picture is always what you throw */
+  const custom = id => { try { const q = setupParts(); return barrel().id === id && !!(save.flightCustom || (q.shaft && q.shaft.id !== 'med') || (q.fl && q.fl.id !== 'standard') || (q.pt && q.pt.id !== 'std')); } catch (e) { return false; } };
+  const shotOf = (id, part, sz) => part || custom(id) ? '' : PR('darts', id, sz);
   const KEY = { shaft: 'shaft', flight: 'fl', point: 'pt' };
   const render = (id, part, pid) => { try { const b = BARRELS.find(x => x.id === id) || barrel(), sp = Object.assign({}, setupParts(), { barrel: b }); if (part) { const L = { shaft: SHAFTS, flight: FSHAPES, point: POINTS }[part], it = L && L.find(x => x.id === pid); if (it) sp[KEY[part]] = it; } return V.dartShot(save.flight, sp) || ''; } catch (e) { return ''; } };
-  const dart = (id, cls, part, pid) => { const u = shotOf(id, part, pid); return `<span class="lk-dart ${cls || ''}${u ? ' is-shot' : ''}" aria-hidden="true"><i ${u ? `style="background-image:url(${u})"` : `data-lkdart="${esc(id)}"${part ? ` data-lkpart="${part}" data-lkpid="${esc(pid)}"` : ''}`}></i></span>`; };
+  const dart = (id, cls, part, pid) => { const u = shotOf(id, part, /\b(xl|set)\b/.test(cls || '') ? (/\bset\b/.test(cls) ? 'set' : '') : 't'); return `<span class="lk-dart ${cls || ''}${u ? ' is-shot' : ''}" aria-hidden="true"><i ${u ? `style="background-image:url(${u})"` : `data-lkdart="${esc(id)}"${part ? ` data-lkpart="${part}" data-lkpid="${esc(pid)}"` : ''}`}></i></span>`; };
+  /* the signature: a thing on a walnut plinth, its name engraved on the brass. on = the picture's markup */
+  const plq = t => { t = String(t || ''); return `<span class="plq" style="--n:${Math.max(6, t.length)}"><b>${esc(t)}</b></span>`; };
+  const show = (on, plate, cls, base) => `<span class="lk-show ${cls || ''}"><i class="pl" style="background-image:url(${ART('ui/' + (base || 'plinth') + '.webp')})"></i>${on}${plate ? plq(plate) : ''}</span>`;
   let io = null, q = [], busy = 0;
   const pump = () => { const e = q.shift(); if (!e) { busy = 0; return; } busy = 1; if (e.isConnected && !e.dataset.on) { const u = render(e.dataset.lkdart, e.dataset.lkpart, e.dataset.lkpid); if (u) { e.dataset.on = '1'; e.style.backgroundImage = `url(${u})`; } } requestAnimationFrame(() => setTimeout(pump, 0)); };
   const darts = root => { const L = [...root.querySelectorAll('[data-lkdart]:not([data-on])')]; if (!L.length) return; if (io) io.disconnect(); const push = e => { if (!q.includes(e)) q.push(e); if (!busy) pump(); };
@@ -32,7 +38,7 @@
   document.addEventListener('tops-avatars', () => { const r = document.getElementById('rbMain'); if (r) darts(r); });
   const toast = (m, ms) => { const o = document.querySelector('.lk-toast'); if (o) o.remove(); const d = document.createElement('div'); d.className = 'lk-toast'; d.setAttribute('role', 'status'); d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2800); };
   const dName = b => b.n.replace(/ \d+g$/, '').replace(new RegExp('^' + String(b.brand).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' '), ''), dWt = b => (b.n.match(/(\d+)g$/) || [])[1];
-  const X = window.TOPS_LOOK_UI = { esc, money, s3, IC, ART, venue, LV, face, head, facts, h, seg, bar, dart, darts, render, toast, dName, dWt, wire: {} };
+  const X = window.TOPS_LOOK_UI = { esc, money, s3, IC, ART, venue, LV, face, head, facts, h, seg, bar, dart, darts, custom, prop: PR, show, render, toast, dName, dWt, wire: {} };
   /* Play online opens on the pub itself: the new room picture when it is in the build */
   try { if (typeof openMultiplayer === 'function') { const _o = openMultiplayer; openMultiplayer = function () { const r = _o.apply(this, arguments); try { const b = document.querySelector('#friends .s4r-band'), u = venue(0); if (b && /look\/venues/.test(u)) { b.style.backgroundImage = `url(${u})`; b.classList.add('lk-new'); } } catch (e) {} return r; }; } } catch (e) {}
   window.TOPS_LOOK_VIEWS = window.TOPS_LOOK_VIEWS || {};

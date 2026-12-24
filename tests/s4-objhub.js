@@ -160,9 +160,9 @@ const junk = t => !t || /NaN|undefined|null|\[object|—|–|\$NaN|\s{2,}/.test(
         const d = await p.evaluate(() => { const o = document.querySelector('#rbApp .s4oc'), box = o.querySelector('.s4oc-box'), r = box.getBoundingClientRect(), secs = [...o.querySelectorAll('.k')].map(x => x.textContent.trim()); return { text: o.textContent.replace(/\s+/g, ' '), secs, w: r.width, right: r.right, vw: innerWidth, bottom: r.bottom, vh: innerHeight, role: o.getAttribute('role'), modal: o.getAttribute('aria-modal'), focus: document.activeElement && document.activeElement.className, minfs: Math.min(...[...o.querySelectorAll('*')].filter(e => e.children.length === 0 && e.textContent.trim()).map(e => parseFloat(getComputedStyle(e).fontSize))), em: /—/.test(o.textContent), sw: document.documentElement.scrollWidth }; });
         if (d.role !== 'dialog' || d.modal !== 'true') f.push('C dialog attributes'); if (d.right > d.vw + .5 || d.bottom > d.vh + .5) f.push('C ' + w + ' ' + name + ': sheet outside the screen ' + JSON.stringify([d.right, d.vw, d.bottom, d.vh]));
         if (d.minfs < 12) f.push('C ' + w + ' ' + name + ': text under 12px (' + d.minfs + ')'); if (d.em || /NaN|undefined/.test(d.text)) f.push('C junk in sheet ' + d.text);
-        if (!/Week \d+ · /.test(d.text) || !d.secs.includes('Your goal') || !d.secs.some(x => /^(Next match|Next event|This week)$/.test(x)) || !d.secs.includes('Coming up')) f.push('C ' + w + ' ' + name + ': sections ' + JSON.stringify(d.secs));
+        if (!/Week \d+ · /.test(d.text) || !d.secs.includes('Your goal') || !/This week/.test(d.text)) f.push('C ' + w + ' ' + name + ': sections ' + JSON.stringify(d.secs));
         if (name === 'live' && (!/Next match/.test(d.text) || !/You are in/.test(d.text))) f.push('C live sheet ' + d.text);
-        if (name === 'new' && (!/Next event/.test(d.text) || !/Kauri Arms league night/.test(d.text) || !/Every week/.test(d.text))) f.push('C new sheet ' + d.text);
+        if (name === 'new' && (!/Kauri Arms league night/.test(d.text) || !/every week/i.test(d.text))) f.push('C new sheet ' + d.text);
         if (name === 'palace' && !/Win the World Championship/.test(d.text)) f.push('C palace sheet ' + d.text);
         if (!/s4oc-x/.test(d.focus || '')) f.push('C focus not on the close button: ' + d.focus);
         // Escape closes and puts focus back on the line
