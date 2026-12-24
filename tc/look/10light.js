@@ -27,7 +27,7 @@
     { envGain: 1, key: { dir: [-.5, .68, .54], color: [.96, .95, 1], intensity: 2.5 }, rim: { dir: [.75, .45, -.5], color: [1, .28, .22], intensity: 2.6 }, fill: { dir: [.8, .1, .6], color: [.5, .58, .85], intensity: .35 }, shadow: { color: [.02, .02, .035], opacity: .6 }, exposure: 1, haze: .04, sky: [.2, .2, .27], mid: [.15, .13, .2], floor: [.08, .06, .08] },
     { envGain: 1, key: { dir: [-.5, .7, .5], color: [1, .96, .88], intensity: 2.5 }, rim: { dir: [.75, .45, -.5], color: [.45, 1, .55], intensity: 2.3 }, fill: { dir: [.8, .1, .6], color: [1, .82, .4], intensity: .35 }, shadow: { color: [.02, .03, .02], opacity: .6 }, exposure: 1, haze: .05, sky: [.2, .24, .19], mid: [.16, .19, .13], floor: [.09, .09, .06] },
     { envGain: 1, key: { dir: [-.4, .8, .45], color: [.95, .98, 1], intensity: 2.4 }, rim: { dir: [.7, .55, -.45], color: [.85, .93, 1], intensity: 2 }, fill: { dir: [.8, .1, .6], color: [.8, .88, 1], intensity: .45 }, shadow: { color: [.03, .035, .045], opacity: .5 }, exposure: 1, haze: .02, sky: [.55, .58, .64], mid: [.32, .34, .4], floor: [.18, .19, .22] },
-    { envGain: 1, key: { dir: [-.5, .68, .54], color: [1, .93, .8], intensity: 2.7 }, rim: { dir: [.75, .45, -.5], color: [1, .55, .25], intensity: 3 }, fill: { dir: [.8, .1, .6], color: [.85, .3, .32], intensity: .4 }, shadow: { color: [.03, .015, .02], opacity: .65 }, exposure: 1, haze: .07, sky: [.17, .12, .15], mid: [.17, .09, .09], floor: [.1, .05, .04] }
+    { envGain: 1, key: { dir: [-.5, .68, .54], color: [1, .95, .88], intensity: 2.7 }, rim: { dir: [.75, .45, -.5], color: [1, .10, .07], intensity: 2.6 }, fill: { dir: [.8, .1, .6], color: [.45, .6, 1], intensity: .32 }, shadow: { color: [.03, .015, .02], opacity: .65 }, exposure: 1, haze: .07, sky: [.13, .14, .19], mid: [.13, .10, .13], floor: [.08, .06, .06] }
   ];
   /* portraits (avatars, title, locker, home): the same shader in a small studio, a warm key and a cool edge, so a face reads at 40 px */
   const STUDIO = { envGain: 1, key: { dir: [-.5, .55, .67], color: [1, .9, .77], intensity: 2.5 }, rim: { dir: [.8, .4, -.45], color: [.72, .85, 1], intensity: 2.4 }, fill: { dir: [.85, .05, .5], color: [.62, .72, .9], intensity: .45 }, shadow: { color: [0, 0, 0], opacity: .5 }, exposure: 1.04, haze: 0, sky: [.42, .42, .44], mid: [.24, .23, .24], floor: [.12, .1, .09] };
@@ -37,7 +37,7 @@
   const black = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, T.RGBAFormat); black.needsUpdate = true;
   const mid = new T.DataTexture(new Uint8Array([0, 200, 0, 255]), 1, 1, T.RGBAFormat); mid.needsUpdate = true;
   const U = { uSH: { value: Array.from({ length: 9 }, () => v3(0, 0, 0)) }, uEnv: { value: white }, uEnvG: { value: 1 }, uKeyD: { value: v3(-.5, .7, .5) }, uKeyC: { value: v3(1, 1, 1) }, uRimD: { value: v3(.7, .5, -.5) }, uRimC: { value: v3(1, 1, 1) },
-    uFilD: { value: v3(.8, .1, .6) }, uFilC: { value: v3(0, 0, 0) }, uExp: { value: 1 }, uHaze: { value: new T.Vector4(0, 0, 0, 0) }, uShK: { value: white }, uShT: { value: white }, uMK: { value: new T.Matrix4() }, uMT: { value: new T.Matrix4() }, uShOn: { value: 0 },
+    uFilD: { value: v3(.8, .1, .6) }, uFilC: { value: v3(0, 0, 0) }, uRm2D: { value: v3(-.7, .5, -.5) }, uRm2C: { value: v3(0, 0, 0) }, uExp: { value: 1 }, uHaze: { value: new T.Vector4(0, 0, 0, 0) }, uShK: { value: white }, uShT: { value: white }, uMK: { value: new T.Matrix4() }, uMT: { value: new T.Matrix4() }, uShOn: { value: 0 },
     uBg: { value: white }, uBgA: { value: new T.Vector4(1, 1, 0, 0) }, uBgR: { value: new T.Vector4(0, 0, 1, 1) }, uWrap: { value: 0 }, uAl: { value: 0 } };
 
   const VS = `
@@ -65,7 +65,7 @@ void main(){
 precision highp float;
 centroid varying vec2 vUv; centroid varying vec3 vN; varying vec3 vP, vB, vBn; varying vec4 vSK, vST; varying vec3 vHd;
 uniform sampler2D uMap, uNrm, uRgh, uEnv, uShK, uShT, uBg; uniform vec3 uCol; uniform float uKind, uHasRM, uNS;
-uniform vec3 uSH[9]; uniform vec3 uKeyD, uKeyC, uRimD, uRimC, uFilD, uFilC; uniform float uEnvG, uExp, uShOn, uWrap, uAl; uniform vec4 uHaze, uBgA, uBgR; uniform vec4 uEyeA, uEyeB; uniform vec3 uEyeX;
+uniform vec3 uSH[9]; uniform vec3 uKeyD, uKeyC, uRimD, uRimC, uFilD, uFilC, uRm2D, uRm2C; uniform float uEnvG, uExp, uShOn, uWrap, uAl; uniform vec4 uHaze, uBgA, uBgR; uniform vec4 uEyeA, uEyeB; uniform vec3 uEyeX;
 #define PI 3.14159265
 float sat(float x){return clamp(x,0.,1.);} vec3 sat3(vec3 x){return clamp(x,0.,1.);}
 float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
@@ -77,7 +77,7 @@ float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h
 vec3 irr(vec3 n){return max(vec3(0.),uSH[0]*.886227+2.*.511664*(uSH[1]*n.y+uSH[2]*n.z+uSH[3]*n.x)+2.*.429043*(uSH[4]*n.x*n.y+uSH[5]*n.y*n.z+uSH[7]*n.x*n.z)+uSH[6]*(.743125*n.z*n.z-.247708)+uSH[8]*.429043*(n.x*n.x-n.y*n.y));}
 vec3 envS(vec3 d,float lod){vec2 u=vec2(atan(d.x,-d.z)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);vec3 c=texture2DLodEXT(uEnv,u,lod).rgb;c=c*c*(c*.3+.7);float l=lum(c);return c*(1.+2.5*l*l);}
 float dep(sampler2D s,vec2 u){vec4 v=texture2D(s,u);return dot(v,vec4(.9961089/16777216.*1.,.9961089/65536.,.9961089/256.,.9961089));}
-float pcf(sampler2D s,vec3 c,float r,float soft,float a){if(c.x<.01||c.x>.99||c.y<.01||c.y>.99)return 1.;float k=0.;for(int i=0;i<18;i++){float f=float(i)+.5,q=sqrt(f/18.)*r,t=f*2.3999632+a;k+=sat((dep(s,c.xy+vec2(cos(t),sin(t))*q)-c.z)/soft+1.);}return smoothstep(0.,1.,k/18.);}
+float pcf(sampler2D s,vec3 c,float r,float soft,float a){if(c.x<.01||c.x>.99||c.y<.01||c.y>.99)return 1.;float k=0.;for(int i=0;i<24;i++){float f=float(i)+.5,q=sqrt(f/24.)*r,t=f*2.3999632+a;k+=sat((dep(s,c.xy+vec2(cos(t),sin(t))*q)-c.z)/soft+1.);}return smoothstep(0.,1.,k/24.);}
 float ggx(vec3 N,vec3 V,vec3 L,float r){vec3 H=normalize(V+L);float nh=sat(dot(N,H)),nv=sat(dot(N,V))+1e-3,nl=sat(dot(N,L)),a=r*r,a2=a*a,d=nh*nh*(a2-1.)+1.;float vis=.5/mix(2.*nl*nv,nl+nv,a);return a2/(PI*d*d)*vis*nl;}
 vec3 perturb(vec3 N,vec2 m){vec3 q0=dFdx(vP),q1=dFdy(vP);vec2 s0=dFdx(vUv),s1=dFdy(vUv);vec3 a=cross(q1,N),b=cross(N,q0);vec3 t=a*s0.x+b*s1.x,bt=a*s0.y+b*s1.y;float dt=max(dot(t,t),dot(bt,bt));float s=dt==0.?0.:inversesqrt(dt);return normalize(t*(m.x*s)+bt*(m.y*s)+N);}
 void main(){
@@ -95,25 +95,27 @@ void main(){
   vec2 kp=p*vec2(1150.,980.); kp.x+=step(1.,mod(kp.y/3.14159,2.))*1.5708; float knit=sin(kp.x)*sin(kp.y);
   float mot=vn(vB*46.)*.6+vn(vB*140.)*.4, fine=vn(vB*900.);
   alb*=mix(1.,.90+.13*knit*kf+.16*vn(vB*34.),cloth);
-  float dk=cloth*(1.-smoothstep(.02,.10,aL)); alb=mix(alb,vec3(lum(max(alb,vec3(.010))))*vec3(.98,1.,1.04)+vec3(.0025),dk);   /* a black polo is dark grey cotton, not a hole */
-  vec3 sk=alb; float g=lum(sk); sk=mix(vec3(g),sk,1.16); sk*=mix(vec3(1.),vec3(1.05,.955,.94),(mot-.45)*1.3); alb=mix(alb,max(sk,vec3(0.)),skin); if(uKind>.5&&uKind<1.5) alb*=1.-.45*hair*smoothstep(.22,.55,aL)*vHd.x;   /* the silver in the beard: hair, not paint */
+  float dk=cloth*(1.-smoothstep(.02,.10,aL)); alb=mix(alb,vec3(lum(max(alb,vec3(.010))))*vec3(1.,1.,1.02)*.62+vec3(.0012),dk);   /* a black polo is dark grey cotton, not a hole */
+  vec3 sk=alb; float g=lum(sk); sk=mix(vec3(g),sk,.93); sk*=mix(vec3(1.),vec3(1.05,.955,.94),(mot-.45)*1.3); alb=mix(alb,max(sk,vec3(0.)),skin); if(uKind>.5&&uKind<1.5) alb*=1.-.45*hair*smoothstep(.22,.55,aL)*vHd.x;   /* the silver in the beard: hair, not paint */
   float rm=uHasRM>.5?texture2D(uRgh,vUv).g:.72;
   float rough=mix(mix(.86,.56,hair),clamp(mix(.50,rm,uHasRM*.75)+(mot-.5)*.16+(fine-.5)*.10*(1.-smoothstep(.0006,.0018,px)),.2,.75),skin);
   if(uHasRM>.5) rough=mix(rough,.16,smoothstep(.34,.16,rm)*vHd.x);     /* wet eyes and lips are in the roughness picture */
   float nv=max(dot(N,V),.06), fr=pow(1.-nv,5.);
   /* the figure's own shadow, and the soft occlusion from above */
-  float a=ign(gl_FragCoord.xy)*.62, sh=1., ao=1., thin=0.;
+  float a=ign(gl_FragCoord.xy)*.35, sh=1., ao=1., thin=0.;
   if(uShOn>.5){ sh=pcf(uShK,vSK.xyz,.0105,.005,a); thin=exp(-max(vSK.z-dep(uShK,vSK.xy),0.)*5./.011); ao=pcf(uShT,vST.xyz,.052,.02,a+1.7); }
-  float cav=vHd.z*(1.-hair*.5), aoA=mix(.30,1.,ao)*(1.-.5*cav); vec3 aoC=pow(vec3(aoA),mix(vec3(1.),vec3(.78,1.05,1.14),skin));
+  float cav=vHd.z*(1.-hair*.5), aoA=mix(.30,1.,ao)*(1.-.5*cav); if(hair>.01){float st=vn(vec3(vB.x*160.,vB.y*26.,vB.z*160.)); alb*=mix(1.,mix(.55,1.12,st)*mix(.62,1.05,sat(.55+.6*N.y-cav)),hair*.8);}
+  vec3 aoC=pow(vec3(aoA),mix(vec3(1.),vec3(.78,1.05,1.14),skin));
   vec3 L=uKeyD; float nl=dot(N,L), ng=dot(Ng,L);
   /* skin: light wraps past the terminator, most in red; the shadow edge warms the same way */
-  float cv=vHd.y; vec3 w=mix(vec3(.05),mix(vec3(.16,.09,.06),vec3(.46,.20,.12),cv),skin); vec3 nx=vec3(mix(nl,ng,skin*.6),mix(nl,ng,skin*.25),nl); vec3 kd=sat3((nx+w)/(1.+w));
-  float sx=sat((ng+.2)/1.2), sr=mix(.18,.34,cv); kd+=skin*vec3(.15,.018,.0)*smoothstep(0.,sr,sx)*smoothstep(sr*2.,sr,sx);
+  float cv=vHd.y; vec3 w=mix(vec3(.05),mix(vec3(.14,.09,.07),vec3(.34,.17,.12),cv),skin); vec3 nx=vec3(mix(nl,ng,skin*.6),mix(nl,ng,skin*.25),nl); vec3 kd=sat3((nx+w)/(1.+w));
+  float sx=sat((ng+.2)/1.2), sr=mix(.18,.34,cv); kd+=skin*sh*vec3(.07,.012,.0)*smoothstep(0.,sr,sx)*smoothstep(sr*2.,sr,sx);
   vec3 thr=skin*vec3(1.,.22,.10)*thin*sat(.35-ng)*(.25+cv);
-  vec3 shC=mix(vec3(sh),pow(vec3(sh),vec3(.62,1.,1.18)),skin);
+  vec3 shC=mix(vec3(sh),pow(vec3(sh),vec3(.86,1.,1.05)),skin);
   float fl=sat((dot(N,uFilD)+.4)/1.4), rl=sat(dot(N,uRimD)*.9+.1), edge=pow(1.-max(nv,.12),2.2);
   vec3 E=irr(N)*uEnvG;
-  vec3 dif=E*(1./PI)*aoC + uKeyC*(kd*shC+thr*.8) + uFilC*fl*aoA + uRimC*rl*(.22+.78*edge)*mix(1.,ao,.5)*.8;
+  vec3 dif=E*(1./PI)*aoC*(1.-.35*dk) + uKeyC*(kd*shC+thr*.8) + uFilC*fl*aoA + (uRimC*rl+uRm2C*sat(dot(N,uRm2D)*.9+.1))*(.22+.78*edge)*mix(1.,ao,.5)*.8;
+  dif*=mix(vec3(1.),mix(vec3(1.10,.985,.90),vec3(1.),sat(kd.g*sh*1.6)),skin);   /* shadow skin keeps its blood: light bounced off skin, not grey */
   vec3 col=alb*dif;
   /* reflections */
   float f0=mix(mix(.026,.045,hair),.034,skin); vec3 Rf=reflect(-V,N); float lod=clamp(1.+rough*7.,0.,7.5);
@@ -121,7 +123,7 @@ void main(){
   col+=uKeyC*PI*.42*shC*f0*min(ggx(N,V,L,rough)*mix(.5,1.,skin)+skin*.5*ggx(N,V,L,rough*.62),3.);
   col+=uRimC*PI*.05*ggx(N,V,normalize(uRimD+vec3(0.,0.,.0)),max(rough,.38))*mix(.6,1.,skin);
   /* hair: a soft band across the strands */
-  vec3 tg=normalize(cross(N,normalize(cross(vec3(0.,1.,0.)+N*.01,N)))); float th=dot(tg,normalize(V+L)); col+=hair*uKeyC*shC*(alb*.9+.012)*pow(sat(1.-th*th),26.)*sat(nl+.35)*.75;
+  vec3 tg=normalize(cross(N,normalize(cross(vec3(0.,1.,0.)+N*.01,N)))); float th=dot(tg,normalize(V+L)); col+=hair*uKeyC*shC*(alb*1.6+.010)*(pow(sat(1.-th*th),70.)*1.1+pow(sat(1.-th*th),12.)*.25)*sat(nl+.35);
   /* cloth: the fibre fuzz that lifts a dark shirt off the background */
   col+=cloth*pow(1.-nv,2.6)*(E*(1./PI)*aoA+uKeyC*sat(nl+.3)*shC*.35+uRimC*rl*.4)*mix(alb,vec3(aL*.5+.030),.7)*1.15;
   /* the room's own light bleeding round the outline */
@@ -208,10 +210,11 @@ void main(){
   function lutOf(G) { G = Object.assign({ black: .030, con: 1.05, sat: 1.05, sh: [-.004, .000, .006], hi: [.008, .002, -.008] }, G || {}); const n = 16, d = new Uint8Array(n * n * n * 4); let o = 0; for (let b = 0; b < n; b++) for (let g = 0; g < n; g++) for (let r = 0; r < n; r++) { const c = [r / 15, g / 15, b / 15], l = .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; for (let i = 0; i < 3; i++) { let v = l + (c[i] - l) * G.sat; v = v < .5 ? .5 * Math.pow(Math.max(0, v) * 2, G.con) : 1 - .5 * Math.pow(Math.max(0, 1 - v) * 2, G.con); v += G.sh[i] * (1 - l) * (1 - l) + G.hi[i] * l; v = G.black + (1 - G.black) * v; d[o++] = Math.max(0, Math.min(255, Math.round(v * 255))); } d[o++] = 255; }
     const t = new T.DataTexture3D(d, n, n, n); t.format = T.RGBAFormat; t.type = T.UnsignedByteType; t.minFilter = t.magFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; }
   const RIM0 = v3(0, 0, 0); /* a camera half adapts to a warm room: pull a light's colour toward white, keep its brightness */
-  function wb(c, k) { const l0 = .2126 * c.x + .7152 * c.y + .0722 * c.z || 1; c.set(Math.pow(c.x, k), Math.pow(c.y, k), Math.pow(c.z, k)); return c.multiplyScalar(l0 / (.2126 * c.x + .7152 * c.y + .0722 * c.z || 1)); }
-  let LUTU = null, used = null; function use(v) { if (!v) return; const D = v.D, E = U; for (let i = 0; i < 9; i++) E.uSH.value[i].copy(v.sh[i]); E.uEnv.value = v.env; E.uEnvG.value = D.envGain == null ? 1 : D.envGain;
-    const L = (d, c, l) => { d.value.set(l.dir[0], l.dir[1], l.dir[2]).normalize(); wb(c.value.set(l.color[0], l.color[1], l.color[2]), d === E.uRimD ? .9 : .62).multiplyScalar(l.intensity); }; L(E.uKeyD, E.uKeyC, D.key); L(E.uRimD, E.uRimC, D.rim); L(E.uFilD, E.uFilC, D.fill);
-    E.uExp.value = D.exposure || 1; const hz = Math.max(0, Math.min(.35, D.haze || 0)), m = v.sh[0]; { const h = D.hazeC; h ? E.uHaze.value.set(h[0], h[1], h[2], hz * .6) : E.uHaze.value.set(m.x * .3, m.y * .3, m.z * .3, hz); } RIM0.copy(E.uRimC.value); if (LUTU) LUTU.value = v.lut || (v.lut = lutOf(D.grade)); used = v; }
+  function wb(c, k) { /* key and fill: a camera set about half way to neutral, so lit skin keeps one hue from the pub to the Palace */ const l0 = .2126 * c.x + .7152 * c.y + .0722 * c.z || 1; c.set(Math.pow(c.x, k), Math.pow(c.y, k), Math.pow(c.z, k)); return c.multiplyScalar(l0 / (.2126 * c.x + .7152 * c.y + .0722 * c.z || 1)); }
+  let LUTU = null, used = null; function use(v) { if (!v) return; const D = v.D, E = U; for (let i = 0; i < 9; i++) { const q = E.uSH.value[i].copy(v.sh[i]), l = .2126 * q.x + .7152 * q.y + .0722 * q.z; q.set(q.x + (l - q.x) * .42, q.y + (l - q.y) * .42, q.z + (l - q.z) * .42); } E.uEnv.value = v.env; E.uEnvG.value = D.envGain == null ? 1 : D.envGain;
+    const L = (d, c, l) => { d.value.set(l.dir[0], l.dir[1], l.dir[2]).normalize(); wb(c.value.set(l.color[0], l.color[1], l.color[2]), d === E.uKeyD || d === E.uFilD ? .32 : .9).multiplyScalar(l.intensity * (d === E.uKeyD ? .60 : d === E.uFilD ? .8 : .85)); }; L(E.uKeyD, E.uKeyC, D.key); L(E.uRimD, E.uRimC, D.rim); L(E.uFilD, E.uFilC, D.fill); if (D.rim2 && D.rim2.dir) L(E.uRm2D, E.uRm2C, lt(D.rim2, D.rim)); else E.uRm2C.value.set(0, 0, 0);
+    E.uExp.value = typeof D.exposure === 'number' && v.own ? 1 : D.exposure || 1;
+    if (D.white > .05) { /* the room team's white polo: this shirt under these lights has to land on the same value */ const n = v3(E.uKeyD.value.x * .35, .1, 1).normalize(), S = E.uSH.value, e = Math.max(0, .886227 * S[0].y + 2 * .511664 * (S[1].y * n.y + S[2].y * n.z + S[3].y * n.x)) * E.uEnvG.value / Math.PI * .8, V = .8 * (e + E.uKeyC.value.y * Math.max(0, n.dot(E.uKeyD.value)) + E.uFilC.value.y * .55), w = Math.pow(D.white, 2.2); E.uExp.value = Math.max(.55, Math.min(1.8, w / Math.max(.05, V))); } const hz = Math.max(0, Math.min(.35, D.haze || 0)), m = v.sh[0]; { const h = D.hazeC; h ? E.uHaze.value.set(h[0], h[1], h[2], hz * .6) : E.uHaze.value.set(m.x * .3, m.y * .3, m.z * .3, hz); } RIM0.copy(E.uRimC.value); if (LUTU) LUTU.value = v.lut || (v.lut = lutOf(D.grade)); used = v; }
 
   /* the plate: base plus its two light layers in linear light (each venue's own tone curve undone and redone), a depth-led shift, a breath in the lamps */
   const QV = 'varying vec2 vQ; void main(){vQ=uv; gl_Position=vec4(position.xy*2.,0.,1.);}';
@@ -275,7 +278,7 @@ void main(){float a=ign(gl_FragCoord.xy)*.8; float k=occ(uShK,vK.xyz,.045,a)*.42
     U.uBgR.value.set(_vp.x, _vp.y, _vp.z, _vp.w); const walk = !face && !!window.TOPS_WALKFULL;
     { const k = 1 + (puls(0) + puls(1)) * .55; U.uRimC.value.copy(RIM0).multiplyScalar(k); }   /* when the room flashes, the player's edge flashes with it */
     if (st && st.aim) aimX += (Math.max(-1, Math.min(1, st.aim.x / 170)) - aimX) * .05;
-    if (face || walk) { fin = face ? 1 : 2; FU2.uV.value.set(face ? .55 : .42, face ? .72 : .30, H, face ? .20 : .16); dust.visible = !RM; MU.uC.value.copy(U.uKeyC.value).multiplyScalar(.30); MU.uPx.value = R.getPixelRatio(); }
+    if (face || walk) { fin = face ? 1 : 2; FU2.uV.value.set(face ? .55 : .42, face ? .55 : .30, H, face ? .07 : .12); dust.visible = !RM; MU.uC.value.copy(U.uKeyC.value).multiplyScalar(.30); MU.uPx.value = R.getPixelRatio(); }
     if (f && f.userData.lk) { shadows(f, c, false); if (!face && f === me) { flo.visible = true; flo.position.set(f.position.x, .004, f.position.z); foot(FU.uF1, f, 'Left'); foot(FU.uF2, f, 'Right'); const s = v.D.shadow; FU.uC.value.set(s.color[0], s.color[1], s.color[2], Math.min(.9, s.opacity * 1.15)); } } else U.uShOn.value = 0; }
   const HIDE = m => { m.visible = false; };
   /* ---------- the final pass ---------- */
@@ -310,7 +313,7 @@ void main(){vec2 q=vQ-.5; float r2=dot(q,q); vec2 ca=q*smoothstep(.16,.5,r2)*uPx
   /* ---------- portraits, hero, home still: a studio with the same shader; returns a canvas (transparent unless bg) ---------- */
   let studio = null, shRT = null; const SHB = {};
   function shot(f, sc, cam, W, H, bg, ss) { const SS = ss || 2, w = W * SS, h = H * SS, keep = used; if (!studio) studio = mkVen(STUDIO); use(studio); const wr = U.uWrap.value; U.uWrap.value = 0;
-    const rt = shRT = shRT || new T.WebGLRenderTarget(w, h, { depthBuffer: true, stencilBuffer: false, encoding: T.sRGBEncoding }); if (rt.width !== w || rt.height !== h) rt.setSize(w, h); const rt0 = R.getRenderTarget(), ca = R.getClearAlpha(), cc = R.getClearColor(new T.Color()), b0 = sc.background, buf = SHB[w + 'x' + h] || (SHB[w + 'x' + h] = new Uint8Array(w * h * 4));
+    const rt = shRT = shRT || new T.WebGLMultisampleRenderTarget(w, h, { depthBuffer: true, stencilBuffer: false, encoding: T.sRGBEncoding }); if (rt.width !== w || rt.height !== h) rt.setSize(w, h); const rt0 = R.getRenderTarget(), ca = R.getClearAlpha(), cc = R.getClearColor(new T.Color()), b0 = sc.background, buf = SHB[w + 'x' + h] || (SHB[w + 'x' + h] = new Uint8Array(w * h * 4));
     try { cam.updateMatrixWorld(true); if (f.userData.lk) shadows(f, cam, true); else U.uShOn.value = 0; sc.background = null; R.setRenderTarget(rt); R.setClearColor(0, 0); R.clear(); raw(sc, cam); R.readRenderTargetPixels(rt, 0, 0, w, h, buf); }
     finally { sc.background = b0; R.setRenderTarget(rt0); R.setClearColor(cc, ca); U.uWrap.value = wr; lastFig = null; if (keep) use(keep); }
     const c0 = document.createElement('canvas'); c0.width = w; c0.height = h; const x0 = c0.getContext('2d'), id = x0.createImageData(w, h); for (let y = 0; y < h; y++) id.data.set(buf.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); x0.putImageData(id, 0, 0);
