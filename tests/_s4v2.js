@@ -1,9 +1,9 @@
 // Shared harness for the save-v2 tests (s4-v2-server-behind.js, s4-v2-guards.js). Not a test itself (CI skips files starting with _).
 // A pure-JS server for the Season 4 save lives in Node (no Postgres, never Supabase) and the page's Supabase client calls it through an
-// exposed function, so the "server" survives page reloads. It mirrors tops_save4_put (sql/s4/B_s4_namespace.sql): compare-and-set on
-// base, the server owns sv, a stale reply carries the stored row, a stored Circuit may only be replaced by one unless reset4 == base.
+// exposed function, so the "server" survives page reloads. It mirrors tops_save5_put (sql/s4/B_s4_namespace.sql): compare-and-set on
+// base, the server owns sv, a stale reply carries the stored row, a stored Circuit may only be replaced by one unless reset5 == base.
 // Knobs: srv.readAs[uid] = row the SELECT shows (the PUT still meets the true row), srv.fail[name] = n throws, srv.delay[key] = ms once.
-const base = require('./_s4launch.js');
+const base = require('./_s5launch.js');
 const U = base.U; U.u7 = '77777777-7777-4777-8777-777777777777'; U.u8 = '88888888-8888-4888-8888-888888888888';
 module.exports = async function harness(dir, tag) {
   const H = await base(dir, tag); const srv = H.srv = {
@@ -18,18 +18,18 @@ module.exports = async function harness(dir, tag) {
       this.log.push(kind + ':' + name + ':' + (uid || '-'));
       if (this.fail[name] > 0) { this.fail[name]--; return { __throw: 'net down' }; }
       if (kind === 'sel') { const r = this.readAs[a.v] !== undefined ? this.readAs[a.v] : this.rows[a.v]; return r ? { data: r.data, sv: r.sv } : null; }
-      if (name === 'tops_s3_mine') return { data: { status: 'none' }, error: null };
-      if (name === 'tops_init4') { const s = a.p_seed; let r = this.rows[uid], created = false; if (!r) { r = this.rows[uid] = { sv: 1, data: Object.assign({}, JSON.parse(JSON.stringify(s)), { sv: 1 }) }; delete r.data.base; delete r.data.owner; created = true; } return { data: { ok: true, created, data: r.data, sv: r.sv }, error: null }; }
-      if (name === 'tops_s4_conflict_put') { this.conflicts.push({ uid, reason: a.p_reason }); return { data: { ok: true, id: this.conflicts.length }, error: null }; }
-      if (name === 'tops_save4_put') {
+      if (name === 'tops_s4_mine') return { data: { status: 'none' }, error: null };
+      if (name === 'tops_init5') { const s = a.p_seed; let r = this.rows[uid], created = false; if (!r) { r = this.rows[uid] = { sv: 1, data: Object.assign({}, JSON.parse(JSON.stringify(s)), { sv: 1 }) }; delete r.data.base; delete r.data.owner; created = true; } return { data: { ok: true, created, data: r.data, sv: r.sv }, error: null }; }
+      if (name === 'tops_s5_conflict_put') { this.conflicts.push({ uid, reason: a.p_reason }); return { data: { ok: true, id: this.conflicts.length }, error: null }; }
+      if (name === 'tops_save5_put') {
         const p = a.p_data, r = this.rows[uid]; this.puts.push({ uid, base: p.base, bank: p.career && p.career.bank });
         if (!r) return { data: { ok: false, err: 'no save' }, error: null };
         if (p.owner !== uid) return { data: { ok: false, err: 'wrong account' }, error: null };
         const b = p.base == null ? null : Number(p.base); if (b == null) return { data: { ok: false, err: 'no base' }, error: null };
         if (r.sv === b) {
           const circ = d => d && d.career && d.career.circuit;
-          if (circ(r.data) && !circ(p) && Number(p.reset4) !== b) return { data: { ok: false, err: 'bad save', why: 'the career would be lost' }, error: null };
-          const nd = Object.assign({}, p); delete nd.base; delete nd.owner; delete nd.reset4; nd.sv = r.sv + 1; if (r.data.born4) nd.born4 = r.data.born4; if (r.data.s3sum) nd.s3sum = r.data.s3sum;
+          if (circ(r.data) && !circ(p) && Number(p.reset5) !== b) return { data: { ok: false, err: 'bad save', why: 'the career would be lost' }, error: null };
+          const nd = Object.assign({}, p); delete nd.base; delete nd.owner; delete nd.reset5; nd.sv = r.sv + 1; if (r.data.born5) nd.born5 = r.data.born5; if (r.data.s4sum) nd.s4sum = r.data.s4sum;
           this.rows[uid] = { sv: r.sv + 1, data: JSON.parse(JSON.stringify(nd)) }; return { data: { ok: true, sv: r.sv + 1 }, error: null };
         }
         return { data: { ok: false, err: 'stale', sv: r.sv, data: r.data }, error: null };
@@ -53,7 +53,7 @@ module.exports = async function harness(dir, tag) {
   // (the game itself saves a little after a load, so the version can pass n: callers use the base they get back, not n)
   H.upTo = async (p, uid, n) => { await H.sign(p, uid); for (let i = 0; i < 12; i++) { const s = await H.quiet(p, 100); if (s.base >= n) break; await H.play(p, 100 * (s.base + 1)); } await H.settle(p); await H.quiet(p, 300); return H.local(p); };
   H.bkBanks = p => p.evaluate(() => TOPS_S4SAVE.behindBackups().map(k => (JSON.parse(localStorage.getItem(k)).career || {}).bank));
-  H.local = p => p.evaluate(() => ({ base: save.base, bank: (career() || {}).bank, unsent: !!save.unsent, st: TOPS_S4SAVE.state(), bk: TOPS_S4SAVE.behindBackups(), puts: window.__calls.filter(x => x === 'tops_save4_put').length, ev: window.__ev.filter(e => e[0] === 's4_server_version_regression').length, err: null }));
+  H.local = p => p.evaluate(() => ({ base: save.base, bank: (career() || {}).bank, unsent: !!save.unsent, st: TOPS_S4SAVE.state(), bk: TOPS_S4SAVE.behindBackups(), puts: window.__calls.filter(x => x === 'tops_save5_put').length, ev: window.__ev.filter(e => e[0] === 's4_server_version_regression').length, err: null }));
   // wait until the game has finished its own load-time changes to the save (migrations, the bank mirrored into the Circuit): 6 looks in a row 150 ms apart see the same save
   H.stable = p => p.evaluate(async () => { let last = '', same = 0; for (let i = 0; i < 80 && same < 6; i++) { const j = JSON.stringify(save); same = j === last ? same + 1 : 0; last = j; await new Promise(r => setTimeout(r, 150)); } return same >= 6; });
   H.evs = (p, k) => p.evaluate(k => window.__ev.filter(e => e[0] === k).map(e => e[1]), k);

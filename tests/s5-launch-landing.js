@@ -1,6 +1,6 @@
 // Launch landing (Producer 1 Dec 09:51, Hayden's new career opened on the street): with Season 4 live, a fresh career lands on the house hub
 // and the street is hidden for everyone, with no preview flag, with ?s4=1, and with a tester's stale tops_town='1' (which is dropped).
-// ?town=1 still opens the street for that page load only (QA) and is not kept. usage: node tests/s4-launch-landing.js [dir]
+// ?town=1 still opens the street for that page load only (QA) and is not kept. usage: node tests/s5-launch-landing.js [dir]
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = process.argv[2] || path.resolve(__dirname, '..');
 (async () => {
@@ -17,5 +17,5 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
   for (const [n, qs, st] of [['noflag', '', false], ['s4on', '?s4=1', false], ['stale', '', true]]) { const o = await run(n, qs, st);
     if (!o.launch || o.townOn || o.street || o.btn || !o.house || o.kept !== null || o.pe.length) fail.push(n + ' ' + JSON.stringify(o)); }
   { const o = await run('qa', '?town=1', false); if (!o.townOn || o.kept !== null) fail.push('qa ' + JSON.stringify(o)); }
-  console.log(JSON.stringify(out)); console.log(fail.length ? 's4-launch-landing FAIL\n - ' + fail.join('\n - ') : 'PASS s4-launch-landing'); await b.close(); srv.close(); process.exit(fail.length ? 1 : 0);
+  console.log(JSON.stringify(out)); console.log(fail.length ? 's5-launch-landing FAIL\n - ' + fail.join('\n - ') : 'PASS s5-launch-landing'); await b.close(); srv.close(); process.exit(fail.length ? 1 : 0);
 })();

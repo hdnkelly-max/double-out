@@ -1,12 +1,12 @@
-// S4 launch: the first-open Season 4 dress (src's tc/s4boot.html, in the page head) follows the launch's one decision (tc/launch.js, now
+// Season 5 launch (first written for Season 4): the first-open Season 4 dress (src's tc/s4boot.html, in the page head) follows the launch's one decision (tc/launch.js, now
 // just before it in the head), not ?s4 / tops_s4 on its own. Local Postgres harness (no server calls needed).
 //   normal build (launch off): exactly today's rule: ?s4=1 dresses, a plain open doesn't
 //   production (LAUNCH_ON): a plain open, an old tops_s4='0' and ?s4=1 all dress as Season 4 from the first frame; ?s4=0 (the archive) doesn't
 //   maintenance build: never dressed, whatever the address or the saved key
-// usage: TOPS_PG=postgres://... node tests/s4-launch-boot.js [dir]
+// usage: TOPS_PG=postgres://... node tests/s5-launch-boot.js [dir]
 const path = require('path'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
 (async () => {
-  const H = await require('./_s4launch.js')(dir, 'bt'); const { ok } = H; const out = {};
+  const H = await require('./_s5launch.js')(dir, 'bt'); const { ok } = H; const out = {};
   try {
     const p = await H.open('normal', '');
     const look = async (page, qs, key) => { if (key != null) await p.evaluate(k => { try { localStorage.setItem('tops_s4', k); } catch (e) {} }, key); else await p.evaluate(() => { try { localStorage.removeItem('tops_s4'); sessionStorage.removeItem('tops_s4'); } catch (e) {} });

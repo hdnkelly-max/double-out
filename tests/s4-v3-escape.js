@@ -11,7 +11,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
   try {
     const p = await H.open2('');
     const sleep = ms => p.waitForTimeout(ms);
-    const initCalls = () => srv.log.filter(x => /tops_init4|tops_s3_mine/.test(x)).length;
+    const initCalls = () => srv.log.filter(x => /tops_init5|tops_s4_mine/.test(x)).length;
 
     // ---- 1 + 2 the notice and the happy path ----
     let g = await H.goBehind(p, U.u1, 5); const B1 = g.B, K1 = g.K; let L = await H.local(p);
@@ -45,12 +45,12 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     ok(H.sv(U.u2) === 4 && H.bankOf(U.u2) === 4444, '3a the server row is the other device\'s, untouched', [H.sv(U.u2), H.bankOf(U.u2)]); delete srv.readAs[U.u2];
 
     // ---- 3b a backup can't be stored: nothing is replaced ----
-    g = await H.goBehind(p, U.u3, 5); await H.play(p, 3333); await p.evaluate(() => { window.__lsFail = /tops_s4_behind_bk/; }); const pu3 = H.putsFor(U.u3);
+    g = await H.goBehind(p, U.u3, 5); await H.play(p, 3333); await p.evaluate(() => { window.__lsFail = /tops_s5_behind_bk/; }); const pu3 = H.putsFor(U.u3);
     const r3b = await p.evaluate(() => TOPS_S4SAVE.keepLocal()); L = await H.local(p);
     ok(r3b && r3b.ok === false && r3b.why === 'backup' && H.putsFor(U.u3) === pu3 && L.st.behind && L.bank === 3333, '3b no backup possible: no write, still behind, local kept', [r3b, H.putsFor(U.u3) - pu3, L.bank]);
     await p.evaluate(() => { window.__lsFail = null; });
     // 3c the connection fails
-    srv.fail.tops_save4_put = 5; const r3c = await p.evaluate(() => TOPS_S4SAVE.keepLocal()); srv.fail.tops_save4_put = 0; L = await H.local(p);
+    srv.fail.tops_save5_put = 5; const r3c = await p.evaluate(() => TOPS_S4SAVE.keepLocal()); srv.fail.tops_save5_put = 0; L = await H.local(p);
     ok(r3c && r3c.ok === false && r3c.why === 'net' && L.st.behind && L.bank === 3333 && H.sv(U.u3) === 3, '3c the write fails: still behind, local kept, server untouched', [r3c, L.st.behind, H.sv(U.u3)]);
     // 3d not behind: nothing to do
     L = await H.upTo(p, U.u4, 3); const r3d = await p.evaluate(() => TOPS_S4SAVE.keepLocal()); ok(r3d && r3d.ok === false && r3d.why === 'not behind', '3d keepLocal when not behind does nothing', r3d);
@@ -59,7 +59,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     L = await H.upTo(p, U.u5, 5); const B5 = L.base, K5 = L.bank; const row5 = J(srv.rows[U.u5]); delete srv.rows[U.u5]; const ic0 = initCalls(), pu5 = H.putsFor(U.u5);
     await H.reload2(p); const s5 = await H.sign(p, U.u5); await H.quiet(p, 500); L = await H.local(p);
     ok(L.st.behind && L.st.behind.kind === 'missing' && L.bank === K5 && L.base === B5, '4a sign-in with no server row and a confirmed base: SERVER-BEHIND (missing), local kept', [L.st.behind, L.bank, L.base]);
-    ok(initCalls() === ic0 && !srv.rows[U.u5] && H.putsFor(U.u5) === pu5, '4a the row was NOT recreated (no tops_init4, no save)', [initCalls() - ic0, !!srv.rows[U.u5]]);
+    ok(initCalls() === ic0 && !srv.rows[U.u5] && H.putsFor(U.u5) === pu5, '4a the row was NOT recreated (no tops_init5, no save)', [initCalls() - ic0, !!srv.rows[U.u5]]);
     ok(s5.ready && await p.evaluate(() => TOPS_S4SAVE.notice()), '4a the game is usable and the notice is shown');
     await H.play(p, K5 + 3); await p.evaluate(() => { cloudPush(true); }); await H.quiet(p, 300); ok(H.putsFor(U.u5) === pu5 && initCalls() === ic0, '4a play and cloudPush send nothing', [H.putsFor(U.u5) - pu5]);
     const rk = await p.evaluate(() => TOPS_S4SAVE.keepLocal()); L = await H.local(p);
@@ -87,7 +87,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     ok(b6.length === 2 && /^Yes/.test(b6[0]) && b6[1] === 'Cancel', '6 it asks again before replacing anything', b6);
     await tap(1); await sleep(900); L6 = await H.local(p); ok(L6.st.behind && L6.bank === K0 + 3, '6 Cancel changes nothing', [L6.st.behind, L6.bank]);
     // a backup that can't be stored: nothing replaced
-    await p.evaluate(() => { window.__lsFail = /tops_s4_behind_bk/; }); const rF = await p.evaluate(() => TOPS_S4SAVE.useCloud()); await p.evaluate(() => { window.__lsFail = null; }); L6 = await H.local(p);
+    await p.evaluate(() => { window.__lsFail = /tops_s5_behind_bk/; }); const rF = await p.evaluate(() => TOPS_S4SAVE.useCloud()); await p.evaluate(() => { window.__lsFail = null; }); L6 = await H.local(p);
     ok(rF.ok === false && rF.why === 'backup' && L6.st.behind && L6.bank === K0 + 3, '6 no backup possible: nothing replaced', [rF, L6.bank]);
     b6 = await askK(); await tap(1); await sleep(400); await p.evaluate(async () => { for (let i = 0; i < 60; i++) { const b = [...document.querySelectorAll('#msgReplies button')]; if (b.length) { b[0].click(); return; } await new Promise(r => setTimeout(r, 200)); } });
     for (let i = 0; i < 40 && (await H.state(p)).behind; i++) await sleep(250); await H.quiet(p, 300); L6 = await H.local(p);

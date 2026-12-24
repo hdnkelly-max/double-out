@@ -14,27 +14,27 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     const p = await H.open2('');
     const rollBack = (uid, sv, bank) => { const r = J(srv.rows[uid]); r.sv = sv; r.data.sv = sv; r.data.career.bank = bank; srv.rows[uid] = r; return r; };
     const sv = uid => srv.rows[uid] && srv.rows[uid].sv, bankOf = uid => srv.rows[uid] && srv.rows[uid].data.career.bank;
-    const flag = (uid) => p.evaluate(uid => localStorage.getItem('tops_s4_behind:' + uid), uid);
-    const bks = (uid) => p.evaluate(uid => Object.keys(localStorage).filter(k => k.startsWith('tops_s4_behind_bk:' + uid + ':')).length, uid);
+    const flag = (uid) => p.evaluate(uid => localStorage.getItem('tops_s5_behind:' + uid), uid);
+    const bks = (uid) => p.evaluate(uid => Object.keys(localStorage).filter(k => k.startsWith('tops_s5_behind_bk:' + uid + ':')).length, uid);
     const pull = () => p.evaluate(() => TOPS_S4SAVE.pull());
 
     // ---- 1 keepStable / the backup failing ----
     let L = await H.upTo(p, U.u1, 5); const K1 = L.bank; const old1 = J(srv.rows[U.u1]); old1.sv = 3; old1.data.sv = 3; old1.data.career.bank = 300; srv.readAs[U.u1] = old1;
-    await p.evaluate(() => { window.__lsFail = /tops_s4_behind_bk/; }); await H.play(p, K1 + 1); const B1p = (await H.local(p)).base; await pull(); await H.quiet(p, 300); L = await H.local(p);
+    await p.evaluate(() => { window.__lsFail = /tops_s5_behind_bk/; }); await H.play(p, K1 + 1); const B1p = (await H.local(p)).base; await pull(); await H.quiet(p, 300); L = await H.local(p);
     ok(L.st.behind && L.st.behind.kind === 'older' && L.bank === K1 + 1 && L.base === B1p, '1a the backup can not be stored: SERVER-BEHIND anyway, local data kept', [L.st.behind, L.bank, L.base]);
     ok(L.bk.length === 0 && (await H.evs(p, 's4_server_version_regression'))[0].backup === 'failed', '1a ...and it says so (backup: failed)', await H.evs(p, 's4_server_version_regression'));
     ok(L.puts === (await H.local(p)).puts && !L.st.stopped, '1a no write, saving not stopped', L.st);
     await p.evaluate(() => { window.__lsFail = null; }); delete srv.readAs[U.u1]; await pull(); await H.settle(p);
     // the server-ahead path (another device) still fails closed when no copy can be kept
-    L = await H.upTo(p, U.u2, 5); await H.play(p, 1234); const B2 = (await H.local(p)).base; srv.fail.tops_save4_put = 99; await H.play(p, 1235); srv.fail.tops_save4_put = 0;   // unsent
+    L = await H.upTo(p, U.u2, 5); await H.play(p, 1234); const B2 = (await H.local(p)).base; srv.fail.tops_save5_put = 99; await H.play(p, 1235); srv.fail.tops_save5_put = 0;   // unsent
     const ahead = J(srv.rows[U.u2]); ahead.sv = B2 + 2; ahead.data.sv = B2 + 2; ahead.data.career.bank = 9999; srv.rows[U.u2] = ahead;
-    await p.evaluate(() => { window.__lsFail = /tops_s4_conflict/; }); srv.fail.tops_s4_conflict_put = 99; await pull(); await H.quiet(p, 600); L = await H.local(p);
+    await p.evaluate(() => { window.__lsFail = /tops_s5_conflict/; }); srv.fail.tops_s5_conflict_put = 99; await pull(); await H.quiet(p, 600); L = await H.local(p);
     ok(L.bank === 1235 && L.base === B2 && L.st.stopped, '1b server AHEAD and no copy can be kept: nothing adopted, saving stops (unchanged behaviour)', [L.bank, L.base, L.st.stopped]);
-    await p.evaluate(() => { window.__lsFail = null; }); srv.fail.tops_s4_conflict_put = 0;
+    await p.evaluate(() => { window.__lsFail = null; }); srv.fail.tops_s5_conflict_put = 0;
 
     // ---- 2 two sign-ins racing ----
     L = await H.upTo(p, U.u3, 5); const B3 = L.base, good3 = J(srv.rows[U.u3]), ev0 = L.ev; L = await H.upTo(p, U.u4, 3); const B4 = L.base;
-    rollBack(U.u3, 3, 300); srv.delay['tops_saves_s4:' + U.u3] = 900;   // u3's older reply comes late
+    rollBack(U.u3, 3, 300); srv.delay['tops_saves_s5:' + U.u3] = 900;   // u3's older reply comes late
     await p.evaluate(([a, b]) => { window.__r1 = netSignedIn({ id: a, user_metadata: {} }); window.__r2 = new Promise(r => setTimeout(r, 200)).then(() => netSignedIn({ id: b, user_metadata: {} })); }, [U.u3, U.u4]);
     await p.evaluate(() => Promise.all([window.__r1, window.__r2])); await H.quiet(p, 600); L = await H.local(p);
     ok(L.st.uid === U.u4 && L.st.ready && !L.st.behind, '2a account B signed in last: ready, not behind', L.st);
@@ -42,21 +42,21 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     await H.play(p, 4321); await H.quiet(p, 500); ok(bankOf(U.u4) === 4321 && sv(U.u4) > B4, '2a B saves normally', [bankOf(U.u4), sv(U.u4)]);
     // the same account twice: the first sign-in's older reply is late and dropped; the second one's read (the server is right again) decides
     srv.rows[U.u3] = J(good3); await H.sign(p, U.u3); L = await H.local(p); ok(!L.st.behind && L.base === B3, '2b setup: u3 signed in clean', [L.st.behind, L.base]);
-    rollBack(U.u3, 3, 300); srv.delay['tops_saves_s4:' + U.u3] = 900;
+    rollBack(U.u3, 3, 300); srv.delay['tops_saves_s5:' + U.u3] = 900;
     await p.evaluate(u => { window.__r1 = netSignedIn({ id: u, user_metadata: {} }); }, U.u3); await p.waitForTimeout(250); srv.rows[U.u3] = J(good3);
     await p.evaluate(u => { window.__r2 = netSignedIn({ id: u, user_metadata: {} }); return Promise.all([window.__r1, window.__r2]); }, U.u3); await H.quiet(p, 600); L = await H.local(p);
     ok(L.st.uid === U.u3 && L.st.ready && !L.st.behind && (await flag(U.u3)) === null && L.ev === ev0, '2b same account twice: the late older reply changed nothing, the right read decided', [L.st, await flag(U.u3), L.ev]);
     ok(sv(U.u3) >= B3 && L.bank === good3.data.career.bank, '2b local and server data intact', [sv(U.u3), L.bank]);
 
     // ---- 3 push and pull overlapping ----
-    L = await H.upTo(p, U.u5, 5); const B5 = L.base, put5 = L.puts, ev5 = L.ev; rollBack(U.u5, 3, 300); srv.delay.tops_save4_put = 700;
+    L = await H.upTo(p, U.u5, 5); const B5 = L.base, put5 = L.puts, ev5 = L.ev; rollBack(U.u5, 3, 300); srv.delay.tops_save5_put = 700;
     await p.evaluate(() => { career().bank = 555; persist(); window.__pp = TOPS_S4SAVE.pushNow(); window.__pl = TOPS_S4SAVE.pull(); });   // a push in flight, a pull behind it
     await p.evaluate(() => Promise.all([window.__pp, window.__pl])); await H.quiet(p, 900); L = await H.local(p);
     ok(L.st.behind && L.st.behind.kind === 'older' && L.bank === 555 && L.base === B5, '3a push in flight + pull: SERVER-BEHIND, local kept', [L.st.behind, L.bank, L.base]);
     ok(L.ev - ev5 === 1 && (await bks(U.u5)) === 1, '3a one event, one backup', [L.ev - ev5, await bks(U.u5)]);
     ok(sv(U.u5) === 3 && L.puts - put5 <= 1 && !L.st.stopped && !L.st.pendConflict, '3a the server untouched, at most the one rejected put', [sv(U.u5), L.puts - put5, L.st]);
     // a pull whose read is slow and older, with a push asked meanwhile
-    L = await H.upTo(p, U.u6, 5); const B6 = L.base, true6 = J(srv.rows[U.u6]); const old6 = J(true6); old6.sv = 3; old6.data.sv = 3; old6.data.career.bank = 300; srv.readAs[U.u6] = old6; srv.delay['tops_saves_s4:' + U.u6] = 700;
+    L = await H.upTo(p, U.u6, 5); const B6 = L.base, true6 = J(srv.rows[U.u6]); const old6 = J(true6); old6.sv = 3; old6.data.sv = 3; old6.data.career.bank = 300; srv.readAs[U.u6] = old6; srv.delay['tops_saves_s5:' + U.u6] = 700;
     const put0 = (await H.local(p)).puts;
     await p.evaluate(() => { career().bank = 666; persist(); window.__pl = TOPS_S4SAVE.pull(); window.__pp = new Promise(r => setTimeout(r, 150)).then(() => TOPS_S4SAVE.pushNow()); });
     await p.evaluate(() => Promise.all([window.__pl, window.__pp])); await H.quiet(p, 900); L = await H.local(p);
@@ -74,7 +74,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
 
     // ---- 5 a legit reset ----
     await H.upTo(p, U.u1, 5); L = await H.local(p); const B1c = L.base, K1c = L.bank; const circ = J(srv.rows[U.u1]);
-    ok(!!(circ.data.career && circ.data.career.circuit), '5 setup: the server career has a Circuit (a new career needs reset4 to replace it)');
+    ok(!!(circ.data.career && circ.data.career.circuit), '5 setup: the server career has a Circuit (a new career needs reset5 to replace it)');
     rollBack(U.u1, 3, 300); await pull(); L = await H.local(p); ok(L.st.behind && L.st.behind.kind === 'older', '5a setup: SERVER-BEHIND', L.st.behind);
     await p.evaluate(() => { newCareer(); }); await H.settle(p); L = await H.local(p);
     ok(!L.st.behind && (await flag(U.u1)) === null, '5a a new career on purpose ends SERVER-BEHIND', L.st.behind);
@@ -83,7 +83,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     ok((await H.bkBanks(p)).includes(K1c), '5a the career it replaced is in the backups', await H.bkBanks(p));
     // a reset asked for while offline, then sign-in against an older server
     await H.upTo(p, U.u2, 5); L = await H.local(p); const B2c = L.base, K2c = L.bank;
-    srv.fail.tops_save4_put = 99; await p.evaluate(() => { if (!career().circuit) career().circuit = { level: 0, week: 2, bank: 1, history: [{ id: 'pub_night', fin: 'SF' }] }; newCareer(); persist(); }); await H.quiet(p, 400); srv.fail.tops_save4_put = 0;
+    srv.fail.tops_save5_put = 99; await p.evaluate(() => { if (!career().circuit) career().circuit = { level: 0, week: 2, bank: 1, history: [{ id: 'pub_night', fin: 'SF' }] }; newCareer(); persist(); }); await H.quiet(p, 400); srv.fail.tops_save5_put = 0;
     L = await H.local(p); ok(L.unsent && L.base === B2c, '5b setup: a new career asked for offline (unsent)', [L.unsent, L.base]);
     rollBack(U.u2, 3, 300); await H.reload2(p); await H.sign(p, U.u2); await H.settle(p); L = await H.local(p);
     ok(!L.st.behind && sv(U.u2) >= 4 && bankOf(U.u2) !== K2c && srv.puts.filter(x => x.uid === U.u2 && x.base === 3).length >= 1, '5b the reset replaced the older server row on purpose (sv 4 on)', [L.st.behind, sv(U.u2), bankOf(U.u2)]);

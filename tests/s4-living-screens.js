@@ -94,9 +94,10 @@ const HIST = [{ who: 'David Fraser', season: 2, tier: 6, title: 'World Champions
     out.live = await p.evaluate(() => { const r = TOPS_S3.book(TOPS_CIRCUIT.calendar(career().circuit)[0].id); TOPS_RB.open('circuit'); return { ok: r && r.ok, ent: !!document.querySelector('#rbMain .s4l-ent') }; });
     if (out.live.ok && out.live.ent) fail.push('a live event: no living entries');
     // 5 first night back, once
-    await p.evaluate(() => { const k = career().circuit; k.live = null; k.booked = null; k.history = [{ week: 3, id: 'pub_night', fin: 'W', level: 0 }, { week: 9, id: 'opens', fin: 'SF', level: 2 }]; career().t180 = 5; career().best = { leg: 12 }; save.s4 = {}; persist(); TOPS_RB.open('circuit'); });
+    await p.evaluate(() => { const k = career().circuit; k.live = null; k.booked = null; k.history = [{ week: 3, id: 'pub_night', fin: 'W', level: 0 }, { week: 9, id: 'opens', fin: 'SF', level: 2 }]; career().t180 = 5; career().best = { leg: 12 }; save.s4 = {}; window.TOPS_S5OPEN = null;   /* the plain plaque (?look=0): the Season 5 opening replaces it otherwise, tests/s5-opening.js */
+      save[TOPS_LAUNCH.f.sum] = { name: 'Hayden', level: 2, titles: 1, bestLeg: 12, n180: 5, events: 2, worldsFurthest: null }; persist(); TOPS_RB.open('circuit'); });
     await p.waitForTimeout(700); out.first = await p.evaluate(() => { const d = document.querySelector('.s4l-first'); return d ? { pl: d.querySelector('.plaque').innerText.replace(/\s+/g, ' '), modal: d.getAttribute('aria-modal'), focus: document.activeElement && document.activeElement.hasAttribute('data-s4lfirst') } : null; });
-    if (!out.first || !/Hall of Fame · Season 3/i.test(out.first.pl) || !/12/.test(out.first.pl) || !/5 × 180/.test(out.first.pl) || out.first.modal !== 'true' || !out.first.focus) fail.push('5 first night back ' + JSON.stringify(out.first));
+    if (!out.first || !/Hall of Fame · Season 4/i.test(out.first.pl) || !/12/.test(out.first.pl) || !/5 × 180/.test(out.first.pl) || out.first.modal !== 'true' || !out.first.focus) fail.push('5 first night back ' + JSON.stringify(out.first));
     await shot(p, 'liv_first.png');
     await click(p, '.s4l-first [data-s4lfirst]'); out.first2 = await p.evaluate(() => ({ gone: !document.querySelector('.s4l-first'), seen: !!(save.s4 && save.s4.firstNightSeen) }));
     await p.evaluate(() => TOPS_RB.open('circuit')); await p.waitForTimeout(600); out.first3 = await p.evaluate(() => !!document.querySelector('.s4l-first'));

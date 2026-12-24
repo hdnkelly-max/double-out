@@ -147,7 +147,7 @@
   function boards(c, C, A) {
     let oom = '';
     try { if (C.LEVELS[c.level].id === 'dpnz') { const t = C.dpnzTable(c); oom = `<div class="s4p-box"><div class="bh"><b>DPNZ Order of Merit</b><span>Top 10 go to the Trans-Tasman</span></div><ol class="s4p-tbl">${t.map((r, i) => `<li class="${r.you ? 'you' : ''}${i === 9 ? ' cut' : ''}"><span>${i + 1}</span><span>${esc(r.you ? 'You' : r.n)}</span><b>${r.pts}</b></li>`).join('')}</ol></div>`; } } catch (e) {}
-    const hof = window.TOPS_LIVING && !TOPS_LIVING.off ? `<button type="button" class="s4p-row" data-s4l="hof"><span class="ic">${IC.fame}</span><span><b>Hall of Fame</b><small>The mates’ wall, Seasons 1 to 4</small></span><i>›</i></button>` : '';
+    const hof = window.TOPS_LIVING && !TOPS_LIVING.off ? `<button type="button" class="s4p-row" data-s4l="hof"><span class="ic">${IC.fame}</span><span><b>Hall of Fame</b><small>The mates’ wall, every season</small></span><i>›</i></button>` : '';
     return oom + `<div class="s4p-recs">${A.rec}</div>` + hof;
   }
   /* Day-2 return row (doc 149 section 5): level progress + the next unlock in reach, under the hero. OFF by default (?s4return=1, localStorage tops_s4_return=1, or window.TOPS_S4RETURN_ON).

@@ -1,16 +1,16 @@
-// S4 launch end to end (launch plan §5 s4-launch-e2e), production build, local Postgres only:
+// Season 5 launch (first written for Season 4) end to end (launch plan §5 s5-launch-e2e), production build, local Postgres only:
 // a brand-new account starts Season 4 -> books tonight, places a TAB bet, plays the match to the end (the game's own endLeg), buys a home
 // step -> reload: everything still there, from the server -> a second device signs in and adopts the cloud copy: the same career, bank,
-// home, the settled bet, the result and the match log. Every save went through tops_save4_put; nothing in Season 3 changed.
-// usage: TOPS_PG=postgres://... node tests/s4-launch-e2e.js [dir]
+// home, the settled bet, the result and the match log. Every save went through tops_save5_put; nothing in Season 3 changed.
+// usage: TOPS_PG=postgres://... node tests/s5-launch-e2e.js [dir]
 const path = require('path'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
 (async () => {
-  const H = await require('./_s4launch.js')(dir, 'e2e'); const { ok, U } = H; const out = {};
+  const H = await require('./_s5launch.js')(dir, 'e2e'); const { ok, U } = H; const out = {};
   try {
     const own = await H.db({});
     const s3fp = async () => (await own.query(`select md5(coalesce(string_agg(user_id::text || data::text, '|' order by user_id), '')) h from public.tops_saves_s3`)).rows[0].h; const fp0 = await s3fp();
     const p = await H.open('prod', ''); await H.fake(p); const s = await H.signIn(p, U.u6);
-    ok(s.ready && !!(await H.row(U.u6)), '1 a new account starts Season 4 (tops_init4)', s);
+    ok(s.ready && !!(await H.row(U.u6)), '1 a new account starts Season 4 (tops_init5)', s);
     // the career, tonight, a bet
     out.start = await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.tcWelSeen = 1; save.name = 'Hayden'; try { $('login').hidden = true; } catch (e) {} V.walkOn = () => {};
       if (!career() || !career().circuit) newCareer(); const c = career(); c.bank = 400; c.circuit.week = 3; c.circuit.level = 0; persist();
@@ -39,7 +39,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     // a second device adopts the cloud copy
     const p2 = await H.open('prod', ''); await H.fake(p2); await H.signIn(p2, U.u6); await H.settle(p2);
     const d2 = await p2.evaluate(() => Object.assign((() => { const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a < b ? -1 : 1)) : x); const c = career(); return { bank: c.bank, tier: c.home && c.home.tier, hist: c.circuit.history.length, mlog: (c.circuit.mlog || []).length, live: canon(c.circuit.live || null), bets: canon({ b: c.circuit.bets || [], l: c.circuit.betlog || [] }) }; })(), { key: TOPS_SAVE_NS.key }));
-    ok(JSON.stringify(Object.assign({}, d2, { key: undefined })) === JSON.stringify(server) && d2.key === 'doubleout_s4:' + U.u6, '7 the second device adopts the cloud copy, on its own account slot', { d2, server });
+    ok(JSON.stringify(Object.assign({}, d2, { key: undefined })) === JSON.stringify(server) && d2.key === 'doubleout_s5:' + U.u6, '7 the second device adopts the cloud copy, on its own account slot', { d2, server });
     ok(!(await H.conflicts(U.u6)).length, '7 no conflict copies'); ok((await s3fp()) === fp0, '8 Season 3 unchanged');
   } catch (e) { return H.crash(e); }
   return H.done('end to end: a new account starts Season 4, books, bets, plays a match to the end, buys a home step; the server matches the device; a reload and a second device get it all back; no conflicts; Season 3 unchanged');

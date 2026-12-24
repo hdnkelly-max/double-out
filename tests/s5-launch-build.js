@@ -1,4 +1,4 @@
-// S4 launch: the build fails closed (tools/launch/game4_launch.js gate(), used by build.js). Node only.
+// Season 5 launch (first written for Season 4): the build fails closed (tools/launch/game4_launch.js gate(), used by build.js). Node only.
 //   1 the launch on + game4.js without the launch edit -> the build refuses (no Season 4 rules on the Season 3 slot)
 //   2 a half-patched game4.js -> the build refuses, launch on or off
 //   3 the launch on + the edit -> builds; the launch off + no edit -> builds (today)
@@ -7,10 +7,11 @@
 //   6 the maintenance build (TOPS_MAINT=1) needs the edit, is never also a staging build, and only it has MAINT on
 //   7 every shipped script that decides 'Season 4 on' from ?s4 / tops_s4 defers to the launch decision (TOPS_LAUNCH) first, so a module added
 //     later can't turn Season 4 back on in the archive or the maintenance build (src 4.54 brought ten that didn't)
-// usage: node tests/s4-launch-build.js [dir]
+// usage: node tests/s5-launch-build.js [dir]
 const path = require('path'), fs = require('fs'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = [];
 const G = require(path.join(dir, 'tools/launch/game4_launch.js'));
-const g4 = fs.readFileSync(path.join(dir, 'game4.js'), 'utf8'), launch = fs.readFileSync(path.join(dir, 'tc/launch.js'), 'utf8');
+// game4.js has carried the launch edit since Season 4; the checks below need it as it was before, so the edit is taken out here
+const g4 = G.EDITS.reduce((t, [a, b]) => t.split(b).join(a), fs.readFileSync(path.join(dir, 'game4.js'), 'utf8')), launch = fs.readFileSync(path.join(dir, 'tc/launch.js'), 'utf8').replace('const LAUNCH_ON = true;', 'const LAUNCH_ON = false;');   // the switch is on in the code now: the checks set it themselves
 const on = launch.replace('const LAUNCH_ON = false;', 'const LAUNCH_ON = true;'), patched = G.apply(g4);
 const half = g4.replace(G.EDITS[0][0], G.EDITS[0][1]);
 const throws = fn => { try { fn(); return false; } catch (e) { return true; } };
@@ -28,9 +29,7 @@ if (!throws(() => G.gate(launch + '\nconst MAINT = false;', patched, false, true
 if (!throws(() => G.gate(launch, g4, false, true)) && G.status(g4) !== 'applied') f.push('6 a maintenance build without the game4 edit must not build');
 if (!throws(() => G.gate(launch, patched, true, true))) f.push('6 maintenance + staging must not build');
 const mt = G.gate(launch, patched, false, true); if (!/const MAINT = true;/.test(mt) || !/const STAGING = false;/.test(mt) || /const MAINT = true;/.test(G.gate(launch, patched, false)) || /const MAINT = true;/.test(stg)) f.push('6 MAINT only in the maintenance build');
-if (G.status(g4) === 'applied') { /* already applied in game4.js: the patch is history */ }
-else { const r = require('child_process').spawnSync('git', ['apply', '--check', path.join(dir, 'wip/s4/game4_launch.patch')], { cwd: dir, encoding: 'utf8' });
-  if (r.status !== 0) f.push('5 the patch applies to game4.js: ' + r.stderr); }
+if (G.status(fs.readFileSync(path.join(dir, 'game4.js'), 'utf8')) !== 'applied') f.push('5 game4.js must carry the launch edit');
 { const files = ['tc', 'rb', 'tools/town'].flatMap(d => fs.existsSync(path.join(dir, d)) ? fs.readdirSync(path.join(dir, d)).filter(x => /\.js$/.test(x)).map(x => d + '/' + x) : []).concat(fs.readdirSync(dir).filter(x => /^v\d+\.js$/.test(x)), fs.existsSync(path.join(dir, 'tc/s4boot.html')) ? ['tc/s4boot.html'] : []);
   // a read of the ?s4 address flag or the saved tops_s4 key, either quote style, any spacing, direct or through a variable
   const READ = /get\(\s*['"]s4['"]\s*\)|getItem\(\s*['"]tops_s4['"]\s*\)/;
@@ -40,5 +39,13 @@ else { const r = require('child_process').spawnSync('git', ['apply', '--check', 
 // 8 the built page: tc/launch.js exactly once, in the head, before s4boot and before the game (ChatGPT launch-fix review P2.1)
 { const html = fs.existsSync(path.join(dir, 'index.html')) ? fs.readFileSync(path.join(dir, 'index.html'), 'utf8') : ''; if (html) { const n = (html.match(/const LAUNCH_ON = (true|false);/g) || []).length, at = html.indexOf('const LAUNCH_ON'), boot = html.indexOf('TOPS_S4BOOT=1'), game = html.indexOf('function persist(');
   if (n !== 1 || (boot > 0 && at > boot) || (game > 0 && at > game)) f.push('8 launch.js once, in the head, before s4boot and the game ' + JSON.stringify({ n, at, boot, game,})); } }
+// 9 one season number: every name comes from tc/launch.js, and nothing a player reads names a season by hand
+{ const vm = require('vm'); const load = (src, qs) => { const store = () => { const m = new Map(); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; }; const w = {}; vm.runInNewContext(src, { window: w, location: { search: qs || '' }, localStorage: store(), sessionStorage: store(), URLSearchParams, document: {}, setTimeout }); return w.TOPS_LAUNCH; };
+  const five = load(on), four = load(on.replace('const SEASON_NO = 5', 'const SEASON_NO = 4')), n5 = JSON.parse(JSON.stringify(five.ns)), n4 = JSON.parse(JSON.stringify(four.ns));
+  if (five.title !== 'Season 5: The Great Hall' || n5.key !== 'doubleout_s5:guest' || n5.table !== 'tops_saves_s5' || n5.rpc !== 'tops_save5_put' || n5.mine !== 'tops_s4_mine' || n5.lb !== 'tops_players_s5' || five.f.schema !== 'schema5' || five.f.sum !== 's4sum') f.push('9 Season 5 names ' + JSON.stringify([five.title, n5, five.f]));
+  if (n4.key !== 'doubleout_s4:guest' || n4.table !== 'tops_saves_s4' || n4.rpc !== 'tops_save4_put' || n4.init !== 'tops_init4' || n4.mine !== 'tops_s3_mine' || n4.conflict !== 'tops_s4_conflict_put' || n4.lbRpc !== 'tops_upsert4' || four.f.born !== 'born4' || four.f.reset !== 'reset4' || four.f.sum !== 's3sum') f.push('9 SEASON_NO 4 is exactly the live Season 4 client ' + JSON.stringify([n4, four.f]));
+  const sql = fs.readFileSync(path.join(dir, 'sql/s5/B_s5_namespace.sql'), 'utf8'); ['table', 'rpc', 'init', 'mine', 'conflict', 'lb', 'lbRpc', 'bestleg', 'mp'].forEach(k => { if (!sql.includes('public.' + n5[k])) f.push('9 migration B makes no ' + n5[k]); });
+  const own = new RegExp("(tops_saves_s|tops_save|tops_init|tops_upsert|doubleout_s)[45]"), names = []; ['tc', 'tc/look', 'rb'].forEach(d => fs.existsSync(path.join(dir, d)) && fs.readdirSync(path.join(dir, d)).filter(x => /\.js$/.test(x) && d + '/' + x !== 'tc/launch.js').forEach(x => fs.readFileSync(path.join(dir, d, x), 'utf8').replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, '')).split('\n').forEach((ln, i) => { const t = ln.replace(/(^|\s)\/\/.*$/, ''); if (own.test(t) || /(['"`>][^'"`]*\bSeason 4\b)/.test(t)) names.push(d + '/' + x + ':' + (i + 1)); })));
+  if (names.length) f.push('9 a season named by hand: ' + names.join(', ')); }
 console.log(f.length ? 'FAIL\n- ' + f.join('\n- ') : 'PASS: the build refuses the launch without the game4 edit and any half-patched game4.js, builds the good combinations, compiles the staging override only into staging builds, and the patch for Hayden applies');
 process.exit(f.length ? 1 : 0);

@@ -1,0 +1,24 @@
+# TEMPORARY, look-season-wip only (deleted before look-season): runs the tests named in tests/WIP on a throwaway Postgres.
+name: season-wip
+on: { push: { branches: ['look-season-wip'] } }
+permissions: { contents: read }
+concurrency: { group: season-wip, cancel-in-progress: true }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { t: '${{ steps.p.outputs.t }}' }
+    steps: [ { uses: actions/checkout@v4 }, { id: p, run: 'echo "t=$(grep . tests/WIP | jq -R . | jq -sc .)" >> $GITHUB_OUTPUT' } ]
+  t:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container: { image: 'mcr.microsoft.com/playwright:v1.48.2-jammy', options: '--ipc=host' }
+    strategy: { fail-fast: false, matrix: { t: '${{ fromJSON(needs.plan.outputs.t) }}' } }
+    defaults: { run: { shell: bash } }
+    services: { postgres: { image: 'postgres:17', env: { POSTGRES_HOST_AUTH_METHOD: trust }, options: '--health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12' } }
+    env: { TOPS_PG: 'postgres://postgres@postgres:5432/postgres' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config --global --add safe.directory '*'; npm i --no-save three@0.128.0 playwright@1.48.2 pg@8.13.1 >/dev/null; bash tests/setup.sh >/dev/null
+          timeout 900 node tests/${{ matrix.t }} "$PWD" 2>&1 | tail -60; exit ${PIPESTATUS[0]}

@@ -1,15 +1,15 @@
-// S4 launch: two devices on one account, and a lost reply (launch plan §5 s4-launch-conflict). Local Postgres only (tests/_s4launch.js).
+// Season 5 launch (first written for Season 4): two devices on one account, and a lost reply (launch plan §5 s5-launch-conflict). Local Postgres only (tests/_s5launch.js).
 //  1 two devices make different purchases and play different matches at the same time: one save wins on the server; the other device
-//    keeps its session (tops_s4_conflict on the server + its local conflict key), adopts the winner, says so, and never sends the stale
+//    keeps its session (tops_s5_conflict on the server + its local conflict key), adopts the winner, says so, and never sends the stale
 //    payload again (the server never sees the losing purchase)
 //  2 a reply lost after the server accepted the save: the retry sees the committed save and counts it as saved: the purchase is on the
 //    server once, the money taken once, no conflict copy
-// usage: TOPS_PG=postgres://... node tests/s4-launch-conflict.js [dir]
+// usage: TOPS_PG=postgres://... node tests/s5-launch-conflict.js [dir]
 const path = require('path'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
 (async () => {
-  const H = await require('./_s4launch.js')(dir, 'cf'); const { ok, U } = H; const out = {};
+  const H = await require('./_s5launch.js')(dir, 'cf'); const { ok, U } = H; const out = {};
   try {
-    await H.db({ s3saves: [[U.u1, { sv: 12, season: 1, name: 'You', career: { circuit: { level: 1, history: [{ id: 'club_night', fin: 'W' }] } } }]] });
+    await H.db({ s4saves: [[U.u1, { sv: 12, season: 1, name: 'You', career: { circuit: { level: 1, history: [{ id: 'club_night', fin: 'W' }] } } }]] });
     const A = await H.open('prod', ''), B = await H.open('prod', ''); await H.fake(A); await H.fake(B);
     const sa = await H.signIn(A, U.u1); await H.settle(A); const sb = await H.signIn(B, U.u1); await H.settle(B);
     ok(sa.ready && sb.ready && sa.uid === U.u1 && sb.uid === U.u1, 'both devices signed in to one Season 4 save', [sa, sb]);
@@ -27,12 +27,12 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     const winA = bought.includes('chalk_A'), winB = bought.includes('chalk_B');
     ok(winA !== winB && row.sv === r0.sv + 1, '1 exactly one device\'s save won', { bought, sv: row.sv, r0: r0.sv });
     const [W, Lz, lose] = winA ? [A, B, 'chalk_B'] : [B, A, 'chalk_A'];
-    const lo = out.loser = await Lz.evaluate(lose => ({ st: TOPS_S4SAVE.state(), bought: save.shopBought || [], base: save.base, conflicts: TOPS_S4SAVE.conflicts(), puts: (window.__calls || []).filter(x => x === 'tops_save4_put').length, msg: (window.__fl || []).includes('Your other device was ahead') }), lose);
+    const lo = out.loser = await Lz.evaluate(lose => ({ st: TOPS_S4SAVE.state(), bought: save.shopBought || [], base: save.base, conflicts: TOPS_S4SAVE.conflicts(), puts: (window.__calls || []).filter(x => x === 'tops_save5_put').length, msg: (window.__fl || []).includes('Your other device was ahead') }), lose);
     ok(!lo.bought.includes(lose) && lo.base === row.sv && !lo.st.unsent && !lo.st.pendConflict, '1 the losing device adopted the winner', lo);
     ok(lo.conflicts.length >= 1, '1 the losing session is kept on the device', lo.conflicts);
     const cfAll = await H.conflicts(U.u1);
     /* 9 Dec: the loser's own archive-seeded career is also kept (reason 'behind') when it adopts the winner's: that is the never-lose-progress path, not part of this race. The race itself leaves exactly one 'stale' copy, the losing purchase. */
-    const cf = cfAll.filter(x => x.reason === 'stale'); ok(cf.length === 1 && (cf[0].data.shopBought || []).includes(lose) && cfAll.every(x => x.reason === 'stale' || x.reason === 'behind'), '1 ...and on the server (tops_s4_conflict)', cfAll.map(x => [x.reason, x.data.shopBought]));
+    const cf = cfAll.filter(x => x.reason === 'stale'); ok(cf.length === 1 && (cf[0].data.shopBought || []).includes(lose) && cfAll.every(x => x.reason === 'stale' || x.reason === 'behind'), '1 ...and on the server (tops_s5_conflict)', cfAll.map(x => [x.reason, x.data.shopBought]));
     ok(lo.puts === 1, '1 the stale payload was sent once, never retried', lo.puts);
     ok(lo.msg, '1 the device says the other one was ahead');
     // later saves from the loser carry on from the winner (nothing of its stale session sneaks back)
@@ -41,7 +41,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     // 2 a lost reply: the server accepted; the phone never heard
     await W.evaluate(() => TOPS_S4SAVE.pull && TOPS_S4SAVE.pull()); await H.settle(W);
     const before = await H.row(U.u1), cf0 = (await H.conflicts(U.u1)).length;
-    await W.evaluate(() => { window.__drop.tops_save4_put = 1; career().bank -= 40; career().circuit.bank = career().bank; save.shopBought = (save.shopBought || []).concat('dartboard_lost'); persist(); TOPS_S4SAVE.pushNow(); });
+    await W.evaluate(() => { window.__drop.tops_save5_put = 1; career().bank -= 40; career().circuit.bank = career().bank; save.shopBought = (save.shopBought || []).concat('dartboard_lost'); persist(); TOPS_S4SAVE.pushNow(); });
     await W.waitForTimeout(1200); await W.evaluate(() => TOPS_S4SAVE.pushNow()); const stW = await H.settle(W); const after = await H.row(U.u1);
     const n = (after.data.shopBought || []).filter(x => x === 'dartboard_lost').length;
     ok(n === 1 && after.data.career.bank === before.data.career.bank - 40 && after.sv === before.sv + 1, '2 the purchase reached the server once, the money taken once', { n, bank: [before.data.career.bank, after.data.career.bank], sv: [before.sv, after.sv] });

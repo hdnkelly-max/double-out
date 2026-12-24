@@ -1,14 +1,14 @@
-// S4 launch: one decision, never a mixed state (tc/launch.js + the game4 launch edit). No database needed.
-// For every row: Season 4 rules ON <=> the Season 4 slot (doubleout_s4:<who>) <=> every S4 module on; or all of them off. Rows:
+// Season 5 launch (first written for Season 4): one decision, never a mixed state (tc/launch.js + the game4 launch edit). No database needed.
+// For every row: Season 4 rules ON <=> the Season 4 slot (doubleout_s5:<who>) <=> every S4 module on; or all of them off. Rows:
 //   launch off (today's build): no param -> Season 3 as today; ?s4=1 -> the S4 test flag as today (Season 3 slot); ?s4launch=1 ignored
 //   production (LAUNCH_ON true): no param -> S4; an old tops_s4='0' -> S4; an old '1' -> S4; ?s4=0 -> the Season 3 archive (S4 off, its own
 //   slot), and the next normal open -> S4 again (never sticky); ?s4launch=0 can't switch a production launch off
 //   staging build: ?s4launch=1 -> S4 (sticks for testers); ?s4launch=0 -> off again
 //   ceremonies (tops_s4cer) behave the same in every row (their own switch, untouched by the launch)
-// usage: node tests/s4-launch-flag.js [dir]
+// usage: node tests/s5-launch-flag.js [dir]
 const path = require('path'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
 (async () => {
-  const H = await require('./_s4launch.js')(dir, 'flag'); const { ok } = H;
+  const H = await require('./_s5launch.js')(dir, 'flag'); const { ok } = H;
   try {
     const look = p => p.evaluate(() => { const C = window.TOPS_CIRCUIT;
       return { L: window.TOPS_LAUNCH ? { on: TOPS_LAUNCH.on, s4: TOPS_LAUNCH.s4, archive: TOPS_LAUNCH.archive, staging: TOPS_LAUNCH.staging, frozen: Object.isFrozen(TOPS_LAUNCH) } : null,
@@ -23,7 +23,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     await row('off, ?s4=1', 'normal', '?s4=1', {}, (r, n) => ok(r.L === null && r.key === 'doubleout_s3' && r.s4 && !r.layer, n + ': the S4 test flag as today (no launch, no save layer)', r));
     await row('off, ?s4launch=1 on a production-type build', 'normal', '?s4launch=1', {}, (r, n) => ok(r.L === null && r.key === 'doubleout_s3', n + ': ignored outside staging builds', r));
     // production
-    const s4row = (r, n) => ok(r.L && r.L.on && r.L.s4 && !r.L.archive && !r.L.staging && r.L.frozen && /^doubleout_s4:guest$/.test(r.key) && r.s3 && r.s4 && allOn(r.mods) && r.layer, n + ': Season 4, its own slot, every S4 module on', r);
+    const s4row = (r, n) => ok(r.L && r.L.on && r.L.s4 && !r.L.archive && !r.L.staging && r.L.frozen && /^doubleout_s5:guest$/.test(r.key) && r.s3 && r.s4 && allOn(r.mods) && r.layer, n + ': Season 4, its own slot, every S4 module on', r);
     await row('prod, no param', 'prod', '', {}, s4row);
     await row('prod, old tops_s4=0', 'prod', '', { tops_s4: '0' }, s4row);
     await row('prod, old tops_s4=1', 'prod', '', { tops_s4: '1' }, s4row);
@@ -33,7 +33,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     await pa.goto(pa.url().replace('?s4=0', ''), { timeout: 180000 }); await pa.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await pa.waitForTimeout(600);
     const rb = await look(pa); s4row(rb, 'prod, the next normal open after ?s4=0 (not sticky)'); await pa.context().close();
     // staging
-    const ps = await H.open('staging', '?s4launch=1'); const rs = await look(ps); ok(rs.L && rs.L.s4 && rs.L.staging && /^doubleout_s4:/.test(rs.key) && allOn(rs.mods), 'staging ?s4launch=1: Season 4 for testers', rs);
+    const ps = await H.open('staging', '?s4launch=1'); const rs = await look(ps); ok(rs.L && rs.L.s4 && rs.L.staging && /^doubleout_s5:/.test(rs.key) && allOn(rs.mods), 'staging ?s4launch=1: Season 4 for testers', rs);
     await ps.goto(ps.url().replace('?s4launch=1', ''), { timeout: 180000 }); await ps.waitForFunction(() => window.TC_API, null, { timeout: 180000 }); await ps.waitForTimeout(500);
     const rs2 = await look(ps); ok(rs2.L && rs2.L.s4, 'staging: it sticks for the tester', rs2);
     await ps.goto(ps.url().split('?')[0] + '?s4launch=0', { timeout: 180000 }); await ps.waitForFunction(() => window.TC_API, null, { timeout: 180000 }); await ps.waitForTimeout(500);

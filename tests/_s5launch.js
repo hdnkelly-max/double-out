@@ -1,8 +1,8 @@
-// Shared harness for the S4 launch page tests (s4-launch-flag, -conflict, -hof, -e2e). Not a test itself (CI skips files starting with _).
+// Shared harness for the Season 5 launch page tests (s5-launch-flag, -conflict, -hof, -e2e). Not a test itself (CI skips files starting with _).
 // - pages: the normal build, a STAGING page (the game4 launch edit + ?s4launch), a PRODUCTION page (LAUNCH_ON true, no staging) and the
 //   MAINTENANCE page (MAINT on), derived
 //   from index.html next to it so assets resolve, removed on exit
-// - db(): a throwaway database on a LOCAL Postgres (never Supabase) with the Season 3 objects as live, fixtures, migrations B and A, the switch
+// - db(): a throwaway database on a LOCAL Postgres (never Supabase) with Seasons 3 and 4 as live, fixtures, Season 5's migrations B, A and C, the switch
 // - fake(p): the page's Supabase client runs every call through Postgres as the signed-in player (role authenticated + JWT sub), resolving
 //   the identity when the request goes out; failures (__fail), delays (__delay) and lost replies (__drop: committed, reply lost) injectable
 const path = require('path'), fs = require('fs');
@@ -20,32 +20,39 @@ module.exports = async function harness(dir, tag) {
   // the MAINTENANCE build (TOPS_MAINT=1): the edit + MAINT on, never staging
   const maint = prod.replace('const LAUNCH_ON = true;', 'const LAUNCH_ON = false;').replace('const MAINT = false;', 'const MAINT = true;');
   H_MAINT_OK = maint.includes('const MAINT = true;');   // checked by the test that opens it
-  const PAGES = { normal: 'index.html', staging: 'index_s4launch_' + tag + process.pid + '_s.html', prod: 'index_s4launch_' + tag + process.pid + '_p.html', maint: 'index_s4launch_' + tag + process.pid + '_m.html' };
+  const PAGES = { normal: 'index.html', staging: 'index_s5launch_' + tag + process.pid + '_s.html', prod: 'index_s5launch_' + tag + process.pid + '_p.html', maint: 'index_s5launch_' + tag + process.pid + '_m.html', old: 'index_s5launch_' + tag + process.pid + '_o.html' };
+  // LAST SEASON'S GAME, as a phone with an old tab still runs it: the same page under Season 4's names (tc/launch.js SEASON_NO = 4)
+  const old = prod.replace('const SEASON_NO = 5', 'const SEASON_NO = 4'); if (old === prod) throw new Error('could not make the Season 4 page');
   // the real artifact when given (TOPS_MAINT_ARTIFACT = a TOPS_MAINT=1 build's index.html), else derived the same way
   const maintSrc = process.env.TOPS_MAINT_ARTIFACT ? fs.readFileSync(process.env.TOPS_MAINT_ARTIFACT, 'utf8') : maint; if (process.env.TOPS_MAINT_ARTIFACT) H_MAINT_OK = /const MAINT = true;/.test(maintSrc);
-  fs.writeFileSync(path.join(dir, PAGES.staging), stg); fs.writeFileSync(path.join(dir, PAGES.prod), prod); fs.writeFileSync(path.join(dir, PAGES.maint), maintSrc); files.push(PAGES.staging, PAGES.prod, PAGES.maint);
+  fs.writeFileSync(path.join(dir, PAGES.staging), stg); fs.writeFileSync(path.join(dir, PAGES.prod), prod); fs.writeFileSync(path.join(dir, PAGES.maint), maintSrc); fs.writeFileSync(path.join(dir, PAGES.old), old); files.push(PAGES.staging, PAGES.prod, PAGES.maint, PAGES.old);
   process.on('exit', () => files.forEach(x => { try { fs.unlinkSync(path.join(dir, x)); } catch (e) {} }));
   const { chromium } = require('playwright'); const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
   let pg = null, admin = null, url = null, own = null, dbName = null;
   const H = { f, ok, U, b, PAGES, own: () => own, url: () => url, maintOk: () => H_MAINT_OK };
+  H.sql5 = n => fs.readFileSync(path.join(dir, 'sql/s5', n), 'utf8');
   // ---------- the database ----------
-  H.db = async ({ s3saves = [], s3players = [], preseason = true, launch = true } = {}) => {
+  H.db = async ({ s4saves = [], s4players = [], preseason = true, launch = true, namespace = true, cards = true, before = null } = {}) => {
     pg = need('pg'); const ADMIN = process.env.TOPS_PG || 'postgres://postgres@%2Ftmp:54329/postgres';
     if (!pg) throw new Error('FAILDEP the pg package is not installed (npm i --no-save pg)');
     if (/supabase\.co/.test(ADMIN)) throw new Error('refusing to run against Supabase');
     admin = new pg.Client({ connectionString: ADMIN }); try { await admin.connect(); } catch (e) { throw new Error('FAILDEP no local Postgres (' + e.message + ')'); }
-    dbName = 'tops_s4l_' + tag + process.pid; await admin.query(`create database ${dbName}`); url = ADMIN.replace(/\/[^/?]*(\?|$)/, `/${dbName}$1`);
+    dbName = 'tops_s5l_' + tag + process.pid; await admin.query(`create database ${dbName}`); url = ADMIN.replace(/\/[^/?]*(\?|$)/, `/${dbName}$1`);
     own = new pg.Client({ connectionString: url }); await own.connect();
-    const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
+    const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8'), sql5 = H.sql5;
     await own.query(sqlf('test/00_supabase_scaffold.sql')); await own.query(sqlf('test/01_s3_as_live.sql'));
     for (const [k, id] of Object.entries(U)) await own.query(`insert into auth.users (id, email) values ($1, $2)`, [id, k + '@test']);
     if (preseason) { await own.query(`insert into public.tops_players_preseason1 (id, token, name, tier, matches, best_avg, best_leg) values (gen_random_uuid(), 't', 'Leemus', 3, 40, 61.2, 21)`);
       await own.query(`insert into public.tops_players_preseason3 (id, token, name, tier, matches, best_avg, best_leg, title) values (gen_random_uuid(), 't', 'Hayden', 6, 210, 88.1, 14, 'World Champion')`); }
-    for (const [uid, d] of s3saves) await own.query(`insert into public.tops_saves_s3 (user_id, data) values ($1, $2)`, [uid, d]);
-    for (const p of s3players) await own.query(`insert into public.tops_players_s3 (id, token, name, tier, matches, wins, avg, best_avg, best_leg, t180, hf, title) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
-      [p.id, p.token, p.name, p.tier, p.matches, p.wins || 0, p.avg || 0, p.best_avg || 0, p.best_leg || null, p.t180 || 0, p.hf || 0, p.title || '']);
-    await own.query(sqlf('B_s4_namespace.sql'));
-    if (launch) { await own.query(sqlf('A_close_s3.sql')); await own.query(`select public.tops_season_set('S4_ACTIVE', 'test')`); }
+    // the road to today: Season 3 closed, Season 4 played (its saves and leaderboard as given), then Season 5's migrations as the runbook runs them
+    await own.query(sqlf('B_s4_namespace.sql')); await own.query(sqlf('A_close_s3.sql')); await own.query(`select public.tops_season_set('S4_ACTIVE', 'test')`);
+    await own.query(sqlf('D_players_s4_read_grant.sql')); await own.query(sqlf('E_players_s4_friends_board.sql')); await own.query(sql5('test/01_beside_s4_as_live.sql'));
+    for (const [uid, d] of s4saves) await own.query(`insert into public.tops_saves_s4 (user_id, data, sv) values ($1, $2, $3)`, [uid, d, d.sv || 1]);
+    for (const p of s4players) await own.query(`insert into public.tops_players_s4 (id, token, name, tier, matches, wins, avg, best_avg, best_leg, t180, hf, title, trophies) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+      [p.id, p.token, p.name, p.tier, p.matches, p.wins || 0, p.avg || 0, p.best_avg || 0, p.best_leg || null, p.t180 || 0, p.hf || 0, p.title || '', p.trophies == null ? null : p.trophies]);
+    if (before) await before(own);
+    if (namespace !== false) await own.query(sql5('B_s5_namespace.sql'));
+    if (launch) { await own.query(sql5('A_close_s4.sql')); if (cards) await own.query(sql5('C_cards_reset.sql')); await own.query(`select public.tops_season_set('S5_ACTIVE', 'test')`); }
     return own;
   };
   H.as = async (uid, kind, name, a, opt) => { const c = new pg.Client({ connectionString: url }); await c.connect();
@@ -54,9 +61,9 @@ module.exports = async function harness(dir, tag) {
       if (kind === 'sel') { const r = await c.query(`select data, sv from public.${name} where user_id = $1`, [a.v]); return { data: r.rows[0] ? { data: r.rows[0].data, sv: +r.rows[0].sv } : null, error: null }; }
       if (kind === 'rest') { const r = await c.query(a.sql); return { data: r.rows, error: null }; }
     } catch (e) { return { data: null, error: { message: e.message } }; } finally { await c.end(); } };
-  H.row = async uid => { const r = (await own.query(`select sv, data from public.tops_saves_s4 where user_id = $1`, [uid])).rows[0]; return r ? { sv: +r.sv, data: r.data } : null; };
-  H.otherDevice = async (uid, change) => { const r = await H.row(uid); return H.as(uid, 'rpc', 'tops_save4_put', { p_data: Object.assign({}, r.data, change, { base: r.sv, owner: uid, pn: 'other-device' }) }); };
-  H.conflicts = async uid => (await own.query(`select data, reason from public.tops_s4_conflict where user_id = $1 order by id`, [uid])).rows;
+  H.row = async uid => { const r = (await own.query(`select sv, data from public.tops_saves_s5 where user_id = $1`, [uid])).rows[0]; return r ? { sv: +r.sv, data: r.data } : null; };
+  H.otherDevice = async (uid, change) => { const r = await H.row(uid); return H.as(uid, 'rpc', 'tops_save5_put', { p_data: Object.assign({}, r.data, change, { base: r.sv, owner: uid, pn: 'other-device' }) }); };
+  H.conflicts = async uid => (await own.query(`select data, reason from public.tops_s5_conflict where user_id = $1 order by id`, [uid])).rows;
   // ---------- pages ----------
   H.open = async (page, qs, init) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); ctxs.push(ctx); const p = await ctx.newPage(); const errs = []; p._errs = errs; allPages.push(p);
     p.on('pageerror', e => errs.push(e.message + ' @' + String(e.stack || '').split('\n').slice(1, 2).join(' ').slice(0, 160)));
@@ -66,6 +73,10 @@ module.exports = async function harness(dir, tag) {
     await p.addInitScript(init => { window.TOPS_TESTING = true; try { localStorage.setItem('tops_s3_welcome', '1'); for (const [k, v] of Object.entries(init || {})) if (localStorage.getItem(k) == null) localStorage.setItem(k, v); } catch (e) {} }, init || {});
     await p.goto('file://' + path.join(dir, PAGES[page] || page) + (qs || ''), { timeout: 180000 });
     await p.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await p.waitForTimeout(600); return p; };
+  // another page of the same phone (same storage)
+  H.tab = async (p0, page, qs) => { const p = await p0.context().newPage(); const errs = []; p._errs = errs; allPages.push(p); p.on('pageerror', e => errs.push(e.message)); if (pg) await p.exposeFunction('__pg', H.as);
+    await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort()); await p.addInitScript(() => { window.TOPS_TESTING = true; });
+    await p.goto('file://' + path.join(dir, PAGES[page] || page) + (qs || ''), { timeout: 180000 }); await p.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await p.waitForTimeout(600); return p; };
   H.goto = async (p, page, qs) => { await p.goto('file://' + path.join(dir, PAGES[page] || page) + (qs || ''), { timeout: 180000 }); await p.waitForFunction(() => typeof netSignedIn === 'function' && window.TOPS_LAUNCH !== undefined, null, { timeout: 180000 }); await p.waitForTimeout(800); };
   H.reload = async p => { await p.reload({ timeout: 180000 }); await p.waitForFunction(() => typeof netSignedIn === 'function' && window.TC_API, null, { timeout: 180000 }); await p.waitForTimeout(600); };
   H.fake = p => p.evaluate(() => { window.__fail = {}; window.__delay = {}; window.__drop = {}; window.__calls = [];

@@ -44,7 +44,7 @@
     const foot = low.querySelector('.s4r-foot');
     ['btnContinue', 'btnNewCareer', 'mmTiles'].forEach(id => { const e = $id(id); if (e) low.insertBefore(e, foot); });
     ['btnLesson', 'tlAuth', 'btnCredits'].forEach(id => { const e = $id(id); if (e) foot.appendChild(e); });
-    const ver = $id('tlVer'); if (ver) { low.appendChild(ver); ver.textContent = ver.textContent.replace(/Season \d+/, 'Season 4'); }   /* Experience punch list #2: the S4 build says Season 4 */
+    const ver = $id('tlVer'); if (ver) { low.appendChild(ver); ver.textContent = ver.textContent.replace(/Season \d+/, 'Season ' + ((window.TOPS_LAUNCH && TOPS_LAUNCH.season) || 4)); }   /* Experience punch list #2: the S4 build says Season 4 */
     const L = lvName();
     const sub = (id, s) => { const b = $id(id); if (!b) return; let sm = b.querySelector('small.s4r-sub'); if (!sm) { sm = document.createElement('small'); sm.className = 's4r-sub'; b.appendChild(sm); } sm.textContent = s; };
     sub('btnNewCareer', 'Start at the Kauri Arms'); if (L) sub('btnContinue', `${L.n} · Week ${L.wk}`);
