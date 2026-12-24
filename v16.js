@@ -25,8 +25,12 @@ if(window.fetch&&!window.fetch.__rs){const F=window.fetch;window.fetch=function(
   return F.apply(this,arguments).then(r=>{NQ.n--;if(!r.ok)NQ.fail++;return r;},e=>{NQ.n--;NQ.fail++;throw e;});};window.fetch.__rs=1;}
 const off=()=>{try{return !!(window.TOPS_q20has&&TOPS_q20has('noreset'));}catch(e){return false;}};
 const live=()=>typeof S!=='undefined'&&S&&!S.done;
+/* QUIET FRESH START (24 Dec, look-perf; ?quietreset=0 off, remembered): the reload used to cover the hub with a loading screen 2.5 s after the player got back to it, in the middle of
+   whatever he was reading. Every match still starts on a fresh page, but the reload now waits for the next start (ENG-RESET-ALL below), where a loading screen with the next opponent
+   on it belongs anyway. Same saves-first rules, same fallback. */
+const QUIET=(()=>{try{const v=new URLSearchParams(location.search).get('quietreset');if(v==='0'||v==='1')localStorage.setItem('tops_quietreset',v);return localStorage.getItem('tops_quietreset')!=='0';}catch(e){return true;}})();
 let played=false,lastOnline=false,busy=false,watchT=null;
-const RS=window.TOPS_RESET={state:()=>({played,busy,off:off(),pending:!!watchT}),progress:(p,t)=>bar(p,t),last:null};
+const RS=window.TOPS_RESET={state:()=>({played:played&&(!QUIET||busy||!!watchT),/* what the hub's own pop-ups wait on: no reload is coming while the player is on it */owed:played,quiet:QUIET,busy,off:off(),pending:!!watchT}),progress:(p,t)=>bar(p,t),last:null};
 
 /* ---- after a match: wait for a clear hub, then save and reload ---- */
 /* the watch starts with the match and acts once it's over: the hub is often shown under the result screen at the match's end, and the
@@ -38,7 +42,7 @@ function watch(){if(watchT)clearInterval(watchT);const t0=Date.now();let clearSi
   /* Gene's phone (6 Dec): the hub counted as clear for 2.5 s before a slow result screen had drawn, so the reload came first and the recap, level-up and cards never showed. While the finished match is still the current one (the result Continue hands it on), wait for it: Continue, Quit and every other way out hand it on (S = null), and nothing reloads while a recap is still due. */
   if(typeof S!=='undefined'&&S&&S.done&&!S.online){clearSince=0;return;}
   if(Date.now()-t0>3600000||!played){clearInterval(watchT);watchT=null;return;}
-  if(hubClear()&&!(window.C3&&C3.pending&&C3.pending())){if(!clearSince)clearSince=Date.now();if(Date.now()-clearSince>=2500){clearInterval(watchT);watchT=null;go('match');}}else clearSince=0;}catch(e){}},300);}
+  if(hubClear()&&!(window.C3&&C3.pending&&C3.pending())){if(!clearSince)clearSince=Date.now();if(Date.now()-clearSince>=2500){clearInterval(watchT);watchT=null;if(QUIET){try{window.TOPS_LOG&&TOPS_LOG.log('reset_held',{});}catch(e){}}else go('match');}}else clearSince=0;}catch(e){}},300);}
 const hubClear=()=>{try{if(document.visibilityState!=='visible')return false;const rbOn=!!document.getElementById('rbApp')&&!document.getElementById('rbApp').hidden;if(!rbOn&&$('hub').hidden)return false;
   if(document.getElementById('rbMenuSheet'))return false;if(document.querySelector('#result:not([hidden]),#perk:not([hidden]),#msg:not([hidden]),#lvFirst,.tcpk,.tc-sheet,#c3rw:not([hidden]),#rbApp.rb-resmode'))return false;/* the reward card, and the rebrand's Result screen drawn inside #rbApp over it */const hp=document.getElementById('hubPop');if(hp&&!hp.hidden&&hp.getClientRects().length)return false;
   const W=innerWidth,H=innerHeight;return [[W/2,H/2],[W/2,H*.25],[W/2,H*.8]].every(([x,y])=>{const e=document.elementFromPoint(x,y);return !!(e&&(e.closest('#rbApp')||e.closest('#hub')));});}catch(e){return false;}};
@@ -107,7 +111,7 @@ const lift=()=>{const d=document.documentElement;window.TOPS_LDHOLD=false;window
  try{requestAnimationFrame(()=>requestAnimationFrame(go));setTimeout(()=>{if(d.classList.contains('tops-pre'))go();},300);/* hidden tab: no frames */}catch(e){go();}};
 /* ENG-CHARCACHE: ask for the player's and the next opponent's character files now and after every match, so the next match builds the
    real figures (BUG-AVATAR: the default player; BUG-BEARD: a figure rebuilt around a late file) */
-const preload=()=>{try{if(!window.TOPS_PRELOAD)return;/* the hair library after the character files, so it doesn't hold them up */setTimeout(()=>{try{window.TOPS_LOADANIMS&&TOPS_LOADANIMS();}catch(e){}},1200);/* walk clips: fetched in the hub, never at walk-on start (iPhone cold page showed an empty walkway) */setTimeout(()=>{try{window.TOPS_LOADHAIR&&TOPS_LOADHAIR();}catch(e){}},2500);const L=[];try{L.push([save.look||null,save.name||'You']);}catch(e){}try{const c=career();const n=c&&(c.next||(window.nextOpponent&&nextOpponent()));if(n&&n.oppName){let lk=null;try{lk=window.oppLookFor?oppLookFor(n):(window.lookFor?lookFor(n.oppName):null);}catch(e){}L.push([lk,n.oppName]);}}catch(e){}TOPS_PRELOAD(L);}catch(e){}};
+const preload=()=>{try{if(!window.TOPS_PRELOAD)return;/* the hair library after the character files, so it doesn't hold them up */{/* 24 Dec: the clips (2.7 MB) start once the loading screen is gone, not beside the files the first screen needs */const q=()=>{const l=ld();if(l&&!l.classList.contains('gone'))return setTimeout(q,500);setTimeout(()=>{try{window.TOPS_LOADANIMS&&TOPS_LOADANIMS();}catch(e){}},1200);};q();}/* walk clips: fetched in the hub, never at walk-on start (iPhone cold page showed an empty walkway) */setTimeout(()=>{try{window.TOPS_LOADHAIR&&TOPS_LOADHAIR();}catch(e){}},2500);const L=[];try{L.push([save.look||null,save.name||'You']);}catch(e){}try{const c=career();const n=c&&(c.next||(window.nextOpponent&&nextOpponent()));if(n&&n.oppName){let lk=null;try{lk=window.oppLookFor?oppLookFor(n):(window.lookFor?lookFor(n.oppName):null);}catch(e){}L.push([lk,n.oppName]);}}catch(e){}TOPS_PRELOAD(L);}catch(e){}};
 setTimeout(preload,0);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(preload,500);});
 /* ENG-CHARCACHE (Q&D P1 on 3.51): the held start used to run 60 ms after the hub opened, before the character files were parsed, so both
    figures were the stand-in for the whole match. It now waits for the player's file and the opponent's when the start names it (practice, drill,
@@ -196,7 +200,7 @@ if(flag&&Date.now()-flag.t<120000){
    if(!end&&el>45000){clearInterval(tick);try{const nb=document.getElementById('ldIab');if(nb)nb.remove();}catch(e){}/* the cover lifts: the in-app note goes with it */window.TOPS_BOOT_MS=el;try{window.TOPS_LOG&&TOPS_LOG.log('boot_cover',{ms:el,cap:'offline'});}catch(e){}
     window.TOPS_BOOT_COVERED=1;/* 5 Dec (doc 105): the boot is NOT cancelled any more (it used to bump NET.bootGen here, which dropped a late session and the sign-in listener); netBoot itself ignores a late answer once the player has moved on */
     try{showLogin();const st=$('loginStatus');if(st)st.textContent='Can’t reach the server. Check your connection and try again.';window.TOPS_LOGIN_RETRY&&TOPS_LOGIN_RETRY(true);}catch(e){}lift();return;}
-   if(end&&(rig||Date.now()-t0>9000)){clearInterval(tick);window.TOPS_BOOT_MS=Date.now()-t0;try{window.TOPS_LOG&&TOPS_LOG.log('boot_cover',{ms:TOPS_BOOT_MS,rig:!!rig});}catch(e){}lift();}}catch(e){}},100);
+   if(end&&(rig||Date.now()-t0>9000||(window.TOPS_S3FLAG&&Date.now()-end>700&&document.readyState!=='loading'))){/* 24 Dec: the title and sign-in are 2D now, so they no longer wait for the player model (up to 9 s on a slow phone); portraits fill in when it lands */clearInterval(tick);window.TOPS_BOOT_MS=Date.now()-t0;try{window.TOPS_LOG&&TOPS_LOG.log('boot_cover',{ms:TOPS_BOOT_MS,rig:!!rig});}catch(e){}lift();}}catch(e){}},100);
 }
 })();
 

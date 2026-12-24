@@ -708,7 +708,7 @@ const CB={sets:{crowd:[],pub:[]},got:{},gen:{},bufs:[],loading:false,gain:null,s
 function dec(b){if(AU.ctx)return AU.ctx.decodeAudioData(b);const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O)return Promise.reject(0);return new O(2,1,48000).decodeAudioData(b);}
 function get(set,name,gen){return fetch('assets/voice/'+name+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b?dec(b.slice(0)).catch(()=>AU.ctx?AU.ctx.decodeAudioData(b):null):null).then(buf=>{if(buf&&CB.gen[set]===gen)CB.sets[set].push(buf);}).catch(()=>{});}
 /* only the set the venue needs is decoded and held (ChatGPT P1: the nine takes are ~80 MB of PCM on a phone; live held all nine all session) */
-function loadSet(k){if(!k||CB.got[k])return;if(!AU.ctx&&!(window.OfflineAudioContext||window.webkitOfflineAudioContext))return;CB.got[k]=1;const ns=k==='pub'?[1,2,3,4,5]:[1,2,3,4];const gen=CB.gen[k]=(CB.gen[k]||0)+1;
+function loadSet(k){if(!k||CB.got[k])return;if(!AU.ctx&&!(window.OfflineAudioContext||window.webkitOfflineAudioContext))return;CB.got[k]=1;const ns=(k==='pub'?[1,2,3,4,5]:[1,2,3,4]).sort(()=>Math.random()-.5).slice(0,2);/* 24 Dec: two takes a page, picked at random, not all five: 1 MB less to fetch and about 35 MB less sound held in memory on a phone; every match is a fresh page, so the pick changes */const gen=CB.gen[k]=(CB.gen[k]||0)+1;
  ns.forEach(i=>get(k,k+'_'+i,gen));
  if(!CB.c180){CB.c180=1;fetch('assets/voice/lee_180.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b?dec(b):null).then(buf=>{if(buf)window.__lee180=buf;}).catch(()=>{});}}
 function dropSet(k){/* the other venue's takes: let go of them (a take still fading holds its own buffer until it stops) */CB.sets[k]=[];CB.got[k]=0;CB.gen[k]=(CB.gen[k]||0)+1;}
