@@ -33,6 +33,8 @@
   const card = id => ART('cards/t/' + id + '.webp') || ART('cards/' + id + '.webp');
   /* the cup an event is played for */
   const cup = (id, big) => id ? PR('trophies', 'ev_' + id, big ? '' : 't') : '';
+  /* the shirt he wears: a sponsor's kit, then his own colour, then the shirt his figure was photographed in */
+  const shirtPic = hex => { try { const k = window.TOPS_SPONSORS && TOPS_SPONSORS.kit && TOPS_SPONSORS.kit(), u = k && k.id ? PR('shirts', 'sp_' + k.id) : ''; if (u) return u; const A = window.TOPS_CASTART; if (A && A.wear && A.me && A.me('hero')) { const w = A.wear(save.look, true); return PR('shirts', w && w.col ? w.col : '1c1c1c'); } } catch (e) {} return PR('shirts', hex); };
   const plq = t => { t = String(t || ''); return `<span class="plq" style="--n:${Math.max(6, t.length)}"><b>${esc(t)}</b></span>`; };
   const show = (on, plate, cls, base) => `<span class="lk-show ${cls || ''}"><i class="pl" style="background-image:url(${ART('ui/' + (base || 'plinth') + '.webp')})"></i>${on}${plate ? plq(plate) : ''}</span>`;
   let io = null, q = [], busy = 0;
@@ -42,7 +44,7 @@
   document.addEventListener('tops-avatars', () => { const r = document.getElementById('rbMain'); if (r) darts(r); });
   const toast = (m, ms) => { const o = document.querySelector('.lk-toast'); if (o) o.remove(); const d = document.createElement('div'); d.className = 'lk-toast'; d.setAttribute('role', 'status'); d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2800); };
   const dName = b => b.n.replace(/ \d+g$/, '').replace(new RegExp('^' + String(b.brand).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' '), ''), dWt = b => (b.n.match(/(\d+)g$/) || [])[1];
-  const X = window.TOPS_LOOK_UI = { esc, money, s3, IC, ART, venue, LV, face, head, facts, h, seg, bar, dart, darts, custom, prop: PR, cup, card, show, render, toast, dName, dWt, wire: {} };
+  const X = window.TOPS_LOOK_UI = { esc, money, s3, IC, ART, venue, LV, face, head, facts, h, seg, bar, dart, darts, custom, prop: PR, cup, card, shirtPic, show, render, toast, dName, dWt, wire: {} };
   /* Play online opens on the pub itself: the new room picture when it is in the build */
   try { if (typeof openMultiplayer === 'function') { const _o = openMultiplayer; openMultiplayer = function () { const r = _o.apply(this, arguments); try { const b = document.querySelector('#friends .s4r-band'), u = venue(0); if (b && /s4\/look\//.test(u)) { b.style.backgroundImage = `url(${u})`; b.classList.add('lk-new'); } } catch (e) {} return r; }; } } catch (e) {}
   window.TOPS_LOOK_VIEWS = window.TOPS_LOOK_VIEWS || {};

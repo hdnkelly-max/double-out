@@ -37,3 +37,4 @@ html.look:not(#_) .tc-load .lk-fig img{position:absolute;left:66%;bottom:-38%;he
 html.look:not(#_) .tc-load .tc-lrow[hidden]{display:none!important}
 html.look:not(#_) .tc-load .lk-shut{display:flex;gap:10px;order:9;margin:0;padding:18px 0;border-top:1px solid var(--lk-line);font:500 14px/1.45 var(--lk-body);color:var(--lk-muted)}html.look:not(#_) .tc-load .lk-shut .lk-ic{flex:none;width:20px;height:20px}
 @media (min-width:1000px){html.look:not(#_) .tc-load .tc-load-stage{height:58vh}}
+html.look:not(#_) .tc-load.lk-bare .tc-load-stage{height:60vh}html.look:not(#_) .tc-load.lk-bare .lk-shut{border-top:0}html.look:not(#_) .tc-load .tc-load-list .lk-btn{order:10}
