@@ -43,14 +43,14 @@ def build(fig=False, near=2600):
     # house floor: sealed concrete under black carpet tiles; the walk is black gloss vinyl with light in its edges
     def conc(g, p):
         w = g.world(); a = g.noise(w, .5, 6, .65); b = g.noise(w, 5, 5, .7); return {'Base Color': g.mix(g.rng(b, .3, .7, 0, 1), (.014, .014, .016), (.034, .034, .037)), 'Roughness': g.rng(a, .3, .7, .28, .6), 'Normal': g.bump(b, .08, .004)}
-    MB().quad([(-17, -18, 0), (17, -18, 0), (17, 17, 0), (-17, 17, 0)], mat('conc', conc)).obj('floor')
+    MB().box((0, -.5, -.15), (34, 35, .3), mat('conc', conc), bev=.01).obj('floor')
     def vinyl(g, p):
         w = g.world(); a = g.noise(w, 1.1, 6, .7); s = g.noise(g.scale(w, (3.2, 1.6, 1)), 2.6, 6, .72, 1.5); sc_ = g.rng(s, .55, .78, 0, 1); foot = g.rng(g.noise(w, 7, 3), .6, .75, 0, 1)
         return {'Base Color': g.mix(g.m('MULTIPLY', sc_, .2), (.009, .009, .0105), (.03, .03, .033)), 'Roughness': g.m('ADD', g.rng(a, .3, .7, .15, .30), g.m('ADD', g.m('MULTIPLY', sc_, .09), g.m('MULTIPLY', foot, .05))), 'Normal': g.bump(g.noise(w, 1.7, 3), .035, .01)}
-    vy = mat('vinyl', vinyl); f = MB(); f.box((0, -2, .012), (3.0, 20, .024), vy, bev=.004); e = emit('edge', RED, 2.6, 'a')
-    for s in (-1, 1): f.box((s * 1.53, -2, .03), (.05, 20, .06), al, bev=.008); f.box((s * 1.498, -2, .034), (.012, 19.9, .022), e, bev=.002)
+    vy = mat('vinyl', vinyl); f = MB(); f.box((0, -2, .012), (2.4, 20, .024), vy, bev=.004); e = emit('edge', RED, 2.6, 'a')
+    for s in (-1, 1): f.box((s * 1.23, -2, .03), (.05, 20, .06), al, bev=.008); f.box((s * 1.198, -2, .034), (.012, 19.9, .022), e, bev=.002)
     gf = worn('gaffer', (.03, .03, .033), .55, bump=.5, bsc=260); wt = worn('wtape', (.6, .6, .58), .6)
-    for y in (-9.5, -1.5, 3.0): f.box((0, y, .026), (2.98, .055, .003), gf, bev=.001)
+    for y in (-9.5, -1.5, 3.0): f.box((0, y, .026), (2.38, .055, .003), gf, bev=.001)
     f.obj('walk')
     # stage: deck, fascia LED ribbon, steps, oche
     s_ = MB(); s_.box((0, (YS + 14.6) / 2, SH - .04), (SW, 14.6 - YS, .08), vy, bev=.006); s_.box((0, YS + .03, .16), (SW, .04, .3), k); s_.box((0, YS + .05, SH - .02), (SW + .02, .08, .05), al, bev=.012); rb = pic('ribbon', ribbon(), em=1.3, grid=(48, 2), g='b')
@@ -116,8 +116,8 @@ def build(fig=False, near=2600):
         im = Image.new('RGB', (1000, 420), BR[b][0]); im.paste(brand(b, 1000, 300), (0, 60)); return im
     dp = shards(1000, 420, 31, mark=dpnz_mark(150)); BA = [barrier('bar_' + b.replace(' ', ''), bpanel(b)) for b in bs] + [barrier('bar_dpnz', dp)]; seq = [6, 0, 6, 1, 2, 6, 3, 4, 6, 5]
     for s in (-1, 1):
-        for i in range(9): inst(BA[seq[(i + (3 if s > 0 else 0)) % 10]], (s * 1.86 + rr.uniform(-.015, .015), -11 + i * 2.03, 0), (0, 0, -s * math.pi / 2 + rr.uniform(-.012, .012)))
-        for i in range(4): inst(BA[seq[i * 2 % 10] if i % 2 else 6], (s * (2.95 + i * 2.03), 6.35, 0), (0, 0, math.pi * 0 + rr.uniform(-.012, .012)))
+        for i in range(9): inst(BA[seq[(i + (3 if s > 0 else 0)) % 10]], (s * 1.52 + rr.uniform(-.015, .015), -11 + i * 2.03, 0), (0, 0, -s * math.pi / 2 + rr.uniform(-.012, .012)))
+        for i in range(4): inst(BA[seq[i * 2 % 10] if i % 2 else 6], (s * (2.6 + i * 2.03), 6.35, 0), (0, 0, math.pi * 0 + rr.uniform(-.012, .012)))
     # seats and people: floor blocks, raked side stands, a raked back stand
     C = Clips(); P = [Person(k_, near) for k_ in CAST[:(12 if near < 4000 else 20)]]
     ups = [None, ('clap', 6), ('clap', 14), ('cheer', 30), ('cheer', 45), ('sittalk', 300), ('sittalk', 640), ('look', 60), ('look', 110), ('happy', 20), ('pump', 40), ('drink', 90)]
@@ -134,9 +134,9 @@ def build(fig=False, near=2600):
         for j in range(13):
             y = 5.0 - j * .98
             for i in range(8):
-                x = s * (2.75 + i * .72 + (.36 if j % 2 else 0)); 
+                x = s * (2.22 + i * .72 + (.36 if j % 2 else 0)); 
                 if rr.random() < .94: person(x + rr.uniform(-.05, .05), y + rr.uniform(-.05, .05), .22 + .13 * i, PI + s * .12 * (x * s) / 4, (.55, .28, .14)[min(i, 2)])
-        dk = MB(); [dk.box((s * (2.95 + i * .72), -.88, (.22 + .13 * i) / 2), (.72, 12.9, .22 + .13 * i), worn('riser', (.03, .03, .033), .7), bev=.01) for i in range(8)]; dk.obj('decks')
+        dk = MB(); [dk.box((s * (2.42 + i * .72), -.88, (.22 + .13 * i) / 2), (.72, 12.9, .22 + .13 * i), worn('riser', (.03, .03, .033), .7), bev=.01) for i in range(8)]; dk.obj('decks')
         rk = MB()    # side stands face the walk
         for j in range(5): rk.box((s * (9.9 + j * .95), 2.4, .2 + j * .21), (.95, 21.6, .4 + j * .42), worn('riser', (.03, .03, .033), .7), bev=.01); rk.box((s * (9.43 + j * .95), 2.4, .38 + j * .42), (.03, 21.6, .03), emit('riserled', RED, 1.2, 'b'), bev=.004)
         rk.obj('rake')
@@ -155,7 +155,7 @@ def build(fig=False, near=2600):
     # television: camera on a tripod and its operator, a second one by the stage, stage manager's gaffer, cable ramps
     tc = tv_camera(); op = P[4].bake(C, ('idle', 10), ('talk', 80)); M0 = (2.25, 5.6, 0); inst(tc, M0, (0, 0, PI - .1), 1.06); inst(op, (2.3, 4.95, 0), (0, 0, PI), 1.72); inst(tc, (-5.2, YS + 1.1, SH), (0, 0, PI * .62)); inst(P[7].bake(C, ('idle', 40), ('talk', 120)), (-5.75, YS + .75, SH), (0, 0, PI * .62), 1.7)
     rp = MB(); 
-    for i in range(3): rp.box((0, 5.9 + 0 * i, .035), (3.0, .32, .035), worn('ramp', (.02, .02, .021), .7, bump=.5, bsc=60), bev=.012); rp.box((-.9 + i * .9, 5.9, .056), (.5, .1, .012), worn('rampy', (.6, .42, .02), .6), bev=.004)
+    for i in range(3): rp.box((0, 5.9 + 0 * i, .035), (2.4, .32, .035), worn('ramp', (.02, .02, .021), .7, bump=.5, bsc=60), bev=.012); rp.box((-.9 + i * .9, 5.9, .056), (.5, .1, .012), worn('rampy', (.6, .42, .02), .6), bev=.004)
     for s in (-1, 1): rp.box((s * 5.5, YS + .7, SH + .16), (.7, .42, .3), k, rot=(.5, 0, 0), bev=.03); rp.box((s * 5.5, YS + .49, SH + .19), (.62, .01, .24), worn('grille', (.03, .03, .032), .6, .5, bump=1, bsc=300), rot=(.5, 0, 0), bev=.002); [rp.box((s * 8.3, 6.6, 1.0 + q * 1.0), (.75, .7, .96), k, bev=.03) for q in range(4)]
     for i in range(5): rp.box((-4 + i * 1.9 + rr.random(), YS + 2 + rr.random(), SH + .001), (.05, .5 + rr.random(), .003), rr.choice((gf, wt)), rot=(0, 0, rr.uniform(-1.5, 1.5)), bev=.0005)
     c1 = cup('cup1', .55); rp.box((3.35, YW - 1.35, SH + .5), (.5, .5, 1.0), bk, bev=.02); rp.obj('kit'); inst(c1, (3.35, YW - 1.35, SH + 1.0)); spot((3.1, YW - 5, 6.6), (3.35, YW - 1.35, SH + 1.2), 120, (1, .93, .8), 7, .6, .04, 'trophy')
@@ -163,10 +163,9 @@ def build(fig=False, near=2600):
     area((0, -7.5, 8.4), (0, 1, 0), 240, (.62, .77, 1), 16, 1.2, 'tone').visible_glossy = False
     for s in (-1, 1): area((s * 6.4, 9.5, 7.2), (s * 5, -1, 1), 330, (.72, .85, 1), 3.5, .6, 'crowdrim').visible_glossy = False; lg(area((0, 4, 6), (0, -4, 0), 130, (.9, .95, 1), 10, 1, 'crowdlight'), 'b').visible_glossy = False
     for s in (-1, 1): (area((s * 4.5, 7, 3.4), (s * 5, -2, 1), 70, (1, .32, .28), 5, 1.5, 'spill'), area((s * 7.2, 12.6, 6.2), (s * 11.5, 6.5, 1.5), 150, (.8, .88, 1), 1.6, 1.6, 'standkey'), area((s * 15, 4, 6.5), (s * 11, 7, 1.5), 90, (1, .12, .1), 5, .8, 'standrim'))
-    P0 = Vector((0, OCHE - .05, SH)); Z = P0 + Vector((0, 0, 1.4)); area(P0 + Vector((2.3, 1.35, 2.7)), Z, 95, (.86, .93, 1), .7, name='key'); area(P0 + Vector((-1.7, -1.9, 2.5)), Z, 110, (1, .05, .05), .5, name='rim'); area(P0 + Vector((-2.2, 1.8, 1.2)), Z, 7, (.6, .75, 1), 1.4, name='fill')
-    for n_ in ('key', 'rim', 'fill'): bpy.data.objects[n_].light_linking.receiver_collection = figcol()
+    P0 = Vector((0, OCHE - .05, SH)); rig(P0, Vector((0, -1, 0)), -45, kelvin(5000), (1, .05, .05), (.72, .86, 1), bounce=(1, .06, .06))
     if fig: hero(C, P0 if fig != 'walk' else Vector((0, -2.6, .024)), PZ if fig != 'walk' else 0, white=fig == 'white')
-    return dict(P0=P0)
+    return dict(P0=P0, P={p.key: p for p in P}, C=C)
 
 def signs():
     o = []
@@ -180,14 +179,17 @@ def signs():
 PZ = math.pi + .45 - .45
 _P = Vector((0, OCHE - .05, SH))
 SHOTS = {
-    'walk': dict(size=(1290, 2293), cam=dict(loc=(-.55, -3.6, 1.12), rot=(math.pi / 2, 0, math.radians(-2.5)), lens_v=74, shift=(0, .0), focus=12, fstop=2.0), kb=420, haze=.014),
-    'oche': dict(size=(1290, 2293), cam=dict(loc=(-3.6, YW - 1.6, SH + 1.6), rot=(math.pi / 2, 0, math.radians(-90 + 5)), lens_v=74, shift=(0, -.08), focus=3.9, fstop=2.0), kb=420, haze=.014, remove=['scoreL']),
-    'pane': dict(size=(1290, 1130), cam=dict(loc=_P + Vector((.3, 2.45, 1.06)), tgt=_P + Vector((-.02, 0, 1.38)), lens_v=36, focus=2.45, fstop=1.35), kb=420, haze=.012, dark=(.5, .42, .2, .34, .4)),
-    'card': dict(size=(1290, 726), cam=dict(loc=(-5.4, -2.6, 3.25), tgt=(.55, 10.8, 3.0), lens_v=43, focus=13, fstop=2.8), kb=160, haze=.014)}
+    'walk': dict(size=(1290, 2293), cam=dict(loc=(-.35, -6.6, .98), rot=(math.pi / 2 + math.radians(4), 0, math.radians(-1.5)), lens_v=58.7, shift=(0, 0), focus=14, fstop=2.0), kb=420, haze=.005),
+    'oche': dict(size=(1290, 2293), cam=dict(loc=(-3.6, YW - 1.6, SH + 1.6), rot=(math.pi / 2, 0, math.radians(-90 + 5)), lens_v=74, shift=(0, -.08), focus=3.9, fstop=2.0), kb=420, haze=.005, remove=['scoreL']),
+    'pane': dict(size=(1290, 1130), cam=dict(loc=_P + Vector((.3, 2.9, 1.08)), tgt=_P + Vector((-.02, 0, 1.38)), lens_v=28, focus=2.9, fstop=1.7), kb=420, hide=['set', 'board', 'score', 'ringled'], haze=.003, dark=(.5, .42, .2, .34, .3)),
+    'card': dict(size=(1290, 726), cam=dict(loc=(-5.4, -2.6, 3.25), tgt=(.55, 10.8, 3.0), lens_v=43, focus=13, fstop=2.8), kb=160, haze=.005)}
 ENVROT = math.pi
-META = dict(exposure=1.0, haze_col=(.001, .0011, .0013), black=.003, sat=1.05)
+META = dict(exposure=1.0, haze_col=(0, 0, 0), black=(.0035, .003, .003), sat=1.05)
 JSON = dict(groups=dict(a=dict(name='lamps', rate=.55), b=dict(name='crowd', rate=1.7)), haze=.03, shadow=dict(color=[.008,.008,.012], opacity=.6))
 
 def fg(put):
     """the blurred thing right in front of the lens: the stage camera on the player, tally light on"""
     put(tv_camera('fgcam'), .335, -1.30, .95, .74, math.pi + .5)
+
+def fgwalk(put, P, C):
+    put(P['tscott' if 'tscott' in P else 'tpita'].bake(C, ('idle', 60), ('cheer', 45), name='fgw1'), .47, -1.36, 1.1, 1.72, math.pi + .1); put(P['tshazza' if 'tshazza' in P else 'taroha'].bake(C, ('idle', 20), ('clap', 6), name='fgw2'), -.52, -1.5, 1.35, 1.66, math.pi - .2)

@@ -7,7 +7,7 @@ from venues_b_grade import finish
 key, shot = sys.argv[1:3]; k = float(sys.argv[3]) if len(sys.argv) > 3 else 1; spp = int(sys.argv[4]) if len(sys.argv) > 4 else 320; T = time.time(); X = sys.argv[5:]
 fig = 'white' if 'white' in X else shot if 'fig' in X else False; seed = next((int(x[5:]) for x in X if x.startswith('seed=')), 0); grp = next((x[2:] for x in X if x.startswith('g=')), None)
 V = importlib.import_module('venues_b_' + key); info = V.build(fig=fig, near=7000 if k == 1 else 2600); sc = bpy.context.scene; print('built', round(time.time() - T), 's', len(bpy.data.objects), 'objects', flush=True)
-os.makedirs(OUT, exist_ok=True); s = dict(V.SHOTS['pane'] if shot in ('env', 'f') else V.SHOTS[shot]); w, h = [int(round(x * k)) for x in s['size']]; cam = camera(**s['cam']); bpy.context.view_layer.update()
+os.makedirs(OUT, exist_ok=True); s = dict(V.SHOTS['pane'] if shot in ('env', 'f') else V.SHOTS['walk'] if shot == 'fw' else V.SHOTS[shot]); w, h = [int(round(x * k)) for x in s['size']]; cam = camera(**s['cam']); bpy.context.view_layer.update()
 def light(n):   # figure light in pane-camera space, unit direction from the figure to the light
     o = bpy.data.objects[n]; v = (cam.matrix_world.to_3x3().inverted() @ (o.location - info['P0'] - Vector((0, 0, 1.4)))).normalized(); c = o.data.color; m = max(c); return dict(dir=[round(x, 3) for x in v], color=[round(x / m, 3) for x in c], power=o.data.energy, dist=round((o.location - info['P0'] - Vector((0, 0, 1.4))).length, 2))
 if shot == 'env':
@@ -21,13 +21,13 @@ for n in s.get('remove', []) if shot != 'env' else []:
         if o.name.startswith(n): o.hide_render = True
 if s.get('clear') and shot != 'env': tidy(cam, info['P0'])
 unveil(cam)
-if shot == 'f':      # foreground card: only what is right in front of the lens, straight alpha
+if shot in ('f', 'fw'):      # foreground card: only what is right in front of the lens, straight alpha
     for o in sc.objects: o.visible_camera = False
-    M = cam.matrix_world; hd = M.to_euler().z
+    M = cam.matrix_world; hd = math.atan2(-M[0][2], M[1][2]) + math.pi if False else math.atan2(M[1][0], M[0][0])
     def put(me, r, u, f, sc_, rz): p = M @ Vector((r, u, -f)); o = inst(me, p, (0, 0, hd + rz), sc_); return o
-    V.fg(put); only(['rest', 'a', 'b']); setup(w, h, spp); sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = TMP + '/f.exr'; bpy.ops.render.render(write_still=True)
+    V.fg(put) if shot == 'f' else V.fgwalk(put, info['P'], info['C']); only(['rest', 'a', 'b']); setup(w, h, spp); sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = TMP + '/f.exr'; bpy.ops.render.render(write_still=True)
     im = bpy.data.images.load(TMP + '/f.exr'); a = np.empty(w * h * 4, 'f'); im.pixels.foreach_get(a); a = a.reshape(h, w, 4); al = np.clip(a[..., 3:], 0, 1); rgb = a[..., :3] / np.maximum(al, 1e-3) * 2. ** s.get('exposure', V.META['exposure'])
-    d = curve(rgb[::-1]); q = Image.fromarray((np.clip(np.concatenate([d, al[::-1]], 2), 0, 1) * 255 + .5).astype('uint8'), 'RGBA').resize((w // 2, h // 2) if k == 1 else (w, h), Image.LANCZOS); webp(q, f'{OUT}/{key}_pane_f.webp', 60) if k == 1 else q.save(f'{OUT}/{key}_pane_f.png'); print('done', round(time.time() - T), 's'); sys.exit()
+    d = curve(rgb[::-1]); q = Image.fromarray((np.clip(np.concatenate([d, al[::-1]], 2), 0, 1) * 255 + .5).astype('uint8'), 'RGBA').resize((w // 2, h // 2) if k == 1 else (w, h), Image.LANCZOS); webp(q, f'{OUT}/{key}_{'pane' if shot == 'f' else 'walk'}_f.webp', 60) if k == 1 else q.save(f'{OUT}/{key}_{'pane' if shot == 'f' else 'walk'}_f.png'); print('done', round(time.time() - T), 's'); sys.exit()
 setup(w, h, spp); sc.cycles.seed = seed; tag = f'{key}_{shot}' + ('_' + (fig if fig == 'white' else 'fig') if fig else ''); L = {}
 if 'groups' in X or grp:
     for g in (grp or 'rab').replace('r', 'R'):

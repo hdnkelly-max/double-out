@@ -1,8 +1,11 @@
-venues_b.py opens walk .4 64
+venues_b.py opens walk .4 64 fig
 venues_b.py opens oche .4 64
 venues_b.py opens pane .6 64 fig
 venues_b.py opens card .6 64
-venues_b.py dpnz walk .4 64
+venues_b.py opens fw .4 32
+venues_b.py dpnz walk .4 64 fig
 venues_b.py dpnz oche .4 64
 venues_b.py dpnz pane .6 64 fig
 venues_b.py dpnz card .6 64
+venues_b.py dpnz fw .4 32
+venues_b.py dpnz f .6 32
