@@ -173,8 +173,9 @@
   /* ---------- the screens owed ---------- */
   function due(k) { if (!k || k.live) return []; const E = C(), saw = k.saw || {}, out = [], hh = H(k);
     hh.forEach(h => { if (h.id !== 'worlds') return; const key = 'worlds:' + h.week; if (saw[key]) return; out.push(h.fin === 'W' ? { kind: 'recap', key, wk: h.week, first: !hh.some(x => x.id === 'worlds' && x.fin === 'W' && x.week < h.week) } : { kind: 'worlds', key, wk: h.week, fin: h.fin, finName: E.FIN_NAME[h.fin], stay: (k.level | 0) === 6 }); });
+    { const r = k.rival, c = r && r.cur; if (c && !saw['riv:' + c.id]) out.push({ kind: 'rival', key: 'riv:' + c.id, wk: (c.last && c.last.wk) || k.week, id: c.id, w: c.w, l: c.l }); ((r && r.hist) || []).slice(-1).forEach(h => { if (!saw['set:' + h.id]) out.push({ kind: 'rival', key: 'set:' + h.id, wk: k.week, id: h.id, w: h.w, l: h.l, settled: true }); }); }
     const now = yr(k.week); for (let y = 0; y < now; y++) { const key = 'year:' + y; if (!saw[key] && hh.some(h => yr(h.week) === y)) out.push({ kind: 'year', key, wk: (y + 1) * 52 + .5, y }); }
-    return out.sort((a, b) => a.wk - b.wk).slice(-3); }
+    return out.sort((a, b) => (a.kind === 'rival') - (b.kind === 'rival') || a.wk - b.wk); }
   const saw = (k, it) => { if (!k || !it || !it.key) return false; (k.saw = k.saw || {})[it.key] = 1; return true; };
 
   const API = { goal, road, unlocks, has, nextUnlock, list, check, nextList, LIST, champ, MAJORS, CHASE, year, recap, rivalry, finalist, tie, AUS, trot, gifts, give, given, GIFTS, due, saw, ROOMS, yearOf: yr };
@@ -187,6 +188,8 @@
     recap: () => { const k = k0(); return k ? recap(k, career(), (typeof save !== 'undefined' && save.name) || 'You') : null; }, gifts: () => { const k = k0(); return k ? gifts(k, bank()) : []; }, given: wrap(given),
     give(id) { const k = k0(); if (!k) return { ok: false, why: 'No career' }; const r = give(k, id, bank()); if (r.ok) { career().bank = r.bank; k.bank = r.bank; keep(); try { TOPS_LOG.log('s5_give', { id, cost: r.cost }); } catch (e) {} } return r; },
     due: () => { const k = k0(); return k ? due(k) : []; }, saw(it) { const k = k0(); if (k && saw(k, it)) keep(); } };
+  // a walk-on overlay never outlives the match it belongs to
+  try { if (typeof showHub === 'function') { const _sh = showHub; window.showHub = showHub = function () { ['tcWalk', 's4Ent'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); }); document.body && document.body.classList.remove('tc-walking'); return _sh.apply(this, arguments); }; } } catch (e) {}
   // THE LIST uses the achievements the game already has: the same toast, the same card pick, the same grid in the Locker
   try { if (typeof ACH !== 'undefined') LIST.forEach(g => { if (!ACH.find(a => a.id === 'l_' + g.id)) ACH.push({ id: 'l_' + g.id, n: g.n, d: g.d, t: g.gold ? 'L' : g.grp === 'Climb' ? 'R' : 'E', ic: '🎯', list: 1 }); }); } catch (e) {}
   if (typeof careerAfterMatch === 'function') { const _cam = careerAfterMatch; careerAfterMatch = function () { const r = _cam.apply(this, arguments);
