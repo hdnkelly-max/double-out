@@ -97,6 +97,12 @@ def build(fig=False, near=2600):
     pw = par('spar', (.85, .92, 1), 30)
     for x, tx, tz, w, a_ in ((-1.9, 0, bz, 950, 9), (1.9, 0, bz, 950, 9), (-3.2, 0, SH + 1, 800, 20), (3.2, 0, SH + 1, 800, 20)): o = inst(pw, (x, 1.45, 6.95)); tg_ = (tx, YW if a_ < 10 else OCHE, tz); aim(o, tg_); o.scale = (1.4,) * 3; spot((x, 1.6, 6.9), tg_, w, COOL, a_, .5, .06, 'profile')
     for s in (-1, 1): lg(spot((s * 3.4, YW - 1.2, SH + .15), (s * 3.2, YW + .5, SH + 5), 160, RED, 80, 1, .08, 'uplight'), 'a'); area((s * 5, YW - 3, 5.5), (0, YW, 1.5), 70, COOL, 1.4, name='setfill')
+    # the one thing you remember: a giant dart hung over the walk, a second from hitting the board
+    tip, tail = Vector((0, 11.2, 6.42)), Vector((0, 5.2, 7.95)); bd = inst(big_dart((tail - tip).length), tip, name='bigdart'); bd.rotation_euler = (tail - tip).to_track_quat('Z', 'X').to_euler(); wr = MB(); dn = (tail - tip).normalized()
+    for q in (1.6, 3.0, 4.6): c = tip + dn * q; [wr.cyl(c + Vector((s * .1, 0, .1)), (s * 1.1, c.y, 10.3), .007, st, 5) for s in (-1, 1)]; wr.tube([c + Vector((math.cos(a) * .235, 0, math.sin(a) * .235)) for a in np.linspace(0, 6.1, 20)], .014, al, 6)
+    wr.obj('dartwires')
+    for s in (-1, 1): spot((s * 4.8, 3.2, 7.1), (0, 7.6, 7.35), 420, WHITE if s < 0 else (1, .5, .45), 26, .7, .15, 'dartlight')
+    spot((0, 1.8, 5.2), (0, 6.6, 7.6), 160, WHITE, 34, .8, .2, 'dartlight')
     # the house: steel roof, side walls, drape on pipe, exit signs
     h = MB(); wall = worn('hwall', (.05, .052, .058), .8, bump=.2, bsc=20); h.box((0, 17, 5), (34, .2, 10), wall); h.box((0, -18, 5), (34, .2, 10), wall); [h.box((s * 17, 0, 5), (.2, 36, 10), wall) for s in (-1, 1)]; h.box((0, 0, 11), (34, 36, .1), worn('hroof', (.04, .042, .046), .8)); rs = worn('rsteel', (.09, .092, .1), .55, .4)
     for y in range(-16, 17, 4):

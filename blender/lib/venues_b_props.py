@@ -43,8 +43,8 @@ def table(name='table', cloth=None, L=1.8, W=.76):
 def GLASS():
     """thin glass: clear with a fresnel shine, no refraction to go black at small sizes"""
     if 'glass' in MATS: return MATS['glass']
-    m = bpy.data.materials.new('glass'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); g = G(nt); f = g.n('ShaderNodeFresnel'); f.inputs[0].default_value = 1.45; t = g.n('ShaderNodeBsdfTransparent'); t.inputs[0].default_value = (.93, .95, .94, 1); b = g.n('ShaderNodeBsdfGlossy'); b.inputs['Roughness'].default_value = .04; x = g.n('ShaderNodeMixShader')
-    g.put(x.inputs[0], g.m('ADD', g.m('MULTIPLY', f.outputs[0], 1.1), .03)); nt.links.new(t.outputs[0], x.inputs[1]); nt.links.new(b.outputs[0], x.inputs[2]); nt.links.new(x.outputs[0], g.n('ShaderNodeOutputMaterial').inputs[0]); MATS['glass'] = m; return m
+    m = bpy.data.materials.new('glass'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); g = G(nt); f = g.n('ShaderNodeLayerWeight'); f.inputs[0].default_value = .22; t = g.n('ShaderNodeBsdfTransparent'); t.inputs[0].default_value = (.93, .95, .94, 1); b = g.n('ShaderNodeBsdfGlossy'); b.inputs['Roughness'].default_value = .04; x = g.n('ShaderNodeMixShader')
+    g.put(x.inputs[0], g.m('ADD', g.m('MULTIPLY', f.outputs['Facing'], .5), .03)); nt.links.new(t.outputs[0], x.inputs[1]); nt.links.new(b.outputs[0], x.inputs[2]); nt.links.new(x.outputs[0], g.n('ShaderNodeOutputMaterial').inputs[0]); MATS['glass'] = m; return m
 def BEER(): return mat('beer', **{'Base Color': (.62, .24, .025), 'Roughness': .12, 'Coat Weight': .6, 'Emission Color': (.8, .3, .03), 'Emission Strength': .16})
 def FOAM(): return worn('foam', (.85, .8, .68), .9, bump=.3, bsc=90)
 def jug(fill=.6, name='jug'):
@@ -175,3 +175,22 @@ def rig(P0, fwd, key_az, key_col, rim_col, fill_col, E=11.5, bounce=None):
         a, q = math.radians(az), math.radians(el); v = -fwd * math.cos(a) * math.cos(q) + rt * math.sin(a) * math.cos(q) + Vector((0, 0, math.sin(q))); area(Z + v * d, Z, e * E * d * d, col, sz, name=n); bpy.data.objects[n].light_linking.receiver_collection = figcol()
     at('key', key_az, 30, 2.3, 1, key_col, .75); at('fill', -sg * 40, 4, 2.6, .35, fill_col, 1.6); at('rim', -sg * 140, 32, 2.5, .65, rim_col, .55)
     if bounce: at('bounceL', -60, -42, 1.7, .14, bounce, .8); at('bounceR', 60, -42, 1.7, .14, bounce, .8)
+
+def big_dart(L=6.3, name='bigdart'):
+    """the DPNZ stage piece: a dart the length of a van, tip at the origin, body running up +z. knurled steel barrel, gold rings, red shaft, four lit flights"""
+    b = MB(); st = worn('dartsteel', (.62, .64, .68), .24, 1, var=.12, sc=1.5, bump=.03, rv=.1); dk = worn('dartblk', (.02, .02, .023), .35, .3, coat=.5); gd = mat('dartgold', **{'Base Color': (.85, .56, .18), 'Metallic': 1, 'Roughness': .22}); rd = worn('dartred', (.62, .01, .014), .28, coat=.8, var=.08)
+    k = L / 6.3; b.lathe([(r * k, z * k) for r, z in ((.004, 0), (.03, .16), (.045, .5), (.05, 1.05), (.075, 1.12))], st, 32)
+    pf = [(.075, 1.12), (.15, 1.26), (.2, 1.5)]; z = 1.56
+    while z < 3.05: pf += [(.215, z), (.215, z + .045), (.185, z + .06), (.185, z + .085)]; z += .1
+    b.lathe([(r * k, q * k) for r, q in pf + [(.2, 3.12), (.15, 3.3), (.1, 3.36)]], st, 48, smooth=False)
+    for q in (1.42, 3.16): b.lathe([(r * k, (q + d) * k) for r, d in ((.19, -.03), (.226, -.02), (.226, .02), (.19, .03))], gd, 40)
+    b.lathe([(r * k, q * k) for r, q in ((.1, 3.34), (.12, 3.4), (.085, 3.55), (.07, 4.2), (.085, 4.4), (.06, 4.5), (.05, 6.2), (0, 6.24))], rd, 28); b.lathe([(r * k, q * k) for r, q in ((.1, 4.36), (.115, 4.4), (.115, 4.46), (.09, 4.5))], dk, 28)
+    fl = shards_flight(); e = emit('flightedge', (1, .03, .03), 5, 'a')
+    P = [(.04, 4.42), (.30, 4.62), (.74, 5.1), (.78, 5.62), (.60, 6.05), (.04, 6.18)]
+    for i in range(4):
+        M = Matrix.Rotation(i * math.pi / 2 + math.pi / 4, 4, 'Z')
+        for sd in (-1, 1): V = [(x * k, sd * .012, y * k) for x, y in P]; uv = [[(x / .8, (y - 4.4) / 1.8) for x, y in P]]; f = [list(range(6))]; b.raw(V, f if sd < 0 else [f[0][::-1]], fl, False, M, uv if sd < 0 else [uv[0][::-1]])
+        b.tube([(x * k, 0, y * k) for x, y in P], .018, e, 8, M=M)
+    return b.mesh(name)
+def shards_flight():
+    im = Image.new('RGB', (512, 1024), '#c4121b'); d = ImageDraw.Draw(im); d.polygon([(0, 1024), (0, 700), (512, 180), (512, 420)], fill='#0b0b0d'); d.polygon([(0, 640), (0, 590), (512, 70), (512, 120)], fill='#f4f1ea'); im = im.transpose(Image.FLIP_LEFT_RIGHT); return pic('flightface', im, .3, dirt=.05, coat=.6)
