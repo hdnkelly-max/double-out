@@ -123,4 +123,14 @@ html.look:not(#_) #rbApp .lk-weeks .gold i{border-color:var(--lk-gold)}html.look
 html.look:not(#_) #rbApp .lk-weeks .nm b{font:600 16px/1.2 var(--lk-body)}html.look:not(#_) #rbApp .lk-weeks .past :is(.nm b,.r){color:var(--lk-muted)}
 html.look:not(#_) #rbApp .lk-weeks .now{align-items:start;padding:20px 0}html.look:not(#_) #rbApp .lk-weeks .now .wk{font-size:44px;line-height:.9;color:var(--lk-text);margin-left:-8px}html.look:not(#_) #rbApp .lk-weeks .now i{margin-top:14px;border-color:var(--lk-red);background:var(--lk-red);box-shadow:0 0 0 5px rgba(226,35,42,.25)}
 html.look:not(#_) #rbApp .lk-weeks .now>div{grid-column:3/5;display:flex;flex-direction:column;align-items:flex-start;gap:4px}html.look:not(#_) #rbApp .lk-weeks .now b{font:400 40px/.9 var(--lk-disp);color:var(--lk-text)}html.look:not(#_) #rbApp .lk-weeks .now p{margin:0 0 10px;font:500 15px/1.4 var(--lk-body);color:var(--lk-muted)}
-html.look:not(#_) #friends.s4r .s4r-band.lk-new{background-position:50% 45%!important}
+html.look:not(#_) #friends.s4r .s4r-band.lk-new{background-size:auto 128%!important;background-position:92% 30%!important}
+/* ---------- sponsor pictures: the darts you get, on the brand's own cloth ---------- */
+html.look:not(#_) .dt{display:block;background:50% 50%/contain no-repeat;filter:drop-shadow(0 8px 6px rgba(0,0,0,.5))}
+html.look:not(#_) #rbApp .s4sp-row .chips i.pic{position:relative;width:84px;height:60px;border-radius:var(--lk-r-s);background-image:linear-gradient(200deg,rgba(255,255,255,.14),rgba(0,0,0,.45))}html.look:not(#_) #rbApp .s4sp-row .chips i.pic+i.pic{display:none}
+html.look:not(#_) #rbApp .s4sp-row .chips i.pic .dt{position:absolute;inset:3px 2px}
+html.look:not(#_) :is(#rbApp .s4sp,.s4sp-sheet .of) .bd.pic{position:relative;overflow:hidden;background-image:linear-gradient(200deg,rgba(255,255,255,.16),rgba(0,0,0,.5))}html.look:not(#_) :is(#rbApp .s4sp,.s4sp-sheet .of) .bd.pic>span:not(.dt){display:none}
+html.look:not(#_) :is(#rbApp .s4sp,.s4sp-sheet .of) .bd.pic .dt{position:absolute;inset:4px}
+html.look:not(#_) .s4sp-sheet .of .bd.pic{flex:0 0 112px;height:88px;align-self:center}
+html.look:not(#_) .s4sp-sheet .shirt:has(.dt){height:216px;flex:none}html.look:not(#_) .s4sp-sheet .shirt span.dt{position:absolute;top:auto;left:11%;right:11%;bottom:0;height:128px;transform:none}html.look:not(#_) .s4sp-sheet .shirt:has(.dt) span:not(.dt){top:44px}
+html.look:not(#_) #rbApp .trw-c li .wk:empty{display:none}
+html.look:not(#_) .s4sp-sheet .bdy{background:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent);padding-bottom:16px}
