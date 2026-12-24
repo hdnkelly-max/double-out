@@ -11,7 +11,8 @@ import base as K, people as P, studio as S
 J = json.load(open(os.path.join(HERE, '..', 'cards', 'cards.json')))
 SH = {}
 for f in sorted(glob.glob(os.path.join(HERE, '..', 'cards', 'shots_*.py'))):
-    m = importlib.import_module(os.path.basename(f)[:-3]); SH.update(m.SHOTS)
+    try: m = importlib.import_module(os.path.basename(f)[:-3]); SH.update(m.SHOTS)
+    except Exception: traceback.print_exc()
 
 def sheet(done, name, w=300, cols=6):
     h = round(w * S.AR); rows = -(-len(done) // cols); im = Image.new('RGB', (cols * (w + 6), rows * (h + 26)), (11, 12, 14)); d = ImageDraw.Draw(im); f = ImageFont.truetype(K.FONT('BarlowCondensed-SemiBold.ttf'), 18)
