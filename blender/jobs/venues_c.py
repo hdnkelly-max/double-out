@@ -20,6 +20,9 @@ for view in views.split('+'):
         t = time.time(); m.build(view, 'lite' not in sys.argv, 'hero' in sys.argv); print('BUILD', view, round(time.time() - t), 's', flush=True)
         for g in groups.split(','):
             s = float(scale) * (1 if g in ('base', 'full', 'f') else .5 if float(scale) >= .99 else 1); K.render(f'{key}_{view}' + ('_hero' if 'hero' in sys.argv else ''), int(spp), 6., g, s)
+        try:
+            import venues_c_pack as PK, numpy as np; tag = f'{key}_{view}' + ('_hero' if 'hero' in sys.argv else ''); T = np.array(m.g_walkway()) if hasattr(m, 'g_walkway') and key != 'tc' else None; PK.quick(key, tag, os.environ['OUT'], T, groups.split(','))
+        except Exception: traceback.print_exc()
         try: push(f'{key}_{view}' + ('_hero' if 'hero' in sys.argv else ''))
         except Exception: traceback.print_exc()
     except Exception: traceback.print_exc(); bad = 1

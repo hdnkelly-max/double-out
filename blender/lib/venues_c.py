@@ -251,7 +251,20 @@ def sisal(name, col):
     bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .001; L.new(n.outputs[0], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
     _M[name] = m; return m
 
-def dartboard(M, surround=.36, ring=None, ringcol=(1, .93, .82), rings=14., scol=(.02, .02, .022)):
+def dartboard(M, surround=.36, ring=None, ringcol=(1, .93, .82), rings=14., scol=(.02, .02, .022), wear=.1, lod=0):
+    """The game's one board (blender/lib/board.py, look-board) at matrix M (local -y faces the thrower) with this venue's ring light. Falls back to the local model below."""
+    try: from board import add_board
+    except Exception as e: print('shared board missing, local model used:', e); return dartboard_local(M, surround, ring, ringcol, rings, scol)
+    root = add_board(surround='pu', wear=wear, lod=lod); root.matrix_world = M @ Matrix.Translation((0, -.040, 0)) @ Matrix.Rotation(math.pi / 2, 4, 'X'); bpy.context.view_layer.update(); objs = [o for o in root.children_recursive if o.type == 'MESH']
+    if scol != (.02, .02, .022):
+        for o in objs:
+            if 'surround' in o.name: o.data.materials[0] = mat('foamc', scol, .7, 0, .08, bump=.2, bscale=400)
+    if ring:
+        R = Matrix.Rotation(math.pi / 2, 4, 'X'); r0, r1 = ring; h = MB(); h.lathe([(r0 - .02, 0), (r0 - .02, .06), (r0 - .012, .068), (r0, .068), (r0, .05), (r1, .05), (r1, .068), (r1 + .012, .068), (r1 + .02, .06), (r1 + .02, 0)], n=128, M=M @ R); objs.append(h.obj('ringh', mat('ringh', (.03, .03, .032), .25, .8)))
+        l = MB(); l.lathe([(r0, .055), (r1, .055)], n=128, M=M @ R); objs.append(l.obj('ringl', emit('ringl%s' % (rings,), ringcol, rings)))
+    return objs
+
+def dartboard_local(M, surround=.36, ring=None, ringcol=(1, .93, .82), rings=14., scol=(.02, .02, .022)):
     """Regulation board centred at matrix M (local -y faces the thrower). Radii in mm from the rules."""
     objs = []; pol = lambda r, a, y=0.: V((r * math.sin(a), y, r * math.cos(a)))
     blk, wht, red, grn = (.016, .015, .014), (.74, .66, .48), (.52, .012, .014), (.008, .2, .055)
@@ -335,9 +348,15 @@ POSES = {
  'up':    dict(L=[(.95, -.15, .75), (.35, -.1, 1)], R=[(-.95, -.1, .7), (-.3, -.2, 1)], fist=1, lean=-4),
  'wave':  dict(L=[(1, -.1, .45), (.5, -.25, 1)], R=[(-1, .0, .55), (-.75, -.2, 1)], fist=0, lean=-3),
  'pint':  dict(L=[(.35, .1, -1), (.25, -.55, -.6)], R=[(-.85, -.45, .5), (-.35, -.3, 1)], fist=1, prop='pint', lean=-2),
- 'phone': dict(L=[(.3, .1, -1), (.2, -.5, -.6)], R=[(-.7, -.6, .45), (-.2, -.35, 1)], fist=1, prop='phone', lean=0),
+ 'phone': dict(L=[(.3, .1, -1), (.2, -.5, -.6)], R=[(-.75, -.35, .8), (-.35, -.3, 1)], fist=1, prop='phone', lean=0),
  'sign':  dict(L=[(.8, -.5, .7), (.1, -.15, 1)], R=[(-.8, -.5, .7), (-.1, -.15, 1)], fist=1, prop='sign', lean=0),
  'chest': dict(L=[(.4, .05, -1), (.05, -.8, .15)], R=[(-.35, -.1, -1), (-.05, -.85, .35)], fist=1, prop='pint', lean=2),
+ 'film':  dict(L=[(.55, -.75, .55), (-.35, -.35, .9)], R=[(-.55, -.75, .55), (.30, -.35, .9)], fist=1, prop='phone', lean=-2),
+ 'vee':   dict(L=[(1, -.1, .55), (.8, -.1, .9)], R=[(-1, -.1, .55), (-.8, -.1, .9)], fist=0, lean=-6),
+ 'fistup': dict(L=[(.4, .1, -1), (.3, -.5, -.5)], R=[(-.75, -.05, .9), (-.25, -.05, 1)], fist=1, lean=-4),
+ 'reach': dict(L=[(.45, -.8, -.1), (.2, -1, .15)], R=[(-.5, -.85, .2), (-.25, -1, .45)], fist=0, lean=10),
+ 'clap':  dict(L=[(.6, -.45, -.65), (-.65, -.8, .35)], R=[(-.6, -.45, -.65), (.65, -.8, .35)], fist=0, lean=1),
+ 'scarf': dict(L=[(.95, -.1, .7), (.45, -.05, 1)], R=[(-.95, -.1, .7), (-.45, -.05, 1)], fist=1, prop='scarf', lean=-2),
  'point': dict(L=[(.3, .1, -1), (.3, -.4, -.8)], R=[(-.3, -.75, .55), (-.05, -.6, .8)], fist=1, lean=-2),
  'stand': dict(L=[(.3, .05, -1), (.05, -.45, -.9)], R=[(-.3, .05, -1), (-.05, -.45, -.9)], fist=1, lean=0),
  'fold':  dict(L=[(.35, -.2, -1), (-.85, -.5, .1)], R=[(-.35, -.2, -1), (.85, -.6, .15)], fist=1, lean=2),
@@ -496,7 +515,7 @@ def bake(arm, meshes, extra=()):
 
 class Crowd:
     """Library of posed people as shared meshes: lib[lod][pose] = [(mesh, phone_local or None)]."""
-    def __init__(s, pal='fans', poses=('up', 'wave', 'pint', 'phone', 'sign', 'chest', 'point', 'stand'), keys=None, tris=3200, hats=.0, tex=512, near=0):
+    def __init__(s, pal='fans', poses=('up', 'wave', 'pint', 'phone', 'sign', 'chest', 'point', 'stand', 'film', 'vee', 'fistup', 'reach', 'clap', 'scarf'), keys=None, tris=3200, hats=.0, tex=512, near=0):
         s.lib = {}; keys = keys or CROWD; s.coll = bpy.data.collections.new('crowd'); bpy.context.scene.collection.children.link(s.coll); s.n = 0; s.k = 0
         for lod, t in (('far', tris), ('near', near)):
             if not t: continue
@@ -504,7 +523,7 @@ class Crowd:
             for ki, key in enumerate(keys):
                 arm, me = load_char(key, t, tex, pal)
                 for p in poses:
-                    if p == 'sign' and ki % 3: continue
+                    if p in ('sign', 'scarf', 'vee', 'stand', 'chest', 'film') and (ki + len(p)) % 3: continue
                     pose(arm, p, .16); ex = []; ph = None; A = arm.matrix_world
                     hb = BN(arm, 'RightHand'); hand = A @ (hb.head.lerp(hb.tail, .9)) if hb else V((0, 0, 0)); prop = POSES[p].get('prop')
                     if prop == 'pint':
@@ -513,6 +532,10 @@ class Crowd:
                     if prop == 'phone':
                         b = MB(); b.box(hand + V((0, -.02, .03)), (.045, .006, .09), .003); ex.append((b, mat('phoneb', (.02, .02, .022), .2)))
                         q = MB(); c = hand + V((0, -.02, .03)); q.quad(*[c + V(v) for v in ((.020, .0035, -.041), (-.020, .0035, -.041), (-.020, .0035, .041), (.020, .0035, .041))]); ex.append((q, emit('phones', (.75, .85, 1), 1.6, False, 'phone'))); ph = c + V((-.012, -.006, .035))
+                    if prop == 'scarf':     # held tight between the fists, colour follows the shirt tint
+                        lh = A @ BN(arm, 'LeftHand').tail; b = MB(); n = 8
+                        for i in range(n): f = lambda t: lh.lerp(hand, t) + V((0, -.02, -.05 * math.sin(math.pi * t))); a_, c_ = f(i / n), f((i + 1) / n); b.quad(a_ + V((0, 0, -.045)), c_ + V((0, 0, -.045)), c_ + V((0, 0, .045)), a_ + V((0, 0, .045)))
+                        ex.append((b, mat('scarf%d' % (ki % 3), [(.42, .01, .015), (.50, .48, .44), (.42, .25, .02)][ki % 3], .9, bump=.5, bscale=260)))
                     if prop == 'sign':
                         lh = BN(arm, 'LeftHand'); c = (A @ lh.head + hand) / 2 + V((0, -.03, .09)); q = MB(); w, h = .21, .145
                         q.quad(*[c + V(v) for v in ((-w, -.003, -h), (w, -.003, -h), (w, -.003, h), (-w, -.003, h))]); q.quad(*[c + V(v) for v in ((w, .003, -h), (-w, .003, -h), (-w, .003, h), (w, .003, h))]); ex.append((q, sign_mat()))

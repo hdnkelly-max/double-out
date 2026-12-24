@@ -4,9 +4,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from venues_c_post import *
 
 LOOK = dict(
-    palace=dict(ev=-1.1, hz=.008, bk=1., gk=1., bl=.07, refl=.8, sat=1.06, wb=(1, 1, 1)),
-    tt=dict(ev=-1.0, hz=.008, bk=1., gk=1., bl=.07, refl=.8, sat=1.04, wb=(1, 1, 1)),
-    tc=dict(ev=0., hz=.004, bk=1., gk=1., bl=.05, refl=.0, sat=1.0, wb=(1, 1, 1), vig=.12))
+    palace=dict(ev=-1.1, hz=.0012, bk=.7, gk=1.6, bl=.05, refl=.25, sat=1.06, wb=(1, 1, 1)),
+    tt=dict(ev=-1.1, hz=.0012, bk=.7, gk=1.6, bl=.05, refl=.25, sat=1.04, wb=(1, 1, 1)),
+    tc=dict(ev=-.6, hz=.002, bk=1., gk=1., bl=.05, refl=.0, sat=1.0, wb=(1, 1, 1), vig=.12))
 CAPS = dict(base=420, a=90, b=90, c=60, d=40, f=90)
 
 def find(d, n): g = glob.glob(f'{d}/**/{n}.npz', recursive=True); return os.path.dirname(g[0]) if g else None
@@ -25,7 +25,7 @@ def groups(rd, name, look, extra=None):
         if d: out[g], m, z = group(d, name, g, **L); metas = metas or (m, z)
     return out, metas[0], metas[1]
 
-def pack_view(key, view, rd, od, extra=None, tex=None, wg=.55, flat=None):
+def pack_view(key, view, rd, od, extra=None, tex=None, wg=1.5, flat=None):
     """flat = size cap in KB: one finished picture (card, title, wide). Otherwise the living layers."""
     look = LOOK[key]; name = f'{key}_{view}'; G, m, z = groups(rd, name, look, extra); H, W = z['dep'].shape; J = {}; gain = wg * 2 ** look['ev']
     beauty = G['base'] + sum(fit(G[g], W, H) for g in 'ab' if g in G); full = with_walk(beauty, G, m, z, tex, gain, W, H)
@@ -57,10 +57,8 @@ def cam(m, W, H):
     return dict(vfov=round(vf, 2), aspect=round(W / H, 4), height=round(float(M[2, 3]), 3), pitch=0, horizon=round(.5 + m['shift'], 4), focus=round(m['focus'], 2), fstop=round(m['fstop'], 2), projection=[[float('%.6g' % c) for c in q] for q in P], note='camera is level; the horizon is moved by lens shift. projection is a row-major OpenGL matrix, near .1, far 200')
 
 # figure lights, the same numbers the preview figure is lit with (pane-camera space, from the figure to the light)
-FIGS = dict(
-    palace=dict(key=dict(dir=(-.55, .62, .56), color=(1, .94, .86), intensity=3.0), rim=dict(dir=(.72, .42, -.55), color=(1, .30, .16), intensity=2.6), rim2=dict(dir=(-.70, .50, -.51), color=(.86, .92, 1), intensity=1.8), fill=dict(dir=(.5, .05, .86), color=(1, .72, .60), intensity=.5)),
-    tt=dict(key=dict(dir=(-.55, .62, .56), color=(1, .95, .86), intensity=3.0), rim=dict(dir=(.72, .42, -.55), color=(1, .66, .16), intensity=2.6), rim2=dict(dir=(-.70, .50, -.51), color=(.16, 1, .42), intensity=1.6), fill=dict(dir=(.5, .05, .86), color=(1, .86, .58), intensity=.5)),
-    tc=dict(key=dict(dir=(.10, .92, .38), color=(.93, .97, 1), intensity=2.4), rim=dict(dir=(.62, .58, -.53), color=(.90, .96, 1), intensity=1.6), rim2=dict(dir=(-.66, .52, -.54), color=(.90, .96, 1), intensity=1.4), fill=dict(dir=(-.35, .10, .93), color=(.92, .96, 1), intensity=1.1)))
+_F = lambda rim, rim2, key=(1, .86, .70), fill=(1, .90, .80): dict(key=dict(dir=(-.61, .50, .61), color=key, intensity=1.), fill=dict(dir=(.55, .10, .83), color=fill, intensity=.35), rim=dict(dir=(.70, .42, -.58), color=rim, intensity=.65), rim2=dict(dir=(-.68, .50, -.54), color=rim2, intensity=.5))
+FIGS = dict(palace=_F((1, .14, .08), (1, .96, .90)), tt=_F((1, .66, .16), (.20, 1, .42)), tc=_F((.90, .96, 1), (.90, .96, 1), (.95, .98, 1), (.92, .96, 1)))
 
 def env(key, rd, od):
     """Equirect room light: scene-linear, all groups, no figure lights. Stored with the shared curve; envGain says how much to scale it."""
@@ -81,13 +79,19 @@ def pack_key(key, rd, od, tex=None, walk_views=('walk', 'title')):
              envGain=1., env=dict(file=f'{key}_env.webp', encoding='curve', mean_linear=[round(float(a), 4) for a in mean]), **{k: dict(dir=[round(a, 4) for a in np.array(l['dir']) / np.linalg.norm(l['dir'])], color=list(l['color']), intensity=l['intensity']) for k, l in F.items()},
              shadow=dict(color=[.012, .010, .012] if key != 'tc' else [.05, .07, .09], opacity=.62 if key != 'tc' else .42), exposure=1., haze=dict(color=dict(palace=[.050, .034, .030], tt=[.034, .044, .026], tc=[.20, .23, .26])[key], amount=dict(palace=.10, tt=.10, tc=.05)[key]), white=white(key, rd) if find(rd, f'{key}_white_base') else None, camera={v: j['camera'] for v, j in views.items() if 'camera' in j}, walkway={v: j['walkway'] for v, j in views.items() if 'walkway' in j}, sum_error={v: j['sum_error'] for v, j in views.items() if 'sum_error' in j})
     json.dump(J, open(f'{od}/{key}.json', 'w'), indent=1); return shots
-PANE = dict(palace=dict(gk=2.2, bk=.7, hz=.004, bl=.06, dark=(.5, .42, .26, .34, .30)), tt=dict(gk=2.2, bk=.7, hz=.004, bl=.06, dark=(.5, .42, .26, .34, .30)), tc=dict(dark=(.5, .42, .26, .34, .16)))
+PANE = dict(palace=dict(gk=2.2, bk=.55, hz=.001, bl=.06, dark=(.5, .42, .26, .34, .30)), tt=dict(gk=2.2, bk=.55, hz=.001, bl=.06, dark=(.5, .42, .26, .34, .30)), tc=dict(dark=(.5, .42, .26, .34, .16)))
 
 def heads(key, rd, od):
     """Foreground card with alpha (straight), blurred like something 40 cm from the lens."""
     m, z = load(find(rd, f'{key}_heads_f'), f'{key}_heads_f'); H, W = z['dep'].shape; a = z['a'][..., None]; im = np.concatenate([z['rgb'][..., :3] * 2 ** LOOK[key]['ev'], a], -1); im = cv2.GaussianBlur(im, (0, 0), W / 110); al = im[..., 3:]; c = T_(im[..., :3] / np.maximum(al, 1e-3)); v = np.concatenate([c, al], -1); p = Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)).resize((W // 2, H // 2), Image.LANCZOS)
     for q in (80, 60, 40): p.save(f'{od}/{key}_walk_f.webp', quality=q, method=6); 
     print('heads', os.path.getsize(f'{od}/{key}_walk_f.webp') // 1000, 'KB')
+
+def quick(key, name, d, tex, gs, wg=1.5):
+    """JPG next to the raw files: every group that was rendered, beams, runway content, curve."""
+    L = dict(LOOK[key]); view = name.split('_')[1]; L.update(PANE.get(key, {}) if view == 'pane' else {}); G = {g: group(d, name, g, **L) for g in gs if g != 'f'}
+    if not G: return
+    m, z = next(iter(G.values()))[1:]; H, W = z['dep'].shape; x = sum(fit(G[g][0], W, H) for g in G if g != 'c'); x = with_walk(x, {'c': G['c'][0]} if 'c' in G else {}, m, z, tex, wg * 2 ** L['ev'], W, H); Image.fromarray((np.clip(T_(x), 0, 1) * 255 + .5).astype(np.uint8)).save(f'{d}/{name}_preview.jpg', quality=92)
 
 if __name__ == '__main__':
     k, rd, od = sys.argv[1:4]; tx = f'{od}/{k}_walkway.webp'; S = pack_key(k, rd, od, np.array(Image.open(tx).convert('RGB')) if os.path.exists(tx) else None); pv = sys.argv[4] if len(sys.argv) > 4 else None

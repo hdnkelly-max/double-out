@@ -29,10 +29,11 @@ def bay(M, n, rng):
     for sx in (-1, 1): f.tube((sx * .32, 0, 2.42), (sx * .32, -.62, 2.52), .012, 8)
     f.box((0, -.64, 2.53), (.86, .07, .05), .012); l.box((0, -.64, 2.500), (.80, .045, .012), .003); f.obj('lampf', mat('blackmetal', (.02, .02, .022), .4, .6)); l.obj('lampl', emit('lampl', cool, 26., True, 'wash'))
     m = MB(); m.box((0, -1.62, .008), (.95, 3.2, .016), .006); m.obj('mat', mat('dartmat', (.02, .021, .024), .75, 0, .08, bump=.2, bscale=300)); e = MB(); e.box((0, -2.39, .03), (.95, .05, .045), .008); e.obj('ocheline', mat('ochew', (.85, .84, .8), .45))
+    tp = MB(); [tp.box((x, -2.62 - .22 * abs(k), .0175), (.12, .024, .002), .0005) for k, x in ((0, -.62), (1, -.62), (2, -.62))]; tp.obj('tape', mat('tape', (.62, .60, .10), .6)); panel('lane', .26, .20, printed('num%d' % n, bpy.data.images['num%d' % n]), (.66, -2.75, .019), tilt=-math.pi / 2, depth=.001)      # gaffer tape and a taped lane number
     bpy.context.view_layer.update(); new = [o for o in bpy.data.objects if o not in O]
     for o in new: o.matrix_world = M @ o.matrix_world
     B = M @ Matrix.Translation((0, -.005, 1.73))
-    if not LIB: LIB['b'] = [(o.data, B.inverted() @ o.matrix_world) for o in dartboard(B, .37, None, scol=(.02, .03, .07))]
+    if not LIB: LIB['b'] = [(o.data, B.inverted() @ o.matrix_world) for o in dartboard(B, .37, None, scol=(.02, .03, .07), lod=1)]
     else:
         for d, mw in LIB['b']: o = link(bpy.data.objects.new('board', d)); o.matrix_world = B @ mw
 
@@ -88,7 +89,7 @@ def build(view, full=True, hero=False):
 HERO = dict(walk=((0, -20.2, 0), 0, 'stand'), oche=((-2.9, -8.2, .016), 0, 'throw'), pane=((2.55, -1.2, .016), 0, 'throw'))
 OY = 8     # bay used by the oche view
 def shot_walk(C, full):
-    POST['floor'] = 0.; folk(C, lambda sx, y: y < -21.5); camera((0, -24.6, 2.15), (0, 5, 2), 48, 1290, 2294, horizon=.37, fstop=5.6, focus=8.)
+    POST['floor'] = 0.; folk(C, lambda sx, y: y < -21.5); camera((0, -24.6, 2.15), (0, 5, 2), 52, 1290, 2294, horizon=.40, fstop=5.6, focus=8.)
 def shot_card(C, full):
     POST['floor'] = 0.; folk(C); camera((-1.9, -24.2, 2.7), (1.1, 0, 1.5), 40, 1200, 675, fstop=8, focus=9)
 def shot_oche(C, full):
@@ -100,3 +101,4 @@ def shot_pane(C, full):
     POST['floor'] = 0.; folk(C, lambda sx, y: sx > 0 and y > -4.5); camera((4.6, 1.0, 1.42), PANEP, 27, 1290, 1130, horizon=.5, fstop=1.0, focus=3.0)
 def shot_env(C, full): shot_pane(C, full); pano(PANEP, bpy.context.scene.camera)
 def shot_white(C, full): shot_pane(C, full); put_hero(*HERO['pane'], white=True)
+P.FIG.update(key=dict(dir=(-.61, .50, .61), color=(.95, .98, 1), intensity=1.), fill=dict(dir=(.55, .10, .83), color=(.92, .96, 1), intensity=.35), rim=dict(dir=(.70, .42, -.58), color=(.90, .96, 1), intensity=.65), rim2=dict(dir=(-.68, .50, -.54), color=(.90, .96, 1), intensity=.5))
