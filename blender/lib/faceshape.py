@@ -20,7 +20,7 @@ def image(j, b, i):
 class Face:
     def __init__(s, k, src=None, tune=None):
         s.k = k; f = s.f = rigs.load(src or f'{R0}/s4/look/chars/{k}.glb'); s.tune = tune or TUNE.get(k, {}); LM = np.array(json.load(open(R0 + '/blender/data/chars_landmarks.json'))[k]); v = json.load(open(R0 + '/blender/data/chars_view.json'))[k]; HB = s.HB = f['B']['Head'][0]
-        f['raw0'] = rigs.glb.mesh(src or f'{R0}/s4/look/chars/{k}.glb')['raw'][0]; s.P, s.N, s.U, s.I, s.prim = f['P'].copy(), f['N'].copy(), f['U'].copy(), f['I'].astype(int).copy(), np.asarray(f['prim']).copy(); s.log = []; s.n0 = len(s.P); s.mix = [{i: 1.} for i in range(s.n0)]
+        f['raw_n'] = [f['j']['accessors'][q_['attributes']['POSITION']]['count'] for me_ in f['j']['meshes'] for q_ in me_['primitives']]; f['raw0'] = rigs.glb.mesh(src or f'{R0}/s4/look/chars/{k}.glb')['raw'][0]; s.P, s.N, s.U, s.I, s.prim = f['P'].copy(), f['N'].copy(), f['U'].copy(), f['I'].astype(int).copy(), np.asarray(f['prim']).copy(); s.log = []; s.n0 = len(s.P); s.partn = [int(f['raw_n'][i]) for i in range(len(f['raw_n']))]; s.mix = [{i: 1.} for i in range(s.n0)]
         nR = f['R'][:3, :3]; W = np.stack([np.eye(3)] * 1); s.N = s.N / (np.linalg.norm(s.N, axis=1, keepdims=True) + 1e-9)
         if abs(nR[0, 0]) < .9: s.N = s.N @ nR.T
         ix = {n: i for i, n in enumerate(f['names'])}; s.hw = (f['w'] * np.isin(f['J'], [ix[n] for n in ('Head', 'HeadTop_End') if n in ix])).sum(1)
@@ -97,9 +97,9 @@ class Face:
         C = s.P[s.I].mean(1); low = C[:, 1] < s.yl(C[:, 0]); s.begin(); dup = {}
         for i in rim.tolist(): dup[i] = s.add(i, i, 0.); s.np_[-1] = s.P[i].copy()
         s.commit(); s.n2 = len(s.P); I = s.I; mp = np.arange(len(s.P)); mp[list(dup)] = list(dup.values()); touch = np.isin(I, list(dup)).any(1); s.cutlog = (list(dup), low[touch]); s.I = np.where(low[:, None], mp[I], I); s.up, s.lo = rim, np.array([dup[i] for i in rim.tolist()]); s.side = np.zeros(len(s.P), int); y = s.P[:, 1] - s.yl(s.P[:, 0]); s.side = np.where(y >= 0, 1, -1); s.side[s.up] = 1; s.side[s.lo] = -1
-        s.drop = np.zeros(0, int)
+        s.drop = np.zeros(0, int); s.dropv = np.zeros((0, 3), int)
         if s.tune.get('ownteeth'): # splinters: inner faces that still bridge the gap
-            Y = s.P[:, 1] - s.yl(s.P[:, 0]); hi, lo_ = np.where(s.side[s.I] > 0, Y[s.I], -1).max(1), np.where(s.side[s.I] < 0, Y[s.I], 1).min(1); Xt = s.P[s.I][..., 0]; bad = (hi > .00012) & (lo_ < -.00012) & (Xt.min(1) > s.x0) & (Xt.max(1) < s.x1) & (np.abs(Y[s.I]).max(1) < .05) & (s.P[s.I][..., 2].min(1) > s.HB[2] + .04); s.drop = np.nonzero(bad)[0]; s.I, s.prim = s.I[~bad], s.prim[~bad]
+            Y = s.P[:, 1] - s.yl(s.P[:, 0]); hi, lo_ = np.where(s.side[s.I] > 0, Y[s.I], -1).max(1), np.where(s.side[s.I] < 0, Y[s.I], 1).min(1); Xt = s.P[s.I][..., 0]; bad = (hi > .00012) & (lo_ < -.00012) & (Xt.min(1) > s.x0) & (Xt.max(1) < s.x1) & (np.abs(Y[s.I]).max(1) < .05) & (s.P[s.I][..., 2].min(1) > s.HB[2] + .04); s.drop = np.nonzero(bad)[0]; s.dropv = s.I[bad]; s.I, s.prim = s.I[~bad], s.prim[~bad]
         # welds: points at the same place (picture seams) must move as one
         return s
     # EYELIDS. The eye is painted on the skin, so the skin itself does what a lid does. Down each column: the painted lash band keeps its thickness and travels as one piece to the closing line, where it is
@@ -273,8 +273,8 @@ class Face:
         """the shipped file: gzip of [u32 header length][json][blocks]. The mesh is not in it: the splits are replayed on the figure's own points (tc/look/44face.js)"""
         import gzip; B = []; s.fitT(); H = dict(v=1, T=[float(x) for x in s.T.ravel()], names=NAMES, key=s.k, n0=s.n0, n=len(s.P), tris=len(s.I), bl={}); pos = 0
         def bl(n, a): nonlocal pos; a = np.ascontiguousarray(a); b = a.tobytes(); b += b'\0' * (-len(b) % 4); H['bl'][n] = [pos, a.dtype.str[1:], int(a.size)]; b = (a.ravel().view('u1').reshape(-1, a.dtype.itemsize).T.tobytes() + b'\0' * (-len(a.tobytes()) % 4)) if a.dtype.itemsize == 2 else b; B.append(b); pos += len(b)
-        H['passes'] = [len(m) for m, _ in s.log]; E = np.array([e for m, _ in s.log for e, _ in m]); bl('ea', E[:, 0].astype('<u2')); bl('eb', E[:, 1].astype('<u2')); bl('et', np.round(np.array([t for m, _ in s.log for _, t in m]) * 65535).astype('<u2')); H['flips'] = [len(f) for _, f in s.log]; bl('fl', np.packbits(np.array([x for _, f in s.log for x in f], 'u1'), bitorder='little'))
-        bl('cut', np.array(s.cutlog[0]).astype('<u2')); H['cutn'] = len(s.cutlog[1]); bl('drop', s.drop.astype('<u2')); bl('low', np.packbits(s.cutlog[1].astype('u1'), bitorder='little')); L = np.nonzero(s.lid)[0]; M = [list(s.mix[i].items()) for i in L]; w = max([len(m) for m in M] + [1]); bl('lm', np.array([[a for a, _ in m] + [0] * (w - len(m)) for m in M], float).astype('<u2')); bl('lw', np.round(np.array([[b for _, b in m] + [0] * (w - len(m)) for m in M]) * 8000).astype('<i2')); H['lw'] = w
+        H['parts'] = s.partn; H['passes'] = [len(m) for m, _ in s.log]; E = np.array([e for m, _ in s.log for e, _ in m]); bl('ea', E[:, 0].astype('<u2')); bl('eb', E[:, 1].astype('<u2')); bl('et', np.round(np.array([t for m, _ in s.log for _, t in m]) * 65535).astype('<u2')); H['flips'] = [len(f) for _, f in s.log]; bl('fl', np.packbits(np.array([x for _, f in s.log for x in f], 'u1'), bitorder='little'))
+        bl('cut', np.array(s.cutlog[0]).astype('<u2')); H['cutn'] = len(s.cutlog[1]); bl('drop', np.sort(s.dropv, 1).astype('<u2')); bl('low', np.packbits(s.cutlog[1].astype('u1'), bitorder='little')); L = np.nonzero(s.lid)[0]; M = [list(s.mix[i].items()) for i in L]; w = max([len(m) for m in M] + [1]); bl('lm', np.array([[a for a, _ in m] + [0] * (w - len(m)) for m in M], float).astype('<u2')); bl('lw', np.round(np.array([[b for _, b in m] + [0] * (w - len(m)) for m in M]) * 8000).astype('<i2')); H['lw'] = w
         bl('lp', np.round(s.P[L] * 20000).astype('<i2')); bl('ln', np.round(s.N[L] * 127).astype('i1')); bl('lt', s.I[np.isin(s.I, L).all(1)].astype('<u2')); H['lprim'] = int(s.prim[-1])
         F_ = np.nonzero((np.abs(s.P - s.Pg).max(1) > 1.5e-4) & ~s.lid)[0]; bl('fi', np.diff(np.r_[0, F_]).astype('<u2')); bl('fp', np.round(s.P[F_] * 20000).astype('<i2')); bl('fn', np.round(s.N[F_] * 127).astype('i1'))
         H['shapes'] = {}; ids, dv, sc = [], [], []; o = 0
