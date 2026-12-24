@@ -53,7 +53,7 @@
     '#rbApp .s4ld-t:active{background:var(--tk-surface,#1C1D21)}#rbApp .s4ld-t:focus-visible{outline:2px solid var(--tk-text,#F1ECE2);outline-offset:2px}' +
     '#rbApp .s4ld-t small{font:600 12px/1.1 var(--tk-font-label,"Barlow Condensed",system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--tk-sub,#B9B4AA)}' +
     '#rbApp .s4ld-n{flex:1 1 auto;position:relative;display:flex;align-items:center;min-height:30px;min-width:0}' +
-    '#rbApp .s4ld-n img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.32}' +
+    '#rbApp .s4ld-n img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:100% 50%;opacity:.5;mix-blend-mode:screen}' +
     '#rbApp .s4ld-n b{position:relative;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font:600 14px/1.15 var(--tk-font-label,"Barlow Condensed",system-ui,sans-serif);letter-spacing:.02em}' +
     '#rbApp .s4ld-p{display:flex;gap:4px;align-items:center;height:8px}#rbApp .s4ld-p u{display:block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.16);text-decoration:none}' +
     '#rbApp .s4ld-p u.on{background:var(--tk-gold,#F2C14E);box-shadow:0 0 6px rgba(242,193,78,.7)}' +
@@ -80,7 +80,9 @@
       try {
         if (kind === 'looks') { if (win.TC_API && win.TC_API.loadout) win.TC_API.loadout(); return; }
         if (!win.TOPS_RB || !win.TOPS_RB.open) return; win.TOPS_RB.open('shop');
-        if (kind === 'setup') win.setTimeout(() => { try { const b = doc.querySelector('#rbMain [data-sub="setup"]'); if (b) b.click(); } catch (e) {} }, 0);
+        /* the Shop remembers its last segment, so each tile asks for its own: Darts for the darts, Setup and gear for the shaft and flight */
+        const seg = kind === 'setup' ? 'setup' : 'darts';
+        win.setTimeout(() => { try { const b = doc.querySelector('#rbMain [data-sub="' + seg + '"]'); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); } catch (e) {} }, 0);
       } catch (e) { try { win.console.warn('s4 loadout', e); } catch (x) {} }
     }
     doc.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('#rbApp .s4ld [data-s4ld]'); if (!b) return; ev.preventDefault(); go(b.dataset.s4ld); }, true);

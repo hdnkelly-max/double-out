@@ -7,13 +7,14 @@
 #s3Sheet.p45 .p45-img img{display:block;width:56px;height:56px;object-fit:cover;border-radius:8px}
 #s3Sheet.p45 .p45-tx{min-width:0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 #s3Sheet.p45 .p45-tx b{font:400 22px/1 var(--hd,'Bebas Neue','Barlow Condensed',Impact,sans-serif);letter-spacing:.03em;color:#fff;text-transform:uppercase;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#s3Sheet.p45 .p45-tag{display:inline-block;font:800 9.5px/1 var(--hb,Inter,system-ui,sans-serif);letter-spacing:.14em;text-transform:uppercase;padding:4px 6px;border-radius:4px;color:#e6e7ea;background:rgba(255,255,255,.08)}
+#s3Sheet.p45 .p45-tx .p45-ev{font:600 12px/1.2 var(--hb,Inter,system-ui,sans-serif);color:#c9cbd1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#s3Sheet.p45 .p45-tag{display:inline-block;font:800 11px/1 var(--hb,Inter,system-ui,sans-serif);letter-spacing:.14em;text-transform:uppercase;padding:4px 6px;border-radius:4px;color:#e6e7ea;background:rgba(255,255,255,.08)}
 #s3Sheet.p45 .p45-tag.p45-red{background:var(--red,#e1262d);color:#fff}
 #s3Sheet.p45 .p45-tag.p45-ivory{background:none;border:1px solid #f3ead3;color:#f3ead3}
 #s3Sheet.p45 .p45-tag.p45-line{background:none;border:0;border-bottom:1px solid var(--red,#e1262d);border-radius:0;padding-left:0;padding-right:0;color:#e6e7ea}
 #s3Sheet.p45 .p45-tag.p45-gold{background:linear-gradient(180deg,#f3d77a,#c99a2e);color:#1a1307}
 #s3Sheet.p45 .p45-rec{margin:0;font:600 12px/1.35 var(--hb,Inter,system-ui,sans-serif);color:#c9cbd1}
-#s3Sheet.p45 .p45-rec small{font:800 9.5px/1 var(--hb,Inter,system-ui,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:var(--mut,#8b8e96);margin-right:8px}
+#s3Sheet.p45 .p45-rec small{font:800 11px/1 var(--hb,Inter,system-ui,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:var(--mut,#8b8e96);margin-right:8px}
 #s3Sheet.p45 .p45-rec i{font-style:normal;color:#6f727a;margin:0 2px}
 /* short phones: the picture goes first, then the milestone line, so the button never leaves the screen */
 @media (max-height:700px){#s3Sheet.p45 .p45-img{display:none!important}#s3Sheet.p45 .p45-row{padding:6px 8px}}

@@ -2,9 +2,10 @@
    Kill switch: ?promo45=0 (held in sessionStorage 'tops_promo45' for that tab only, never localStorage; ?promo45=1 turns it back on).
    WHAT THE PLAYER SEES: on a PROMOTION card (the game's own #s3Sheet.s5promo, dressed by tc/s4set5.js and animated by tc/s4promo.js) two rows
    are added under the level ladder, after the slam has landed:
-     - "Next venue": the venue name from TIERS.venue and, when the file exists, its venue_t{n} card as a 56x56 crop (radius 8). The label chip
+     - "Next venue": where the next event at the new level is played and that event's name, from the Circuit calendar (TIERS.venue is the old league's
+       list, "Regional Super League" and so on, so it is only the fallback) and, when the file exists, its venue_t{n} card as a 56x56 crop (radius 8). The label chip
        is coloured by tier: 2 and 3 red, 4 ivory outline, 5 a thin red line, 6 gold (gold is only the Palace; 0 and 1 stay neutral).
-     - "Milestone record": one line built only from the save: "Level 3 of 7", events played, wins at the level just left. A number that is
+     - "Milestone record": one line built only from the save: "Level 3 of 7" (left out when the ceremony's own crest already says it), events played, events won at the level just left. A number that is
        not known, or is zero, is left out. Never guessed.
    A drop down a level gets nothing (stays quiet). No audio of its own, no haptics. Reduced motion: the rows are simply there.
    SAFETY: never writes the save; adds no tap handler that can stop a tap (its one listener is passive, capture, and only reveals); the rows
@@ -31,27 +32,38 @@
 
   // the milestone words, from the circuit save only. hist = circuit.history, toI = the new level, fromI = the level just left.
   // Level always known (it is the card's own ladder). Events and wins omitted when unknown or zero.
-  function record(hist, toI, fromI, tiers) {
+  function record(hist, toI, fromI, tiers, levels, crest) {
     const out = []; const t = lvlOf(toI); if (t < 0) return out;
-    out.push('Level ' + (t + 1) + ' of ' + MAXLV);
+    if (!crest) out.push('Level ' + (t + 1) + ' of ' + MAXLV);
     if (Array.isArray(hist)) {
       const h = hist.filter(x => x && typeof x === 'object');
       if (h.length > 0) out.push(h.length + (h.length === 1 ? ' event played' : ' events played'));
       const f = lvlOf(fromI);
-      if (f >= 0) { const w = h.filter(x => x.level === f && x.fin === 'W').length; if (w > 0) out.push(w + (w === 1 ? ' win' : ' wins') + ' at ' + tierName(f, tiers)); }
+      if (f >= 0) { const w = h.filter(x => x.level === f && x.fin === 'W').length; if (w > 0) out.push(w + (w === 1 ? ' win' : ' wins') + ' at ' + tierName(f, tiers, levels)); }
     }
     return out;
   }
-  function tierName(i, T) { try { const n = T && T[i] && T[i].n; return n ? String(n) : 'the last level'; } catch (e) { return 'the last level'; } }
+  // the level names on the card are the Circuit's (Pub, Club, Regional Opens); the old league's names are the fallback
+  function tierName(i, T, L) { try { const l = L && L[i] && L[i].n; if (l) return String(l) + ' level'; const n = T && T[i] && T[i].n; return n ? String(n) : 'the last level'; } catch (e) { return 'the last level'; } }
 
+  // where the next event at the new level is: { where, ev } or null. c = the circuit (already at the new level), C = TOPS_CIRCUIT. Reads only (a shallow copy).
+  const local = w => String(w || '').replace(/\bHenderson RSA\b/g, 'Tūī Downs RSA');   // the same rule as the intro card and the score bug
+  function nextStop(c, C, i) {
+    try {
+      if (!c || !C || typeof C.calendar !== 'function' || (c.level | 0) !== i) return null;
+      const w = typeof C.nextEventWeek === 'function' ? C.nextEventWeek(c) : c.week; if (w == null) return null;
+      const e = C.calendar(Object.assign({}, c, { week: w })).filter(x => x && x.where && !x.invite)[0]; if (!e) return null;
+      const where = local(e.where), ev = String(e.n || '').split(' · ')[0]; return where ? { where, ev: ev === where ? '' : ev } : null;
+    } catch (e) { return null; }
+  }
   function venueOf(i, T) { try { const v = T && T[i] && T[i].venue; return v ? String(v) : ''; } catch (e) { return ''; } }
 
-  function rowsHtml(o) {   // o: { tier, venue, facts[] }
+  function rowsHtml(o) {   // o: { tier, venue, ev, facts[] }
     const t = o.tier, name = o.venue;
     let h = '';
     if (name) {
       h += '<div class="p45-row p45-v" data-tier="' + t + '"><span class="p45-img" aria-hidden="true"></span><div class="p45-tx">'
-        + '<span class="p45-tag p45-' + tagClass(t) + '">Next venue</span><b>' + esc(name) + '</b></div></div>';
+        + '<span class="p45-tag p45-' + tagClass(t) + '">Next venue</span><b>' + esc(name) + '</b>' + (o.ev ? '<small class="p45-ev">' + esc(o.ev) + '</small>' : '') + '</div></div>';
     }
     if (o.facts && o.facts.length) h += '<p class="p45-rec"><small>Milestone</small>' + o.facts.map(esc).join(' <i>&middot;</i> ') + '</p>';
     return h;
@@ -69,8 +81,9 @@
       cells.forEach((c, i) => { if (c.classList && c.classList.contains('now')) to = i; });
       to = lvlOf(to); if (to < 0) { card.dataset.p45 = 'noladder'; return 'noladder'; }
       let hist = null; try { const k = env.circuit && env.circuit(); hist = k && k.history; } catch (e) {}
-      const venue = venueOf(to, env.tiers); const facts = record(hist, to, to - 1, env.tiers);
-      const html = rowsHtml({ tier: to, venue, facts }); if (!html) { card.dataset.p45 = 'empty'; return 'empty'; }
+      let stop = null; try { stop = env.nextStop ? env.nextStop(to) : null; } catch (e) {}
+      const venue = stop ? stop.where : venueOf(to, env.tiers); const facts = record(hist, to, to - 1, env.tiers, env.levels, !!card.querySelector('.s4pm-crest'));
+      const html = rowsHtml({ tier: to, venue, ev: stop && stop.ev, facts }); if (!html) { card.dataset.p45 = 'empty'; return 'empty'; }
       card.dataset.p45 = '1';
       const wait = !env.reduce && card.classList.contains('s4pm') && !card.classList.contains('s4pm-end');
       card.classList.add('p45');
@@ -90,7 +103,7 @@
     } catch (e) { try { card && card.classList && card.classList.remove('p45-wait'); } catch (x) {} return 'error'; }
   }
 
-  const API = { KEY, readFlag, tagClass, record, rowsHtml, venueOf, dress, lvlOf };
+  const API = { KEY, readFlag, tagClass, record, rowsHtml, venueOf, nextStop, dress, lvlOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (!root || !root.document) return;
 
@@ -103,6 +116,8 @@
   const env = {
     setTimer: (f, ms) => setTimeout(() => { try { f(); } catch (e) {} }, ms), clearTimer: h => clearTimeout(h),
     tiers: null, circuit: () => { try { return career().circuit; } catch (e) { return null; } },
+    get levels() { try { return root.TOPS_CIRCUIT.LEVELS; } catch (e) { return null; } },
+    nextStop: i => { try { return nextStop(career().circuit, root.TOPS_CIRCUIT, i); } catch (e) { return null; } },
     observe: (el, f) => { const mo = new MutationObserver(() => { try { f(); } catch (e) {} }); mo.observe(el, { attributes: true, attributeFilter: ['class'] }); return mo; },
     venueImg: (card, t) => {   // the picture is added only once it has loaded, so a missing file leaves no hole
       const slot = card.querySelector('.p45-img'); if (!slot) return;

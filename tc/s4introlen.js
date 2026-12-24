@@ -125,7 +125,10 @@
   const fo = typeof fastIntroOK === 'function' ? fastIntroOK : null, bm0 = typeof beginMatch === 'function' ? beginMatch : null;
   if (!fo || !bm0) return;   /* not the game page: nothing to wrap */
   /* Nothing reads TOPS_FASTINTRO after beginMatch returns (only game4.js line "if(window.TOPS_FASTINTRO&&fastIntroOK(opts))" inside beginMatch, synchronously); the later waits read S.fastIntro. */
-  fastIntroOK = function () { if (pending) return true; return fo.apply(this, arguments); };
+  /* S.fastIntro used to mean "a new player's first match" and tc/s4firstdart.js reads it that way (it removes that match's opening crowd cut and closes its card).
+     TOPS_INTROLEN.shortened() says when the current match is short only because of this module, so match one stays the only match one (S itself is never written here). */
+  let borrowed = false;
+  fastIntroOK = function () { const own = fo.apply(this, arguments); if (!pending) return own; if (!own) borrowed = true; return true; };
 
   /* the card: one pending close per card element; the listeners exist only while a short card is up */
   let cardEl = null, cardAt = 0, cardTm = 0, armed = false;
@@ -158,7 +161,7 @@
   const clearAll = () => { disarm(); try { if (cur && cur.walkTm) clearTimeout(cur.walkTm); } catch (e) {} };
 
   beginMatch = function (opts) {
-    clearAll(); cur = null;
+    clearAll(); cur = null; borrowed = false;
     let d = null, ctx = null, seen = null;
     try { ctx = ctxOf(opts); seen = load(); d = decide(ctx, seen); if (d.kind) store(Object.assign(bump(seen, d.kind, ctx), { w: seen.w })); } catch (e) { d = null; }
     if (!d || !d.len) return bm0.apply(this, arguments);
@@ -175,5 +178,5 @@
     try { new MutationObserver(ms => { try { for (const m of ms) for (const n of m.addedNodes) { if (!n) continue; if (n.id === 's4Intro') onCard(n); else if (n.id === 'tcWalk') onWalk(n); } } catch (e) {} }).observe(document.body, { childList: true }); } catch (e) {}
   }
   if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch, { once: true });
-  root.TOPS_INTROLEN = Object.assign({ on: true, seen: load, plan: () => cur && { len: cur.len, kind: cur.kind, walkSkip: cur.walkSkip } }, API);
+  root.TOPS_INTROLEN = Object.assign({ on: true, seen: load, shortened: () => borrowed, plan: () => cur && { len: cur.len, kind: cur.kind, walkSkip: cur.walkSkip } }, API);
 })(typeof window !== 'undefined' ? window : this);

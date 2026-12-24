@@ -1,4 +1,4 @@
-// Look-dev stills. usage: node tools/look/shots.js "<group>" <outdir>     groups: menus | desktop | result | match <tier 0-6>
+// Look-dev stills. usage: node tools/look/shots.js "<group>" <outdir>     groups: menus | desktop | result | features | match <tier 0-6>
 // Serves the built page over http, blocks every live service, seeds a mid-career save, and writes real screenshots (390x844 @2 unless said).
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const [grp, arg] = (process.argv[2] || 'menus').split(' '); const out = path.resolve(process.argv[3] || 'shots_out'); fs.mkdirSync(out, { recursive: true });
@@ -31,6 +31,18 @@ const QS = process.env.QS || '';
       if (t === 'locker') { const subs = await p.evaluate(() => [...document.querySelectorAll('#rbMain [role="tab"], #rbMain .rb-seg button')].map(e => e.textContent.trim())); for (const s of subs.slice(1, 5)) { await p.evaluate(s => { const e = [...document.querySelectorAll('#rbMain [role="tab"], #rbMain .rb-seg button')].find(x => x.textContent.trim() === s); if (e) e.click(); }, s); await p.waitForTimeout(2500); await shot(p, pre + '06_locker_' + s.replace(/\W+/g, '').toLowerCase()); } }
     });
     await safe('bank', async () => { await p.evaluate(() => { const e = document.getElementById('rbBank'); if (e) e.click(); }); await p.waitForTimeout(2000); await shot(p, pre + '08_money'); });
+  }
+  /* features: a brand-new player's first hub and the name chip (390 and 360), the match intro with the opponent line, and the promotion card to the Opens, the Trans-Tasman and the Palace */
+  if (grp === 'features') {
+    const loginOff = p => p.evaluate(() => { try { $('login').hidden = true; } catch (e) {} });
+    for (const [w, h] of [[390, 844], [360, 640]]) await safe('first ' + w, async () => { const p = await open(w, h, 2, true); await boot(p); await loginOff(p); await p.evaluate(() => { try { showTitle(); } catch (e) {} }); await p.waitForTimeout(1500);
+      await p.evaluate(() => document.getElementById('btnNewCareer').click()); await p.waitForTimeout(9000); await shot(p, `f_01_first_hub_${w}`); log.push(w + ' creator shown: ' + await p.evaluate(() => !document.getElementById('creator').hidden));
+      await p.evaluate(() => { save.matches = 1; persist(); }); await p.waitForTimeout(3000); await clear(p); await p.waitForTimeout(2500); await shot(p, `f_02_chip_${w}`); await p.context().close(); });
+    const p = await open(390, 844, 2, true); await boot(p); await seed(p); await boot(p); await loginOff(p); await p.waitForFunction(() => V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }).catch(() => log.push('rig not ready'));
+    await safe('intro', async () => { await p.evaluate(() => { beginMatch({ mode: 'career', tier: 3, p0: 'Hayden', oppKey: 'Cody Harwood', oppName: 'Cody Harwood', oppAvg: 82, legs: 5, start: 501 }); }); await p.waitForSelector('#s4Intro .oi22', { timeout: 60000 }); await p.waitForTimeout(1500); await shot(p, 'f_03_intro_line'); });
+    for (const to of [2, 4, 6]) await safe('promo ' + to, async () => { await boot(p); await p.evaluate(to => { S = null; const c = career(), k = c.circuit; k.live = null; k.level = to - 1; k.week = 22; k.history = [{ id: 'a', level: to - 1, fin: 'W' }, { id: 'b', level: to - 1, fin: 'QF' }, { id: 'c', level: to - 1, fin: 'W' }]; localStorage.removeItem('tops_s3_seen'); persist(); $('login').hidden = true; showHub('play'); }, to); await p.waitForTimeout(3000);
+      await p.evaluate(to => { career().circuit.level = to; persist(); }, to); await boot(p); await loginOff(p); await p.evaluate(() => showHub('play')); for (let i = 0; i < 20 && !(await p.evaluate(() => !!document.querySelector('#s3Sheet.s5promo'))); i++) { await p.evaluate(() => { const o = document.querySelector('#s3Sheet #s3Ok'); if (o) o.click(); }); await p.waitForTimeout(1000); }
+      await p.waitForTimeout(5000); await shot(p, 'f_04_promo_' + to); });
   }
   if (grp === 'match' || grp === 'result') {
     const tier = grp === 'match' ? +(arg || 0) : 1; const p = await open(390, 844, 2, true); await boot(p); await seed(p); await boot(p); await p.waitForFunction(() => V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }).catch(() => log.push('rig not ready'));

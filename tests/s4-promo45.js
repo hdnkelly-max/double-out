@@ -24,12 +24,23 @@ ck(M.record([], 9, 8).length === 0 && M.record([], -1, 0).length === 0 && M.reco
 ck(M.rowsHtml({ tier: 3, venue: 'A<b>"x"', facts: [] }).indexOf('<b>"x"') < 0 && /&lt;b&gt;/.test(M.rowsHtml({ tier: 3, venue: 'A<b>"x"', facts: [] })), 'venue name escaped');
 ck(M.rowsHtml({ tier: 3, venue: '', facts: [] }) === '', 'nothing known, nothing drawn');
 
+// levels by the Circuit's names; no "Level n of 7" twice when the ceremony's crest already shows it
+ck(M.record([{ level: 2, fin: 'W' }], 3, 2, [{}, {}, { n: 'Regional rep' }], [{}, {}, { n: 'Regional Opens' }]).pop() === '1 win at Regional Opens level', 'the card uses the Circuit level name, not the old league name');
+ck(M.record([], 2, 1, null, null, true).length === 0 && M.record([{ level: 1, fin: 'W' }], 2, 1, null, null, true).join('|') === '1 event played|1 win at the last level', 'crest up: the level is not said twice');
+// where the next event is: the real Circuit rules, on a copy, at every level a promotion can reach
+{ const C = require(path.join(root, 'tc', 'circuit.js')), API = C.LEVELS ? C : C.TOPS_CIRCUIT || global.TOPS_CIRCUIT;
+  ck(!!(API && API.LEVELS && API.calendar), 'circuit rules load in node');
+  if (API && API.newCareer) { for (let i = 1; i < 7; i++) { const c = Object.assign(API.newCareer(), { level: i, week: 11, bank: 9000 }), before = JSON.stringify(c), s = M.nextStop(c, API, i);
+      ck(s && s.where && API.LEVELS[i].events.some(e => e.where.replace('Henderson RSA', 'Tūī Downs RSA') === s.where), 'level ' + i + ' next stop is one of its own events: ' + JSON.stringify(s)); ck(JSON.stringify(c) === before, 'level ' + i + ': the circuit is not written'); ck(!s || !/Henderson RSA|Super League/.test(s.where + s.ev), 'no old venue names'); } }
+  ck(M.nextStop({ level: 1 }, API, 3) === null && M.nextStop(null, API, 1) === null && M.nextStop({ level: 1 }, null, 1) === null, 'unknown next stop: null, never thrown'); }
+ck(/p45-ev">Northland Open</.test(M.rowsHtml({ tier: 2, venue: 'Whangārei', ev: 'Northland Open', facts: [] })), 'event name under the venue');
+
 // a fake card
 function card(o = {}) {
   const cls = new Set(o.cls || ['s3-promo', 's5promo']), ev = {}, kids = [], lad = { children: [0, 1, 2, 3, 4, 5, 6].map(i => ({ classList: { contains: c => c === 'now' && i === (o.now == null ? 2 : o.now) } })), html: [], insertAdjacentHTML(w, h) { this.html.push([w, h]); } };
   const tag = { textContent: o.kick || 'Promoted', classList: { contains: c => c === 'k' && !!o.k } };
   const c = { dataset: {}, classList: { contains: x => cls.has(x), add: x => cls.add(x), remove: x => cls.delete(x) }, cls, lad, ev,
-    querySelector: s => s === '.lad' ? (o.noLad ? null : lad) : s === '.tagp' ? (o.noTag ? null : tag) : null,
+    querySelector: s => s === '.lad' ? (o.noLad ? null : lad) : s === '.tagp' ? (o.noTag ? null : tag) : s === '.s4pm-crest' ? (o.crest ? {} : null) : null,
     addEventListener: (n, f) => { ev[n] = f; }, removeEventListener: (n, f) => { if (ev[n] === f) delete ev[n]; } };
   return c;
 }
@@ -42,6 +53,7 @@ const mkenv = (o = {}) => { const e = { reduce: !!o.reduce, tiers: o.noTiers ? n
   ck(r === 'shown', 'plain promotion shows rows: ' + r); ck(c.lad.html[0][0] === 'afterend', 'rows go under the ladder'); ck(/Regional Super League/.test(h) && /p45-red/.test(h), 'venue and tier-2 red tag');
   ck(/Level 3 of 7/.test(h) && /2 events played/.test(h) && /1 win at Club singles/.test(h), 'record line: ' + h); ck(e.imgs.join() === '2', 'image asked for tier 2'); ck(!c.cls.has('p45-wait'), 'not held back');
   ck(M.dress(c, e) === 'skip' && c.lad.html.length === 1, 'dressing twice adds nothing'); }
+{ const c = card({ now: 2, crest: true }), e = mkenv(); e.nextStop = i => ({ where: 'Whangārei', ev: 'Northland Open' }); M.dress(c, e); const h = c.lad.html[0][1]; ck(/Whangārei/.test(h) && !/Regional Super League/.test(h), 'the Circuit venue wins over the old league list'); ck(!/Level 3 of 7/.test(h) && /2 events played/.test(h), 'crest up: no second Level 3 of 7: ' + h); }
 { // with the existing animation running: held, then revealed on its end
   const c = card({ cls: ['s5promo', 's4pm'] }), e = mkenv(); ck(M.dress(c, e) === 'wait-shown' && c.cls.has('p45-wait'), 'held while the ceremony runs');
   ck(e.timers.some(t => t.ms === 2800), 'fallback reveal at 2.8 s'); ck(typeof c.ev.pointerdown === 'function', 'a tap reveals');

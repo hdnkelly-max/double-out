@@ -101,10 +101,12 @@
   // dart waited on a tap they had to find. For match one only (the game's own S.fastIntro: a new player, tier 0, no dart yet) the card now closes
   // 2 s after it appears (it turns tappable at 1.2 s, so there is time to see who you play); a tap still closes it earlier, exactly as before. Closing is the
   // card's own close(): same fade, same 450 ms no-pull guard, same 's4intro:done'. Never while a pull is held.
+  // match one = the game's own FASTINTRO match. tc/s4introlen.js gives routine matches the same short start (S.fastIntro too) and says so (TOPS_INTROLEN.shortened()): those are not match one.
+  const matchOne = () => { try { return !!(typeof S !== 'undefined' && S && S.fastIntro && !(window.TOPS_INTROLEN && TOPS_INTROLEN.shortened && TOPS_INTROLEN.shortened())); } catch (e) { return false; } };
   // the auto-close only ever acts on a live match one: its card still on the page, the match not abandoned (S cleared by Quit) or finished
-  const introLive = el => { try { return !!(el && el.isConnected && typeof S !== 'undefined' && S && S.fastIntro && !S.done); } catch (e) { return false; } };
+  const introLive = el => { try { return !!(el && el.isConnected && matchOne() && !S.done); } catch (e) { return false; } };
   function watchIntro() {
-    const arm = (el, n) => { if (!el || el.dataset.fdArmed) return; let fi = false; try { fi = !!(typeof S !== 'undefined' && S && S.fastIntro); } catch (e) {}
+    const arm = (el, n) => { if (!el || el.dataset.fdArmed) return; const fi = matchOne();
       if (!fi) { if (!n && el.dataset.fdChain) return; el.dataset.fdChain = '1'; if ((n | 0) < 40 && el.isConnected) setTimeout(() => arm(el, (n | 0) + 1), 250); return; }   // one retry chain per card   // the card can be built a beat before the match object says it is match one (a slow box): look again for up to 10 s instead of giving up
       el.dataset.fdArmed = '1';
       const t0 = performance.now(); let tries = 0; const tryClose = () => { try {
@@ -126,7 +128,7 @@
   // the cut plays its crowd clap (sfxClap / sfxCheer) the instant it is built, before it can be closed. For the cut we are about to close (match one, its element
   // built but not yet shown: 'on' is added a frame later) the sound is skipped; every other call goes through untouched. tc/bigstage.js is not edited.
   // the OPENING cut only: match one (S.fastIntro), no dart thrown yet, match live. Walk-on, win and replay cuts come later (a dart has gone, or the match is over) and are left alone.
-  const opening = () => { try { return !!(typeof S !== 'undefined' && S && S.fastIntro && !S.done && !(S.throwsMade | 0) && !((S.log || []).length)); } catch (e) { return false; } };
+  const opening = () => { try { return !!(matchOne() && !S.done && !(S.throwsMade | 0) && !((S.log || []).length)); } catch (e) { return false; } };
   function muteCutSfx() { ['sfxClap', 'sfxCheer'].forEach(n => { const f = window[n]; if (typeof f !== 'function' || f.__fd) return;
       const w = function () { try { const c = document.getElementById('bsCut'); if (c && !c.classList.contains('on') && !c.dataset.fdCut && opening()) return; } catch (e) {} return f.apply(this, arguments); }; w.__fd = 1; try { window[n] = w; } catch (e) {} }); }
   muteCutSfx();
@@ -180,7 +182,7 @@
   // free(): the first thing under each corner and centre of the chip (ignoring the chip itself) is the hub's own scene, not a hotspot or
   // button: a reward card, level-up, phone sheet or any other layer above the hub (whatever its class) keeps the chip away, so it never competes with them
   const free = () => { if (!el) return false; const r = el.getBoundingClientRect(); if (!(r.width > 0)) return false;
-    return [[.5, .5], [.04, .12], [.96, .12], [.04, .88], [.96, .88], [.25, .5], [.75, .5]].every(([fx, fy]) => { const t = document.elementsFromPoint(r.left + r.width * fx, r.top + r.height * fy).find(n => !el.contains(n)); return !!t && !!t.closest('.s4hh, #hub') && !t.closest('button, a, [role=button], [data-hh]:not(.s4hh-pl):not(.s4hh-stage):not(.s4hh-room)'); }); };
+    return [[.5, .5], [.04, .12], [.96, .12], [.04, .88], [.96, .88], [.25, .5], [.75, .5]].every(([fx, fy]) => { const t = document.elementsFromPoint(r.left + r.width * fx, r.top + r.height * fy).find(n => !el.contains(n)); return !!t && !!t.closest('.s4hh, #hub') && !t.closest('button, a, [role=button], .s4ld, .s4oh, [data-hh]:not(.s4hh-pl):not(.s4hh-stage):not(.s4hh-room)'); }); };
   function tick() {
     try {
       if (lsGet(NK) !== '1') { clearInterval(iv); iv = 0; if (el) el.classList.remove('on'); return; }
