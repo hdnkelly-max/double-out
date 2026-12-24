@@ -60,7 +60,7 @@
       const inSetup = app.querySelector('[data-sub="setup"][aria-selected="true"]'), on = app.querySelector('.rb-th[data-bid][aria-pressed="true"]');
       if (on && !inSetup) { const h = app.querySelector('.rb-card > .rb-slot:first-child > .rb-im'); if (h && !h.closest('.rb-th')) put(h, url('darts', on.dataset.bid)); }
       const kit = app.querySelector('.rb-g2 .rb-card[data-go="shop"] .rb-im'); if (kit) put(kit, url('darts', safe(() => barrel().id), 'set') || url('darts', safe(() => barrel().id)));
-      app.querySelectorAll('.rb-im[style*="shirt.jpg"]').forEach(i => put(i, shirtNow()));
+      app.querySelectorAll('[style*="rb/shirt.jpg"]').forEach(i => put(i, shirtNow()));
     }
     const each = el => { if (el.dataset.pp) return; const s = el.tagName === 'IMG' ? el.getAttribute('src') : (/url\(["']?([^"')]+)/.exec(el.style.backgroundImage || '') || [])[1]; if (s) lazy(el, want(el, s)); };
     if (root.matches && root.matches('img[src],[style*="url("]')) each(root); root.querySelectorAll('img[src],[style*="url("]').forEach(each);
