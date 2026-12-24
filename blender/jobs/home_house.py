@@ -113,11 +113,11 @@ SHIRTC = dict(tbigmal='#e07a1f', tshazza='#d0447a', ttama='#a02338', tmatt='#3f7
 def person(key, x, y, z, rot=0, pose='stand', h=1.55):
     p = next((q for q in (os.path.join(SITE, 'assets/chars', key + '.glb'), os.path.join(SITE, 'chars', key + '.glb')) if os.path.exists(q)), None)
     if not p: return None
-    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=p); new = [o for o in bpy.data.objects if o not in before]; arm = next(o for o in new if o.type == 'ARMATURE'); [bpy.data.objects.remove(o) for o in new if o.type == 'MESH' and 'cosphere' in o.name]
+    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=p); new = [o for o in bpy.data.objects if o not in before]; arm = next(o for o in new if o.type == 'ARMATURE'); dead = [o for o in new if o.type == 'MESH' and 'cosphere' in o.name]; new = [o for o in new if o not in dead]; [bpy.data.objects.remove(o) for o in dead]
     c = SHIRTC.get(key)
     if c:   # the generated polo is grey: each regular wears his own colour
         for o in new:
-            if o.type != 'MESH' if o.name in bpy.data.objects else True: continue
+            if o.type != 'MESH': continue
             for m in o.data.materials:
                 if m and 'cloth' in m.name:
                     nt = m.node_tree; b = next((q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED'), None); li = b and b.inputs['Base Color'].links
