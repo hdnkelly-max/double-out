@@ -9,7 +9,7 @@ key, what = sys.argv[1], sys.argv[2]; sc = float(sys.argv[3]) if len(sys.argv) >
 Q = importlib.import_module('venue_'+key); S = Q.build(show=fig); tag = getattr(Q, 'EV', .75); lamp = studio(S, getattr(Q, 'ST', 1.)); [setattr(o, 'lightgroup', 'studio') for o in bpy.data.objects if o.type in ('MESH', 'LIGHT') and o.lightgroup not in GR]
 setup(sm, thr=.05 if sm < 80 else .02); print('built', round(time.time()-T0), 's', flush=True)
 U = S.U; f = V3(S.fig['pos']); E3 = lambda x: x*x*(3-2*x); mix = lambda a, b, t: a+(b-a)*t; mv = lambda a, b, t: [mix(p, q, t) for p, q in zip(a, b)]
-END = dict(tgt=[0., .1*U, 1.05*U], az=24., el=21., d=27.*U, vfov=33., blur=.030); END.update(getattr(Q, 'END', {})); ST = dict(tgt=[f.x+.10, f.y, 1.12], az=S.fig['yaw']*57.3*.55, el=3., d=3.0, vfov=44., blur=.045); ST.update(getattr(Q, 'START', {}))
+END = dict(tgt=[0., .1*U, 1.05*U], az=24., el=21., d=27.*U, vfov=33., blur=.030); END.update(getattr(Q, 'END', {})); ST = dict(tgt=[f.x+.10, f.y, 1.12], az=S.fig['yaw']*57.3*.55, el=3., d=3.0, vfov=44., blur=.045); ST.update({k: v for k, v in getattr(Q, 'START', {}).items() if v is not None})
 def pull(t):
     """0 = in the room with him, 1 = the whole thing on the bench"""
     e = E3(min(1., t))*.55+.45*(1-(1-t)**2.4); q = mix(0, 1, e); d = math.exp(mix(math.log(ST['d']), math.log(END['d']), q)); g = (d-ST['d'])/(END['d']-ST['d']); g = g**.62; tgt = mv(ST['tgt'], END['tgt'], g); az, el = mix(ST['az'], END['az'], q), mix(ST['el'], END['el'], q**.8)

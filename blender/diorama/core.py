@@ -137,19 +137,29 @@ def shell(S, walls, T=.15, zt=2.72, floor_t=.12):
         S.occ.append([a, Y+g, -.05, b, Y+g+th, z1] if w['side'] == 'back' else ([-X-g-th, a, -.05, -X-g, b, z1] if w['side'] == 'left' else [X+g, a, -.05, X+g+th, b, z1]))
     return W
 
-def plinth(S, W, m=.34, h=.80, T=.15, plate=None):
-    """walnut plinth: felt, foot, body, lip; brass plate with four screws and an engraved border. Returns the plate's text area in the set frame."""
-    U = S.U; m, h = m*U, h*U; X, Y0, Y1 = S.W/2+m, -S.D/2-m, S.D/2+T+m; D = Y1-Y0; cy = (Y0+Y1)/2; z0 = -.17
-    bigwood('walnut', '#1a0d06', '#4a2a15', '#8a5830', s=22.*U); felt('felt_ug', s=22.*U); plate_brass('plate', s=22.*U); K.metal('screw', '#d9b36a', .22, amt=.2)
-    lip, foot = .16*U, .20*U
-    W.box('walnut', (2*X, D, lip), (0, cy, z0-lip/2+.02), r=.055*U, seg=5, pith=2.5*U); W.box('walnut', (2*X-.10*U, D-.10*U, h), (0, cy, z0-h/2), r=.02*U, seg=3, pith=2.5*U); W.box('walnut', (2*X+.06*U, D+.06*U, foot), (0, cy, z0-h+foot/2-.02*U), r=.075*U, seg=6, pith=2.5*U)
-    W.box('felt_ug', (2*X-.04*U, D-.04*U, .06*U), (0, cy, z0-h-.045*U), r=.02*U)
-    zb = z0-h-.075*U; pw, ph = plate or (3.5*U, .50*U); pz = z0-lip+.02-(h-lip-foot+.04*U)/2; yf = Y0+.05*U
-    W.box('plate', (pw, .03*U, ph), (0, yf-.012*U, pz), r=.012*U, seg=3)
-    for sx in (-1, 1):
-        for sz in (-1, 1): W.lathe('screw', [(0, .016*U), (.012*U, .016*U), (.024*U, .010*U), (.028*U, .0)][::-1], (sx*(pw/2-.055*U), yf-.027*U, pz+sz*(ph/2-.055*U)), (pi/2, 0, 0), 24); W.box('dio_blk', (.036*U, .004*U, .006*U), (sx*(pw/2-.055*U), yf-.043*U, pz+sz*(ph/2-.055*U)), (0, .5+sx*sz, 0), r=.001)
-    for a in ((0, ph/2-.030*U, pw-.24*U, .006*U), (0, -ph/2+.030*U, pw-.24*U, .006*U), (-pw/2+.030*U, 0, .006*U, ph-.24*U), (pw/2-.030*U, 0, .006*U, ph-.24*U)): W.box('dio_blk', (a[2], .003*U, a[3]), (a[0], yf-.0275*U, pz+a[1]), r=.0005)
-    S.bench = zb; S.plate = dict(c=[0, yf-.0285*U, pz], w=pw-.22*U, h=ph-.10*U); S.occ.append([-X, Y0, z0-h, X, Y1, -.05]); return S.plate
+def prism(W, m, prof, x0, x1, r=0., sc=1.):
+    """a moulding: profile (y, z) points, counter-clockwise seen from +x, run along x with flat ends"""
+    n = len(prof); P = np.array(prof, float); V, N, F, E = [], [], [], []
+    for i in range(n):
+        a, b = P[i], P[(i+1) % n]; d = b-a; nn = np.array([d[1], -d[0]])/max(1e-9, np.linalg.norm(d)); k = len(V); V += [(x0, *a), (x1, *a), (x1, *b), (x0, *b)]; N += [(0, *nn)]*4; F.append([k, k+1, k+2, k+3])
+    for x, s_ in ((x0, -1), (x1, 1)): k = len(V); V += [(x, *q) for q in P]; N += [(s_, 0, 0)]*n; F.append(list(range(k, k+n)))
+    W._put(m, V, N, F, np.array(V)+np.array([W.rs.uniform(-20, 20), W.rs.uniform(-1, 1), .8*sc]))
+
+TILT = 15.
+def plinth(S, W, m=.32, h=.98, T=.15):
+    """walnut plinth: felt, foot, body whose front leans back like a trophy base, lip; brass plate with four screws and an engraved border. Records the plate's text area in the set frame."""
+    U = S.U; m, h = m*U, h*U; X, Y0, Y1 = S.W/2+m, -S.D/2-m, S.D/2+T+m; D = Y1-Y0; cy = (Y0+Y1)/2; z0 = -.17; tl = math.radians(TILT)
+    bigwood('walnut', '#1a0d06', '#4a2a15', '#8a5830', s=22.*U); felt('felt_ug', s=22.*U); plate_brass('plate', s=22.*U); K.metal('screw', '#d9b36a', .22, amt=.2); K.simple('engrave', '#120b05', .6, bump=.1)
+    lip, foot = .15*U, .19*U; zt, zf = z0-lip+.03*U, z0-h+foot-.05*U; run = (zt-zf)*math.tan(tl); ye = Y0+.06*U; yb = ye-run
+    W.box('walnut', (2*X, D, lip), (0, cy, z0-lip/2+.02), r=.05*U, seg=5, pith=2.5*U)
+    prism(W, 'walnut', [(ye, zt), (yb, zf), (Y1-.06*U, zf), (Y1-.06*U, zt)], -X+.06*U, X-.06*U, sc=U)
+    fy = yb-.07*U; W.box('walnut', (2*X+.06*U, Y1+.03*U-fy, foot), (0, (Y1+.03*U+fy)/2, z0-h+foot/2-.02*U), r=.07*U, seg=6, pith=2.5*U)
+    W.box('felt_ug', (2*X-.04*U, Y1-fy-.06*U, .06*U), (0, (Y1+fy)/2, z0-h-.045*U), r=.02*U); zb = z0-h-.075*U
+    pw, ph = min(4.3*U, 2*X-.9*U), (zt-zf)/math.cos(tl)-.13*U; c = V3((0, (ye+yb)/2, (zt+zf)/2)); st = W.st[-1]; W.st.append(st @ Matrix.Translation(c) @ Matrix.Rotation(-tl, 4, 'X'))      # plate space: face -y, up z
+    W.box('plate', (pw, .03*U, ph), (0, -.014*U, 0), r=.011*U, seg=3)
+    for sx in (-1, 1): W.lathe('screw', [(0, .018*U), (.016*U, .017*U), (.030*U, .010*U), (.034*U, .0)][::-1], (sx*(pw/2-.085*U), -.029*U, 0), (pi/2, 0, 0), 28); W.box('engrave', (.046*U, .004*U, .007*U), (sx*(pw/2-.085*U), -.046*U, 0), (0, .5*sx, 0), r=.001)
+    for q in ((0, ph/2-.035*U, pw-.07*U, .006*U), (0, -ph/2+.035*U, pw-.07*U, .006*U), (-pw/2+.035*U, 0, .006*U, ph-.07*U), (pw/2-.035*U, 0, .006*U, ph-.07*U)): W.box('engrave', (q[2], .003*U, q[3]), (q[0], -.0295*U, q[1]), r=.0005)
+    W.st.pop(); S.bench = zb; n = V3((0, -math.cos(tl), math.sin(tl))); S.plate = dict(c=list(c+n*.031*U), tilt=TILT, w=pw-.34*U, h=ph-.12*U); S.occ.append([-X, ye, z0-h, X, Y1, -.05]); return S.plate
 
 def studio(S, k=1., lampz=None):
     """bench, big soft key from a real lamp in shot, a cool window behind, a card for the brass"""
@@ -172,10 +182,14 @@ def studio(S, k=1., lampz=None):
     with W.at(-H*.25, -E-3.3*U, zb+.085*U*1.0, .33, 0, 0): dart_big(W, 23*U)
     W.build()
     # lamp: enamel shade in shot, its light a real disc inside it
-    lz = lampz or 7.4*U; lp = V3((-.35*U, -.3*U, lz)); W = S.world(); K.enamel('lamp_sh', '#101512', .16, amt=.15); K.enamel('lamp_in', '#efe8d8', .3, amt=.0); r = 1.9*U
+    lz = lampz or 9.0*U; lp = V3((-.2*U, .3*U, lz)); W = S.world(); K.enamel('lamp_sh', '#101512', .16, amt=.15); K.enamel('lamp_in', '#efe8d8', .3, amt=.0); r = 1.9*U
     prof = [(r, 0), (r*1.02, .03*U), (r*.96, .30*U), (r*.74, .95*U), (r*.40, 1.45*U), (r*.27, 1.6*U), (r*.27, 2.3*U), (.02, 2.45*U)]
-    with W.at(lp.x, lp.y, lp.z, 0, .06, -.05): W.lathe('lamp_sh', prof, seg=96); W.lathe('lamp_in', [(q[0]-.03*U, q[1]+.01*U) for q in prof[:5]][::-1]+[(r, 0)], seg=96); W.lathe('screw', [(r*.275, 1.62*U), (r*.30, 1.66*U), (r*.30, 1.78*U), (r*.275, 1.82*U)], seg=48)
+    with W.at(lp.x, lp.y, lp.z, 0, -.16, -.05): W.lathe('lamp_sh', prof, seg=96); W.lathe('lamp_in', [(q[0]-.03*U, q[1]+.01*U) for q in prof[:5]][::-1]+[(r, 0)], seg=96); W.lathe('screw', [(r*.275, 1.62*U), (r*.30, 1.66*U), (r*.30, 1.78*U), (r*.275, 1.82*U)], seg=48)
     K.emit('lampbulb', kelvin(3400), 0., 9.*k); W.lathe('lampbulb', [(0, .28*U), (.3*U, .34*U), (.42*U, .62*U), (.3*U, .95*U), (.14*U, 1.3*U)], tuple(lp), seg=32); o = W.build(); [setattr(q, 'lightgroup', 'studio') for q in o.values()]; o['lampbulb'].visible_shadow = False
+    # the rest of the workshop: a few warm bulbs and jars far behind, only ever seen as soft discs
+    W = S.world(); r = W.rs
+    for i, (x, z, c, st) in enumerate(((-9, 5.6, 2300, 5.), (-7.2, 6.3, 2500, 3.), (-5.2, 5.9, 2200, 6.), (5.1, 6.4, 2300, 4.), (7.4, 5.7, 2600, 5.), (9.3, 6.2, 2200, 3.), (-8.2, 1.2, 2900, 1.2), (6.4, 1.6, 5200, .9), (8.4, .8, 2500, 1.3))): n = 'bk%d' % i; K.emit(n, kelvin(c), 0., st*.35*k); W.lathe(n, [(.16*U*math.sin(t), -.16*U*math.cos(t)) for t in np.linspace(0, pi, 9)], (x*1.5*U, (30+r.uniform(-4, 6))*U, z*1.25*U), seg=14)
+    for q in W.build().values(): q.lightgroup = 'studio'; q.visible_shadow = q.visible_diffuse = False
     A = U*U; tgt = S.p(0, 0, 0)
     L('SPOT', S.p(lp.x, lp.y, lp.z+.35*U), 5200*k*A, kelvin(3500), .42*U, S.p(lp.x*.4, lp.y*.4, 0), spot=118, blend=.55, name='st_lamp')
     L('AREA', S.p(-11*U, 9*U, 8*U), 900*k*A, (.50, .68, 1.), 7*U, S.p(0, .5*U, .8*U), name='st_window')
@@ -195,9 +209,18 @@ def dart_big(W, sc):
         for sd in (-1, 1): n = (0, -d*sd, c*sd); W._put('dt_fl' if i % 2 else 'dt_flw', [(x*s, r*s*c-d*sd*.0003*s, r*s*d+c*sd*.0003*s) for x, r in q], [n]*6, [list(range(6))])
 
 # ------------------------------------------------------------------ the winner: same bones, same directions in Blender (his shadow) and in the game (him)
-POSE = dict(A=dict(L=(.80, .10, .52), R=(.84, .16, .46)), F=dict(L=(.14, .10, .98), R=(.26, .16, .95)))
+POSE = dict(A=dict(L=(.72, .10, .68), R=(.76, .18, .60)), F=dict(L=(.30, .08, .95), R=(.34, .20, .90)))
+FIST = (.95, 1.35, .9)
+def fist(arm, side, k=1.):
+    """curl the fingers about the line across the knuckles, toward the thumb. Same sums in tc/look/66diorama.js"""
+    H = lambda n: (lambda b: arm.matrix_world @ arm.pose.bones[b].head if b in arm.pose.bones else None)('mixamorig:%sHand%s' % (side, n))
+    bpy.context.view_layer.update(); a, b, w, t, md = H('Index1'), H('Pinky1'), H(''), H('Thumb3') or H('Thumb2'), H('Middle1')
+    if None in (a, b, w, t, md): print('no fingers', side); return
+    ax = (b-a).normalized(); d = (md-w).normalized(); n = ax.cross(d); sg = 1. if n.dot(t-md) > 0 else -1.
+    for f in ('Index', 'Middle', 'Ring', 'Pinky'):
+        for i, q in enumerate(FIST): K._turn(arm, '%sHand%s%d' % (side, f, i+1), ax, sg*q*k)
 def stand_in(S, loc, yaw, key='hayden', show=False):
-    root, arm, _ = K.figure(key, loc, yaw, 'stand', 1.78, arms=POSE, nod=-.05); ob = [o for o in root.children_recursive if o.type == 'MESH']
+    root, arm, _ = K.figure(key, loc, yaw, 'stand', 1.78, arms=POSE, nod=-.05); [fist(arm, q) for q in ('Left', 'Right')]; ob = [o for o in root.children_recursive if o.type == 'MESH']
     for o in ob: o.visible_camera = show; o.lightgroup = 'house'
     q = S.loc(loc); f = S.I.to_3x3() @ V3((math.sin(yaw), -math.cos(yaw), 0)); S.fig = dict(pos=list(q), yaw=math.atan2(f.x, -f.y), h=1.78); return ob
 
