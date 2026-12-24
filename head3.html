@@ -95,8 +95,132 @@ if(window.TOPS_MB){try{var pi=new Image();pi.onerror=function(){window.TOPS_MB=f
  /* the game marks #loading.gone when it is ready: fill the bar first so it never vanishes half-way */
  if(window.MutationObserver)new MutationObserver(function(){if(L.classList.contains('gone')&&!fin){fin=true;real=shown=1;paint();}}).observe(L,{attributes:true,attributeFilter:['class']});
 }catch(e){}})();</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Manrope:wght@500;600;700;800&display=swap">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="s3/fonts/bebas-neue-latin-400-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="s4/look/fonts/barlow-500.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="s4/look/fonts/barlow-600.woff2">
+<style id="topsFonts">
+/* TWO FAMILIES ONLY (24 Dec, docs/look/BRIEF.md): Bebas Neue for display, Barlow for everything else, both served from this site. */
+@font-face{font-family:Barlow;src:url(s4/look/fonts/barlow-400.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap}
+@font-face{font-family:Barlow;src:url(s4/look/fonts/barlow-400-mi.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Barlow;src:url(s4/look/fonts/barlow-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Barlow;src:url(s4/look/fonts/barlow-500-mi.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Barlow;src:url(s4/look/fonts/barlow-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:Barlow;src:url(s4/look/fonts/barlow-600-mi.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Barlow;src:url(s4/look/fonts/barlow-700.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+@font-face{font-family:Barlow;src:url(s4/look/fonts/barlow-700-mi.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Bebas Neue';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Bebas Neue';src:url(s4/look/fonts/bebas-400-mi.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+/* the swap period: the phone's own sans, sized to our letters so nothing moves when the file lands */
+@font-face{font-family:'Barlow Swap';src:local('Arial'),local('Roboto'),local('Helvetica Neue');size-adjust:93%;ascent-override:107%;descent-override:21%;line-gap-override:0%}
+@font-face{font-family:'Bebas Swap';src:local('Arial Narrow'),local('Roboto Condensed'),local('Arial');size-adjust:78%;ascent-override:115%;descent-override:38%;line-gap-override:0%}
+/* older screens ask for seven other families by name: each of those names is now one of our two files, in the page and on the canvas */
+@font-face{font-family:Inter;src:url(s4/look/fonts/barlow-400.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap}
+@font-face{font-family:Inter;src:url(s4/look/fonts/barlow-400-mi.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Inter;src:url(s4/look/fonts/barlow-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Inter;src:url(s4/look/fonts/barlow-500-mi.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Inter;src:url(s4/look/fonts/barlow-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:Inter;src:url(s4/look/fonts/barlow-600-mi.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Inter;src:url(s4/look/fonts/barlow-700.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+@font-face{font-family:Inter;src:url(s4/look/fonts/barlow-700-mi.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Manrope;src:url(s4/look/fonts/barlow-400.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap}
+@font-face{font-family:Manrope;src:url(s4/look/fonts/barlow-400-mi.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Manrope;src:url(s4/look/fonts/barlow-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Manrope;src:url(s4/look/fonts/barlow-500-mi.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Manrope;src:url(s4/look/fonts/barlow-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:Manrope;src:url(s4/look/fonts/barlow-600-mi.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Manrope;src:url(s4/look/fonts/barlow-700.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+@font-face{font-family:Manrope;src:url(s4/look/fonts/barlow-700-mi.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Arial;src:url(s4/look/fonts/barlow-400.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap}
+@font-face{font-family:Arial;src:url(s4/look/fonts/barlow-400-mi.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Arial;src:url(s4/look/fonts/barlow-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Arial;src:url(s4/look/fonts/barlow-500-mi.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Arial;src:url(s4/look/fonts/barlow-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:Arial;src:url(s4/look/fonts/barlow-600-mi.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Arial;src:url(s4/look/fonts/barlow-700.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+@font-face{font-family:Arial;src:url(s4/look/fonts/barlow-700-mi.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Georgia;src:url(s4/look/fonts/barlow-400.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap}
+@font-face{font-family:Georgia;src:url(s4/look/fonts/barlow-400-mi.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Georgia;src:url(s4/look/fonts/barlow-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Georgia;src:url(s4/look/fonts/barlow-500-mi.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Georgia;src:url(s4/look/fonts/barlow-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:Georgia;src:url(s4/look/fonts/barlow-600-mi.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Georgia;src:url(s4/look/fonts/barlow-700.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+@font-face{font-family:Georgia;src:url(s4/look/fonts/barlow-700-mi.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Helvetica Neue';src:url(s4/look/fonts/barlow-400.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap}
+@font-face{font-family:'Helvetica Neue';src:url(s4/look/fonts/barlow-400-mi.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Helvetica Neue';src:url(s4/look/fonts/barlow-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Helvetica Neue';src:url(s4/look/fonts/barlow-500-mi.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Helvetica Neue';src:url(s4/look/fonts/barlow-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Helvetica Neue';src:url(s4/look/fonts/barlow-600-mi.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Helvetica Neue';src:url(s4/look/fonts/barlow-700.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Helvetica Neue';src:url(s4/look/fonts/barlow-700-mi.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Helvetica;src:url(s4/look/fonts/barlow-400.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap}
+@font-face{font-family:Helvetica;src:url(s4/look/fonts/barlow-400-mi.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Helvetica;src:url(s4/look/fonts/barlow-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Helvetica;src:url(s4/look/fonts/barlow-500-mi.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Helvetica;src:url(s4/look/fonts/barlow-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:Helvetica;src:url(s4/look/fonts/barlow-600-mi.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Helvetica;src:url(s4/look/fonts/barlow-700.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+@font-face{font-family:Helvetica;src:url(s4/look/fonts/barlow-700-mi.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Segoe UI';src:url(s4/look/fonts/barlow-400.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap}
+@font-face{font-family:'Segoe UI';src:url(s4/look/fonts/barlow-400-mi.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Segoe UI';src:url(s4/look/fonts/barlow-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Segoe UI';src:url(s4/look/fonts/barlow-500-mi.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Segoe UI';src:url(s4/look/fonts/barlow-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Segoe UI';src:url(s4/look/fonts/barlow-600-mi.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Segoe UI';src:url(s4/look/fonts/barlow-700.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Segoe UI';src:url(s4/look/fonts/barlow-700-mi.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Roboto;src:url(s4/look/fonts/barlow-400.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap}
+@font-face{font-family:Roboto;src:url(s4/look/fonts/barlow-400-mi.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Roboto;src:url(s4/look/fonts/barlow-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Roboto;src:url(s4/look/fonts/barlow-500-mi.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Roboto;src:url(s4/look/fonts/barlow-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:Roboto;src:url(s4/look/fonts/barlow-600-mi.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Roboto;src:url(s4/look/fonts/barlow-700.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+@font-face{font-family:Roboto;src:url(s4/look/fonts/barlow-700-mi.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'TOPS Serif';src:url(s4/look/fonts/barlow-400.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap}
+@font-face{font-family:'TOPS Serif';src:url(s4/look/fonts/barlow-400-mi.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'TOPS Serif';src:url(s4/look/fonts/barlow-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'TOPS Serif';src:url(s4/look/fonts/barlow-500-mi.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'TOPS Serif';src:url(s4/look/fonts/barlow-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'TOPS Serif';src:url(s4/look/fonts/barlow-600-mi.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'TOPS Serif';src:url(s4/look/fonts/barlow-700.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+@font-face{font-family:'TOPS Serif';src:url(s4/look/fonts/barlow-700-mi.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Times New Roman';src:url(s4/look/fonts/barlow-400.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap}
+@font-face{font-family:'Times New Roman';src:url(s4/look/fonts/barlow-400-mi.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Times New Roman';src:url(s4/look/fonts/barlow-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Times New Roman';src:url(s4/look/fonts/barlow-500-mi.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Times New Roman';src:url(s4/look/fonts/barlow-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Times New Roman';src:url(s4/look/fonts/barlow-600-mi.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Times New Roman';src:url(s4/look/fonts/barlow-700.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Times New Roman';src:url(s4/look/fonts/barlow-700-mi.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Poppins;src:url(s4/look/fonts/barlow-400.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap}
+@font-face{font-family:Poppins;src:url(s4/look/fonts/barlow-400-mi.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Poppins;src:url(s4/look/fonts/barlow-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Poppins;src:url(s4/look/fonts/barlow-500-mi.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Poppins;src:url(s4/look/fonts/barlow-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:Poppins;src:url(s4/look/fonts/barlow-600-mi.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Poppins;src:url(s4/look/fonts/barlow-700.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+@font-face{font-family:Poppins;src:url(s4/look/fonts/barlow-700-mi.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Barlow Condensed';src:url(s4/look/fonts/barlow-400.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap;size-adjust:93%}
+@font-face{font-family:'Barlow Condensed';src:url(s4/look/fonts/barlow-400-mi.woff2) format('woff2');font-weight:100 400;font-style:normal;font-display:swap;size-adjust:93%;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Barlow Condensed';src:url(s4/look/fonts/barlow-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;size-adjust:93%}
+@font-face{font-family:'Barlow Condensed';src:url(s4/look/fonts/barlow-500-mi.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap;size-adjust:93%;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Barlow Condensed';src:url(s4/look/fonts/barlow-600.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap;size-adjust:93%}
+@font-face{font-family:'Barlow Condensed';src:url(s4/look/fonts/barlow-600-mi.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap;size-adjust:93%;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Barlow Condensed';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url(s4/look/fonts/bebas-400-mi.woff2) format('woff2');font-weight:700 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Saira Condensed';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Saira Condensed';src:url(s4/look/fonts/bebas-400-mi.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Arial Narrow';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Arial Narrow';src:url(s4/look/fonts/bebas-400-mi.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Impact;src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Impact;src:url(s4/look/fonts/bebas-400-mi.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:Cinzel;src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Cinzel;src:url(s4/look/fonts/bebas-400-mi.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+@font-face{font-family:'Arial Black';src:url(s3/fonts/bebas-neue-latin-400-normal.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Arial Black';src:url(s4/look/fonts/bebas-400-mi.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0100-0101,U+0112-0113,U+012A-012B,U+014C-014D,U+016A-016B}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>/* #20 (Overseer 21:50): live listener counts on window/document/body/canvas, for the recorder (dev.t20.lsn). once:true listeners aren't counted (they remove themselves). */
 (function(){try{const P=EventTarget.prototype,A=P.addEventListener,R=P.removeEventListener,K=new WeakMap();
