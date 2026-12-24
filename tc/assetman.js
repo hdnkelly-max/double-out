@@ -2,6 +2,7 @@
      TOPS_AM.get(url, {pri, as})   -> Promise. pri 0 = needed now, 1 = the next screen, 2 = when idle. as: 'buffer' (default) | 'blob' | 'text' | 'script' | 'image' (decoded, ready to draw)
      TOPS_AM.want([urls], pri)     -> warms the browser's cache for later (images are decoded off the main thread); safe to call twice
      TOPS_AM.screen(name)          -> warms what that screen usually leads to (TOPS_AM.next[name] = [urls] or a function returning them; look modules add their own)
+     TOPS_AM.art(path, {pri, as})  -> as get(), for pictures and models under s4/look: kept on the phone by content (a repaint is a new address), within the limits below
      TOPS_AM.tier()                -> 'low' | 'mid' | 'high': what this phone can hold; TOPS_AM.maxTex() = longest side worth keeping for a texture on it
    Rules: at most 4 at a time, 2 on a slow line; idle work waits while a match is live, the page is hidden, data saver is on, or anything more urgent is waiting; a failed file is
    tried 3 times. Nothing here touches the save, sign-in or the throw. */
@@ -27,8 +28,19 @@
     maxTex() { return { low: 1024, mid: 1536, high: 2048 }[AM.tier()]; }, idle: () => !Q.length && !busy, state: () => ({ queued: Q.length, busy }) };
   document.addEventListener('visibilitychange', pump);
 
+  /* What the phone keeps, and the most of it. An iPhone short of space clears a site's storage as a whole, saves included, so the kept art stays well under what would make this site the
+     one to clear: models 45 MB, pictures 40 MB, the least recently used goes first. ix = {url: [bytes, last used, cache]}. */
+  const CAP = { 'tops-assets-v2': 45e6, 'tops-assets-v2i': 40e6 }, IX = 'tops_kept'; let ix = {}, ixT = 0; try { ix = JSON.parse(localStorage.getItem(IX) || '{}') || {}; } catch (e) {}
+  const trim = () => { ixT = 0; try { for (const n in CAP) { const L = Object.entries(ix).filter(x => x[1][2] === n).sort((a, b) => a[1][1] - b[1][1]); let sum = L.reduce((a, x) => a + x[1][0], 0); const out = []; while (sum > CAP[n] && L.length > 4) { const x = L.shift(); sum -= x[1][0]; out.push(x[0]); delete ix[x[0]]; } if (out.length) caches.open(n).then(c => out.forEach(u => c.delete(u))).catch(() => {}); } localStorage.setItem(IX, JSON.stringify(ix)); } catch (e) {} };
+  AM.kept = (cache, url, bytes) => { if (!CAP[cache]) return; const o = ix[url]; ix[url] = [bytes || (o && o[0]) || 0, Math.round(Date.now() / 1000), cache]; if (!ixT) ixT = setTimeout(trim, 4000); };
+  AM.url = p => { const h = (window.TOPS_LV || {})[p]; return h ? p + '?v=' + h : p; };
+  AM.art = async (p, o) => { o = o || {}; const as = o.as || 'image', u = new URL(AM.url(p), document.baseURI).href, n = /\.glb/.test(p) ? 'tops-assets-v2' : 'tops-assets-v2i', keep = window.caches && /\?v=/.test(u) && location.protocol !== 'file:'; let b = null, c = null;
+    if (keep) try { c = await caches.open(n); const h = await c.match(u); if (h) b = await h.arrayBuffer(); } catch (e) {} const hit = !!b; if (!b) b = await AM.get(u, { pri: o.pri, as: 'buffer' }); if (c) { AM.kept(n, u, b.byteLength); if (!hit) c.put(u, new Response(b.slice(0))).catch(() => {}); } if (as === 'buffer') return b;
+    const ty = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml' }[p.split('.').pop()] || 'application/octet-stream', url = URL.createObjectURL(new Blob([b], { type: ty })); if (as === 'url') return url; const i = new Image(); i.src = url; try { await i.decode(); } catch (e) { await new Promise((ok, no) => { if (i.complete && i.naturalWidth) return ok(); i.onload = ok; i.onerror = () => no(new Error('image ' + p)); }); } setTimeout(() => URL.revokeObjectURL(url), 1000); return i; };
+  window.addEventListener('load', () => setTimeout(() => { try { if (navigator.storage && navigator.storage.persist && (navigator.standalone || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)) navigator.storage.persist().catch(() => {}); } catch (e) {} }, 9000));   /* the home-screen app asks to keep its storage */
+
   /* offline start (tools/split/sw.js): once this page has really started, tell the service worker which files it runs on. The old, empty worker ignores it. */
-  window.addEventListener('load', () => setTimeout(() => { try { const c = navigator.serviceWorker; if (!c || !window.TOPS_APP || !window.TC_API || window.TOPS_CFAIL) return; c.ready.then(r => { const w = r.active, L = [...document.querySelectorAll('script[src*="assets/ui/app-"],link[href*="assets/ui/app-"]')].map(e => e.src || e.href); const A = window.TOPS_APP; [A.dg, A.exr].concat(Object.values(A.env || {})).forEach(u => u && L.push(new URL(u, document.baseURI).href));
+  window.addEventListener('load', () => setTimeout(() => { try { const c = navigator.serviceWorker; if (!c || !window.TOPS_APP || !window.TC_API || window.TOPS_CFAIL) return; c.ready.then(r => { const w = r.active, L = [...document.querySelectorAll('script[src*="assets/ui/app-"]')].map(e => e.src); const A = window.TOPS_APP; [A.dg, A.exr].concat(Object.values(A.env || {})).forEach(u => u && L.push(new URL(u, document.baseURI).href));
     if (w) w.postMessage({ t: 'keep', page: r.scope + (/\/next\/(index\.html)?$/.test(location.pathname) ? 'next/' : ''), urls: [...new Set(L)] }); }).catch(() => {}); } catch (e) {} }, 6000));
 
   /* ---- the big data that used to sit inside the page (tools/split/split.js): room lighting (EXR) and dart shapes. In the one-file build it is still inline and this hands it over the same way. ---- */
