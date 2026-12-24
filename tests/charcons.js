@@ -1,3 +1,4 @@
+// S5 look (24 Dec): this checks the pre-look pose / figures, which ?look=0 still loads; the new throw and figures are checked by tests/look-chars.js
 // Charcons (tc/s4charcons.js, backlog 56), DEFAULT ON, kill switch ?charcons=0.  node tests/charcons.js [dir]   (dir = built index.html + assets/; SHOTS=<dir> keeps a contact sheet)
 //  A (no browser) the table: every key is one of the 28 Tripo models (never the reference hayden), has a file, hand scale in [0.75, 1], shirt multipliers sane.
 //  B (browser, default) all 29 models loaded the way the game builds them: height within 1.5% of the cast height (TRH) and the cast ratio to the reference inside 0.90..1.08 (normalised scale);
