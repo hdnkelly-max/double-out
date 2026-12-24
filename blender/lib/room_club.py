@@ -331,12 +331,14 @@ def build(view):
     return dict(cams=cams, json=J, exposure=.9, veil=(.006, .006, .0065), glow=.08, fig=dict(loc=(OCHE+.18, YB, 0), yaw=-pi/2), world=(.012, .013, .016))
 
 def people(view):
-    S = lambda k, x, y, yaw, **q: figure(k, (x, y, 0), yaw, **q)
-    far = view != 'oche'
-    S('brian', 3.95, 3.55, pi-.1, look=.3); S('elizabeth', 4.62, 3.62, pi+.35, height=1.62, look=.2)
-    S('leonard', 4.9, 5.35, .1, look=-.2)
-    if far:
-        S('tdave', 4.45, 2.42, .05, pose='sit', seat=.47, look=-.3); S('megan', 5.36, 1.12, pi-.1, pose='sit', seat=.47, look=.4, height=1.62); S('tscott', 6.85, 2.45, 0, pose='sit', seat=.47, look=.3); S('ttama', 7.75, 1.16, pi+.1, pose='sit', seat=.47)
-        S('pete', 4.95, -2.10, 0, pose='sit', seat=.47, look=-.5); S('tfallon', 5.85, -3.42, pi, pose='sit', seat=.47, height=1.62, look=-.3); S('tkane', 8.25, -2.05, 0., pose='sit', seat=.47, look=.3); S('lewis', 7.35, -3.38, pi, pose='sit', seat=.47)
-        S('thone', 9.45, 2.40, 0, pose='sit', seat=.47, look=-.5)
-        if view in ('pane', 'fig', 'env', 'card'): S('tblair', 10.7, .55, -pi/2+.5, look=.3); S('tjosh', 11.35, .25, pi/2+.4)
+    S = lambda k, x, y, yaw, **q: figure(k, (x, y, 0), yaw, **q); elbow = dict(A=dict(R=(.25, .75, -.55)), F=dict(R=(-.35, .55, .75)))
+    pn = view in ('pane', 'fig', 'env', 'white')
+    S('tdave', 3.98, 3.50, pi-.35, look=-.5); S('tfallon', 4.66, 3.62, pi+.45, height=1.62, look=.4)
+    S('tjonny', 4.95, 5.35, .1, look=-.2, arms=dict(F=dict(R=(-.3, .9, .25), L=(-.2, .9, .1))))
+    if view != 'oche':
+        if not pn: S('tscott', 4.45, 2.42, .05, pose='sit', seat=.47, look=-.3, arms=elbow); S('taroha', 5.36, 1.12, pi-.1, pose='sit', seat=.47, look=.4, height=1.62)
+        S('tcody', 6.85, 2.45, 0, pose='sit', seat=.47, look=.3); S('ttama', 7.75, 1.16, pi+.1, pose='sit', seat=.47, arms=elbow); S('tpita', 7.0, 1.12, pi-.1, pose='sit', seat=.47, look=-.3)
+        if not pn: S('tkane', 4.95, -2.10, 0, pose='sit', seat=.47, look=-.5); S('tshazza', 5.85, -3.42, pi, pose='sit', seat=.47, height=1.62, look=-.3)
+        S('tblair', 8.25, -2.05, 0., pose='sit', seat=.47, look=.3, arms=elbow); S('tmaree', 7.35, -3.38, pi, pose='sit', seat=.47, height=1.62); S('thone', 9.45, 2.40, 0, pose='sit', seat=.47, look=-.5)
+        S('tjosh', 10.0, -2.05, .1, pose='sit', seat=.47, look=.2)
+        if pn or view == 'card': S('tpete', 11.6, -.9, pi/2+.7, look=.3); S('tgaz', 12.1, -1.5, -.5)

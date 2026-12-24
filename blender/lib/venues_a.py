@@ -362,7 +362,7 @@ CH = {}
 SHIRT = {   # the shipped figures all wear the same grey polo; a room full of them looks like a staff do
  'tpita': ('hoop', '#7a1420', '#d8cdb0'), 'tmatt': ('check', '#2c4a78', '#c9c2ae'), 'trangi': ('plain', '#6d2f3a', '#6d2f3a'), 'tmaree': ('plain', '#35606a', '#35606a'), 'tgaz': ('check', '#7c2418', '#1c1a1a'), 'tgraham': ('plain', '#e2dccb', '#e2dccb'), 'ttane': ('hoop', '#14223f', '#b8a14e'),
  'taroha': ('plain', '#a8742a', '#a8742a'), 'tshazza': ('plain', '#8c3f5c', '#8c3f5c'), 'tpriya': ('check', '#2f5a45', '#d2c9a8'), 'tdave': ('plain', '#38485c', '#38485c'), 'tscott': ('check', '#5a4a34', '#b0a07c'), 'ttama': ('hoop', '#1c4a34', '#d6cfb8'), 'tfallon': ('plain', '#93613a', '#93613a'),
- 'tkane': ('plain', '#e06a1a', '#e06a1a'), 'thone': ('plain', '#2a2c36', '#2a2c36'), 'tblair': ('check', '#6a7c8c', '#26303c'), 'tjosh': ('hoop', '#a88a2c', '#1c1c20'), 'tcody': ('plain', '#4a6a7c', '#4a6a7c'), 'tjonny': ('plain', '#5c5a3a', '#5c5a3a')}
+ 'tkane': ('plain', '#e06a1a', '#e06a1a'), 'thone': ('plain', '#2a2c36', '#2a2c36'), 'tblair': ('check', '#6a7c8c', '#26303c'), 'tjosh': ('hoop', '#a88a2c', '#1c1c20'), 'tpete': ('check', '#3a4a30', '#a8a084'), 'tcody': ('plain', '#4a6a7c', '#4a6a7c'), 'tjonny': ('plain', '#5c5a3a', '#5c5a3a')}
 def dress(objs, pat, c1, c2):
     for o in objs:
         me = o.data; A = me.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); v = np.empty(len(me.vertices)*3, 'f'); me.vertices.foreach_get('co', v); A.data.foreach_set('vector', v)
