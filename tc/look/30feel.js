@@ -19,7 +19,7 @@
     REL: 100,         // press released -> the dart leaves the hand (was 150)
     FLY: 240,         // hand to board (was 380; opponent 340)
     OPPFLY: 240,
-    T: { bullMe: 700, bullOpp: 350, bullDone: 850, bullCard: 60, legWin: 1500, legCard: 160, cineHold: 1000, get result() { const s = cur(); return s && s.s3 ? 30 : 800; } },   // bull-up and match end (were 1200, 900, 1300, 1500, 300, 600, 1500, 800)
+    T: { bullMe: 700, bullOpp: 350, bullDone: 850, bullCard: 60, get legWin() { return style === 'cine' ? 3200 : 2200; }, legCard: 160, cineHold: 1000, get result() { const s = cur(); return s && s.s3 ? 30 : 800; } },   // bull-up and match end (were 1200, 900, 1300, 1500, 300, 600, 1500, 800)
     FREEZE: 34        // two frames of nothing at the hit, then the camera and the dart react
   };
   const AI = [['pull', 480], ['throw', 110], ['follow', 260], ['reset', 180]];      // the opponent's throw (was 480, 130, 320, 220)
@@ -35,7 +35,7 @@
   const slowPace = () => { try { return LOOK.quick() ? 1 : 1.5; } catch (e) { return 1; } };   // the player's own Pace setting still counts
   const _pause = LOOK.pause;
   LOOK.pause = (kind, gained) => { const s = cur(), q = slowPace(); if (!s || s.online) return _pause(kind, gained); const ai = !!(s.p[s.cur] && (s.p[s.cur].ai || s.mateTurn)); let ms;
-    if (kind === 'visit') { ms = HOLD(gained | 0)[ai ? 1 : 0]; if (missed(s, s.p[s.cur])) ms = Math.max(ms, 1250); } else if (kind === 'bust') ms = 1200; else if (kind === 'ai') ms = 190; else if (kind === 'aiFirst') ms = 380; else if (kind === 'checkout') ms = 2300; else return _pause(kind, gained);
+    if (kind === 'visit') { ms = HOLD(gained | 0)[ai ? 1 : 0]; if (missed(s, s.p[s.cur])) ms = Math.max(ms, 1250); } else if (kind === 'bust') ms = 1200; else if (kind === 'ai') ms = 190; else if (kind === 'aiFirst') ms = 380; else if (kind === 'checkout') ms = style === 'cine' ? 3900 : 2900; else return _pause(kind, gained);
     ms *= q; if (hurry > 1 && ai) ms = kind === 'visit' && gained < 100 ? 200 : Math.max(60, ms / hurry); return Math.round(ms); };
   let seqLive = null;
   F.aiSeq = s => { const k = (s && s.online) ? 1 : 1 / hurry, q = (s && s.online) ? 1 : (hurry > 1 ? 1 : (slowPace() > 1 ? 1.2 : 1)); return (seqLive = AI.map(([p, d]) => [p, Math.round(d * k * q)])); };
@@ -64,7 +64,7 @@
   let hints = 0, hintS = null;
   function hint(t) { F.oppHint = t; }
   if (typeof feelPadSet === 'function') { const _ps = feelPadSet; feelPadSet = function (st, label) { if (st === 'opp' && F.oppHint && label === 'Opponent throwing') label = F.oppHint; return _ps.call(this, st, label); }; }
-  if (typeof startTurn === 'function') { const _st = startTurn; startTurn = function () { hurry = 1; wait = null; const r = _st.apply(this, arguments); safe(() => { const s = cur(); if (!s) return; if (s !== hintS) { hintS = s; hints = 0; } release_hold(); lastTurn = now(); re = null; co0 = (s.p[s.cur] && s.p[s.cur].coAtt) || 0;
+  if (typeof startTurn === 'function') { const _st = startTurn; startTurn = function () { hurry = 1; wait = null; const r = _st.apply(this, arguments); safe(() => { const s = cur(); if (!s) return; if (s !== hintS) { hintS = s; hints = 0; } release_hold(); lastTurn = now(); re = null; endAct(); co0 = (s.p[s.cur] && s.p[s.cur].coAtt) || 0;
       const ai = s.view === 1 && !s.online; hint(ai && ++hints <= 3 ? 'Opponent throwing. Tap to speed up' : ''); }); return r; }; }
 
   /* ---------- 4. the flight ---------- */
@@ -156,13 +156,37 @@
   /*closeUp:start*/const closeUp = (cam, at, hx, hy, hz, off, board, hid, k) => { let bx = board.x - hx, bz = board.z - hz; const l = Math.hypot(bx, bz) || 1; bx /= l; bz /= l; const a = 50 * Math.PI / 180, dx = bz * Math.cos(a) + bx * Math.sin(a), dz = -bx * Math.cos(a) + bz * Math.sin(a);   // 50 degrees round from square, toward the board: his face, 3/4
     const push = 1 - .05 * (k * k * (3 - 2 * k)), full = off * 1.62 / (1 - hid) * push, fov = 24, dist = full / 2 / Math.tan(fov * Math.PI / 360), cy = hy + off + off * .12 - full / 2;
     cam.position.set(hx + dx * dist, cy - .05, hz + dz * dist); cam.up.set(0, 1, 0); cam.lookAt(at.set(hx, cy, hz)); cam.fov = fov; };/*closeUp:end*/
+  /* ACTING. At a leg, a match and a 180 he does something: the performance (tc/look/20anim3, blender/perf/40) starts on the frame of the cut, turned to the camera, and the throw pose stays
+     away from the body until the shot is over. Clips that are not shipped yet are skipped, so a new one only needs its name here. */
+  const ACT = { max: ['act_roar_turn', 'act_fist2'], leg: ['act_fist2', 'act_clench', 'act_tongue'], match: ['act_fist2', 'act_clench'], ton40: ['act_clench'], ton: ['act_nod'], missdbl: ['act_hands_head'], bust: ['act_gutted'] }, WIDE = { act_clench: .80, act_nod: .74, act_hands_head: .84, act_gutted: .74 };
+  /*stage:start*/const AZ = 40, wrapA = a => { a %= 2 * Math.PI; return a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a; };
+  const YAW = { act_roar_turn: -1.05 };   // where he starts, from the camera: the roar begins on the board and turns to the crowd
+  const startAct = (A, fig, name, board) => { const m = A.mk(fig); if (!m) return null; fig.updateWorldMatrix(true, false); const e = fig.matrixWorld.elements, fy = Math.atan2(-e[8], -e[10]), bx = board.x - e[12], bz = board.z - e[14], l = Math.hypot(bx, bz) || 1, a = AZ * Math.PI / 180, dx = bz / l * Math.cos(a) + bx / l * Math.sin(a), dz = -bx / l * Math.cos(a) + bz / l * Math.sin(a);
+    m.first = true; m.live = false; if (!A.play(fig, name, { once: true, fade: .01 })) return null; m.turn = wrapA(Math.atan2(dx, dz) + (YAW[name] == null ? .20 : YAW[name]) - fy); A.look(fig, null, 0); m.aimT = 0; m.aim = 0; const u = fig.userData; if (u.dt) u.dt.visible = false; if (u.B.LeftHand) u.B.LeftHand.children.forEach(o => { if (o.userData.spare) o.visible = false; }); return m; };
+  /* the stage shot: from the thighs to above a raised fist, wide enough for both elbows, a slow push in */
+  const stageCam = (cam, at, m, board, hid, asp, k, span) => { const S1 = m.S, bx0 = board.x - m.wp[0], bz0 = board.z - m.wp[2], l = Math.hypot(bx0, bz0) || 1, bx = bx0 / l, bz = bz0 / l, a = AZ * Math.PI / 180, dx = bz * Math.cos(a) + bx * Math.sin(a), dz = -bx * Math.cos(a) + bz * Math.sin(a), H = 1.78 * S1, top = H * 1.13, vis = 1 - hid;
+    let sp = H * span; const wide = span * 1.62 * S1; sp = Math.max(sp, wide * vis / asp); const full = sp / vis * (1 - .07 * (1 - (1 - k) * (1 - k))), fov = 26, dist = full / 2 / Math.tan(fov * Math.PI / 360), cy = m.wp[1] + top - full / 2; cam.position.set(m.wp[0] + dx * dist, cy - .10, m.wp[2] + dz * dist); cam.up.set(0, 1, 0); cam.lookAt(at.set(m.wp[0], cy, m.wp[2])); cam.fov = fov; };/*stage:end*/
+  let acting = null, turnN = 0;
+  function perform(fig, mood, board, st) { const A = window.TOPS_ANIM, P = window.TOPS_LP; if (RM || !A || !A.ready || !A.ready() || !P) return null; const L = (ACT[mood] || []).filter(n => A.has(n)); if (!L.length) return null;
+    if (!P._feel) { const _p = P.pose; P.pose = function (f, oa) { const c = acting; if (c && c.fig === f) { const ph = oa && oa.phase; if (c.S === cur() && ph !== 'pull' && ph !== 'throw' && now() < c.end && f.userData.tm) { const n = now(), dt = Math.min(.1, Math.max(0, (n - c.last) / 1000)); c.last = n; f.userData.tm.hand = 3; A.tick(f, dt); return true; } endAct(); } return _p.apply(this, arguments); }; P._feel = 1; }
+    const i = mood === 'match' ? 0 : turnN++ % L.length, name = L[i], m = startAct(A, fig, name, board); if (!m) return null; acting = { fig, S: st, last: now(), end: now() + (MOODMS[mood] || 900) };
+    if (mood === 'match' && L[1]) m.then = f => { if (acting && acting.fig === f) { const k = m.turn; if (A.play(f, L[1], { once: true, fade: .3 })) { m.turn = k; m.then = null; } } };
+    A.tick(fig, 0); return { name, sp: WIDE[name] || .80 }; }
+  function endAct() { const c = acting; acting = null; if (c) safe(() => { const B = c.fig.userData.B, m = c.fig.userData.tm; if (m) { m.then = null; if (m.thr) m.thr.ph = ''; } if (B.LeftHand) B.LeftHand.children.forEach(o => { if (o.userData.spare) o.visible = true; }); }); }
+  if (typeof beginMatch === 'function') { const _b2 = beginMatch; beginMatch = function () { endAct(); fin = false; wT = 0; safe(() => window.TOPS_ANIM && TOPS_ANIM.pack && TOPS_ANIM.pack('act_celebrate')); return _b2.apply(this, arguments); }; }
+  /* the result: WON stands alone for 2.5 s, then the level, the money and the rest take their turn */
+  let wT = 0, fin = false; if (typeof endMatch === 'function') { const _em = endMatch; endMatch = function () { fin = true; wT = 0; return _em.apply(this, arguments); }; }
+  F.wonHold = up => { if (!up || !fin) { wT = 0; return false; } if (!wT) { wT = now(); setTimeout(() => safe(() => window.dispatchEvent(new CustomEvent('feel:won'))), 2520); } return now() - wT < 2500; };
+  // a tap during those 2.5 s brings the next thing on now; if there is a level to show, that tap opened it and does not also leave the result
+  document.addEventListener('click', e => { if (!wT || now() - wT >= 2500) return; const L = window.TOPS_S4LVUP; if (!L || L.M.shown) return; wT = -1e9; safe(() => L.check()); if (L.M.shown) { e.stopPropagation(); e.preventDefault(); } }, true);
   let fk = '', fT = -1e9, re = null; const w1 = new T.Vector3(), w2 = new T.Vector3();
-  const MOODMS = { ton: 900, ton40: 1050, max: 1250, bust: 850, missdbl: 900, leg: 1100, match: 1250 };
+  const MOODMS = { ton: 900, ton40: 1150, max: 2050, bust: 850, missdbl: 900, leg: 1800, match: 9e4 };   // a match win keeps acting until the result covers him
   function react(who, mood, at) { if (cur() && cur().online) return; re = { S: cur(), who, mood, t0: now() + at, ms: MOODMS[mood] || 900, told: 0 }; }
   F.react = react;
   F.pane = (cam, fig, t, key, st, board, hid) => { if (key !== fk) { fk = key; fT = t; } const lock = st.pulling || st.anim || st.flyingOwn; if (!lock && !RM) { const k = (t - fT) / 300; if (k < 1) cam.fov *= 1 + .025 * (1 - out3(k)); }
-    if (!re) return; const k = (t - re.t0) / re.ms; if (k < 0) return; const mine = st.cur === 0 && !st.mateTurn; if (k >= 1 || re.S !== st || st.pulling || (re.who === 0) !== mine) { re = null; return; }
-    const B = fig && fig.userData && fig.userData.B, H = B && B.Head; if (!H) return; if (!re.told) { re.told = 1; tell('react', { who: re.who, mood: re.mood, ms: re.ms }); }
+    if (!re) return; const k = (t - re.t0) / re.ms; if (k < 0) return; const mine = st.cur === 0 && !st.mateTurn; if (k >= 1 || re.S !== st || st.pulling || (re.who === 0) !== mine) { re = null; endAct(); return; }
+    const B = fig && fig.userData && fig.userData.B, H = B && B.Head; if (!H) return; if (!re.told) { re.told = 1; tell('react', { who: re.who, mood: re.mood, ms: re.ms }); re.act = safe(() => perform(fig, re.mood, board, st)); }
+    if (re.act) { const u = fig.userData.tm; if (u && u.base) { stageCam(cam, w2, u, board, hid || 0, cam.aspect || 1.14, Math.min(1, (t - re.t0) / 2600), re.act.sp); return; } re.act = null; }
     H.updateWorldMatrix(true, false); w1.setFromMatrixPosition(H.matrixWorld); if (!re.h) re.h = { y: w1.y, off: (fig.userData.bpl && fig.userData.bpl.off) || .4 }; const off = re.h.off, y0 = re.h.y;   // the frame is set on the cut and stays: the head moves in it
     if (!re.x) re.x = { x: w1.x, z: w1.z }; closeUp(cam, w2, re.x.x, y0, re.x.z, off, board, hid || 0, k); };
   /* the cross fades up when it is your dart again */

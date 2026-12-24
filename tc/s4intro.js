@@ -69,7 +69,7 @@
       if (typeof S !== 'undefined' && S && S.pulling) return 'pull';   /* a pull is held: the card waits, so its window-level capture never swallows the release (Engine 11 Dec) */ } catch (e) {} return null; };
   function show(args) {
     const [p0, p1, opts, t] = args, S0 = S; const o = info(p0, p1, opts, t);
-    const el = I.el = document.createElement('div'); el.id = 's4Intro'; el.className = 'L' + TRIM[o.lv]; el.innerHTML = html(o, p0, p1, opts); document.body.appendChild(el);
+    const el = I.el = document.createElement('div'); el.id = 's4Intro'; el.className = 'L' + TRIM[o.lv]; const look = window.TOPS_LOOK && window.TOPS_FACEOFF; el.innerHTML = look ? TOPS_FACEOFF.html(o, p0, p1, opts, face) : html(o, p0, p1, opts); document.body.appendChild(el); if (look) try { TOPS_FACEOFF.mount(el, o, p0, p1, opts); } catch (e) {}   /* S5 LOOK: the full-screen face-off (tc/look/40hud.js); the wait, the hold, the tap and the event order are this file's, unchanged */
     I.on = true; I.t0 = performance.now(); try { if (S) S.noPullUntil = performance.now() + 60000; } catch (e) {}
     requestAnimationFrame(() => el.classList.add('on')); setTimeout(() => { if (I.el === el) el.classList.add('ready'); }, 1200);
     /* blank portrait while loading (ChatGPT review, 8 Dec): V.portrait() returns '' until the opponent art is ready, which left an empty square on the versus card. Re-ask every 250 ms until each side has its face (6 s cap). */

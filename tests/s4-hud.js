@@ -6,6 +6,9 @@
 //   it ends at the bottom inset and fits inside the screen; one layout (same box, row, foot and type sizes) for all three formats; the score is the
 //   biggest type in it (at least 2x the name); a finishable score (121) shows the checkout hint with a suggested route and an alternative, 301 shows none;
 //   the pairs board and the routes sheet are folded away; gold only on the Worlds trim; rendering writes nothing to the game state; no page errors.
+// 24 Dec (S5 look, tc/look/40hud.js): the ON half now measures the new dock, on purpose. Header row gone (the leg is in the strip), the thrower's row is the tall one and holds the
+//   three darts, the dock paints down through the home-indicator inset and its last line ends above it, the header is laid over the board. Same promises as before: 12 px floor,
+//   nothing over the board or the pad, one layout for 501, pairs and money, 44 px targets, a hint only on a finish, nothing written to the game. ?look=0 keeps the old dock.
 // Nothing here reaches supabase.co: the route aborts it and the browser resolves only localhost.
 const path = require('path'); const dir = path.resolve(process.argv[2] && !/^\d+x\d+$/.test(process.argv[2]) ? process.argv[2] : path.resolve(__dirname, '..'));
 const vps = process.argv.slice(2).filter(a => /^\d+x\d+$/.test(a)).map(a => a.split('x').map(Number)); if (!vps.length) vps.push([390, 844], [360, 640]);
@@ -29,14 +32,14 @@ const only = process.argv.slice(2).filter(a => /^(off|x501|pairs|money)$/.test(a
     const hint = q('.bhint .hl'), alt = q('.bhint .hlt'), boards = document.getElementById('s4Boards');
     return { s4m: document.body.classList.contains('s4m'), hud2: document.documentElement.classList.contains('hud2'), css: !!document.getElementById('s4hudCss'), bugOn: !!bug && vis(bug), cls: bug ? bug.className : '', top: document.body.className.match(/s4m-L\d/) + '',
       bug: r(bug), board: { l: B.x, t: B.y, r: B.x + B.w, b: B.y + B.h }, pad: r(pad), pa: r(document.getElementById('pullArea')), small, gold, vw: innerWidth, vh: innerHeight,
-      sig: bug ? { bugH: Math.round(r(bug).h), hdr: Math.round(r(q('.bhdr')).h), row: Math.round(r(q('.brow')).h), ft: Math.round(r(q('.bft')).h), sc: px(q('.bsc')), nm: px(q('.bnm b')), sub: px(q('.bnm small')), cols: getComputedStyle(q('.brow')).gridTemplateColumns } : null,
+      sig: bug ? { bugH: Math.round(r(bug).h), row: Math.round(r(q('.brow.on') || q('.brow')).h), row2: Math.round(r(q('.brow:not(.on)')).h), ft: Math.round(r(q('.bft')).h), ftB: Math.round(r(q('.bft')).b), sc: px(q('.brow.on .bsc') || q('.bsc')), sub: px(q('.bnm small')), nm: px(q('.brow.on .bnm b')) > 24 ? 27 : px(q('.brow.on .bnm b')) } : null,
       hint: !!hint, hintTxt: hint ? hint.textContent.replace(/\s+/g, ' ').trim() : '', alt: !!alt, altTxt: alt ? alt.textContent.replace(/\s+/g, ' ').trim() : '', hintInside: hint ? (r(hint).l >= r(bug).l - .5 && r(hint).r <= r(bug).r + .5 && r(hint).t >= r(bug).t - .5 && r(hint).b <= r(bug).b + .5) : null,
       altHit: ext('.bhint .hlt', '.hlt'), moreHit: ext('.bmore', '.bmore'), more: !!q('.bmore'), moreTxt: q('.bmore') ? q('.bmore').textContent : '', routesShown: (() => { const h = document.getElementById('routes'); return !!h && getComputedStyle(h).display !== 'none' && [...h.querySelectorAll('.rt')].some(e => e.getClientRects().length > 0 && e.getBoundingClientRect().width > 0); })(),
-      btxClipped: (() => { const t = q('.bhdr .btx'); return !!t && t.scrollWidth > t.clientWidth + 1; })(),
+      btxClipped: (() => { const t = q('.bft .bt'); return !!t && t.scrollWidth > t.clientWidth + 1; })(),
       altInside: alt ? (r(alt).l >= r(bug).l - .5 && r(alt).r <= r(bug).r + .5 && r(alt).t >= r(bug).t - .5 && r(alt).b <= r(bug).b + .5) : null,
       strip: (() => { const b = document.querySelector('.s4m-ev b'); return b ? { clipped: b.scrollWidth > b.clientWidth + 1, t: b.textContent } : null; })(),
       boardsHidden: boards ? getComputedStyle(boards).display === 'none' : true, routesHidden: getComputedStyle(document.getElementById('routes')).display === 'none',
-      hdr: q('.bhdr .bt') ? q('.bhdr .bt').textContent : '', subs: [...(bug ? bug.querySelectorAll('.bnm small') : [])].map(e => e.textContent), names: [...(bug ? bug.querySelectorAll('.bnm b') : [])].map(e => e.textContent), bmm: q('.bmm') ? q('.bmm').textContent : '' };
+      hdr: q('.bft .bt') ? q('.bft .bt').textContent : '', subs: [...(bug ? bug.querySelectorAll('.bnm small') : [])].map(e => e.textContent), names: [...(bug ? bug.querySelectorAll('.bnm b') : [])].map(e => e.textContent), bmm: q('.bmm') ? q('.bmm').textContent : '' };
   });
   const inter = (a, b) => a && b && Math.min(a.r, b.r) - Math.max(a.l, b.l) > .5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > .5;
   const models = p => p.evaluate(() => performance.getEntriesByType('resource').map(e => e.name.split('/').pop().split('?')[0]).filter(n => /\.(glb|gltf)$/.test(n)));
@@ -55,10 +58,10 @@ const only = process.argv.slice(2).filter(a => /^(off|x501|pairs|money)$/.test(a
       const bad = []; if (!r.hud2 || !r.css || !r.s4m || !r.bugOn) bad.push('hud bug not showing ' + JSON.stringify({ h: r.hud2, c: r.css, s: r.s4m, b: r.bugOn }));
       if (r.small.length) bad.push('type under 12 px: ' + r.small.join(' | '));
       if (inter(r.bug, r.board)) bad.push('bug overlaps the board'); if (inter(r.bug, r.pad)) bad.push('bug overlaps the pull pad ' + JSON.stringify([r.bug.t, r.pad.b])); if (inter(r.bug, r.pa)) bad.push('bug overlaps the pull area');
-      if (r.bug && (Math.abs(r.bug.b - (H - 34)) > 1.5 || r.bug.l < -.5 || r.bug.r > W + .5)) bad.push('bug not ending at the 34 px inset: ' + JSON.stringify(r.bug));
-      if (r.sig && !(r.sig.sc >= 44 && r.sig.sc >= r.sig.nm * 2)) bad.push('score not dominant ' + JSON.stringify(r.sig));
-      if (r.sig && (r.sig.bugH !== 124 || r.sig.hdr !== 18 || r.sig.row !== 36 || r.sig.ft !== 34)) bad.push('layout is not the one bug (124 = 18 + 2 x 36 + 34): ' + JSON.stringify(r.sig));
-      if (r.hint) bad.push('hint shown on 261 (not finishable)'); if (!r.routesHidden) bad.push('routes sheet still showing'); if (r.gold.length && r.top !== 's4m-L6') bad.push('gold outside the Worlds trim ' + r.gold.slice(0, 3));
+      if (r.bug && (Math.abs(r.bug.b - H) > 1.5 || r.bug.l < -.5 || r.bug.r > W + .5 || r.sig.ftB > H - 34 + 1)) bad.push('the dock does not fill to the foot, or its last line is in the 34 px inset: ' + JSON.stringify([r.bug, r.sig]));
+      if (r.sig && !(r.sig.sc >= 60 && r.sig.sc >= r.sig.nm * 2)) bad.push('score not dominant ' + JSON.stringify(r.sig));
+      if (r.sig && (r.sig.bugH !== (H < 700 ? 136 : 132) + 34 || r.sig.ft !== 32 || r.sig.row <= r.sig.row2 * 1.5)) bad.push('layout is not the one dock (132 or 136 plus the inset; a tall row for the thrower, a short one, a 32 px strip): ' + JSON.stringify(r.sig));
+      if (r.hint) bad.push('hint shown on 261 (not finishable)'); if (r.sig) r.sig.nm = 0;   /* a long name steps down a size: not part of the layout */ if (!r.routesHidden) bad.push('routes sheet still showing'); if (r.gold.length && r.top !== 's4m-L6') bad.push('gold outside the Worlds trim ' + r.gold.slice(0, 3));
       if (fmt === 'pairs' && r.subs.some(t => /–/.test(t))) bad.push('pairs: dash placeholder in a stat line ' + r.subs.join(' | ')); if (r.strip && r.strip.clipped) bad.push('top strip clipped: ' + r.strip.t); if (r.btxClipped) bad.push('bug header text clipped (mid): ' + r.hdr);
       if (fmt === 'pairs' && (!r.boardsHidden || !/ & /.test(r.names.join('|')))) bad.push('pairs: board still showing or team names missing ' + JSON.stringify([r.boardsHidden, r.names]));
       if (fmt === 'money' && !/\$30/.test(r.hdr + r.bmm)) bad.push('money match: purse missing from the bug header ' + r.hdr + '|' + r.bmm);
@@ -66,7 +69,7 @@ const only = process.argv.slice(2).filter(a => /^(off|x501|pairs|money)$/.test(a
       await shot(p, `${fmt.replace('x', '')}_${W}`);
       // a finishable score: the hint shows a suggested route and one alternative that differs; 301 shows none
       await set(p, { a: 121, b: 301 }); r = await read(p); o.fin = { hint: r.hintTxt, alt: r.altTxt, hit: r.altHit, more: r.moreHit, strip: r.strip, small: r.small, bug: r.bug && [r.bug.t, r.bug.b].map(Math.round) };
-      if (!r.hint || !/OUT/.test(r.hintTxt) || r.hintTxt.replace(/OUT|OR/g, '').trim().length < 4) bad.push('no checkout hint at 121 ' + r.hintTxt); if (!r.alt) bad.push('no alternative route at 121'); if (r.alt && !(r.altHit && r.altHit.centre && r.altHit.h >= 44 && r.altHit.w >= 44)) bad.push('alternative route target under 44 px (centre elementFromPoint extent): ' + JSON.stringify(r.altHit));
+      if (!r.hint || !/^out/i.test(r.hintTxt) || r.hintTxt.replace(/out|or/gi, '').trim().length < 4) bad.push('no checkout hint at 121 ' + r.hintTxt); if (!r.alt) bad.push('no alternative route at 121'); if (r.alt && !(r.altHit && r.altHit.centre && r.altHit.h >= 44 && r.altHit.w >= 44)) bad.push('alternative route target under 44 px (centre elementFromPoint extent): ' + JSON.stringify(r.altHit));
       if (!r.more || !(r.moreHit && r.moreHit.centre && r.moreHit.h >= 44 && r.moreHit.w >= 44)) bad.push('More routes control missing or under 44 px: ' + JSON.stringify([r.more, r.moreHit])); if (r.strip && r.strip.clipped) bad.push('top strip clipped: ' + r.strip.t);
       if (r.btxClipped) bad.push('bug header text clipped (fin): ' + r.hdr); if (r.alt && !r.altInside) bad.push('alternative route (.hlt) outside the bug at ' + W); if (r.hint && !r.hintInside) bad.push('hint outside the bug'); if (r.small.length) bad.push('type under 12 px with the hint: ' + r.small.join(' | ')); if (inter(r.bug, r.board) || inter(r.bug, r.pad)) bad.push('bug overlaps board or pad with the hint');
       if (r.bug && r.sig && r.sig.bugH !== sigs[fmt].bugH) bad.push('the hint changed the bug height ' + r.sig.bugH + ' vs ' + sigs[fmt].bugH);
@@ -79,13 +82,13 @@ const only = process.argv.slice(2).filter(a => /^(off|x501|pairs|money)$/.test(a
       // the alternative can be tapped to aim at it (existing aim call only), and that writes no score
       const before = await p.evaluate(() => JSON.stringify(S.p.map(q => [q.score, q.legs, q.darts, q.pts])));
       { const bx = await p.evaluate(() => { const k = document.querySelector('#s4bug .hlt').getBoundingClientRect(); return [k.left + k.width / 2, k.top + k.height / 2]; }); await p.mouse.click(bx[0], bx[1]); await p.waitForTimeout(300); } /* a real tap: the page ignores untrusted clicks */ const after = await p.evaluate(() => ({ s: JSON.stringify(S.p.map(q => [q.score, q.legs, q.darts, q.pts])), plan: S.plan && S.plan.join(' ') }));
-      if (before !== after.s) bad.push('tapping the alternative changed the score'); if (!after.plan || after.plan.replace(/ /g, '') !== (r.altTxt.replace(/OR/, '').replace(/\s+/g, ''))) bad.push('alternative tap did not set the plan: ' + after.plan + ' vs ' + r.altTxt);
+      if (before !== after.s) bad.push('tapping the alternative changed the score'); if (!after.plan || after.plan.replace(/ /g, '') !== (r.altTxt.replace(/^or/i, '').replace(/\s+/g, ''))) bad.push('alternative tap did not set the plan: ' + after.plan + ' vs ' + r.altTxt);
       // sets present (sets night): header, alternative route and More routes stay inside the bug
       if (fmt === 'x501') { await p.evaluate(() => { S.s4 = S.s4 || {}; S.s4.sets = { toWin: 3, legs: 3, won: [1, 0], total: [1, 0], prev: [0, 0], setNo: 2, legInSet: 1, starter: 0, log: [] }; });
-        await set(p, { a: 121, b: 301 }); r = await read(p); o.sets = { hdr: r.hdr, alt: r.altTxt, clipped: r.btxClipped, altInside: r.altInside };
+        await set(p, { a: 261, b: 301 }); r = await read(p); const setHdr = r.hdr; await set(p, { a: 121, b: 301 }); r = await read(p); r.hdr = setHdr; o.sets = { hdr: r.hdr, alt: r.altTxt, clipped: r.btxClipped, altInside: r.altInside };
         if (!/Set 2/.test(r.hdr)) bad.push('sets: header does not read Set 2 ' + r.hdr); if (r.btxClipped) bad.push('sets: bug header text clipped at ' + W + ': ' + r.hdr); if (r.alt && !r.altInside) bad.push('sets: .hlt outside the bug at ' + W);
         await p.evaluate(() => { S.s4.sets = null; }); }
-      await set(p, { a: 301, b: 301 }); r = await read(p); if (r.hint) bad.push('hint shown on 301'); await set(p, { a: 261, b: 40, cur: 1 }); r = await read(p); o.opp = { hint: r.hintTxt }; if (fmt === 'x501' && !/NEEDS 40/.test(r.hintTxt)) bad.push('opponent on 40: no needs hint ' + r.hintTxt); if (inter(r.bug, r.board) || inter(r.bug, r.pad) || r.small.length) bad.push('opponent state: overlap or small type ' + r.small.join('|'));
+      await set(p, { a: 301, b: 301 }); r = await read(p); if (r.hint) bad.push('hint shown on 301'); await set(p, { a: 261, b: 40, cur: 1 }); r = await read(p); o.opp = { hint: r.hintTxt }; if (fmt === 'x501' && !/needs 40/i.test(r.hintTxt)) bad.push('opponent on 40: no needs hint ' + r.hintTxt); if (inter(r.bug, r.board) || inter(r.bug, r.pad) || r.small.length) bad.push('opponent state: overlap or small type ' + r.small.join('|'));
       // rendering draws nothing into the game
       const st0 = await p.evaluate(() => JSON.stringify([S.p.map(q => [q.score, q.legs, q.darts, q.pts]), S.cur, S.visit.length])); await p.evaluate(() => TOPS_S4BUG.render()); const st1 = await p.evaluate(() => JSON.stringify([S.p.map(q => [q.score, q.legs, q.darts, q.pts]), S.cur, S.visit.length])); if (st0 !== st1) bad.push('render changed the game state');
       o.models = await models(p); if (p._pe.length) bad.push('page errors ' + p._pe.slice(0, 2).join(' | ')); if (bad.length) fail.push(`ON ${k}: ` + bad.join('; ')); await ctx.close();

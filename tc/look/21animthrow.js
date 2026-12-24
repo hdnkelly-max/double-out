@@ -27,6 +27,8 @@
     st.ph = oa.empty && ph === 'idle' ? 'emptyh' : ph; st.at = at; t.bt = at; t.aimT = ph === 'pull' || ph === 'throw' ? 1 : ph === 'follow' && k < 1 ? .5 : oa.empty ? 0 : .75; t.pre = null; st.empty = !!oa.empty; st.phase = ph;
     // events the clip crosses on its own clock (the grab) are told; the release is told on its frame
     if (ph === 'follow' && st.told !== st.n) { st.told = st.n; A.fire(t, c.ev[0]); } if (A.throwFace) A.throwFace(t, ph, p, k, oa, mood, at, K);
+    // eyes and head on the board; on a finish, or late in a decider, the face knows (read only)
+    if (t.lookT !== target && target) { t.lookT = target; } t.lookW = oa.empty ? .35 : 1; try { const S = root.S, m = S && S.p && S.p[S.cur]; st.finish = !!(m && !S.done && m.score <= 170 && m.score > 0 && m.score !== 169 && m.score !== 168 && m.score !== 166 && m.score !== 165 && m.score !== 163 && m.score !== 162 && m.score !== 159); st.tense = !!(root.LOOK && root.LOOK.hush); } catch (x) {}
     A.tick(fig, dt); seat(t, target, at, c); return true;
   }
   function jump(t, c, at, fade) { t.bt = at; A.join(t, fade); }
@@ -37,7 +39,8 @@
   function world(t, p, o) { const c = Math.cos(t.wy), s = Math.sin(t.wy); return o.set(t.wp[0] + (c * p[0] + s * p[2]) * t.S, t.wp[1] + p[1] * t.S, t.wp[2] + (-s * p[0] + c * p[2]) * t.S); }
   function put(d, parent, t, X) { world(t, X.p, _w); const c = Math.cos(t.wy), s = Math.sin(t.wy); _z.set(-(c * X.d[0] + s * X.d[2]), -X.d[1], -(-s * X.d[0] + c * X.d[2])).normalize(); _x.set(0, 1, 0).cross(_z); if (_x.lengthSq() < 1e-6) _x.set(1, 0, 0); _x.normalize(); _y.crossVectors(_z, _x); const k = root.TOPS_DARTK || 1; _m.makeBasis(_x.multiplyScalar(k), _y.multiplyScalar(k), _z.multiplyScalar(k)).setPosition(_w); _m2.copy(parent.matrixWorld).invert().multiply(_m).decompose(d.position, d.quaternion, d.scale); }
   /* ---------- the camera ---------- */
-  const SHOT = root.TOPS_SHOT = { on: true, an: 8 /* degrees round toward his face from dead square */, lens: 65, sensor: 36, head: .60 /* across the frame */, top: .08, cut: .47 /* of the leg, from the floor: mid-thigh */, pad: .05, push: .08, cam: null,
+  const LS = root.TOPS_SHOT; /* look-light's 11shot.js: match-dart push, reaction cut, and the framing until a throw performance is loaded */
+  const SHOT = root.TOPS_SHOT = { on: true, an: 8 /* degrees round toward his face from dead square */, lens: 65, sensor: 36, head: .588 /* across the frame */, top: .08, cut: .47 /* of the leg, from the floor: mid-thigh */, pad: .05, push: .08, cam: null,
     // the numbers for one figure, in metres round his feet, x = toward the board, all from the solved performance: they do not change while he plays
     frame(fig) { const t = A.ready() && A.mk(fig), c = t && A.clip('throw'); if (!t || !c) return null; if (t.shot) return t.shot; const g = M.rig(n => { const r = g0(t, n); return r; }, t.g.M, { key: t.g.key }), K = c.mark; let top = 0, reach = 0, hz = 0, lo = 9; for (const x of [K.set, K.go, K.leave, K.hold]) { M.poseAt(g, c, x); let r = 0; for (let y = 40; y <= 90; y += 10) { const Y = Math.sin(y * D), Z = Math.cos(y * D); r = Math.max(r, M.headR(g, 0, Y, Z) * Y, M.headR(g, 0, Y, -Z) * Y); } top = Math.max(top, g.wp[16] + g.hc[1] + r); if (x === K.set) { hz = g.wp[17] + g.hc[2]; } const H = g.S[1]; reach = Math.max(reach, g.wp[H.H * 3 + 2] + H.hlen); }
       const h = t.h; return t.shot = { top: top * h, cut: (g.rp[M.IX.LeftLeg * 3 + 1] + g.leg * .24) * h, headX: hz * h, reach: (reach + .02) * h }; },
@@ -46,6 +49,9 @@
       const full = H / vis; const n = now() / 1000, br = 1 - .006 * (1 + Math.sin(n * .7)); let z = br * (1 - SHOT.push * sm(k || 0)); const vf = 2 * Math.atan(SHOT.sensor / 2 / SHOT.lens), dist = (W * z / 2) / Math.tan(vf / 2), fw = Math.atan2(board.x - t.wp[0], board.z - t.wp[2]), bx = Math.sin(fw), bz = Math.cos(fw), a = SHOT.an * D; // b = toward the board, l = his open side (his left), where the camera stands
       const topY = t.wp[1] + f.top * S + SHOT.top * H * z - (1 - z) * H * .30, cy = topY - full * z / 2, cx = f.headX * S + (SHOT.head - .5) * W * z; const lx = bz, lz = -bx, dx = lx * Math.cos(a) + bx * Math.sin(a), dz = lz * Math.cos(a) + bz * Math.sin(a);
       cam.position.set(t.wp[0] + bx * cx + dx * dist, cy, t.wp[2] + bz * cx + dz * dist); cam.up.set(0, 1, 0); cam.lookAt(t.wp[0] + bx * cx, cy, t.wp[2] + bz * cx); cam.fov = 2 * Math.atan(full * z / 2 / dist) / D; SHOT.last = { dist, fov: cam.fov, cy, W, H: full }; return true; } };
+  if (LS && LS.cam) { SHOT.C = LS.C; SHOT.state = LS.state; SHOT.react = LS.react; SHOT.clear = LS.clear; SHOT.zoom = LS.zoom;
+    // the one call game4.js makes. LS.cam runs every frame, so its push and its reaction are always current; the exact throw framing then replaces it, except during a reaction cut
+    SHOT.cam = (c, f, o) => { const r = LS.cam(c, f, o); if (LS.state.rx) return r; return SHOT.apply(c, f, o.board, o.aspect, o.hid, LS.state.m) || r; }; }
   const g0 = (t, n) => { const g = t.g, i = M.IX[n]; if (i == null) { const m = /^(Left|Right)Hand(\w+)4$/.exec(n); return null; } return g.has[i] ? [g.rp[i * 3], g.rp[i * 3 + 1], g.rp[i * 3 + 2], g.rq[i * 4], g.rq[i * 4 + 1], g.rq[i * 4 + 2], g.rq[i * 4 + 3]] : null; };
   /* the match-dart push: 2 s in, straight back out, never while he draws */
   let pk = 0, pt = 0; SHOT.want = null; SHOT.tick = (on, locked) => { const n = now(), d = Math.min(100, n - pt); pt = n; if (!locked) pk = cl(pk + (on ? d / 2000 : -d / 350), 0, 1); return pk; };
