@@ -5,6 +5,7 @@
 //   MATCH DART foot shows only on my own one-dart chance to win the match; the Routes button opens the routes sheet above the bug and is
 //   at least 36 px tall to a finger; the hold area still gets touches where the bug overlaps it; rendering the bug draws no random numbers
 //   and changes no game state (so throws stay identical); aiming writes nothing to the page; real visits keep the bug in step.
+// 24 Dec (look-hud): it reads the score bug, so it asks for it by name (hud=0, look=0); it had failed since the HUD became the default. The dock's own test is s4-hud.js.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const SH = process.env.SHOTS;
 (async () => {
@@ -46,7 +47,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); cons
     if (o.s4m || o.bug || !o.old.sb) fail.push('OFF: ' + JSON.stringify(out.off)); if (pe.length) fail.push('OFF page errors ' + pe.slice(0, 2).join(' | ')); await shot(p, 'ms_off_390'); await ctx.close(); }
 
   for (const [W, H, tier] of [[390, 844, 3], [360, 740, 6], [430, 932, 0]]) {
-    const { ctx, p, pe } = await boot('?s4=1', W, H, tier); const k = `on${W}`; const o = out[k] = {};
+    const { ctx, p, pe } = await boot('?s4=1&hud=0&look=0', W, H, tier); const k = `on${W}`; const o = out[k] = {};
     const chk = (nm, r, want) => { const bad = []; if (!r.s4m || !r.bug) bad.push('bug not showing'); if (r.old.sb || r.old.pulse || r.old.rtbar) bad.push('old pieces still showing ' + JSON.stringify(r.old)); if (r.boardTxt.length) bad.push('text on the board pane ' + r.boardTxt.join(',')); if (r.wide.length) bad.push('wider than the screen ' + r.wide.join(',')); if (r.cut.length) bad.push('clipped ' + r.cut.join(','));
       if (want) for (const [kk, v] of Object.entries(want)) { const got = typeof v === 'function' ? v(r) : r[kk] === v; if (!got) bad.push(kk + ' = ' + JSON.stringify(r[kk])); }
       if (bad.length) fail.push(`ON ${W} ${nm}: ` + bad.join('; ')); };
