@@ -57,7 +57,7 @@
       const api = window.TC_API, D = api && api.D, st = api && api.st && api.st(), name = (n.querySelector('div > b') || {}).textContent || '';
       const T = D && D.TROPHIES.find(x => x.n === name), rec = st && T && (st.troph.find(x => x.id === T.id) || { wins: [] }), w = rec && rec.wins[rec.wins.length - 1];
       n.remove();
-      major({ kicker: 'Title won', title: name, line: w ? [w.opp ? 'Final v ' + w.opp : '', w.score, w.venue].filter(Boolean).join(' · ') : 'A new trophy for the cabinet', img: T ? 'assets/cards/' + T.img + '.webp' : null });
+      major({ kicker: 'Title won', title: name, line: w ? [w.opp ? 'Final v ' + w.opp : '', w.score, w.venue].filter(Boolean).join(' · ') : 'A new trophy for the cabinet', img: T ? (window.TOPS_PROPS && TOPS_PROPS.url('trophies', T.img)) || 'assets/cards/' + T.img + '.webp' : null });
     } catch (e) {}
   }))).observe(document.body, { childList: true, subtree: true });
 })();

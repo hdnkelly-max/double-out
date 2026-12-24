@@ -81,6 +81,14 @@ def build(b, t, des, tx):
         for a0, w_, am in ((.70, .13, .34), (.28, .12, .30), (-.12, .13, .36), (-.55, .15, .34), (-.98, .14, .26)): f_ += am * np.exp(-((an - a0 - .012 * r_) / w_) ** 2) * sstep(1, 6, r_) * (1 - sstep(8 + 14 * am, 30, r_))
         X[:, 1] += np.where(fr_, -1, 1) * f_ * sstep(0, 7, -s * dx)
     for z0_, x0_, am in ((-52, 14, .5), (-57, -12, .55), (-62, 6, .4), (-47, -17, .4)): X[:, 1] += np.where(fr_, -1, 1) * am * np.exp(-((X[:, 2] - z0_ - .22 * (X[:, 0] - x0_)) / 1.5) ** 2) * np.exp(-((X[:, 0] - x0_) / 9) ** 2)
+    TG = Z['tag']; UVs = Z['uv']; CUF = {}
+    for s in (1, -1):
+        L_ = []
+        for sd in (0, 1): q_ = [i for i in range(len(TG)) if TG[i] == 'cuff' and SIDE[i] == sd and UVs[i][0] * s > 0]; q_ = sorted(q_, key=lambda i: -UVs[i][1]); L_ += q_ if sd == 0 else q_[::-1]
+        C = catmull(X[L_], 4, True)
+        for _ in range(30): C = C * .5 + (np.roll(C, 1, 0) + np.roll(C, -1, 0)) * .25
+        c0 = C.mean(0); ax_ = c0 - np.array([s * 19, .3, -13]); ax_ /= np.linalg.norm(ax_); c0 = c0 - ax_ * 1.2; C = C - np.outer((C - c0) @ ax_, ax_); CUF[s] = (C, c0, ax_)
+        al = (X - c0) @ ax_; m_ = (UVs[:, 0] * s > 24) & (al > -.9); X[m_] = X[m_] - np.outer(al[m_] + .9, ax_) ; rv = X - c0 - np.outer((X - c0) @ ax_, ax_); X[m_] -= rv[m_] * .06
     # the shirt, seams welded
     rep = np.arange(len(X)); rep[SEAM + NF] = SEAM; keep = np.unique(rep); new = -np.ones(len(X), int); new[keep] = np.arange(len(keep)); faces = [tuple(dict.fromkeys(new[rep[f]])) for f in F]; ok = [i for i, f in enumerate(faces) if len(f) >= 3]
     me = bpy.data.meshes.new('polo'); me.from_pydata([tuple(p) for p in X[keep]], [], [faces[i] for i in ok]); L = me.uv_layers.new(name='UV'); fu = np.concatenate([(UV[F[i]][:len(faces[i])] + (46, 76)) / (92, 78) for i in ok]); L.uv.foreach_set('vector', fu.astype(np.float32).ravel()); fs = np.array([SIDE[F[i][0]] for i in ok]); EMB.clear(); A1 = art(b, t, des, tx); me.materials.append(cloth('front', tex_=A1, hgt=relief(False))); me.materials.append(cloth('back', tex_=art(b, t, des, tx, True), hgt=relief(True))); me.polygons.foreach_set('material_index', fs.astype(np.int32)); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.update()
@@ -110,13 +118,8 @@ def build(b, t, des, tx):
     K = np.stack([np.repeat((tt)[None], len(V), 0), np.repeat(np.linspace(0, 8, len(V))[:, None], n, 1)], -1); cb = shade(b, .82) if lum(b) > 90 else b; col = grid_mesh('collar', V, uv=K); col.data.uv_layers[0].name = 'K'; cm = cloth('collar', lift(hexc(cb)), rib=True); setm(col, cm); x = col.modifiers.new('s', 'SMOOTH'); x.factor = .4; x.iterations = 2; x = col.modifiers.new('sub', 'SUBSURF'); x.levels = x.render_levels = 1 if PREV else 2; solid(col, .22, 0)
     tip = V[-1]; e = V[-2] * .35 + V[-1] * .65; tp = sweep('tip', np.stack([tip[i] * .86 + V[-2, i] * .14 + out[i] * .14 for i in range(n)]), .11, 8, .5); setm(tp, cloth('tip', lift(T_), rib=False)); tp.data.uv_layers.new(name='K')
     # ribbed cuffs: a clean band round each sleeve, cut square to the arm
-    TG = Z['tag']; UVs = Z['uv']
     for s in (1, -1):
-        L_ = []
-        for sd in (0, 1): q_ = [i for i in range(len(TG)) if TG[i] == 'cuff' and SIDE[i] == sd and UVs[i][0] * s > 0]; q_ = sorted(q_, key=lambda i: -UVs[i][1]); L_ += q_ if sd == 0 else q_[::-1]
-        C = X[L_]; C = catmull(C, 4, True); 
-        for _ in range(30): C = C * .5 + (np.roll(C, 1, 0) + np.roll(C, -1, 0)) * .25
-        c0 = C.mean(0); ax_ = c0 - np.array([s * 19, .3, -13]); ax_ /= np.linalg.norm(ax_); C = C - np.outer((C - c0) @ ax_, ax_); rad_ = C - c0; m_ = len(C); arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]
+        C, c0, ax_ = CUF[s]; rad_ = C - c0; m_ = len(C); arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]
         rows_ = [c0 + rad_ * f + ax_ * z for f, z in ((1.00, -1.7), (1.035, -1.6), (1.04, -.6), (1.03, .7), (1.00, .95), (.93, .8), (.90, -.4))]; cf = grid_mesh('cuff', np.stack(rows_), True, uv=np.stack([np.repeat(arc[None], 7, 0), np.repeat(np.arange(7)[:, None], m_, 1)], -1), planar_uv=True); cf.data.uv_layers[0].name = 'K'; x5 = cf.modifiers.new('sub', 'SUBSURF'); x5.levels = x5.render_levels = 1; setm(cf, cloth('cf', lift(hexc(cb)), rib=True)); st = sweep('cs', c0 + (C - c0) * 1.045 + ax_ * .15, .13, 8, .5); setm(st, cloth('cst', lift(T_))); st.data.uv_layers.new(name='K')
     # placket and buttons, laid on the draped front
     z0 = fr[mid, 2] + .5; ax = fr[mid, 0]

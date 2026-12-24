@@ -210,5 +210,5 @@ def trophy_studio(H, warm=(1, .87, .70), cool=(.52, .70, 1), k=1.0):
 def shoot(name, H, scale=1.0, tilt=7, k=1.0, spp=640, dist=5.0, exposure=.1, yaw=0):
     trophy_studio(H, k=k); obs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('sb')]; a = math.radians(tilt); d = H * dist; ya = math.radians(yaw); camera((math.sin(ya) * d * math.cos(a), -d * math.cos(a) * math.cos(ya), H * .5 + d * math.sin(a)), (0, 0, H * .5), 85); bpy.context.scene.view_settings.exposure = exposure
     fit(obs, (.94, .965), (.5, 0), scale); pl = [o for o in obs if o.name.startswith('plate')]
-    if pl: import json; x0, y0, x1, y1 = bounds2d(pl); os.makedirs(f'{OUT}/trophies', exist_ok=True); json.dump([round(x0, 4), round(1 - y1, 4), round(x1 - x0, 4), round(y1 - y0, 4)], open(f'{OUT}/trophies/{name}.json', 'w'))
+    if pl: import json; x0, y0, x1, y1 = bounds2d(pl); os.makedirs(f'{OUT}/trophies', exist_ok=True); json.dump([round(float(v_), 4) for v_ in (x0, 1 - y1, x1 - x0, y1 - y0)], open(f'{OUT}/trophies/{name}.json', 'w'))
     render(f'{OUT}/trophies/{name}.webp', 90, thumb=240)

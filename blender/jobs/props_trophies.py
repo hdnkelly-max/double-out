@@ -239,6 +239,32 @@ def ev_pt_euro():          # European Tour: gold ribbon with twelve stars around
 @tro(.95)
 def ev_grand_slam():       # Grand Slam: tall gold cup, lid, scroll handles
     z, r = round_base(11, 10, stone('black')); plate('GRAND SLAM|OF DARTS', 12.4, 3.6, r, 5.2); f = cup('urn', 38, z, .96, base=GOLD, gilt=SIL, relief=[(emblem('boardarts'), z + 38 * .5, 14.5, .6, [0], 12.4)], gad=[(z + 38 * .235, z + 38 * .36, 26, .5)], bands=((.72, .7, .24), (.985, .6, .24))); handle(f(.36) - .3, z + 12.6, f(.88) - .1, z + 32.6, 7.4, metal('h', GOLD, .12), .60, 'swan'); lid(f(.99) * .96, z + 37.9, 9.5, metal('l', GOLD, .11), gm=metal('f', SIL, .1)); shoot_h.v = z + 48
+@tro(.95)
+def ev_matchplay():        # World Matchplay, Blackpool: the Tower in silver lattice, waves at its foot
+    z, r = round_base(10.4, 9.0, lacquer()); plate('WORLD MATCHPLAY|BLACKPOOL', 11.6, 3.4, r, 4.7, col=SIL, f='Bebas'); m = metal('t', SIL, .14, turned=False); g = metal('g', GOLD, .12); H = 38
+    hw = lambda t: 4.9 * (1 - t) ** 1.75 + .95; L = np.linspace(0, .80, 9); at = lambda sx, sy, t: (sx * hw(t), sy * hw(t), z + t * H)
+    for sx in (1, -1):
+        for sy in (1, -1): T_ = np.linspace(0, .84, 30); setm(sweep('leg', np.array([at(sx, sy, t) for t in T_]), np.linspace(.46, .20, 30), 14), m)
+    for i in range(len(L) - 1):
+        a, b = L[i], L[i + 1]
+        for f_ in range(4):
+            c = [((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))][f_]
+            for p_, q_ in ((c[0], c[1]), (c[1], c[0])):
+                if not (i == 0 and f_ in (0, 2)): setm(sweep('br', [at(*p_, a), at(*q_, b)], .13, 8), m)
+            setm(sweep('br', [at(*c[0], b), at(*c[1], b)], .15, 8), m)
+    arch = catmull([(-hw(0) + .2, -hw(.02), z + .3), (-3.2, -hw(.06), z + 2.6), (0, -hw(.10), z + 3.9), (3.2, -hw(.06), z + 2.6), (hw(0) - .2, -hw(.02), z + .3)], 12); setm(sweep('ar', arch, .3, 12), g)
+    for q, rr in ((.20, 0), (.84, 1.9), (.885, 1.55)): [setm(lathe_z('pf', rounded([(.01, z + q * H), (rr, z + q * H), (rr + .12, z + q * H + .35), (rr - .2, z + q * H + .7), (.01, z + q * H + .7)], .08), 80), m) for _ in (0,) if rr]
+    setm(lathe_z('sp', rounded([(1.2, z + .905 * H), (1.0, z + .95 * H), (.55, z + .985 * H), (.30, z + 1.03 * H), (.10, z + 1.12 * H), (.001, z + 1.14 * H)], .1), 60), m); bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=.55, location=(0, 0, z + 1.05 * H)); setm(bpy.context.object, g)
+    relief_panel('wv', CIRC, emblem('one'), 6.6, metal('s', SIL, .15, GOLD, .9, True, turned=False), -hw(.28) - .5, z + .30 * H, .35, .4); ring(8.6, z, .8, .5, g); shoot_h.v = z + H * 1.14
+@tro(.95)
+def ev_champ_inv():        # Champions Invitational, Circus Tavern: a gold cup under a striped big top
+    z, r = round_base(10.6, 9.4, lacquer()); plate('CHAMPIONS INVITATIONAL|CIRCUS TAVERN', 11.8, 3.5, r, 4.9, f='Bebas'); h = 30; g = metal('g', GOLD, .12); en = mat('en', (.50, .008, .014), .55, .14, coat=1, coatr=.02); wh = mat('wh', (.80, .77, .70), .2, .16, coat=1, coatr=.03)
+    f = cup('wide', h, z, .92, base=GOLD, gilt=SIL, relief=(emblem('darts'), z + h * .625, 14.4, .55, [0], 12.8), gad=[(z + h * .298, z + h * .455, 32, .55)], bands=((.80, .7, .24), (.485, .7, .2))); handle(f(.44) - .3, z + h * .405, f(.90) - .2, z + h * .87, 6.4, metal('h', GOLD, .12), .60, 'swan')
+    R = f(.99) * 1.03; zt = z + h; n = 16; v = np.linspace(0, 1, 26); prof = [(R * (1 - t) ** .74 * (1 - .10 * math.sin(t * 3.1)) + .28, zt + .5 + 12.0 * t ** 1.05) for t in v]
+    for k in range(n):         # sixteen enamelled gores with a scalloped valance
+        a = np.linspace(k / n * 2 * np.pi, (k + 1) / n * 2 * np.pi, 14); P = np.array([[(q * (1 + .012 * math.sin((x - a[0]) / (a[-1] - a[0]) * math.pi)) * math.cos(x), q * (1 + .012 * math.sin((x - a[0]) / (a[-1] - a[0]) * math.pi)) * math.sin(x), zz) for x in a] for q, zz in prof]); o = grid_mesh('gore', P); solid(o, .12, 0); setm(o, en if k % 2 else wh)
+        s = np.sin(np.linspace(0, np.pi, 14)); o = grid_mesh('val', np.array([[(R * 1.045 * math.cos(x), R * 1.045 * math.sin(x), zt + .75 - t * (.7 + 1.0 * q)) for x, q in zip(a, s)] for t in (0, .5, 1)])); solid(o, .14, 0); setm(o, wh if k % 2 else en); m_ = [(R * (1 - t) ** .74 * (1 - .10 * math.sin(t * 3.1)) + .36, zt + .5 + 12.0 * t ** 1.05) for t in v]; setm(sweep('rope', [(q * math.cos(a[0]), q * math.sin(a[0]), zz) for q, zz in m_], .11, 8), g)
+    ring(R * .98, zt + .55, .34, .75, g); bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=.72, location=(0, 0, zt + 13.0)); setm(bpy.context.object, g); setm(sweep('pole', [(0, 0, zt + 12.6), (0, 0, zt + 17.6)], .14, 12), g); u = np.linspace(0, 1, 24); fl = np.array([[(x * 4.2, .35 * math.sin(x * 6), zt + 17.4 - y * 2.3 * (1 - x * .55) - .3 * x) for x in u] for y in np.linspace(0, 1, 6)]); o = grid_mesh('flag', fl); solid(o, .06, 0); setm(o, en); shoot_h.v = zt + 17.8
 @tro(.80, tilt=3)
 def promo_plaque():        # promotion plaque
     slab('w', [(-.72, -1), (.72, -1), (.72, 1), (-.72, 1)], 30, 1.8, .4, 15, W_('mahog', sc=.8), .5); relief_panel('b', CIRC, emblem('up'), 17, metal('s', SIL, .15, GOLD, .9, True, turned=False), -.75, 18.4, .55, .5); plate('PROMOTED', 14, 3.6, 0, 5.0, flat_y=-.5); shoot_h.v = 30
