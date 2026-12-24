@@ -1,0 +1,183 @@
+{
+ "checks": [
+  {
+   "ok": false,
+   "name": "the room still has a host after the host reloads",
+   "info": [
+    {
+     "none": 1,
+     "res": false,
+     "lob": false,
+     "fr": false,
+     "title": false,
+     "status": "Everyone plays a pro, not their career player, so it's fair."
+    },
+    [
+     [
+      "Lee",
+      false
+     ],
+     [
+      "Gene",
+      false
+     ]
+    ]
+   ]
+  },
+  {
+   "ok": false,
+   "name": "hayden is in"
+  },
+  {
+   "ok": false,
+   "name": "lee is in"
+  },
+  {
+   "ok": true,
+   "name": "gene is in"
+  },
+  {
+   "ok": true,
+   "name": "three way start: same board on every phone",
+   "info": [
+    "[\"g-7jtzc4\",0,[[\"Gene Walsh\",170,0,0],[\"Hayden\",170,0,0],[\"Lee Carter\",170,0,0]]]",
+    "[\"g-7jtzc4\",0,[[\"Gene Walsh\",170,0,0],[\"Hayden\",170,0,0],[\"Lee Carter\",170,0,0]]]",
+    "[\"g-7jtzc4\",0,[[\"Gene Walsh\",170,0,0],[\"Hayden\",170,0,0],[\"Lee Carter\",170,0,0]]]"
+   ]
+  },
+  {
+   "ok": true,
+   "name": "three way round: same board on every phone",
+   "info": [
+    "[\"g-bghqxo\",0,[[\"Gene Walsh\",170,0,0],[\"Hayden\",144,0,3],[\"Lee Carter\",170,0,1]]]",
+    "[\"g-bghqxo\",0,[[\"Gene Walsh\",170,0,0],[\"Hayden\",144,0,3],[\"Lee Carter\",170,0,1]]]",
+    "[\"g-bghqxo\",0,[[\"Gene Walsh\",170,0,0],[\"Hayden\",144,0,3],[\"Lee Carter\",170,0,1]]]"
+   ]
+  },
+  {
+   "ok": true,
+   "name": "the game goes on without him",
+   "info": [
+    {
+     "on": true,
+     "done": false,
+     "cur": "7931b501-2ju2r9",
+     "mine": true,
+     "dart": 1,
+     "busy": false,
+     "bull": false,
+     "legs": 0,
+     "p": {
+      "Hayden": {
+       "s": 144,
+       "l": 0,
+       "d": 3,
+       "a": 26,
+       "left": false
+      },
+      "Lee Carter": {
+       "s": 167,
+       "l": 0,
+       "d": 4,
+       "a": 45,
+       "left": false
+      },
+      "Gene Walsh": {
+       "s": 110,
+       "l": 0,
+       "d": 3,
+       "a": 60,
+       "left": false
+      }
+     },
+     "q": 3,
+     "res": false,
+     "fixes": 2,
+     "ref": 0
+    },
+    {
+     "on": true,
+     "done": false,
+     "cur": "g-7jtzc4",
+     "mine": false,
+     "dart": 1,
+     "busy": true,
+     "bull": false,
+     "legs": 0,
+     "p": {
+      "Lee Carter": {
+       "s": 167,
+       "l": 0,
+       "d": 7,
+       "a": 27,
+       "left": false
+      },
+      "Gene Walsh": {
+       "s": 170,
+       "l": 0,
+       "d": 3,
+       "a": 60,
+       "left": false
+      },
+      "Hayden": {
+       "s": 144,
+       "l": 0,
+       "d": 3,
+       "a": 26,
+       "left": false
+      }
+     },
+     "q": 0,
+     "res": false,
+     "fixes": 0,
+     "ref": 4
+    }
+   ]
+  },
+  {
+   "ok": false,
+   "name": "after someone left: same board on every phone",
+   "info": [
+    "[\"7931b501-2ju2r9\",0,[[\"Gene Walsh\",110,0,3],[\"Hayden\",144,0,3],[\"Lee Carter\",167,0,4]]]",
+    "[\"g-7jtzc4\",0,[[\"Gene Walsh\",170,0,3],[\"Hayden\",144,0,3],[\"Lee Carter\",167,0,7]]]"
+   ]
+  },
+  {
+   "ok": false,
+   "name": "ends on both"
+  },
+  {
+   "ok": true,
+   "name": "hayden: no page errors",
+   "info": []
+  },
+  {
+   "ok": true,
+   "name": "lee: no page errors",
+   "info": []
+  },
+  {
+   "ok": true,
+   "name": "gene: no page errors",
+   "info": []
+  },
+  {
+   "ok": true,
+   "name": "no request to any host we do not fake",
+   "info": []
+  }
+ ],
+ "rows": [],
+ "msgs": {
+  "fmt": 55,
+  "start": 1,
+  "live": 1015,
+  "sres": 31,
+  "sync": 6,
+  "chand": 6,
+  "dart": 56,
+  "cdone": 6,
+  "snap": 20,
+  "ach": 2
+ }
+}
