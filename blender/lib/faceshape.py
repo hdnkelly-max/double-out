@@ -9,7 +9,7 @@ R0 = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import rigs, gl, moderngl
 from PIL import Image
 from scipy.ndimage import gaussian_filter, map_coordinates
-NAMES = ['blinkL', 'blinkR', 'squint', 'wideEye', 'lookL', 'lookR', 'lookU', 'lookD', 'browUp', 'browDown', 'browSad', 'smileL', 'smileR', 'frown', 'wide', 'pucker', 'open', 'teeth', 'cheeks', 'tongue']
+NAMES = ['blinkL', 'blinkR', 'squint', 'wideEye', 'lookL', 'lookR', 'lookU', 'lookD', 'browUp', 'browDown', 'browSad', 'smileL', 'smileR', 'frown', 'wide', 'pucker', 'open', 'teeth', 'cheeks', 'tongue', 'lid', 'lidS']
 REU = [33, 246, 161, 160, 159, 158, 157, 173, 133]; REL = [33, 7, 163, 144, 145, 153, 154, 155, 133]; LEU = [263, 466, 388, 387, 386, 385, 384, 398, 362]; LEL = [263, 249, 390, 373, 374, 380, 381, 382, 362]
 RB = [70, 63, 105, 66, 107]; LB = [300, 293, 334, 296, 336]; RBL = [46, 53, 52, 65, 55]; LBL = [276, 283, 282, 295, 285]
 INU = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308]; INL = [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308]
@@ -64,7 +64,8 @@ class Face:
     def edges(s): e = np.sort(np.vstack([s.I[:, [0, 1]], s.I[:, [1, 2]], s.I[:, [2, 0]]]), 1); return np.unique(e, axis=0)
     def target(s, M): # wanted edge length at a point
         q = s.q; x, y = M[:, 0], M[:, 1]; o = np.full(len(M), .05); lx = s.L[INU][:, 0]; ly = (s.L[INU][:, 1] + s.L[INL][:, 1]) / 2; dm = np.hypot(np.maximum(0, np.maximum(lx.min() - x, x - lx.max())), y - np.interp(x, lx, ly)); o = np.minimum(o, .0046 + np.maximum(0, dm - .010 * q) * .20)
-        for U in (REU, LEU): c = s.L[U].mean(0); e = np.hypot((x - c[0]) / 1.55, y - c[1] + .002); o = np.minimum(o, .0036 + np.maximum(0, e - .022 * q) * .30)
+        for U, oc in ((REU, -1), (LEU, 1)):
+            c = s.L[U].mean(0); d = np.hypot(x - (c[0] + oc * .046 * q), y - c[1]); o = np.minimum(o, .0036 + np.maximum(0, d - .013 * q) * .4); e = np.hypot((x - c[0]) / 1.55, y - c[1] + .002); o = np.minimum(o, .0029 + np.maximum(0, e - .024 * q) * .30)
         for B in (RB, LB): d = np.min(np.hypot(x[:, None] - s.L[B][:, 0], y[:, None] - s.L[B][:, 1]), 1); o = np.minimum(o, .0125 + np.maximum(0, d - .012) * .5)
         return o * s.tune.get('fine', 1.)
     def refine(s, passes=5):
@@ -101,38 +102,57 @@ class Face:
             Y = s.P[:, 1] - s.yl(s.P[:, 0]); hi, lo_ = np.where(s.side[s.I] > 0, Y[s.I], -1).max(1), np.where(s.side[s.I] < 0, Y[s.I], 1).min(1); Xt = s.P[s.I][..., 0]; bad = (hi > .00012) & (lo_ < -.00012) & (Xt.min(1) > s.x0) & (Xt.max(1) < s.x1) & (np.abs(Y[s.I]).max(1) < .05) & (s.P[s.I][..., 2].min(1) > s.HB[2] + .04); s.drop = np.nonzero(bad)[0]; s.I, s.prim = s.I[~bad], s.prim[~bad]
         # welds: points at the same place (picture seams) must move as one
         return s
-    # eyelids: a real patch of his own skin for each eye (the pictures under it come from the clean skin just below the eye), folded away behind the edge of the upper lid at rest, with a dark lash edge
-    def lids(s):
-        q = s.q; s.lidto = {}; s.lid = np.zeros(len(s.P), bool); fr = s.front() & (s.hw > .7); tri = s.I[fr[s.I].all(1)]; e1_, e2_ = s.P[tri[:, 1], :2] - s.P[tri[:, 0], :2], s.P[tri[:, 2], :2] - s.P[tri[:, 0], :2]; tri = tri[np.abs(e1_[:, 0] * e2_[:, 1] - e1_[:, 1] * e2_[:, 0]) > 1e-9]; A, B, C = (s.P[tri[:, i], :2] for i in range(3)); det = (B[:, 0] - A[:, 0]) * (C[:, 1] - A[:, 1]) - (C[:, 0] - A[:, 0]) * (B[:, 1] - A[:, 1])
-        def at(pt): u = ((pt[0] - A[:, 0]) * (C[:, 1] - A[:, 1]) - (C[:, 0] - A[:, 0]) * (pt[1] - A[:, 1])) / det; v = ((B[:, 0] - A[:, 0]) * (pt[1] - A[:, 1]) - (pt[0] - A[:, 0]) * (B[:, 1] - A[:, 1])) / det; k = int(np.argmin(np.maximum(0, -np.minimum(np.minimum(u, v), 1 - u - v)))); w = np.clip([1 - u[k] - v[k], u[k], v[k]], 0, 1); w /= w.sum(); return tri[k], w
-        nx, ny = 15, 7; s.begin(); T, pr, Pn, Nn = [], [], [], []; base = s.n1
-        for sd_, U, Lw in (('R', REU, REL), ('L', LEU, LEL)):
-            u, l = s.L[U], s.L[Lw]; u, l = u[np.argsort(u[:, 0])], l[np.argsort(l[:, 0])]; e0, e1 = u[0, 0], u[-1, 0]; ew = e1 - e0; X = np.linspace(e0 - .0035 * q, e1 + .0035 * q, nx); yu, yd = np.interp(X, u[:, 0], u[:, 1]), np.interp(X, l[:, 0], l[:, 1]); yu, yd = np.maximum(yu, yd), np.minimum(yu, yd); op = yu - yd
-            # what the lid is painted with: a small seam-free window of his own skin, in a tone between the cheek and the shaded socket, and the darkest spot of the lash band for its edge
-            lum = lambda xy: float(map_coordinates(s.alb @ np.array([.3, .6, .1]), s.px(np.atleast_2d(xy)), order=1)[0]); mx = (e0 + e1) / 2; ck = np.mean([lum((mx + d * q, yd.min() - .016 * q)) for d in (-.012, 0, .012)]); sk = np.mean([lum((mx + d * q, yu.max() + .011 * q)) for d in (-.012, 0, .012)]); want = s.tune.get('lidtone', .8) * sk + (1 - s.tune.get('lidtone', .8)) * ck; want = max(want, .74 * ck); best = None; uvat = lambda m: (s.U[m[0]] * m[1][:, None]).sum(0)
-            for px_ in np.linspace(e0, e1, 13):
-                for py_ in np.linspace(yd.min() - .040 * q, yu.max() + .016 * q, 20):
-                    if yd.min() - .004 * q < py_ < yu.max() + .007 * q: continue
-                    cn = [(px_ + a * .006 * q, py_ + b * .003 * q) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1), (0, 0))]; j = np.ptp(np.array([uvat(at(c)) for c in cn]), axis=0).max(); L_ = [lum(c) for c in cn]; sc = abs(np.mean(L_) - want) / 40 + np.ptp(L_) / 60 + (9 if j > .03 else 0)
-                    if best is None or sc < best[0]: best = (sc, px_, py_)
-            best = (0, [[at((best[1] + (a / (nx - 1) * 2 - 1) * .006 * q, best[2] + (.5 - b / (ny - 1)) * .006 * q)) for a in range(nx)] for b in range(ny - 1, -1, -1)]); cand = [(a, h_) for a in np.linspace(e0 + ew * .15, e1 - ew * .15, 25) for h_ in (.001, .002, .003, .004, .005)]; dk = min(cand, key=lambda c: abs(lum((c[0], np.interp(c[0], X, yu) + c[1] * q)) - max(38, want * .50))); dk = at((dk[0], np.interp(dk[0], X, yu) + dk[1] * q)); dk = (dk[0], np.array([.34, .33, .33]) * .3 + dk[1] * .7)
-            ids = []
-            def put(m, rest, nrm): s.mix.append(m); s.np_.append(rest); Nn.append(nrm); s.lid = np.r_[s.lid, True]; return base + len(s.np_) - 1
-            rows, clo, sq = [], [], []; band = s.tune.get('lash', .0085) * q; yt = yu + band * (.55 + .45 * np.sqrt(np.maximum(0, 1 - ((X - (e0 + e1) / 2) / (ew * .54)) ** 2))); yr = yt + .0008 * q; zr = s.zat(np.c_[X, yr]) - .0014 * q; line = yd + .03 * op; dome = np.sqrt(np.maximum(0, 1 - ((X - (e0 + e1) / 2) / (ew * .53)) ** 2)); cover = lambda bot, v, up, lz=0.: (lambda Y: np.c_[X, Y, np.maximum(s.zat(np.c_[X, Y], 3), s.zat(np.c_[X, Y])) + np.where(Y > yt - .0003 * q, -.0016 * q, (up * dome * .7 + .0007 + lz) * q * ss((yt - Y) / (.0040 * q) + .30))])(yr * (1 - v) + bot * v)
-            for b in range(ny + 2):
-                v = min(1, b / (ny - 1)); lash = b >= ny; dy = (.0022 if b == ny else -.0006) * q * np.minimum(1, .35 + dome) if lash else 0; lz = .0005 if lash else 0.; c = cover(line + dy, v, .0042, lz); sqv = cover(yu - .30 * op + dy, v, .0030, lz); r_ = []
-                for a in range(nx):
-                    if lash: t, w = dk; m = {}
-                    else: t, w = best[1][ny - 1 - b][a]; m = {}
-                    for i, wi in zip(t, w):
-                        for k_, z_ in s.mix[i].items(): m[k_] = m.get(k_, 0) + z_ * wi
-                    nr = np.array([(X[a] - (e0 + e1) / 2) / ew * .8, -1.5 + 1.2 * v, 1.]); r_.append(put(m, np.array([X[a], yr[a] - .0002 * b * q, zr[a] - .0001 * b * q]), nr / np.linalg.norm(nr)))
-                rows.append(r_); clo.append(c); sq.append(sqv)
-            for b in range(ny + 1):
-                if b == ny - 1: continue
-                for a in range(nx - 1): T += [(rows[b][a], rows[b + 1][a], rows[b][a + 1]), (rows[b][a + 1], rows[b + 1][a], rows[b + 1][a + 1])]; pr += [s.prim[np.nonzero((s.I == tri[0][0]).any(1))[0][0]]] * 2
-            idx = np.array(rows).ravel(); s.lidto[sd_] = {'blink' + sd_: (idx, np.concatenate(clo)), 'squint': (idx, np.concatenate(sq))}
-        P0 = np.array(s.np_); s.commit(); s.N[base:] = np.array(Nn); s.P[base:] = P0; s.I = np.vstack([s.I, T]); s.prim = np.r_[s.prim, pr]; s.side = np.r_[s.side, np.ones(len(P0), int)]; s.lid0 = base; return s
+    # EYELIDS. The eye is painted on the skin, so the skin itself does what a lid does. Down each column: the painted lash band keeps its thickness and travels as one piece to the closing line, where it is
+    # the lash line; only the bare skin between it and the brow stretches after it; the painted eye folds away under it; the lower lid comes up to meet it, three quarters of the way down.
+    # The travelling skin is laid over a round ball, so it bulges and catches the light. Nothing is added, so there is no edge to see
+    def lidsetup(s):
+        q = s.q; s.eyes = {}; s.lid = np.zeros(len(s.P), bool); lumi = gaussian_filter(s.alb @ np.array([.3, .6, .1]), 1.2); lum = lambda xy: map_coordinates(lumi, s.px(np.atleast_2d(xy)), order=1)
+        for sd_, U, Lw, BL in (('R', REU, REL, RBL), ('L', LEU, LEL, LBL)):
+            o = lambda a_: a_[np.argsort(a_[:, 0])]; u, l, bw = o(s.L[U]), o(s.L[Lw]), o(s.L[BL]); e0, e1 = u[0, 0], u[-1, 0]; n = 25; X = np.linspace(e0, e1, n); cu, cl_ = np.poly1d(np.polyfit(u[:, 0], u[:, 1], 4)), np.poly1d(np.polyfit(l[:, 0], l[:, 1], 4)); yu, yd = np.maximum(cu(X), cl_(X)), np.minimum(cu(X), cl_(X)); yb = np.interp(X, bw[:, 0], bw[:, 1]) + .0015 * q; top = np.zeros(n)
+            for i in range(n): lim = max(.003 * q, min(.0075 * q, yb[i] - yu[i] - .005 * q)); t = np.linspace(.0004 * q, lim, 20); v = lum(np.c_[np.full(20, X[i]), yu[i] + t]); k = np.nonzero(v < np.percentile(v, 85) * .74)[0]; top[i] = t[k[-1]] if len(k) else .002 * q
+            top = np.convolve(np.pad(top, 3, mode='edge'), np.ones(7) / 7, 'valid'); s.eyes[sd_] = dict(X=X, yu=yu, yd=yd, yt=yu + top, yb=np.maximum(yb, yu + top + .004 * q), e0=e0, e1=e1, c=np.array([(e0 + e1) / 2, yu.mean()]))
+    def shells(s, NU=40, NV=30, nx=21, ny=12):
+        """one lid shell per eye: a smooth piece of a ball a little bigger than the eye, with its own small picture. Hidden behind the face when the eye is open; 'lid' brings it out, 'blinkL/R' takes it down.
+        The picture is painted here: the head's own colour round the edge (so there is no join), clean lid skin across the ball, a soft fold under the brow, one tapered lash line along the bottom"""
+        q = s.q; alb = np.stack([gaussian_filter(s.alb[..., i], 1.6) for i in range(3)], -1); at = lambda p: np.stack([map_coordinates(alb[..., i], s.px(np.asarray(p, float).reshape(-1, 2)), order=1, mode='nearest') for i in range(3)], -1); lumi = alb @ np.array([.3, .6, .1]); lum = lambda p: map_coordinates(lumi, s.px(np.asarray(p, float).reshape(-1, 2)), order=1)
+        V, NN, UV, I, tiles = [], [], [], [], []; D = {k: [] for k in ('lid', 'blinkL', 'blinkR')}
+        for si, sd_ in enumerate('RL'):
+            E = s.eyes[sd_]; e0, e1 = E['e0'], E['e1']; ew = e1 - e0; mid = (e0 + e1) / 2; oc = -1 if sd_ == 'R' else 1; f = lambda k, x: np.interp(x, E['X'], E[k]); ck = at(np.c_[np.linspace(e0 + ew * .2, e1 - ew * .2, 9), np.full(9, E['yd'].min() - .013 * q)]).mean(0); skinl = float(ck @ [.3, .6, .1])
+            # how far the painted lash tail runs out past the outer corner, and where it ends
+            xo, yo = (e0, E['yu'][0]) if oc < 0 else (e1, E['yu'][-1]); tl = .004 * q; ty = yo
+            for d in np.linspace(.001, .012, 12) * q:
+                yy = np.linspace(yo - .004 * q, yo + .009 * q, 14); v = lum(np.c_[np.full(14, xo + oc * d), yy]); 
+                if v.min() < skinl * .70: tl = d + .0025 * q; ty = yy[int(np.argmin(v))]
+            xi, yi = (e1, E['yu'][-1]) if oc < 0 else (e0, E['yu'][0]); A_, B_ = np.array([xo + oc * tl, ty]), np.array([xi - oc * .0025 * q, yi]); u = np.linspace(0, 1, nx); w = np.sin(np.pi * u) # u runs from the outer corner in
+            X = A_[0] + (B_[0] - A_[0]) * u; base = A_[1] + (B_[1] - A_[1]) * u; inx = np.clip(X, e0, e1); yu, yd, yt, yb = (f(k, inx) for k in ('yu', 'yd', 'yt', 'yb')); op = np.maximum(yu - yd, 0); blend = ss(np.minimum(u, 1 - u) / .16)
+            topY = base + (np.minimum(yt + .0035 * q, yb - .0005 * q) - base) * blend + .0012 * q * w ** .3; line = base + (yd + .20 * op - base) * blend - .0006 * q * w; openY = base + (yu - .0002 * q - base) * blend; R_ = lambda p: np.maximum(s.zat(p, 3), s.zat(p)); tk = np.linspace(0, 1, ny)
+            def lay(bot, bulge, lift):
+                G_ = []
+                for v in tk: Y = topY * (1 - v) + bot * v; p = np.c_[X, Y]; e_ = np.minimum(np.minimum(v, 1.) / .18, 1); z = np.maximum(R_(p), s.zat(p, 6)) + (lift + bulge * w ** .6 * np.sin(np.pi * np.clip(.12 + v * .74, 0, 1)) * ss(e_)) * q; G_.append(np.c_[p, z])
+                return np.array(G_)
+            shut, opn = lay(line, .0046, .0008), lay(openY, .0006, .0010); opn[..., 2] = np.maximum(opn[..., 2], 0); rest = opn - np.array([0, 0, .0060 * q]); du, dv = np.gradient(shut, axis=1), np.gradient(shut, axis=0); nr = np.cross(du, dv); nr *= np.where(nr[..., 2:3] < 0, -1, 1); ln_ = np.linalg.norm(nr, axis=2, keepdims=True); nr = np.where(ln_ > 1e-12, nr / np.maximum(ln_, 1e-12), [0, 0, 1.]); nr[..., 1] = np.clip(nr[..., 1], -.75, .55); nr[..., 2] = np.maximum(nr[..., 2], .5); nr /= np.linalg.norm(nr, axis=2, keepdims=True)
+            # the picture
+            uu, vv = np.meshgrid((np.arange(NU) + .5) / NU, (np.arange(NV) + .5) / NV); px_ = np.interp(uu, u, X); tY, bY = np.interp(uu, u, topY), np.interp(uu, u, line); py_ = tY * (1 - vv) + bY * vv; edge = at(np.c_[px_.ravel(), (tY + .0012 * q).ravel()]).reshape(NV, NU, 3); socket = at(np.c_[np.linspace(e0 + ew * .25, e1 - ew * .25, 9), np.interp(np.linspace(e0 + ew * .25, e1 - ew * .25, 9), E['X'], E['yt']) + .004 * q]).mean(0); tone = ck * .80 + np.minimum(socket, ck) * .16 # lid skin: the clean skin below the eye, taken toward the shade above it
+            k = ss(vv / .42)[..., None]; img = edge * (1 - k) + tone * k; img *= (1 - .20 * np.exp(-((vv - .20) / .085) ** 2) * ss(np.sin(np.pi * uu) / .5))[..., None]; img *= (1 - .10 * ss((vv - .62) / .3))[..., None]; sidec = at(np.c_[px_.ravel(), py_.ravel()]).reshape(NV, NU, 3); out_ = np.stack([edge, sidec], 0).max(0); ks = ss(np.minimum(uu, 1 - uu) / .10)[..., None]; img = out_ * (1 - ks) * .92 + img * ks
+            thick = .185 * np.clip(np.sin(np.pi * np.clip((uu - .02) / .96, 0, 1)), 0, 1) ** .55 * (1 - .25 * uu); ls = ss((vv - (1 - thick)) / .055) * (thick > .02); img = img * (1 - ls[..., None]) + np.array([34, 23, 20.]) * ls[..., None]; tiles.append(np.clip(img, 0, 255).astype('u1'))
+            b0 = len(V)
+            for i in range(ny):
+                for j in range(nx): V.append(rest[i, j]); NN.append(nr[i, j]); UV.append([((u[j] * (NU - 1) + .5) / NU + si) / 2, (tk[i] * (NV - 1) + .5) / NV]); D['lid'].append(opn[i, j] - rest[i, j]); D['blink' + sd_].append(shut[i, j] - opn[i, j]); D['blink' + ('L' if sd_ == 'R' else 'R')].append(np.zeros(3))
+            for i in range(ny - 1):
+                for j in range(nx - 1): a_, b_, c_, d_ = b0 + i * nx + j, b0 + i * nx + j + 1, b0 + (i + 1) * nx + j, b0 + (i + 1) * nx + j + 1; I += [(a_, c_, b_), (b_, c_, d_)] if oc < 0 else [(a_, b_, c_), (b_, d_, c_)]
+        s.sV, s.sN, s.sUV, s.sI = np.array(V), np.array(NN), np.array(UV), np.array(I); s.sT = np.hstack(tiles); s.sD = {k: np.array(v) for k, v in D.items()}
+        # the shell goes with the brow and cheek it hangs from: moves of the nearest skin along its top edge
+        t0 = s.sV + s.sD['lid']; fr = np.nonzero(s.front())[0]
+        for k in ('browUp', 'browDown', 'browSad'):
+            mv = np.zeros_like(t0)
+            for i in range(len(t0)): d = ((s.P[fr, :2] - t0[i, :2]) ** 2).sum(1); n_ = np.argpartition(d, 6)[:6]; w_ = 1 / (d[n_] + 1e-6); mv[i] = (s.D[k][fr[n_]] * w_[:, None]).sum(0) / w_.sum()
+            s.sD[k] = mv
+    def fold(s, sd_, down, up, bulge):
+        """move of every point when the upper lid comes `down` and the lower lid `up` (shares of the opening)"""
+        E, q = s.eyes[sd_], s.q; x, y, z = s.P.T; ew = E['e1'] - E['e0']; f = lambda k: np.interp(x, E['X'], E[k]); yu, yd, yt, yb = f('yu'), f('yd'), f('yt'), f('yb'); op = np.maximum(yu - yd, 1e-5); mid = (E['e0'] + E['e1']) / 2; out = np.maximum(0, np.abs(x - mid) - ew / 2); lat = ss(1 - out / (.012 * q)) * ss((s.hw - .55) / .35) * ss((z - s.HB[2]) / (.07 * q)); zs = s.zat(np.c_[x, y]); lat = lat * (z > zs - .014)
+        lu, ll = yu - down * op, yd + up * op; tb = (yt - yu) * (1 - .45 * min(1, down)); Y = y.copy(); m = y >= yb; r1 = (y >= yt) & (y < yb); Y[r1] = (lu + tb + (yb - lu - tb) * np.clip((y - yt) / (yb - yt), 0, 1) ** .85)[r1]; r2 = (y >= yu) & (y < yt); Y[r2] = (lu + tb * (y - yu) / np.maximum(yt - yu, 1e-5))[r2]
+        r3 = (y >= yd) & (y < yu); Y[r3] = (ll + np.maximum(lu - ll, 0) * (y - yd) / op)[r3]; bl_ = .020 * q; r4 = (y < yd) & (y > yd - bl_); Y[r4] = (y + (ll - yd) * ss(1 - (yd - y) / bl_))[r4]; dy = (Y - y) * lat; Y = y + dy
+        dome = np.sqrt(np.maximum(0, 1 - ((x - mid) / (ew * .60)) ** 2)); cover = np.clip((yb - Y) / np.maximum(yb - ll, 1e-4), 0, 1); on = ss((yb - y) / (.006 * q)) * ss((y - yd + .010 * q) / (.010 * q)); ball = s.zat(np.c_[x, Y], 6) + bulge * q * dome * np.sin(np.pi * np.clip(cover, 0, 1) ** 1.15 * .80); wet = (y < yd) & (y > yd - .0032 * q); zn = ball + (z - zs) * .25; hide = np.where(r3 | wet, -.0030 * q * ss((.30 - (lu - ll) / op) / .30), 0) + np.where(r2, .0007 * q, 0); dz = np.clip(zn + hide - z, -.02, .02) * on * lat * min(1, (down + up) * 1.15); return np.c_[np.zeros(len(x)), dy, dz]
     # ---------- 3. the shapes. each is a move of every point (metres); amounts are for weight 1 and may be driven to about 1.3
     def shapes(s):
         P = s.P; x, y, z = P.T; q = s.q; n = len(P); cx, cy = s.mc; h = s.yl(np.clip(x, s.x0, s.x1)) - y; dx = np.abs(x - cx) - s.mh; sx = np.sign(x - cx); hw = ss((s.hw - .55) / .35); fz = ss((z - (s.HB[2] + .0)) / (.07 * q)); O = s.D = {k: np.zeros((n, 3)) for k in NAMES + ['smile']}; T = s.tune
@@ -155,8 +175,9 @@ class Face:
         # EYES. The eye is painted on the skin, so a lid is the skin above it drawn down over the picture, and the picture folds away to a lash line
         for sd_, U, Lw, B in (('R', REU, REL, RBL), ('L', LEU, LEL, LBL)):
             u, l, b = s.L[U], s.L[Lw], s.L[B]; o = lambda a: a[np.argsort(a[:, 0])]; u, l, b = o(u), o(l), o(b); e0, e1 = u[0, 0], u[-1, 0]; ew = e1 - e0; ec = np.array([(e0 + e1) / 2, u[:, 1].mean()]); X = np.clip(x, e0, e1); yu, yd = np.interp(X, u[:, 0], u[:, 1]), np.interp(X, l[:, 0], l[:, 1]); yb = np.maximum(np.interp(x, b[:, 0], b[:, 1]), yu + .012 * q); near = (np.abs(x - ec[0]) < ew * .5 + .016 * q) & (np.abs(y - ec[1]) < .05 * q); lat = ss((ew * .5 + .015 * q - np.abs(x - ec[0])) / (.015 * q)) * fz * hw * near
-            op = yu - yd; am = np.where(y > yu, ss(1 - (y - yu) / np.maximum(yb - yu, 1e-3)), 0) * lat * ~s.lid; O['blink' + sd_][:, 1] -= am * .0022 * q; lo = np.where(y <= yu, ss(1 - np.abs(y - yd) / np.where(y > yd, np.maximum(op, .002) * .8, .024 * q)), 0) * lat * .0048 * q * ~s.lid; O['squint'][:, 1] += lo - am * .0022 * q; O['squint'][:, 2] += lo * .30; O['blink' + sd_][:, 1] += lo * .35
-            for nm, rows in s.lidto[sd_].items(): O[nm][rows[0]] = rows[1] - P[rows[0]]
+            op = yu - yd; O['blink' + sd_] += s.fold(sd_, 0., .16, .0); O['lidS'] += s.fold(sd_, .30, .13, .0010)
+            oc = -1 if sd_ == 'R' else 1; cx_ = e0 if oc < 0 else e1; cp_ = G(np.hypot((x - ec[0] - oc * .010 * q) / 1.5, y - (ec[1] - .036 * q)), .022 * q) * fz * hw * ~s.lid; O['squint'][:, 1] += cp_ * .0060 * q; O['squint'][:, 2] += cp_ * .0040 * q
+            rx, ry = (x - cx_) * oc, y - (ec[1] - .002 * q); an = np.degrees(np.arctan2(ry, np.maximum(rx, 1e-5))); rr = np.hypot(rx, ry); cf = np.where((rx > .002 * q) & ~s.lid, G((rr - .017 * q) / (.011 * q), 1.) * G(an / 38., 1.), 0) * fz * hw; O['squint'][:, 2] += -cf * .0013 * q * np.cos(np.radians(an * 9.)) - cf * .0004 * q
             wu = np.where(y > (yu + yd) / 2, np.where(y > yu, ss(1 - (y - yu) / np.maximum(yb - yu, 1e-3)), ss((y - (yu + yd) / 2) / np.maximum(op / 2, 1e-3))), 0) * lat; wl = np.where(y <= (yu + yd) / 2, np.where(y < yd, ss(1 - (yd - y) / (.016 * q)), ss(((yu + yd) / 2 - y) / np.maximum(op / 2, 1e-3))), 0) * lat; O['wideEye'][:, 1] += (wu * .0062 - wl * .0028) * q
             # where he looks: the painted eye slides along its own surface (height read back from the depth map), so the relief stays and no picture seam opens
             inn = (y < yu + .0004) & (y > yd - .0004) & near & (op > .001) & (z > s.zat(np.c_[x, y]) - .004); wt = np.where(inn, ss(np.minimum(yu - y, y - yd) / np.maximum(op, 1e-4) / .10) * ss((ew * .5 - np.abs(x - ec[0])) / (ew * .17)), 0) * lat
@@ -168,7 +189,8 @@ class Face:
             O['browUp'][:, 1] += f * .0165 * q * (.75 + .35 * np.sin(np.pi * np.clip(1 - t, 0, 1))); O['browUp'][:, 2] += f * .002 * q; O['browDown'][:, 1] -= f * .0125 * q * (.55 + .55 * t); O['browDown'][:, 0] -= f * m * .0065 * q * t; O['browDown'][:, 2] += f * .0045 * q * t; O['browSad'][:, 1] += f * q * (.0155 * ss((t - .35) / .65) - .0065 * (1 - t)); O['browSad'][:, 0] -= f * m * .004 * q * t
         if T.get('ownteeth'): cv = prof * ins * fz * hw; O['frown'][:, 1] += np.where(low, .0165 * q * cv * G(h, .030 * q), -.0095 * q * cv * G(h - .0 * q, .040 * q) * (h < 0)); O['frown'][:, 2] += np.where(low, .0060 * q * cv * G(h, .022 * q), 0)
         for k in O: O[k] *= T.get(k, 1.)
-        s.weld(); return O
+        s.weld()
+        return O
     def weld(s):
         """points at one place but on different picture islands move alike, except across the lips"""
         key = np.c_[np.round(s.P / 2e-5).astype(int), s.side * (np.isin(np.arange(len(s.P)), np.r_[s.up, s.lo]))]; key[s.lid] = np.c_[np.arange(s.lid.sum()) + 10 ** 7, np.zeros((s.lid.sum(), 3), int)]; _, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.ravel(); cnt = np.bincount(inv); s.weldid = inv
@@ -211,9 +233,9 @@ class Face:
     def jawmove(s, p):
         th = np.radians(s.tune.get('jaw', 17.)); hy, hz = s.L[2][1] + .010 * s.q, s.HB[2] + .035 * s.q; dy, dz = p[1] - hy, p[2] - hz; return np.array([0, dy * np.cos(th) - dz * np.sin(th) - dy, dz * np.cos(th) + dy * np.sin(th) - dz])
     def build(s):
-        s.refine(); s.cut(); s.lids(); s.Pg, s.Ng = s.P.copy(), s.N.copy()
+        s.refine(); s.cut(); s.lidsetup(); s.Pg, s.Ng = s.P.copy(), s.N.copy()
         for x, y, rad, k in s.tune.get('flat', []): s.flat(x, y, rad, k)
-        s.shapes(); s.mouth(); s.rest(); return s
+        s.shapes(); s.shells(); s.mouth(); s.rest(); return s
     def flat(s, x, y, rad, k):
         """press a stray lump back into the face: points and light both go to the smoothed surface"""
         d = np.hypot(s.P[:, 0] - x, s.P[:, 1] - y); w = k * ss((rad - d) / (rad * .45)) * (s.front() & ~s.lid); q = s.P[:, :2]; e = .002; z = s.zat(q, 6) - .0012; n = np.c_[-(s.zat(q + [e, 0], 6) - s.zat(q - [e, 0], 6)) / (2 * e), -(s.zat(q + [0, e], 6) - s.zat(q - [0, e], 6)) / (2 * e), np.ones(len(q))]; n /= np.linalg.norm(n, axis=1, keepdims=True); s.P[:, 2] += (z - s.P[:, 2]) * w; N = s.N + (n - s.N) * w[:, None]; s.N = N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-9)
@@ -227,7 +249,8 @@ class Face:
     # ---------- look at it
     def posed(s, mix):
         P = s.P.copy(); m = s.mV.copy()
-        mix = dict(mix); sm = mix.pop('smile', 0); mix['smileL'] = mix.get('smileL', 0) + sm; mix['smileR'] = mix.get('smileR', 0) + sm; b = max(mix.get('blinkL', 0), mix.get('blinkR', 0)); mix['squint'] = mix.get('squint', 0) * (1 - min(1, b)); mix['wideEye'] = mix.get('wideEye', 0) * (1 - min(1, b)) # a shut eye is shut
+        mix = dict(mix); sm = mix.pop('smile', 0); mix['smileL'] = mix.get('smileL', 0) + sm; mix['smileR'] = mix.get('smileR', 0) + sm; b = max(mix.get('blinkL', 0), mix.get('blinkR', 0)); mix['lid'] = min(1., b * 30); mix['lidS'] = min(1, mix.get('squint', 0)) * (1 - min(1, b)); mix['wideEye'] = mix.get('wideEye', 0) * (1 - min(1, b)) # a shut eye is shut
+        s.sP = s.sV + sum(s.sD[k] * mix.get(k, 0) for k in s.sD)
         for k, a in mix.items(): P += s.D[k] * a; m += s.mD[k] * a
         return P, m
     def normals(s, P):
@@ -236,6 +259,7 @@ class Face:
         P, m = s.posed(mix); U = s.U
         if not hasattr(s, 'n0g'): s.n0g = s.normals(s.P)
         n1 = s.normals(P); N = s.N + (n1 - s.n0g) * ~s.lid[:, None]; N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; T = gl.tangents(P, N, U, s.I); parts = [dict(P=P, N=N, U=U, I=s.I, T=T, col=s.col, orm=s.orm, nrm=s.nrm)]
+        if mix.get('blinkL', 0) + mix.get('blinkR', 0) > 0: parts.append(dict(P=s.sP, N=s.sN, U=s.sUV, I=s.sI, T=gl.tangents(s.sP, s.sN, s.sUV, s.sI) * 0, col=np.kron(s.sT, np.ones((1, 1, 1), 'u1')), orm=np.full((4, 4, 3), (235, 145, 0), 'u1'), nrm=np.full((4, 4, 3), (128, 128, 255), 'u1')))
         # the mouth: small swatch picture, one pixel a point
         fc = s.mC[s.mI].mean(1); m = m[s.mI].reshape(-1, 3); fi = np.repeat(np.arange(len(fc)), 3); k = len(m); w = 64; h = -(-len(fc) // w); im = np.zeros((h, w, 3), 'u1'); im.reshape(-1, 3)[:len(fc)] = np.clip(np.clip(fc, 0, 1) ** (1 / 2.2) * 255, 0, 255); uv = np.c_[(fi % w + .5) / w, (fi // w + .5) / h]; mn = np.tile([0, 0, 1.], (k, 1)); im = np.kron(im, np.ones((8, 8, 1), 'u1')); parts.append(dict(P=m, N=mn, U=uv, I=np.arange(k).reshape(-1, 3), T=np.zeros((k, 4)), col=im, orm=np.full((4, 4, 3), (60, 235, 0), 'u1'), nrm=np.full((4, 4, 3), (128, 128, 255), 'u1')))
         hd = s.P[s.hw > .6]; c = (hd.min(0) + hd.max(0)) / 2 if at is None else np.asarray(at, float); c = c + ([0, -.03, 0] if at is None else [0, 0, 0]); a, e = np.radians(yaw), np.radians(el); D = 3.2; eye = c + D * np.array([np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)]); return gl.draw(parts, eye, c, fov or 13.5 / zoom, W, H, ss=ss_, key=(-.55 * np.cos(a) + .7 * np.sin(a), .6, .7 * np.cos(a) + .55 * np.sin(a)))
@@ -250,7 +274,7 @@ class Face:
         import gzip; B = []; s.fitT(); H = dict(v=1, T=[float(x) for x in s.T.ravel()], names=NAMES, key=s.k, n0=s.n0, n=len(s.P), tris=len(s.I), bl={}); pos = 0
         def bl(n, a): nonlocal pos; a = np.ascontiguousarray(a); b = a.tobytes(); b += b'\0' * (-len(b) % 4); H['bl'][n] = [pos, a.dtype.str[1:], int(a.size)]; b = (a.ravel().view('u1').reshape(-1, a.dtype.itemsize).T.tobytes() + b'\0' * (-len(a.tobytes()) % 4)) if a.dtype.itemsize == 2 else b; B.append(b); pos += len(b)
         H['passes'] = [len(m) for m, _ in s.log]; E = np.array([e for m, _ in s.log for e, _ in m]); bl('ea', E[:, 0].astype('<u2')); bl('eb', E[:, 1].astype('<u2')); bl('et', np.round(np.array([t for m, _ in s.log for _, t in m]) * 65535).astype('<u2')); H['flips'] = [len(f) for _, f in s.log]; bl('fl', np.packbits(np.array([x for _, f in s.log for x in f], 'u1'), bitorder='little'))
-        bl('cut', np.array(s.cutlog[0]).astype('<u2')); H['cutn'] = len(s.cutlog[1]); bl('drop', s.drop.astype('<u2')); bl('low', np.packbits(s.cutlog[1].astype('u1'), bitorder='little')); L = np.nonzero(s.lid)[0]; M = [list(s.mix[i].items()) for i in L]; w = max(len(m) for m in M); bl('lm', np.array([[a for a, _ in m] + [0] * (w - len(m)) for m in M]).astype('<u2')); bl('lw', np.round(np.array([[b for _, b in m] + [0] * (w - len(m)) for m in M]) * 255).astype('u1')); H['lw'] = w
+        bl('cut', np.array(s.cutlog[0]).astype('<u2')); H['cutn'] = len(s.cutlog[1]); bl('drop', s.drop.astype('<u2')); bl('low', np.packbits(s.cutlog[1].astype('u1'), bitorder='little')); L = np.nonzero(s.lid)[0]; M = [list(s.mix[i].items()) for i in L]; w = max([len(m) for m in M] + [1]); bl('lm', np.array([[a for a, _ in m] + [0] * (w - len(m)) for m in M], float).astype('<u2')); bl('lw', np.round(np.array([[b for _, b in m] + [0] * (w - len(m)) for m in M]) * 8000).astype('<i2')); H['lw'] = w
         bl('lp', np.round(s.P[L] * 20000).astype('<i2')); bl('ln', np.round(s.N[L] * 127).astype('i1')); bl('lt', s.I[np.isin(s.I, L).all(1)].astype('<u2')); H['lprim'] = int(s.prim[-1])
         F_ = np.nonzero((np.abs(s.P - s.Pg).max(1) > 1.5e-4) & ~s.lid)[0]; bl('fi', np.diff(np.r_[0, F_]).astype('<u2')); bl('fp', np.round(s.P[F_] * 20000).astype('<i2')); bl('fn', np.round(s.N[F_] * 127).astype('i1'))
         H['shapes'] = {}; ids, dv, sc = [], [], []; o = 0
@@ -265,6 +289,12 @@ class Face:
             if not len(i): continue
             q = max(np.abs(d).max() / 500, 5e-5); H['mshapes'][k] = [o, len(i), q]; o += len(i); ids.append(np.diff(np.r_[0, i])); dv.append(np.round(d[i] / q))
         bl('xi', np.concatenate(ids).astype('<u2')); V = np.concatenate(dv).astype('<i2'); [bl('x' + 'xyz'[a], V[:, a]) for a in range(3)]
+        bl('gp', np.round(s.sV * 20000).astype('<i2')); bl('gn', np.round(s.sN * 127).astype('i1')); bl('gu', np.round(s.sUV * 65535).astype('<u2')); bl('gt', s.sI.astype('<u2')); bl('gi', s.sT); H['gi'] = [int(s.sT.shape[1]), int(s.sT.shape[0])]; H['gshapes'] = {}; ids, dv = [], []; o = 0
+        for k, d in s.sD.items():
+            i = np.nonzero(np.abs(d).max(1) > 1e-4)[0]
+            if not len(i): continue
+            q = max(np.abs(d).max() / 1000, 2e-5); H['gshapes'][k] = [o, len(i), q]; o += len(i); ids.append(np.diff(np.r_[0, i])); dv.append(np.round(d[i] / q))
+        bl('hi', np.concatenate(ids).astype('<u2')); V = np.concatenate(dv).astype('<i2'); [bl('h' + 'xyz'[a], V[:, a]) for a in range(3)]
         h = json.dumps(H, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); z = gzip.compress(np.uint32(len(h)).tobytes() + h + b''.join(B), 9, mtime=0); os.makedirs(os.path.dirname(path), exist_ok=True); open(path, 'wb').write(z); return len(z)
     def glb(s, path, src=None):
         """a whole glb with the finer head, the mouth and true morph targets, for Blender and for our films (never shipped)"""
@@ -288,9 +318,13 @@ class Face:
             t = s.I[s.prim == pi]; ids = np.unique(t); mp = np.zeros(len(s.P), int); mp[ids] = np.arange(len(ids)); p['attributes'] = dict(POSITION=acc(W[ids].astype('f4'), 5126, 'VEC3'), NORMAL=acc(Wn[ids].astype('f4'), 5126, 'VEC3'), TEXCOORD_0=acc(s.U[ids].astype('f4'), 5126, 'VEC2'), JOINTS_0=acc(oj[ids], 5123, 'VEC4'), WEIGHTS_0=acc(ow[ids], 5126, 'VEC4')); p['indices'] = acc(mp[t].ravel().astype('u4'), 5125, 'SCALAR'); p['targets'] = [dict(POSITION=acc((DD[k_][0][ids] @ L3).astype('f4'), 5126, 'VEC3'), NORMAL=acc((DD[k_][1][ids] @ U3).astype('f4'), 5126, 'VEC3')) for k_ in NAMES]
         hi = [i for i, n in enumerate(f['names']) if n == 'Head'][0]; nm = len(s.mV); j['materials'].append(dict(name=s.k + '_mouth', extensions={'KHR_materials_unlit': {}}, pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=.6))); z3 = np.zeros((nm, 3), 'f4'); jj = np.zeros((nm, 4), 'u2'); jj[:, 0] = hi; ww = np.zeros((nm, 4), 'f4'); ww[:, 0] = 1
         me = j['meshes'][0]; me['primitives'].append(dict(attributes=dict(POSITION=acc((np.c_[s.mV, np.ones(nm)] @ T).astype('f4'), 5126, 'VEC3'), NORMAL=acc(np.tile((np.array([[0, 0, 1.]]) @ U3), (nm, 1)).astype('f4'), 5126, 'VEC3'), COLOR_0=acc(s.mC.astype('f4'), 5126, 'VEC3'), JOINTS_0=acc(jj, 5123, 'VEC4'), WEIGHTS_0=acc(ww, 5126, 'VEC4')), indices=acc(s.mI.ravel().astype('u4'), 5125, 'SCALAR'), material=len(j['materials']) - 1, targets=[dict(POSITION=acc((s.mD[k_] @ L3).astype('f4'), 5126, 'VEC3')) for k_ in NAMES]))
+        def pic(a):
+            o_ = io.BytesIO(); Image.fromarray(a).save(o_, 'PNG'); v_ = o_.getvalue(); b.extend(b'\0' * (-len(b) % 4)); j['bufferViews'].append(dict(buffer=0, byteOffset=len(b), byteLength=len(v_))); b.extend(v_); j['images'].append(dict(mimeType='image/png', bufferView=len(j['bufferViews']) - 1)); j['textures'].append(dict(source=len(j['images']) - 1)); return len(j['textures']) - 1
+        ns = len(s.sV); jj = np.zeros((ns, 4), 'u2'); jj[:, 0] = hi; ww = np.zeros((ns, 4), 'f4'); ww[:, 0] = 1; z_ = np.zeros((ns, 3)); j['materials'].append(dict(name=s.k + '_lids', normalTexture=dict(index=pic(np.full((4, 4, 3), (128, 128, 255), 'u1'))), pbrMetallicRoughness=dict(metallicFactor=0, baseColorTexture=dict(index=pic(s.sT)), metallicRoughnessTexture=dict(index=pic(np.full((4, 4, 3), (235, 145, 0), 'u1'))))))
+        me['primitives'].append(dict(attributes=dict(POSITION=acc((np.c_[s.sV, np.ones(ns)] @ T).astype('f4'), 5126, 'VEC3'), NORMAL=acc((s.sN @ U3).astype('f4'), 5126, 'VEC3'), TEXCOORD_0=acc(s.sUV.astype('f4'), 5126, 'VEC2'), JOINTS_0=acc(jj, 5123, 'VEC4'), WEIGHTS_0=acc(ww, 5126, 'VEC4')), indices=acc(s.sI.ravel().astype('u4'), 5125, 'SCALAR'), material=len(j['materials']) - 1, targets=[dict(POSITION=acc((s.sD.get(k_, z_) @ L3).astype('f4'), 5126, 'VEC3')) for k_ in NAMES]))
         for me in j['meshes']: me['extras'] = dict(targetNames=NAMES); me['weights'] = [0] * len(NAMES)
         b.extend(b'\0' * (-len(b) % 4)); j['buffers'] = [dict(byteLength=len(b))]; h = json.dumps(j, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(h) + len(b)) + struct.pack('<I4s', len(h), b'JSON') + h + struct.pack('<I4s', len(b), b'BIN\0') + bytes(b)); return s.fit_err
 # per figure: flat = lumps to press in (x, y, radius, amount); rest = a mix baked into the resting face; the rest are strengths
 TUNE = {'hayden': dict(flat=[(.0985, 1.281, .021, 1.)]), 'tpita': dict(rest=dict(smile=-.62, squint=-.2)), 'tgene': dict(rest=dict(smile=-.6, squint=-.15)), 'tgaz': dict(ownteeth=1, rest=dict(smile=-.35), teeth=.5, open=.50, browDown=1.35, browUp=1.3, cheeks=1.2, smileL=1.15, smileR=1.15)}
 EXPR = { # the shared expressions as mixes (docs/look/ANIM.md names)
-    'neutral': {}, 'happy': dict(smile=.75, squint=.25, browUp=.15), 'grin': dict(smile=1.1, teeth=.55, open=.10, squint=.45, browUp=.2), 'shout': dict(open=1.05, teeth=.45, browDown=.75, squint=.45, wide=.25), 'grit': dict(teeth=1.0, wide=.45, browDown=1., squint=.6), 'gutted': dict(browSad=1., frown=.8, squint=.25, lookD=.7, open=.08), 'wince': dict(blinkL=.96, blinkR=.96, teeth=.75, browDown=.8, wide=.5, smile=.15), 'surprise': dict(browUp=1.1, wideEye=1., open=.45, pucker=.25), 'focus': dict(browDown=.85, squint=.75, frown=.22), 'smirk': dict(smileL=1.15, smileR=.1, squint=.3, browUp=.35), 'proud': dict(smile=.5, frown=.15, browUp=.35, squint=.3), 'sad': dict(browSad=.8, frown=.6, lookD=.4), 'angry': dict(browDown=1.1, squint=.35, frown=.45, teeth=.15), 'talk': dict(open=.3, wide=.15), 'tongue': dict(tongue=1., open=.42, smile=.7, squint=.4, browUp=.4), 'puff': dict(cheeks=1., pucker=.25, browUp=.6), 'blow': dict(pucker=1., open=.08, browUp=.3), 'blink': dict(blinkL=1., blinkR=1.)}
+    'neutral': {}, 'happy': dict(smile=.75, squint=.25, browUp=.15), 'grin': dict(smile=1.1, teeth=.55, open=.10, squint=.45, browUp=.2), 'shout': dict(open=1.05, teeth=.45, browDown=.75, squint=.45, wide=.25), 'grit': dict(teeth=1.0, wide=.45, browDown=1., squint=.6), 'gutted': dict(browSad=1., frown=.8, squint=.25, lookD=.7, open=.08), 'wince': dict(blinkL=.84, blinkR=.84, squint=1.1, teeth=.75, browDown=.9, wide=.5, smile=.25), 'surprise': dict(browUp=1.1, wideEye=1., open=.45, pucker=.25), 'focus': dict(browDown=.85, squint=.75, frown=.22), 'smirk': dict(smileL=1.15, smileR=.1, squint=.3, browUp=.35), 'proud': dict(smile=.5, frown=.15, browUp=.35, squint=.3), 'sad': dict(browSad=.8, frown=.6, lookD=.4), 'angry': dict(browDown=1.1, squint=.35, frown=.45, teeth=.15), 'talk': dict(open=.3, wide=.15), 'tongue': dict(tongue=1., open=.42, smile=.7, squint=.4, browUp=.4), 'puff': dict(cheeks=1., pucker=.25, browUp=.6), 'blow': dict(pucker=1., open=.08, browUp=.3), 'blink': dict(blinkL=1., blinkR=1.)}

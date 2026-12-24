@@ -24,7 +24,7 @@
       X.ext.bp = h[0]; X.ext.br = h[1]; st.goal = X.goal; M.solve(g, st, p, tt, X.ext); if (!X.nk) X.nk = [g.wp[n], g.wp[n + 1], g.wp[n + 2]];
       // the face: one expression at a time (docs/look/ANIM.md), reached in .13 s, a touch before the body lands; extras (tongue, puffed cheeks, eyes) ride on top; blinks by themselves
       const E = X.expr; for (const k in E) E[k] = 0; const L = src.face || []; let i = 0; while (i < L.length - 1 && L[i + 1][0] <= tt) i++; if (L.length) { const k = i ? sm((tt - L[i][0]) / .13) : 1; const add = (e, w) => { const a = (e[2] == null ? 1 : e[2]) * w; root.TOPS_FACE && root.TOPS_FACE.mix(e[1], a, E); }; add(L[i], k); if (i && k < 1) add(L[i - 1], 1 - k); }
-      let bl = 0; for (const k of blinks) { const d = u - k; if (d >= 0 && d < .2) bl = Math.max(bl, d < .06 ? d / .06 : d < .1 ? 1 : 1 - (d - .1) / .1); } if (bl) { E.blinkL = Math.max(E.blinkL || 0, bl); E.blinkR = Math.max(E.blinkR || 0, bl); }
+      let bl = 0; for (const k of blinks) { const d = u - k; if (d >= 0 && d < .24) bl = Math.max(bl, d < .06 ? d / .06 : d < .13 ? 1 : 1 - (d - .13) / .11); } if (bl) { E.blinkL = Math.max(E.blinkL || 0, bl); E.blinkR = Math.max(E.blinkR || 0, bl); }
     };
     X.shapes = () => X.expr;
     X.bump = (pp, r) => { X.hd[2] += pp * 17; X.hd[3] += (r || 0) * 17; };
