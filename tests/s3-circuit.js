@@ -16,7 +16,7 @@ const {chromium}=require('playwright');const path=require('path');
  await p.route(/jsdelivr|googleapis|gstatic/,r=>r.abort());
  await p.route(/supabase\.co/,r=>{const u=r.request().url();
   if(/tops_history/.test(u))return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{who:'Lee McKenzie',season:1,tier:1,title:null,best_avg:'73.3',best_leg:14},{who:'Lee McKenzie',season:2,tier:2,title:'Regional rep',best_avg:'115.6',best_leg:12},{who:'Gene Lovelock',season:2,tier:0,title:'Pub league',best_avg:'71.9',best_leg:18}])});
-  if(/tops_bestleg_s3/.test(u))return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{name:'Lee McKenzie',darts:12,at:'2026-11-19T01:00:00Z'},{name:'David Fraser',darts:13,at:'2026-11-19T02:00:00Z'}])});
+  if(/tops_bestleg_s\d/.test(u))return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{name:'Lee McKenzie',darts:12,at:'2026-11-19T01:00:00Z'},{name:'David Fraser',darts:13,at:'2026-11-19T02:00:00Z'}])});
   r.abort();});
  const errs=[];p.on('pageerror',e=>errs.push(e.message));const f=[];
  await p.goto(url+'?s3=1');await p.waitForTimeout(800);await p.evaluate(()=>localStorage.clear());await p.goto(url+'?s3=1');await p.waitForTimeout(4500);

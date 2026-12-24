@@ -657,7 +657,7 @@
     const one = (s, lab) => s ? `<li><span class="s3-lab">${lab}</span><span>${s.furthest ? esc(s.furthest.n) : '–'}</span><span>${s.bestAvg != null ? (+s.bestAvg).toFixed(1) + ' avg' : '–'}</span><span>${s.bestLeg != null ? s.bestLeg + ' darts' : '–'}</span></li>` : '';
     let nT = 0; try { const t = TC_API.st(); nT = t && Array.isArray(t.troph) ? t.troph.length : 0; } catch (e) {}
     const cab = cabOK ? `<button type="button" class="s3-trcab" id="rbCab" data-s3cab="1">${CUP(nT ? 'W' : 'F', 's3cupcab')}<span><b>Trophy cabinet</b><small>${nT ? `${nT} troph${nT > 1 ? 'ies' : 'y'} on the shelves` : 'The 3D cabinet'}</small></span><i aria-hidden="true">›</i></button>` : '';
-    return `<div class="rb-card s3-trhi" id="s3TrHi"><span class="rb-t2">${PAST} · yours</span>${rec ? `<ol class="s3-tbl s3-trold">${Array.from({ length: SN - 1 }, (_, i) => one(me['s' + (i + 1)], 'Season ' + (i + 1))).reverse().join('')}</ol><span class="rb-sub">Furthest level, best match average, fewest darts in a won leg. Every finished season.</span>` : ''}${cab}</div>`;
+    return `<div class="rb-card s3-trhi" id="s3TrHi"><span class="rb-t2">${PAST} · yours</span>${rec ? `<ol class="s3-tbl s3-trold">${Array.from({ length: SN - 1 }, (_, i) => one(me['s' + (i + 1)], 'Season ' + (i + 1))).join('')}</ol><span class="rb-sub">Furthest level, best match average, fewest darts in a won leg. Every finished season.</span>` : ''}${cab}</div>`;
   }
   /* the cabinet link is wired here (not only by the shell's render) because the card is redrawn in place when the history arrives */
   function cabWire() { document.querySelectorAll('#rbApp [data-s3cab]').forEach(b => b.onclick = () => { try { TC_API.cabinet(); } catch (e) { console.warn('s3 cabinet', e); } }); }

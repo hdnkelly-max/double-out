@@ -46,7 +46,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     if (out.clear.act == null || out.clear.last > out.clear.act + 1 || out.clear.last > out.clear.nav + 1) fail.push('last row under the action ' + JSON.stringify(out.clear));
     await p.evaluate(() => document.getElementById('s4gBack').click()); await p.waitForTimeout(500); out.back = await p.evaluate(() => !document.querySelector('.s4g-page') && !!document.querySelector('.s4g-hero').offsetParent); if (!out.back) fail.push('back');
     if (p._pe.length) fail.push('setup page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
-  { const { p, ctx } = await ctxP(false); await p.goto(base + '?s4=1', { timeout: 180000 }); await ready(p);   /* the game's own Season welcome, once per device */
+  { const { p, ctx } = await ctxP(false); await p.goto(base + '?s4=1&look=0', { timeout: 180000 }); await ready(p);   /* the emergency look (?look=0) keeps the older welcome; the game's own Season welcome, once per device */
     for (let i = 0; i < 40 && !(await p.evaluate(() => !!document.getElementById('s3Wel'))); i++) await p.waitForTimeout(500); await p.waitForTimeout(500);
     const w = out.wel = await p.evaluate(() => { const d = document.getElementById('s3Wel'); if (!d) return null; const k = d.querySelector(':scope > .s3-welk'), r = k && k.getBoundingClientRect();
       return { s4: d.classList.contains('s4w'), k: k && k.textContent, corner: r ? r.left < 30 && r.top < 40 : false, h: (d.querySelector('h2') || {}).textContent, li: d.querySelectorAll('li').length, go: (d.querySelector('#s3WelGo') || {}).textContent }; });

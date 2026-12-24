@@ -17,7 +17,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); } catch (e) {} });
   await p.route(/jsdelivr|googleapis|gstatic/, r => r.abort());
   await p.route(/supabase\.co/, r => { const u = r.request().url(); if (/tops_history/.test(u)) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(HIST) });
-    if (/tops_bestleg_s3/.test(u)) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(BL) }); r.abort(); });
+    if (/tops_bestleg_s\d/.test(u)) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(BL) }); r.abort(); });
   const ready = async () => { await p.waitForFunction(() => window.TC_API && window.C3 && window.TOPS_S3 && window.TOPS_S3UI, null, { timeout: 180000 }); await p.waitForTimeout(1500); };
   await p.goto('file://' + dir + '/index.html?s3=1&s3x=1', { timeout: 180000 }); await ready();
   await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; persist(); $('login').hidden = true; showHub('play'); });
@@ -80,9 +80,9 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   out.D_you = await legCase(12, [{ name: 'Hayden', darts: 12, at: '2026-11-19T01:00:00Z' }, { name: 'Lee McKenzie', darts: 13, at: '2026-11-19T02:00:00Z' }]);
   out.D_none = await legCase(12, []);
   const big = s => (String(s || '').match(/^(\S+) darts/i) || [])[1];
-  if (big(out.D_other) !== '12' || !/season 3 record: 9 darts · lee mckenzie$/i.test(out.D_other || '')) fail.push('D someone else holds it ' + out.D_other);
-  if (big(out.D_youElse) !== '12' || !/season 3 record: 9 darts · you$/i.test(out.D_youElse || '')) fail.push('D you hold it from another device ' + out.D_youElse);
-  if (big(out.D_you) !== '12' || !/you hold the season 3 record$/i.test(out.D_you || '')) fail.push('D you hold it ' + out.D_you);
+  if (big(out.D_other) !== '12' || !/season 5 record: 9 darts · lee mckenzie$/i.test(out.D_other || '')) fail.push('D someone else holds it ' + out.D_other);
+  if (big(out.D_youElse) !== '12' || !/season 5 record: 9 darts · you$/i.test(out.D_youElse || '')) fail.push('D you hold it from another device ' + out.D_youElse);
+  if (big(out.D_you) !== '12' || !/you hold the season 5 record$/i.test(out.D_you || '')) fail.push('D you hold it ' + out.D_you);
   if (big(out.D_none) !== '12' || /record/i.test(out.D_none || '')) fail.push('D no board rows ' + out.D_none);
   // ---------- E: every level, 320 / 360 / 390
   const all = { level: 6, week: 1 + 7, history: [], titles: [] }; const LVS = await p.evaluate(() => TOPS_CIRCUIT.LEVELS.map(L => L.events.length));
