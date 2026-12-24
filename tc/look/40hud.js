@@ -48,12 +48,13 @@
     const sides = S.teams ? [[0, 2], [1, 3]].map(a => a.filter(i => S.p[i])) : S.p.map((_, i) => [i]), many = sides.length > 2, on = sides.findIndex(a => a.includes(act));
     // a dart that landed since the last draw drops into its slot; a redraw of the same visit does not play it again
     const key = act + '|' + (S.turnN | 0), n = S.visit.length; if (key !== seenKey) { seenKey = key; seenDarts = 0; } const fresh = n > seenDarts ? n - 1 : -1; seenDarts = n;
+    if (n && S.visit.every(v => v.label === 'T20') && !S.p[act].ai) TOPS_180.warm();
     const slots = `<div class="bsl" aria-label="Darts this visit">${[0, 1, 2].map(k => { const v = S.visit[k]; const nw = k === fresh ? ' nw' : '';
       return v ? `<i class="d${v.bust ? ' bu' : /^T/.test(v.label) ? ' tr' : ''}${nw}">${v.bust ? 'Bust' : esc(v.label === 'BULL' ? 'Bull' : v.label === 'MISS' ? 'Miss' : v.label)}</i>` : `<i class="${!d.over && k === n ? 'nx' : ''}"></i>`; }).join('')}</div>`;
     const lr = d.lr, label = a => S.teams ? a.map(i => d.nm1(d.nameOf(S.p[i]))).join(' & ') : d.label(a[0]);
     const stat = a => { const i = a[0], p = S.p[i], live = a.includes(act), av = S.teams && live ? act : i; if (d.pair) return d.sub(i);
       const last = !live && lr && a.some(k => lr.who === d.nameOf(S.p[k])) && !lr.won ? ` <em class="blv${lr.bust ? ' bust' : ''}">Last <u>${lr.bust ? 'Bust' : lr.tot}</u></em>` : '', w = wob(i);
-      const extra = w ? ` <em class="wb">Wobble <u>${w.lv}</u></em>${w.cards ? ` <em class="cd"><u>${w.cards}</u> card${w.cards === 1 ? '' : 's'}</em>` : ''}` : i === 0 && d.hr && !S.local ? ` <em class="bhr${S.hr > 105 ? ' hot' : ''}">♥ <u>${d.hr}</u></em>` : '';
+      const extra = w ? ` <em class="wb">Wobble <u>${w.lv}</u></em>${w.cards ? ` <em class="cd"><u>${w.cards}</u> card${w.cards === 1 ? '' : 's'}</em>` : ''}` : i === 0 && d.hr > 100 && !S.local ? ` <em class="bhr${S.hr > 105 ? ' hot' : ''}">♥ <u>${d.hr}</u></em>` : '';
       return `<em class="av1">Avg <u>${d.avgOf(S.p[av], av)}</u></em>${last}${extra}`; };
     const cell = (v, l, c) => `<span class="bn${c || ''}"><small>${l}</small>${v}</span>`;
     const row = a => { const i = a[0], live = a.includes(act), nm = label(a), p = S.p[i], up = S.teams && live ? d.nm1(d.nameOf(S.p[act])) : '';
@@ -68,9 +69,11 @@
     if (bull) { cls = ' bl'; const mineUp = S.cur === 0; strip = `<span class="bt"><b>${mineUp && S.bull.me == null ? 'Throw one dart at the bull' : S.bull.op == null ? 'Your bull is in' : 'Bull up'}</b> Closest throws first</span>`; }
     else if (d.mine && d.opened && d.left && st && d.oneDart(d.s)) { cls = ' pr'; strip = `<span class="bt"><b>${st === 'set' ? 'Set dart' : 'Match dart'}</b></span><span class="bco"><b class="db">${d.dbl(d.s) === 'BULL' ? 'Bull' : d.dbl(d.s)}</b></span>`; }
     else if (d.sug) { const own = d.mine || d.mateT; cls = ' hh' + (own ? '' : ' op');
-      strip = `<span class="hl bhint${own ? '' : ' op'}"><i class="hk">${own ? 'Out' : `${esc(d.first(S.p[S.cur]))} needs ${d.s}`}</i>${chips(d.sug)}</span>`
-        + (d.alt ? `<button type="button" class="hl hlt" data-s4alt="${esc(d.alt.join(' '))}" aria-label="Aim for ${esc(d.alt.join(' '))}"><i class="hk">or</i>${chips(d.alt, 1)}</button>` : '')
+      strip = `<span class="bhint${own ? '' : ' op'}"><span class="hl"><i class="hk">${own ? 'Out' : `${esc(d.first(S.p[S.cur]))} needs ${d.s}`}</i>${chips(d.sug)}</span>`
+        + (d.alt ? `<button type="button" class="hl hlt" data-s4alt="${esc(d.alt.join(' '))}" aria-label="Aim for ${esc(d.alt.join(' '))}"><i class="hk">or</i>${chips(d.alt, 1)}</button>` : '') + '</span>'
         + (d.rtOn ? `<button type="button" class="bmore" data-s4more aria-expanded="${d.hudRt}" aria-label="More routes">More</button>` : ''); }
+    else if (d.over && act >= 0 && !S.done && S.p[act].score > 0) { cls = ' ov'; const nx = d.pair ? '' : (() => { for (let k = 1; k <= N; k++) { const q = (act + k) % N; if (!S.p[q].left) return q; } return act; })();   // the visit is in: say who is next, not that something is loading
+      strip = `<span class="bt">${nx === '' ? 'Next to throw' : nx === 0 && !S.local ? '<b>You</b> to throw' : `<b>${esc(d.first(S.p[nx]))}</b> to throw`}</span>`; }
     else { const t = [S.p[0].t180 || 0, S.p[1].t180 || 0];
       strip = `<span class="bt"><b>${need}</b> ${ft}</span>${!d.mine && F && F.oppHint ? '<span class="b18"><u>Tap to speed up</u></span>' : d.purse ? `<span class="bmm">$${d.purse.toLocaleString('en-NZ')} to the winner</span>` : d.pair || many ? '' : `<span class="b18">180s <u>${t[0]}</u><i></i><u>${t[1]}</u></span>`}`; }
     return `<div class="hp${bull ? ' bull' : ''}${z ? ' sets' : ''}${many ? ' many' : ''}">${many ? (bull ? rest() : row(sides[on]) + rest()) : row(sides[0]) + row(sides[1])}<div class="bft${cls}">${strip}</div></div>`;
@@ -87,6 +90,20 @@
     el.innerHTML = ton ? `<div class="vs-n"><i>${n}</i></div><div class="vs-w"><b>${say(n)}</b>${nm ? `<small class="vs-who">${nm}</small>` : sub ? `<small class="vs-left">${esc(sub)}</small>` : ''}</div>`
       : `<div class="vs-w">${nm ? `<small class="vs-who">${nm}</small>` : sub ? `<small class="vs-left">${esc(sub)}</small>` : ''}</div><div class="vs-n"><i>${n}</i></div>`;
   };
+  /* 180: brass numerals (blender/jobs/hud180.py), stood on the split line, under the three darts. One picture of the metal in the room's dim light and seven of light alone: five from a
+     strip lamp at five places, so a cross-fade walks the shine across the real bevels, and one from behind, tinted here with the level's colour.
+     0 nothing moves · 100 the picture pushes in 4 % (look-feel's own camera does it when that branch is in) · 350 the metal lands · 650 the crowd's lights go and it holds · 1550 out · 1850 gone */
+  const M180 = 's4/look/hud/m180_', a180 = n => { const u = M180 + n + '.webp'; try { const h = (window.TOPS_S3V || {})[u]; return h ? u + '?v=' + h : u; } catch (e) { return u; } };
+  let warm180 = 0;
+  window.TOPS_180 = {
+    warm() { if (warm180) return; warm180 = 1; ['base', 'k0', 'k1', 'k2', 'k3', 'k4', 'rim'].forEach(n => { const i = new Image(); i.decoding = 'async'; i.src = a180(n); }); },
+    html: () => `<i class="m-room"></i><div class="mx-nm m180"><i class="m-sh"></i><div class="m-ty"><img src="${a180('base')}" alt="">${[0, 1, 2, 3, 4].map(k => `<img class="k k${k}" src="${a180('k' + k)}" alt="">`).join('')}<i class="rim" style="-webkit-mask-image:url(${a180('rim')});mask-image:url(${a180('rim')})"></i></div><b>180</b><small>MAXIMUM</small></div>`,
+    play(d) {
+      const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+      setTimeout(() => { if (!d.isConnected) return; try { if (window.TOPS_ROOM) { TOPS_ROOM.pulse('b', 3, 950); TOPS_ROOM.pulse('a', 1.7, 700); } } catch (e) {} }, 640);
+      if (!still && !window.TOPS_FEEL) { const sc = $id('scene'); if (sc) { sc.classList.remove('hu-push'); void sc.offsetWidth; sc.classList.add('hu-push'); setTimeout(() => sc.classList.remove('hu-push'), 1900); } }
+    } };
+  // the pictures are fetched when a visit could still be a 180: from the first treble 20 of a visit, never at the start of a match
   function furniture() {
     if ($id('huSplit') || !document.body) return;
     const s = document.createElement('div'); s.id = 'huSplit'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<i></i>'; document.body.appendChild(s);
