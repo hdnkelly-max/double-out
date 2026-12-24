@@ -1,13 +1,13 @@
 /* QUALITY GOVERNOR (look-perf). Keeps the match at 60 frames a second on the phone in hand: effects go first, sharpness last, the throw never.
-     TOPS_QUALITY.level            0 = everything on ... 4 = the plainest. Contact shadow, chin shadow, head bobble and a sharp room are never given up: shadow is a size, not a switch, and 1.25 is the floor for scale
+     TOPS_QUALITY.level            0 = everything on ... 4 = the plainest. Contact shadow, chin shadow, head bobble and a sharp room are never given up: shadow is a size, not a switch, and 1.5 is the floor for scale. The five levels are look-light's five rungs
      TOPS_QUALITY.fx.bloom         true | false    (also grain, particles, parallax); fx.shadow 1 | .5 ; fx.scale = the most the 3D pixel ratio may be
      TOPS_QUALITY.on(fn)           fn(level, fx) now and on every change. Changes happen only between darts.
    Any module may still call renderer.setPixelRatio(x): x is taken as "at most x" and this caps it. ?adapt=0 off, ?adapt=1 forces it on (software drawing is skipped otherwise:
    a test machine has no 60 to hold), ?q=0..4 pins a level. The level is kept for the session, so the fresh page after a match starts where the last one settled. */
 (function () {
   if (!window.TOPS_LOOK) return; const qs = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })(); const R = window.TOPS_R; if (!R || typeof V === 'undefined' || !V || typeof V.frame !== 'function') return;
-  const FX = [{ bloom: true, grain: true, particles: true, parallax: true, shadow: 1, scale: 3 }, { bloom: false, grain: false, particles: true, parallax: true, shadow: 1, scale: 3 }, { bloom: false, grain: false, particles: false, parallax: false, shadow: .5, scale: 2 },
-    { bloom: false, grain: false, particles: false, parallax: false, shadow: .5, scale: 1.5 }, { bloom: false, grain: false, particles: false, parallax: false, shadow: .5, scale: 1.25 }], MAX = FX.length - 1;
+  const FX = [{ bloom: true, grain: true, particles: true, parallax: true, shadow: 1, scale: 3 }, { bloom: false, grain: false, particles: true, parallax: true, shadow: 1, scale: 3 }, { bloom: false, grain: false, particles: false, parallax: false, shadow: .5, scale: 3 },
+    { bloom: false, grain: false, particles: false, parallax: false, shadow: .5, scale: 1.85 }, { bloom: false, grain: false, particles: false, parallax: false, shadow: .5, scale: 1.5 }], MAX = FX.length - 1;
   const soft = (() => { try { const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|software/i.test(String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER))); } catch (e) { return false; } })();
   const pinQ = qs.get('q'), off = qs.get('adapt') === '0' || (soft && qs.get('adapt') !== '1' && pinQ == null); const KEY = 'tops_q';
   let st = { l: 0, floor: 0, lock: 0 }; try { st = Object.assign(st, JSON.parse(sessionStorage.getItem(KEY) || 'null') || { l: !off && window.TOPS_AM && TOPS_AM.tier() === 'low' ? 2 : 0 }); } catch (e) {} if (off) st = { l: 0, floor: 0, lock: 0 }; if (pinQ != null) st.l = Math.max(0, Math.min(MAX, pinQ | 0));
