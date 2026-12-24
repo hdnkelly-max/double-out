@@ -93,10 +93,13 @@ GRIP={'Index1':.6,'Index2':.9,'Index3':.35,'Middle1':.55,'Middle2':.85,'Middle3'
 FIST={k+str(i):v for k in('Index','Middle','Ring','Pinky') for i,v in((1,1.35),(2,1.5),(3,1.0))}
 def fingers(arm,side,tab,thumb=(.52,.73,.42)):
     s=1 if side=='Right' else -1
-    for i,a in enumerate(thumb): arm.pose.bones[M+side+'HandThumb'+str(i+1)].rotation_quaternion=Quaternion((0,1,0),s*a)
+    for i,a in enumerate(thumb):
+        if M+side+'HandThumb'+str(i+1) in arm.pose.bones: arm.pose.bones[M+side+'HandThumb'+str(i+1)].rotation_quaternion=Quaternion((0,1,0),s*a)
     def curl(q):
-        for k,a in tab.items(): arm.pose.bones[M+side+'Hand'+k].rotation_quaternion=Quaternion((1,0,0),q*a)
-        bpy.context.view_layer.update(); return (wpos(arm,side+'HandMiddle4')-wpos(arm,side+'HandThumb3')).length
+        for k,a in tab.items():
+            if M+side+'Hand'+k in arm.pose.bones: arm.pose.bones[M+side+'Hand'+k].rotation_quaternion=Quaternion((1,0,0),q*a)
+        bpy.context.view_layer.update(); tip=[b for b in('HandMiddle4','HandMiddle3','HandMiddle2') if M+side+b in arm.pose.bones]   # some rigs stop a joint short
+        return (wpos(arm,side+tip[0])-wpos(arm,side+'HandThumb3')).length if tip and M+side+'HandThumb3' in arm.pose.bones else 0
     if side=='Left': curl(1 if curl(1)<=curl(-1) else -1)   # fingers close towards the thumb, whichever way this rig turns
     else: curl(1)
     bpy.context.view_layer.update()
