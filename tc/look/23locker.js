@@ -62,7 +62,7 @@ const meStill = () => { try { const a = window.TOPS_CASTART, u = a && a.me && a.
     const s = st(); if (!s) return ''; const L = T().D.TROPHIES, won = i => s.troph.find(y => y.id === L[i].id), n = L.filter((x, i) => won(i)).length, tier = M.c.tier | 0;
     const cup = i => { const g = won(i), x = L[i], cur = !g && i === tier, k = g ? g.wins.length : 0; return `<button type="button" class="cup${g ? ' won' : cur ? ' cur' : ''}" data-trw="${i}" aria-haspopup="dialog" aria-label="${esc(x.n)}${g ? ', won ' + k + (k === 1 ? ' time' : ' times') : cur ? ', yours to win this season' : ', not won'}"><img src="${X.ART('props/trophies/' + x.img + '.webp', 'assets/cards/' + x.img + '.webp')}" alt="" loading="lazy"><b>${esc(SHORT[i])}</b><small>${g ? (k > 1 ? `Won ${k} times` : 'Won') : cur ? 'Yours to win' : 'Locked'}</small></button>`; };
     const row = a => `<div class="shelf n${a.length}">${a.map(cup).join('')}</div>`;
-    return `<div class="lk-case"><div class="hd"><h2><em>${n}</em> of ${L.length} titles</h2></div>${row([0, 1, 2])}${row([3, 4, 5])}${row([6])}</div>`;
+    return `<div class="lk-case"><div class="hd"><h2><em>${n}</em> of ${L.length} titles</h2></div>${row([0, 1, 2])}${row([3, 4, 5])}${row([6])}</div>${window.TOPS_DIORAMA && TOPS_DIORAMA.shelf ? TOPS_DIORAMA.shelf() : ''}`;
   }
   window.TOPS_LOOK_VIEWS.locker = (M, api) => `<div class="lk-v lk-locker is-${api.lk}">${tabs(api.lk)}${api.lk === 'stats' ? stats(M) : api.lk === 'cards' ? cards() : api.lk === 'troph' ? trophies(M) : loadout(M, api)}</div>`;
   X.wire.locker = (r, M, api) => {
