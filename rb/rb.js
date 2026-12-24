@@ -83,6 +83,7 @@
     takeMsg() { const m = shopMsg; shopMsg = ''; return m; }, set msg(v) { shopMsg = v; },
     dState: b => dState(b), partState: (k, it) => partState(k, it), partWhy: (k, id) => partWhy(k, id), gameSetup: (k, a, b) => gameSetup(k, a, b), gameShop: (id, k) => gameShop(id, k), buyOnce: () => buyOnce(), buyFree: () => buyFree(), copy: (k, it) => lookS(k, it), nextDart: lv => nextDart(lv),
     shirt: () => myShirt(), figure: t => lkFig(t), measure: (u, f) => lkMeasure(u, f), setupKeys: () => SETUP_KEYS(), gearHidden: () => S4K() ? GEAR_S4_HIDE : [], render: () => render(), look: () => { close(); const b = $id('btnLook'); if (b) b.click(); }, go: (t, l) => { if (S3 && S3.navClear) S3.navClear(); tab = t; if (l) lk = l; render(); const m = document.querySelector('#rbMain .rb-scr'); if (m) m.scrollTop = 0; } };
+  if (window.TOPS_LOOK !== false) window.TOPS_LOOK_GO = (t, l) => lookApi.go(t, l);
   function render(keepSheet) {
     if (!keepSheet) { const ms = $id('rbMenuSheet'); if (ms) ms.remove(); }   /* #39: the game's soft portrait refresh keeps an open ☰ sheet */
     const M = model(); if (!M) { close(); return; }
