@@ -38,10 +38,16 @@
  },
  "files": {
   "hayden": {
-   "bytes": 1510688,
-   "sha": "3db0e55da2",
-   "m_bytes": 1043912,
-   "m_sha": "c04184a7c5"
+   "bytes": 1445044,
+   "sha": "cde66d7b5f",
+   "m_bytes": 1019908,
+   "m_sha": "81dc182c4a"
+  },
+  "tbigmal": {
+   "bytes": 1521460,
+   "sha": "48cff09001",
+   "m_bytes": 963004,
+   "m_sha": "989de67b08"
   },
   "tdavid": {
    "bytes": 1687312,
@@ -50,10 +56,16 @@
    "m_sha": "2fd965ec85"
   },
   "tpita": {
-   "bytes": 1574592,
-   "sha": "17b05898e1",
-   "m_bytes": 963684,
-   "m_sha": "badba9348a"
+   "bytes": 1471964,
+   "sha": "bcaeb3fef9",
+   "m_bytes": 921800,
+   "m_sha": "eec366ebc7"
+  },
+  "tshazza": {
+   "bytes": 1485828,
+   "sha": "342d2400bd",
+   "m_bytes": 976388,
+   "m_sha": "ac4d32d9c6"
   }
  }
 }
