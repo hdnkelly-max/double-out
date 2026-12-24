@@ -36,7 +36,7 @@ def world(top=(.05, .055, .065), bot=(.01, .01, .012), k=1.0):
     r.color_ramp.elements[0].color = (*bot, 1); r.color_ramp.elements[1].color = (*top, 1); b.inputs[1].default_value = k
 
 def link(ob): bpy.context.scene.collection.objects.link(ob); return ob
-def grid_mesh(name, P, wrap_u=False, uv=None, attrs=None, smooth=True, cap=False):
+def grid_mesh(name, P, wrap_u=False, uv=None, planar_uv=False, attrs=None, smooth=True, cap=False):
     """P: (nv, nu, 3). faces between rows/cols; wrap_u closes columns."""
     nv, nu = P.shape[:2]; idx = np.arange(nv * nu).reshape(nv, nu)
     j = np.arange(nu if wrap_u else nu - 1); j2 = (j + 1) % nu
@@ -46,7 +46,7 @@ def grid_mesh(name, P, wrap_u=False, uv=None, attrs=None, smooth=True, cap=False
     me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.ravel().astype(np.int32)); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, 4, dtype=np.int32))
     if uv is not None:
         L = me.uv_layers.new(name='UV'); U = uv.reshape(-1, 2)[F.ravel()].astype(np.float32)
-        if wrap_u: U = U.reshape(-1, 4, 2); w = U[:, 1, 0] < U[:, 0, 0]; U[w, 1, 0] += 1; U[w, 2, 0] += 1; U = U.reshape(-1, 2)
+        if wrap_u and not planar_uv: U = U.reshape(-1, 4, 2); w = U[:, 1, 0] < U[:, 0, 0]; U[w, 1, 0] += 1; U[w, 2, 0] += 1; U = U.reshape(-1, 2)
         L.uv.foreach_set('vector', U.ravel())
     for k, v in (attrs or {}).items():
         A = me.color_attributes.new(name=k, type='FLOAT_COLOR', domain='POINT'); A.data.foreach_set('color', v.reshape(-1, 4).astype(np.float32).ravel())

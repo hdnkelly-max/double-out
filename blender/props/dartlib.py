@@ -194,7 +194,7 @@ def flights(sp, xb):
         a = k * np.pi / 2; u = np.array([0, np.cos(a), np.sin(a)]); n = np.array([0, -np.sin(a), np.cos(a)]); r = .035 + YY / 10; bend = .055 * np.sin(XX / 44 * 2.6 + k) * (YY / 17) ** 2 + .02 * (YY / 17) * math.cos(k * 2.1)
         C = np.stack([x0 + XX / 10, 0 * XX, 0 * XX], -1) + r[..., None] * u + bend[..., None] * n; th = .009
         for side in (1, -1):
-            ob = grid_mesh('wing', C + n * th * side, uv=uv); setm(ob, ms[(0 if side > 0 else 1) + (2 if k in LOW else 0)]); out.append(ob)
+            ob = grid_mesh('wing%d' % (k % 2), C + n * th * side, uv=uv); setm(ob, ms[(0 if side > 0 else 1) + (2 if k in LOW else 0)]); out.append(ob)
             if side < 0: ob.data.flip_normals()
         # cut edge of the sheet
         E = np.concatenate([C[:, 0], C[-1, 1:], C[::-1, -1][1:]]); E = np.stack([E + n * th, E - n * th], 1); out.append(setm(grid_mesh('edge', E, smooth=False), edge))
@@ -228,9 +228,9 @@ def studio(x, v, u, metal, print_, k=1.0, span=70, wings=()):
     def spot(d, w, h, p, c): d = Vector(d); return softbox(d, x * 5, w, h, p, c, edge=.6)
     B = [spot((-16, -30, 26), 34, 30, 7.5 * k, (1, .96, .90)), spot((26, 22, 20), 26, 26, 5.0 * k, (.70, .82, 1)), spot((14, -26, -20), 30, 24, 2.4 * k, (1, .93, .86))]
     for b_ in B: b_.visible_glossy = False       # these shape the colour only; the gloss is the one streak below
-    for w in wings:
+    for w in wings[:1]:
         n = Vector(w).normalized(); vw = Vector((0, -1, 0)); n = n if n.dot(vw) > 0 else -n; d = (2 * n.dot(vw) * n - vw).normalized(); c = x * 7 + d * 34; t_ = (x + n.cross(x) * .9).normalized(); B.append(softbox(c, x * 7, 44, 2.2, 7.0 * k, (1, .985, .96), edge=.8, along=t_))
-    only(B, print_, 'print')
+    only([b_ for b_ in B if b_.visible_glossy], [o for o in print_ if o.name.startswith('wing0')] or print_[:1], 'gloss'); only([b_ for b_ in B if not b_.visible_glossy], print_, 'print')
     world((.055, .06, .07), (.010, .010, .012))
 def wing_dirs(M): return [M.to_3x3() @ Vector((0, 0, 1)), M.to_3x3() @ Vector((0, 1, 0))]
 def parts(): return [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('sb')]

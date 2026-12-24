@@ -61,8 +61,8 @@ def build(b, t, des, tx):
     X = X0.copy(); fr_ = SIDE == 0; rs = np.random.RandomState(4)
     for s in (1, -1):
         dx, dz = X[:, 0] - s * 22, X[:, 2] + 25; r_ = np.hypot(dx, dz); an = np.arctan2(dz, -s * dx); f_ = np.zeros(len(X))
-        for a0, w_, am in ((.75, .10, .55), (.35, .08, .5), (-.05, .09, .6), (-.5, .11, .55), (-.95, .10, .4)): f_ += am * np.exp(-((an - a0 - .012 * r_) / w_) ** 2) * sstep(1, 6, r_) * (1 - sstep(8 + 14 * am, 30, r_))
-        X[:, 1] += np.where(fr_, -1, 1) * f_
+        for a0, w_, am in ((.70, .13, .34), (.28, .12, .30), (-.12, .13, .36), (-.55, .15, .34), (-.98, .14, .26)): f_ += am * np.exp(-((an - a0 - .012 * r_) / w_) ** 2) * sstep(1, 6, r_) * (1 - sstep(8 + 14 * am, 30, r_))
+        X[:, 1] += np.where(fr_, -1, 1) * f_ * sstep(0, 7, -s * dx)
     for z0_, x0_, am in ((-52, 14, .5), (-57, -12, .55), (-62, 6, .4), (-47, -17, .4)): X[:, 1] += np.where(fr_, -1, 1) * am * np.exp(-((X[:, 2] - z0_ - .22 * (X[:, 0] - x0_)) / 1.5) ** 2) * np.exp(-((X[:, 0] - x0_) / 9) ** 2)
     # the shirt, seams welded
     rep = np.arange(len(X)); rep[SEAM + NF] = SEAM; keep = np.unique(rep); new = -np.ones(len(X), int); new[keep] = np.arange(len(keep)); faces = [tuple(dict.fromkeys(new[rep[f]])) for f in F]; ok = [i for i, f in enumerate(faces) if len(f) >= 3]
@@ -103,7 +103,7 @@ def build(b, t, des, tx):
         for a in (-1, 1):
             for c_ in (-1, 1): h = lathe_z('hole', [(.001, .175), (.05, .175)], 12); h.rotation_euler = (math.radians(90), 0, 0); h.location = p + (a * .12, 0, c_ * .12); setm(h, mat('hole', (.02, .02, .02), 0, .8))
     # woven neck label inside the back
-    y = bk[len(bk) // 2]; lb = grid_mesh('label', np.array([[[a, y[1] - .55, y[2] - 1.0 - z_] for a in (-2.4, 2.4)] for z_ in (0, 2.6)]), uv=np.array([[[0, 1], [1, 1]], [[0, 0], [1, 0]]])); li = Image.new('RGB', (480, 260), (18, 19, 22)); dl = ImageDraw.Draw(li); dl.text((240, 130), 'TOPS', font=font('Bebas', 190), fill=(244, 236, 220), anchor='mm'); lm = mat('label', (0, 0, 0), 0, .6); tex(lm, li); setm(lb, lm)
+    y = bk[len(bk) // 2]; lb = grid_mesh('label', np.array([[[a, y[1] - .55, y[2] - 1.0 - z_] for a in (-1.35, 1.35)] for z_ in (0, 2.6)]), uv=np.array([[[0, 1], [1, 1]], [[0, 0], [1, 0]]])); li = Image.new('RGB', (270, 260), (18, 19, 22)); mk = Image.open(f'{HERE}/tops_mark.png').convert('RGBA').resize((190, 190), Image.LANCZOS); li.paste(mk, (40, 40), mk); lm = mat('label', (0, 0, 0), 0, .6); tex(lm, li); setm(lb, lm)
 def studio():
     """soft window from the left for the folds, cool rim right, almost no fill"""
     c = (0, 0, -34); softbox((-80, -62, 34), c, 66, 84, 6.6, (1, .95, .88), edge=.6); softbox((88, 26, 6), c, 34, 110, 9.0, (.66, .80, 1), edge=.6); softbox((-74, 52, 10), c, 30, 100, 5.0, (1, .86, .70), edge=.6); softbox((40, -110, -20), c, 90, 90, .55, (.86, .92, 1), edge=.8); softbox((0, -20, 90), c, 80, 50, 2.0, (1, .97, .93), edge=.7); world((.05, .053, .06), (.02, .02, .022))
