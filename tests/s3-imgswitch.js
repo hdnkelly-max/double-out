@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   // (3) static: every script-set background that names a game picture goes through the switch
   const html = fs.readFileSync(path.join(dir, 'double-out.html'), 'utf8'); const bad = [];
   for (const m of html.matchAll(/\.style\.(background|backgroundImage)\s*=\s*([^;\n]{0,400})/g)) { const rhs = m[2];
-    if (/url\(/.test(rhs) && /assets\/|img\/|\bIMG\b|\.art\b|sceneImg|WIMG/.test(rhs) && !/s3img|TOPS_S3_IMG|lkImg/.test(rhs)) bad.push(rhs.slice(0, 90)); }
+    if (/url\(/.test(rhs) && /assets\/|img\/|\bIMG\b|\.art\b|sceneImg|WIMG/.test(rhs) && !/s3img|TOPS_S3_IMG|lkImg|\bs3a\(/.test(rhs)) bad.push(rhs.slice(0, 90)); }
   // Q&D: the directive must be the first statement of tc/cards.js's function, or strict mode is off for the whole file
   { const cj = fs.readFileSync(path.join(dir, 'tc/cards.js'), 'utf8'); out.strict = /\(function \(root\) \{\s*'use strict';/.test(cj); if (!out.strict) fail.push("tc/cards.js: 'use strict' is not the first statement"); }
   out.unswitched = bad.length; if (bad.length) fail.push('script-set backgrounds without the switch: ' + bad.join(' | '));
