@@ -420,7 +420,37 @@ def boxx():
     dec((.56, .26), (.23, .0, .2315), (0, 0, 0)); dec((.40, .186), (.21, -.4315, -.20), (math.radians(90), 0, 0))
     rig(1.25); area((.6, -1.6, 2.6), (0, 0, .2), 1.6, 60); cam((-1.5, -3.2, 2.3), (0, 0, -.03), 78); render('box'); finish(['box'], min(SIZE, 400))
 
-OBJ = {'shirt': shirt, 'darts': darts, 'pack': pack, 'cards': cards, 'cash': cash, 'bee': bee, 'title': title, 'point': point, 'cel': cel, 'box': boxx}
+def metal(name, brass=False):
+    """milled plate: brushed face (stretched noise drives roughness and a hair of bump), bright bevel"""
+    m = mat(name, (.90, .66, .27) if brass else (.80, .79, .77), .3, 1); n = m.node_tree; c = n.nodes.new('ShaderNodeTexCoord'); mp = n.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (140, 140, 2.2); t = n.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 1; t.inputs['Detail'].default_value = 6
+    n.links.new(c.outputs['Object'], mp.inputs[0]); n.links.new(mp.outputs[0], t.inputs['Vector']); r = n.nodes.new('ShaderNodeMapRange'); r.inputs['To Min'].default_value = .20; r.inputs['To Max'].default_value = .44; n.links.new(t.outputs[0], r.inputs[0]); n.links.new(r.outputs[0], P(m).inputs['Roughness'])
+    b = n.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value = .10; b.inputs['Distance'].default_value = .004; n.links.new(t.outputs[0], b.inputs['Height']); b2 = n.nodes.new('ShaderNodeBump'); b2.inputs['Strength'].default_value = .10; b2.inputs['Distance'].default_value = .05; w = n.nodes.new('ShaderNodeTexNoise'); w.inputs['Scale'].default_value = 1.7; n.links.new(c.outputs['Object'], w.inputs['Vector']); n.links.new(w.outputs[0], b2.inputs['Height']); n.links.new(b.outputs[0], b2.inputs['Normal']); n.links.new(b2.outputs[0], P(m).inputs['Normal']); return m
+def digits():
+    """0 to 9 in milled steel and in brass: score, level, 180 and checkout numbers. One camera, one light, so any two sit together"""
+    for brass in (False, True):
+        reset(); face = metal('f', brass); edge = mat('e', (1.0, .80, .42) if brass else (.92, .91, .89), .13, 1); side = mat('s', (.34, .17, .04) if brass else (.13, .13, .14), .34, 1)
+        S.view_settings.exposure = -.1
+        area((-1.9, -2.4, 2.6), (0, 0, .1), 1.5, 210, (1, .95, .88)); area((0, -1.6, 3.4), (0, 0, 0), 2.2, 120); area((2.6, -.6, .4), (0, 0, 0), .8, 130, (.86, .92, 1)); area((-2.6, .2, -.6), (0, 0, 0), .7, 90, (1, .42, .34)); area((.3, -4.4, -1.6), (0, 0, 0), 2.0, 34)
+        w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.30, .32, .36, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .30
+        cam((-.30, -6, -.42), (0, 0, 0), 80, round(SIZE * .56), round(SIZE * .92)); S.camera.data.type = 'PERSP'; S.camera.data.lens = 152
+        f = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bebas.ttf')); prev = None
+        for d in '0123456789':
+            if prev: bpy.data.objects.remove(prev)
+            cu = bpy.data.curves.new('d', 'FONT'); cu.body = d; cu.font = f; cu.size = 1.62; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = .11; cu.bevel_depth = .016; cu.bevel_resolution = 3; cu.offset = -.012; o = obj('d', cu); prev = o
+            bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.convert(target='MESH'); me = o.data; me.materials.clear(); [me.materials.append(m) for m in (face, edge, side)]
+            for p_ in me.polygons: z = abs(p_.normal.z); p_.material_index = 0 if p_.normal.z > .995 else 2 if z < .06 else 1
+            zs = [v.co.y for v in me.vertices]; xs = [v.co.x for v in me.vertices]; o.location = (-(min(xs) + max(xs)) / 2, 0, -(min(zs) + max(zs)) / 2); o.rotation_euler = (math.radians(90), 0, 0); o.select_set(False)
+            nm_ = ('b' if brass else 's') + d; render('dg_' + nm_); i = Image.open(os.path.join(OUT, 'dg_' + nm_ + '.png')).convert('RGBA'); i = i.resize((224, round(224 * i.height / i.width)), Image.LANCZOS); i.save(os.path.join(OUT, 'dg_' + nm_ + '.webp'), quality=86, method=6); print(nm_, i.size, i.getchannel('A').getbbox(), os.path.getsize(os.path.join(OUT, 'dg_' + nm_ + '.webp')) // 1024, 'KB')
+def plinth():
+    """the walnut base with its brass plate, blank: the page engraves it (player, event, score, date)"""
+    reset(); wood = mat('w', (.16, .065, .025), .34, 0, Coat_Weight=.35, Coat_Roughness=.22); n = wood.node_tree; w = n.nodes.new('ShaderNodeTexWave'); w.inputs['Scale'].default_value = 1.1; w.inputs['Distortion'].default_value = 11; w.inputs['Detail'].default_value = 6; c = n.nodes.new('ShaderNodeTexCoord'); mp = n.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (.35, 3, 6); n.links.new(c.outputs['Object'], mp.inputs[0]); n.links.new(mp.outputs[0], w.inputs['Vector']); r = n.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].color = (.030, .011, .005, 1); r.color_ramp.elements[1].color = (.155, .060, .024, 1); n.links.new(w.outputs['Color'], r.inputs[0]); n.links.new(r.outputs[0], P(wood).inputs['Base Color']); br = metal('b', True); felt = mat('ft', (.012, .012, .014), .95)
+    mp2 = br.node_tree.nodes['Mapping']; mp2.inputs['Scale'].default_value = (2.2, 140, 140)
+    box('t', (3.0, 1.5, .10), (0, 0, .25), wood, .03); box('m', (2.86, 1.40, .40), (0, 0, 0), wood, .02); box('f', (3.0, 1.5, .10), (0, 0, -.24), wood, .035); box('top', (2.8, 1.32, .02), (0, 0, .30), felt, .004)
+    box('pf', (1.86, .02, .30), (0, -.706, 0), mat('pe', (1.0, .80, .42), .14, 1), .006); box('pl', (1.82, .02, .265), (0, -.712, 0), br, .004)
+    for x in (-.86, .86): o = lathe('sc', [(0, 0), (.022, 0), (.020, .010), (0, .016)], mat('sc', (1.0, .80, .42), .18, 1), 24); o.rotation_euler = (math.radians(90), 0, 0); o.location = (x, -.722, 0)
+    rig(1.15); area((0, -3.4, 2.4), (0, 0, 0), 3, 60); cam((0, -7.5, 1.75), (0, 0, .02), 92, SIZE, round(SIZE * .36)); render('plinth'); finish(['plinth'], min(SIZE, 780), 86, .008)
+
+OBJ = {'digits': digits, 'plinth': plinth, 'shirt': shirt, 'darts': darts, 'pack': pack, 'cards': cards, 'cash': cash, 'bee': bee, 'title': title, 'point': point, 'cel': cel, 'box': boxx}
 import traceback
 for _o in (OBJ if WHAT == 'all' else WHAT.split(',')):
     try: OBJ[_o]()
