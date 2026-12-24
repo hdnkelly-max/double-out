@@ -15,7 +15,7 @@ def sky(stops, k=1., sun=None, clouds=0., cam=1.):
     """vertical gradient sky: stops [(elevation 0..1, '#hex')], soft clouds; sun = (dir, power, colour, size)"""
     nt = bpy.context.scene.world.node_tree; nt.nodes.clear(); n = P.NB(nt); tc = n.new('TexCoord'); sp = n.new('SeparateXYZ'); n.put(sp.inputs[0], tc.outputs['Generated']); z = sp.outputs[2]; cr = n.new('ValToRGB'); n.put(cr.inputs[0], n.m('ADD', z, 0.)); e = cr.color_ramp.elements
     while len(e) < len(stops): e.new(.5)
-    for i, (p, c) in enumerate(stops): e[i].position = p; e[i].color = (*P.hx(c), 1)
+    for i, q in enumerate(stops): e[i].position = q[0]; e[i].color = (*P.hx(q[1]), 1)
     c = cr.outputs[0]
     if clouds:
         v = n.new('VectorMath', operation='DIVIDE'); n.put(v.inputs[0], tc.outputs['Generated']); cb = n.new('CombineXYZ'); q = n.m('ADD', z, .12); [n.put(cb.inputs[i], q) for i in range(3)]; n.put(v.inputs[1], cb.outputs[0]); no = n.noise(n.scale(v.outputs[0], (1.1, 1.1, 0)), 1.6, 9, .62); m = n.mul(n.ramp(no, .48, .72), n.ramp(z, .0, .10), clouds); cc = stops[0][1] if len(stops[0]) < 3 else stops[0][2]; c = n.mix(m, c, n.mix(.55, P.hx(cc), (1., .93, .88)))
