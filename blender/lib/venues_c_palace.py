@@ -37,15 +37,14 @@ def g_strip(txts, w=3000, h=150, bg=(12, 4, 6), fg=(250, 244, 232), hi=(214, 28,
         f = min(h * .66, h * .66 * cw * .86 / max(1, font(h * .66).getlength(t) + 4 * len(t))); ctext(d, ((i + .5) * cw, h * .54), t, f, fg, 4)
     return im
 
-def g_walkway(w=256, h=5120):
+def g_walkway(w=512, h=10240):
     """Default runway content, v=0 at the hall end (image bottom), 1 at the steps. The game swaps this for the player's own."""
-    y, x = np.mgrid[0:h, 0:w].astype(np.float32); X = np.abs(x / w - .5) * 2; per = 330.; ph = ((h - y) + X * 120) % per / per
+    q = w / 256.; y, x = np.mgrid[0:h, 0:w].astype(np.float32); X = np.abs(x / w - .5) * 2; per = 330. * q; ph = ((h - y) + X * 120 * q) % per / per
     bg, ch, ed, words = TH['wk']; bg_, ch_, ed_ = [np.array(a, np.float32) for a in (bg, ch, ed)]; flow = (.55 + .45 * np.sin(2 * math.pi * ph))[..., None]; base = bg_ * (.7 + .9 * flow)
-    a = np.arctan2(np.abs(x - w / 2), ((h - y) % 660) + 60); ray = (np.cos(a * 26) > 0)[..., None]; base = base * np.where(ray, 1.35, .75)          # dartboard wedges fanning toward the stage
-    chev = np.clip(1 - np.abs(ph - .5) * 7, 0, 1); base += (np.clip(chev * 3, 0, 1) ** 1.2)[..., None] * ch_ * .85; line = np.clip(1 - np.abs(ph - .28) * 60, 0, 1) + np.clip(1 - np.abs(ph - .72) * 60, 0, 1); base += line[..., None] * ed_ * .55
+    a = np.arctan2(np.abs(x - w / 2), ((h - y) % (660 * q)) + 60 * q); ray = np.clip(np.cos(a * 26) * 14 + .5, 0, 1)[..., None]; base = base * (.75 + .60 * ray)          # dartboard wedges fanning toward the stage
+    chev = np.clip(1 - np.abs(ph - .5) * 7, 0, 1); base += (np.clip(chev * 3, 0, 1) ** 1.2)[..., None] * ch_ * .85; line = np.clip(1.4 - np.abs(ph - .28) * 70, 0, 1) + np.clip(1.4 - np.abs(ph - .72) * 70, 0, 1); base += line[..., None] * ed_ * .55
     edge = np.clip((X - .93) / .02, 0, 1)[..., None]; base = base * (1 - edge) + edge * np.array(ed, np.float32); im = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
-    for k in range(8):
-        cy = h - 548 - k * 660; d.rectangle([34, cy - 50, w - 34, cy + 50], fill=tuple(int(a * .5) for a in bg)); t = words[k % 2]; ctext(d, (w / 2, cy + 5), t, 104, (255, 248, 236), 3, fit=w * .62)
+    for k in range(8): cy = h - (540 + k * 660) * q; d.rectangle([46 * q, cy - 42 * q, w - 46 * q, cy + 42 * q], fill=tuple(int(a * .5) for a in bg)); ctext(d, (w / 2, cy + 4 * q), words[k % 2], 88 * q, (255, 248, 236), 3 * q, fit=w * .52)
     return im
 
 def arch_pts(cx, z0, w, h, n=20):
@@ -326,7 +325,7 @@ def put_hero(loc, yaw, p, h=1.8, lights=True, key='hayden', white=False, F=None)
 # figure lights in pane-camera space (x right, y up, z to camera), the same numbers go into the json
 FIG = dict(key=dict(dir=(-.61, .50, .61), color=(1, .86, .70), intensity=1.), fill=dict(dir=(.55, .10, .83), color=(1, .90, .80), intensity=.35), rim=dict(dir=(.70, .42, -.58), color=(1, .14, .08), intensity=.65), rim2=dict(dir=(-.68, .50, -.54), color=(1, .96, .90), intensity=.5))
 FIGW = 150.
-WFIG = dict(key=dict(dir=(-.60, .42, .68), color=(1, .90, .78), intensity=1.5), fill=dict(dir=(.55, .05, .83), color=(1, .90, .80), intensity=.55), rim=dict(dir=(.72, .46, -.52), color=(1, .64, .22), intensity=1.5), rim2=dict(dir=(-.72, .46, -.52), color=(1, .64, .22), intensity=1.5))
+WFIG = dict(key=dict(dir=(-.60, .42, .68), color=(1, .90, .78), intensity=1.8), fill=dict(dir=(.55, .05, .83), color=(1, .90, .80), intensity=.55), rim=dict(dir=(.72, .46, -.52), color=(1, .64, .22), intensity=3.6), rim2=dict(dir=(-.72, .46, -.52), color=(1, .64, .22), intensity=3.6))
 def hero_lights(loc, h, F=None):
     R = bpy.context.scene.camera.matrix_world.to_3x3(); f = R @ V((0, 0, 1)); f.z = 0; f.normalize(); r = V((0, 0, 1)).cross(f); head = V(loc) + V((0, 0, h * .8))
     for k, l in (F or FIG).items(): d = r * l['dir'][0] + V((0, 0, l['dir'][1])) + f * l['dir'][2]; area('fig' + k, head + d.normalized() * 3.2, head, l['color'], l['intensity'] * FIGW, 1.1 if k != 'fill' else 2.5, 1.1 if k != 'fill' else 2.5)

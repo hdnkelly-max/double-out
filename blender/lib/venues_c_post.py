@@ -106,7 +106,7 @@ def group(dirn, name, g, ev=0., hz=.02, bk=1., gk=1., bl=.10, refl=.8, sat=1., w
 
 def walk_mask(m, z):
     H, W = z['dep'].shape; Hm = homography(m, W, H); y, x = np.mgrid[0:H, 0:W].astype(np.float32); p = np.stack([(x + .5) / W, (y + .5) / H, np.ones_like(x)], -1) @ Hm.T.astype(np.float32); u, v = p[..., 0] / p[..., 2], p[..., 1] / p[..., 2]
-    ok = (np.abs(z['z'] - m['floor']) < .03) & (u > 0) & (u < 1) & (v > 0) & (v < 1); a = cv2.medianBlur((ok * 255).astype(np.uint8), 3); return cv2.GaussianBlur(a, (0, 0), .7).astype(np.float32) / 255, u, v, Hm
+    ok = (np.abs(z['z'] - m['floor']) < .009) & (u > 0) & (u < 1) & (v > 0) & (v < 1); a = cv2.medianBlur((ok * 255).astype(np.uint8), 3); return cv2.GaussianBlur(a, (0, 0), .7).astype(np.float32) / 255, u, v, Hm
 
 def walk_content(m, z, tex, gain=.55):
     H, W = z['dep'].shape; a, u, v, Hm = walk_mask(m, z); th, tw = tex.shape[:2]; t = Ti(tex.astype(np.float32) / 255 * .985); lv = t; acc = 0

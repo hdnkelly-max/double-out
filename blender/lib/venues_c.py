@@ -33,7 +33,7 @@ GW = dict(base=(1, 0, 0, 0), beam=(.25, .75, 0, 0), wash=(.4, .6, 0, 0), phone=(
 GI = dict(base=0, a=1, b=2, c=3)
 def set_group(g):
     """Scale every light and emissive material to its share of group g ('full' = base + a + b)."""
-    w = lambda k: sum(GW[k][:3]) if g == 'full' else GW[k][GI[g]]
+    w = lambda k: sum(GW[k][:3]) if g in ('full', 'f') else GW[k][GI[g]]
     for l in bpy.data.lights:
         if 'e0' not in l: l['e0'] = l.energy
         l.energy = l['e0'] * w(l.get('g', 'base'))
