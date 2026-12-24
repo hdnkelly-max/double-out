@@ -344,7 +344,7 @@ html.look:not(#_) .mo-dio .mo-pl.has,html.look:not(#_) .mo-land .mo-pl.has{opaci
 html.look:not(#_) .mo-pl .en{position:absolute;left:19%;right:19%;top:49%;height:34%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#2b1a05;text-shadow:0 1px 0 rgba(255,236,180,.75)}
 html.look:not(#_) .mo-pl .en b{font:400 var(--fs,20px)/1 var(--mo-d);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}html.look:not(#_) .mo-pl .en small{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:600 10px/1.1 var(--mo-b);white-space:nowrap}
 /* the cup set down on it: drops the last hand's width, its own shadow gathers under it, the lamp runs over the metal */
-html.look:not(#_) .mo-pl .cp{position:absolute;left:3%;bottom:79%;width:47%;aspect-ratio:497/640}
+html.look:not(#_) .mo-pl .cp{position:absolute;left:1%;bottom:79%;width:53%;aspect-ratio:497/640}
 html.look:not(#_) .mo-pl .cp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
 html.look:not(#_) .mo-pl .cp .cs{position:absolute;left:14%;right:14%;bottom:-3%;height:11%;background:radial-gradient(closest-side,rgba(0,0,0,.92),transparent)}
 html.look:not(#_) .mo-pl .cp .sw{position:absolute;inset:0;-webkit-mask:var(--c) 50% 100%/contain no-repeat;mask:var(--c) 50% 100%/contain no-repeat;mix-blend-mode:screen;background:linear-gradient(105deg,transparent 40%,rgba(255,250,232,.9) 50%,transparent 60%) 160% 0/280% 100% no-repeat;animation:moSweep 4.2s 1.2s cubic-bezier(.4,0,.3,1) infinite}
@@ -355,7 +355,7 @@ html.look:not(#_) #rbApp .mo-dio .mo-st .mo-cup{opacity:0!important;transition:o
 html.look:not(#_) #rbApp .mo-dio .mo-rm{filter:brightness(.42) saturate(.85) blur(3px);transition:filter 1s}html.look:not(#_) #rbApp .mo-dio .mo-bm{opacity:.12!important}
 html.look:not(#_) #rbApp .mo-dio .mo-vg{background:linear-gradient(180deg,rgba(11,12,14,.45) 0,transparent 24%,transparent 56%,rgba(11,12,14,.55) 78%,#0B0C0E 98%)}
 html.look:not(#_) #rbApp .mo-dio .mo-fig{left:72%;transition:left .7s cubic-bezier(.4,0,.2,1),height .7s cubic-bezier(.4,0,.2,1),bottom .7s cubic-bezier(.4,0,.2,1),opacity .2s}
-html.look:not(#_) #rbApp .mo-dio.mo-open .mo-pl{bottom:13%}html.look:not(#_) #rbApp .mo-dio.mo-open .mo-fig{height:54%;bottom:24%}
+html.look:not(#_) #rbApp .mo-dio.mo-open .mo-pl{bottom:13%}html.look:not(#_) #rbApp .mo-dio.mo-open .mo-fig{height:61%;bottom:23%}
 html.look:not(#_) #rbApp .mo-dio.mo-in .mo-fig{height:70%;bottom:20%}
 @media (prefers-reduced-motion:reduce){html.look:not(#_) .mo-pl,html.look:not(#_) .mo-pl .cp,html.look:not(#_) .mo-pl .cp .sw{animation:none!important;transition:none!important}}
 /* ---------- a loss: chin on the chest ---------- */
