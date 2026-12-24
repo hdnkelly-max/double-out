@@ -16,7 +16,7 @@
   const F = new Set((root.TOPS_LOOK_FILES || []).filter(f => /^cards\//.test(f))), at = (id, k) => 'cards/' + (k ? k + '/' : '') + id + '.webp';
   const has = id => !!BY[id] && F.has(at(id, 't'));
   /* pictures shot with the moulding and the brass plate already in them (epic and legendary finals); the others get a plate drawn over them */
-  const BOXED = new Set('' ? ''.split(' ') : []), boxed = d => BOXED.has(d.id);
+  const BOXED = new Set([]), boxed = d => BOXED.has(d.id);
   const ver = f => { const h = (root.TOPS_LV || {})['s4/look/' + f]; return 's4/look/' + f + (h ? '?v=' + h : ''); };
   /* k: 't' thumb, '' full size (falls back to the thumb until the big one has landed), 'd' nearness mask or null */
   const url = (id, k) => { if (!has(id)) return k === 'd' ? null : root.TOPS_S3_IMG ? root.TOPS_S3_IMG(BY[id].art) : BY[id].art; const f = at(id, k); return F.has(f) ? ver(f) : k === 'd' ? null : ver(at(id, 't')); };
@@ -109,6 +109,7 @@
     c.addEventListener('pointerdown', e => { if (!ok()) return; down = true; try { c.setPointerCapture(e.pointerId); } catch (x) {} go(e); });
     c.addEventListener('pointermove', e => { if (down || (e.pointerType === 'mouse' && ok())) go(e); }); ['pointerup', 'pointercancel'].forEach(n => c.addEventListener(n, e => { if (e.pointerType !== 'mouse' || n === 'pointercancel') end(); else down = false; })); c.addEventListener('pointerleave', () => { if (!down) end(); });
     /* the detail view marks its card with data-inspect just after making it: start the print then */
+    const print = () => { const d = BY[c.dataset.id]; if (d && c.dataset.inspect && c.isConnected && !c._gl && c.classList.contains('is-flipped')) live(c, d); }; if (!c.classList.contains('is-mini') && root.MutationObserver) { const mo = new MutationObserver(() => { mo.disconnect(); print(); }); mo.observe(c, { attributes: true, attributeFilter: ['data-inspect'] }); }   /* a pack marks its winner once it has turned */
     requestAnimationFrame(() => requestAnimationFrame(() => { const d = BY[c.dataset.id]; if (d && c.dataset.inspect && c.isConnected && !c._gl && c.classList.contains('is-flipped')) live(c, d); }));
   }
   function turn(c, inn, x, y) { c.classList.add('is-tilting'); inn.style.transition = 'transform 70ms linear'; inn.style.transform = `rotateY(${(c.classList.contains('is-flipped') ? 180 : 0) + x * 9}deg) rotateX(${-y * 9 * (c.classList.contains('is-flipped') ? -1 : 1)}deg)`; const s = c.style; s.setProperty('--gx', (50 + x * 50) + '%'); s.setProperty('--gy', (50 + y * 50) + '%'); s.setProperty('--fx', (50 + x * 50) + '%'); s.setProperty('--fy', (50 + y * 50) + '%'); c._gl && c._gl.set(x, y); }
