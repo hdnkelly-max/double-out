@@ -194,7 +194,10 @@
     if (root.__hsUi) return; root.__hsUi = 1;
     document.body.classList.add('hubsettle');
     let q = 0; const go = () => { if (q) return; q = setTimeout(() => { q = 0; try { paintHub(); paintResult(); } catch (e) {} }, 60); };
-    new MutationObserver(go).observe(document.body, { childList: true, subtree: true }); go(); }
+    /* a hub that was just drawn (every portrait refresh draws it again) gets its stakes and preparation rows in the same step, before the screen shows it. Painted 60 ms later, the whole card
+       moved by 43 px each time: the hub jumped, and a tap on Play in that gap landed on the button under it. Anything else that changes still goes through the 60 ms pass. */
+    const now = () => { try { const tn = document.querySelector('#rbApp .s4hh .s4hh-tn'); if (tn && !tn.querySelector('.hs-prep')) paintHub(); } catch (e) {} };
+    new MutationObserver(() => { now(); go(); }).observe(document.body, { childList: true, subtree: true }); now(); go(); }
   function install(E, force) { ON = force == null ? readFlag() : !!force; if (!ON) return false; return wrap(E); }
   const API = { DEFAULT_ON, loaded: true, ledger, install, wrap, raw: RAW, nightGet, bookGet, bookSet, takeSp, spDelta, ownerNow, MAXB, MAXAGE, on: () => ON, current: currentLedger };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }

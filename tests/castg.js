@@ -1,3 +1,4 @@
+// S5 look (24 Dec): the runtime shirt tint this checks belongs to the pre-look files, which ?look=0 still loads; the new figures carry their shirt colour (tests/look-chars.js)
 // CAST-G (11 Dec): the six restyled characters behind ?castg=1. node tests/castg.js <dir>  (<dir> = built index.html + assets/)
 //  1. every key in the cast table has a file on disk, plain glTF (no required extension), 53+ joints, under 1.5 MB
 //  2. flag off: trOppKey never returns a cast-g key, same answer as before for every AI name
@@ -9,7 +10,7 @@ const {chromium}=require('playwright');const http=require('http'),fs=require('fs
 const reqs=[],miss=[];const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';const f=path.join(dir,u);fs.readFile(f,(e,d)=>{if(/\.glb$/.test(u))reqs.push(u);if(e){if(/\.glb$/.test(u))miss.push(u);r.writeHead(404);r.end();return;}r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(d);});}).listen(0);
 const base=`http://127.0.0.1:${srv.address().port}/index.html`;const fails=[];const F=m=>{console.log('FAIL '+m);fails.push(m);};
 const b=await chromium.launch({args:['--use-gl=swiftshader','--ignore-gpu-blocklist','--host-resolver-rules=MAP *.supabase.co 127.0.0.1:9, MAP cdn.jsdelivr.net 127.0.0.1:9, MAP fonts.googleapis.com 127.0.0.1:9, MAP fonts.gstatic.com 127.0.0.1:9']});
-const open=async(q)=>{const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>F('pageerror '+e.message));await p.addInitScript(()=>{window.TOPS_DEBUGHOOKS=true;try{localStorage.setItem('tops_rebrand','1');}catch(e){}});await p.goto(base+q);await p.waitForFunction(()=>window.TOPS_CASTG_INFO&&window.TOPS_LOADCHAR&&window.TOPS_RIGS,null,{timeout:90000});await p.waitForTimeout(1500);return p;};
+const open=async(q)=>{const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>F('pageerror '+e.message));await p.addInitScript(()=>{window.TOPS_DEBUGHOOKS=true;try{localStorage.setItem('tops_rebrand','1');}catch(e){}});await p.goto(base+q+(q?'&':'?')+'look=0');await p.waitForFunction(()=>window.TOPS_CASTG_INFO&&window.TOPS_LOADCHAR&&window.TOPS_RIGS,null,{timeout:90000});await p.waitForTimeout(1500);return p;};
 // off
 let p=await open('');const info=await p.evaluate(()=>({i:window.TOPS_CASTG_INFO,on:window.TOPS_CASTG}));
 if(info.on)F('flag on by default');

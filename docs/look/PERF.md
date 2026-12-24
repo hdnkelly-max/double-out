@@ -7,10 +7,10 @@
 - A lost file reloads the page by itself three times, then asks for a tap. It never shows a half-built game.
 
 ## Rules for art and modules
-1. Fetch late. Ask for a picture when its screen opens, or through `TOPS_AM.want([...], 1)` for the screen that comes next. Nothing at module load.
+1. Fetch late. Ask for a picture when its screen opens, or through `TOPS_AM.want([...], 1)` for the screen that comes next. Nothing at module load: if a module must fetch by itself, `TOPS_AM.settled.then(...)` first.
 2. New art through `TOPS_AM.art('s4/look/<area>/x.webp', {pri})`: decoded off the main thread, kept on the phone until it is repainted, dropped when over 40 MB of pictures or 45 MB of models. An iPhone short of space clears a site's storage whole, guest saves included, so these limits matter.
 3. `pri` 0 = on screen now, 1 = next screen, 2 = idle. Idle work never runs in a match.
-4. `TOPS_QUALITY.on((level, fx) => ...)`: switch your effect off when `fx.bloom / grain / particles / parallax` says so, use `fx.shadow` for shadow map size. Ask `renderer.setPixelRatio(x)` freely, it is capped. Sharpness goes last, down to 1.25 and no further. Contact shadow, chin shadow and head bobble stay at every step. Never touch the throw.
+4. `TOPS_QUALITY.on((level, fx) => ...)`: switch your effect off when `fx.bloom / grain / particles / parallax` says so, use `fx.shadow` for shadow map size. Ask `renderer.setPixelRatio(x)` freely, it is capped. Sharpness goes last, down to 1.5 and no further. The five levels drive `TOPS_LIT.rung()`; look-light's own timer stands down. Contact shadow, chin shadow and head bobble stay at every step. Never touch the throw.
 5. After a lost graphics context the document gets `tops-gl-restored`: redraw any render target you made.
 6. Models: run `tools/look/pack-glb.mjs` on every GLB before the last commit (about half to a third of the size, same vertices). `perf static` fails a figure over 800 KB.
 
