@@ -202,7 +202,10 @@ const s4smp=fs.existsSync('tc/s4smallphone.css')?`<script>try{if(new URLSearchPa
 /* S5 LOOK (24 Dec, Hayden: fix the look of everything): tc/look/00flag.js sets window.TOPS_LOOK (default ON, ?look=0 off for that page load), then every tc/look/*.css and tc/look/*.js
    in name order, last, so they sit on top of everything before them. A look branch adds files here and never edits this list. */
 const lookF=x=>fs.existsSync('tc/look')?fs.readdirSync('tc/look').filter(f=>f.endsWith(x)).sort():[];
-const s5look=lookF('.css').map(f=>`<style data-look="${f}">${fs.readFileSync('tc/look/'+f,'utf8')}</style>\n`).concat(lookF('.js').map(f=>`<script>${fs.readFileSync('tc/look/'+f,'utf8')}</script>\n`)).join('');
+/* every file under s4/look is listed for the page (window.TOPS_LOOK_FILES), so a screen shows a picture only when it has landed: no 404s, no broken frames */
+const lookArt=d=>fs.existsSync(d)?fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?lookArt(d+'/'+e.name):[d+'/'+e.name]):[];
+const s5files=`<script>window.TOPS_LOOK_FILES=${JSON.stringify(lookArt('s4/look').filter(f=>/\.(webp|jpe?g|png|svg)$/i.test(f)).map(f=>f.slice(8)).sort())};</script>\n`;
+const s5look=s5files+lookF('.css').map(f=>`<style data-look="${f}">${fs.readFileSync('tc/look/'+f,'utf8')}</style>\n`).concat(lookF('.js').map(f=>`<script>${fs.readFileSync('tc/look/'+f,'utf8')}</script>\n`)).join('');
 const page0Mods=[
   upd,
   head,

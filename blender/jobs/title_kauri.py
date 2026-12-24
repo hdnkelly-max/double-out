@@ -95,7 +95,7 @@ for x in(-2.62,2.05,5.2): q=lathe('post',[(.0,0),(.09,0),(.09,.25),(.06,.30),(.0
 bulb=emat('bulb',(1,.55,.20),11); wire=mat('wire',(.01,.01,.01),.6)
 for x in[-6+.42*k for k in range(34)]: q=lathe('bulb',[(.0001,-.045),(.02,-.035),(.026,-.012),(.018,.012),(.012,.03),(.0001,.03)],bulb,14); q.location=(x,FY-.86,2.33-.05*abs(math.sin(x*1.496))); lathe('cap',[(.013,.02),(.013,.055)],wire,10).location=q.location
 # street furniture: the chalk board, a keg with geraniums, a poster, a bike against the wall is too much: keep three things
-ab=link(bpy.data.objects.new('ab',None)); ab.location=(-1.02,1.9,0); ab.rotation_euler=(0,0,-.16); ch=mat('chalkb',(.018,.02,.019),.9); cw=emat('chalk',(.80,.78,.72),.34)
+ab=link(bpy.data.objects.new('ab',None)); ab.location=(-.84,1.95,0); ab.rotation_euler=(0,0,-.16); ch=mat('chalkb',(.018,.02,.019),.9); cw=emat('chalk',(.80,.78,.72),.34)
 for p,sz,m in(((0,0,.46),(.56,.03,.86),wood('abw',(.12,.06,.03),(.22,.11,.05),.5)),((0,-.02,.47),(.48,.012,.76),ch)): o=box('abp',p,sz,m,bev=.006,rot=(-.13,0,0)); o.parent=ab
 for s_,z,sz in(('DARTS',.72,.19),('TONIGHT',.545,.145),('ONE SHORT',.37,.10),('ASK FOR JONNO',.255,.076)): o=text(s_,(0,-.03+(z-.46)*.131,z),sz,cw,.0005,0,rot=(math.pi/2-.13,0,0),font=BEB); o.parent=ab
 q=lathe('keg',[(.0001,0),(.19,0),(.20,.03),(.185,.06),(.20,.20),(.205,.30),(.20,.40),(.185,.54),(.20,.57),(.19,.60),(.0001,.60)],mat('kegm',(.55,.56,.58),.32,1),40); q.location=(1.55,FY-.35,0)
@@ -116,7 +116,7 @@ for s_ in me.material_slots:      # his own hair and clothes, turned down to nig
             gr=t_.nodes.new('ShaderNodeMix'); gr.data_type='RGBA'; gr.blend_type='MULTIPLY'; gr.inputs[7].default_value=(.10,.42,.24,1); t_.links.new(mu.outputs[0],gr.inputs[0]); t_.links.new(mx.outputs[2],gr.inputs[6]); mx=gr
             t_.links.new(mx.outputs[2],nd.inputs['Base Color']); nd.inputs['Sheen Weight'].default_value=.3
 aim(arm,'RightArm',(-.28,.05,-.95)); aim(arm,'RightForeArm',(-.10,-.22,-.97)); aim(arm,'LeftArm',(.30,.08,-.95)); aim(arm,'LeftForeArm',(.12,-.25,-.96)); fingers(arm,'Right',FIST); fingers(arm,'Left',FIST); aim(arm,'RightUpLeg',(-.06,-.22,-.97)); aim(arm,'LeftUpLeg',(.08,.16,-.98)); turn(arm,'Head',ax('z',12))
-root.location=(-.17,.72,0); root.rotation_euler=(0,0,math.pi-.22); bpy.context.view_layer.update()
+root.location=(-.13,.72,0); root.rotation_euler=(0,0,math.pi-.22); bpy.context.view_layer.update()
 tm=text('FILL-IN',(0,0,0),.105,mat('flock',(.85,.80,.66),.7),0,0,font=BEB); bpy.context.view_layer.update(); tm2=bpy.data.meshes.new_from_object(tm.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(tm); tx=link(bpy.data.objects.new('name',tm2)); sb=tx.modifiers.new('s','SUBSURF'); sb.subdivision_type='SIMPLE'; sb.levels=sb.render_levels=3
 nk=wpos(arm,'Spine2'); fw=Matrix.Rotation(-.22,3,'Z')@Vector((0,-1,0)); tx.rotation_euler=(math.pi/2,0,-.22); tx.location=Vector(nk)+fw*.6+Vector((0,0,.055)); sw=tx.modifiers.new('w','SHRINKWRAP'); sw.target=me; sw.wrap_method='PROJECT'; sw.use_project_z=True; sw.use_negative_direction=True; sw.use_positive_direction=True; sw.offset=.004
 hp=wpos(arm,'LeftHandMiddle1'); box('case',(hp.x,hp.y,hp.z-.10),(.09,.20,.13),mat('casem',(.05,.012,.012),.35,coat=.5),bev=.02)

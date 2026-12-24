@@ -68,7 +68,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
     const t = o.querySelector('.s4o-t'), bar = o.querySelector('.s4o-b i'), ic = o.querySelector('.s4o-ic'), nx = d.querySelector('#s4dGo'), r = o.getBoundingClientRect(), nr = nx ? nx.getBoundingClientRect() : null;
     return { deb: true, line: t.textContent, kind: o.dataset.kind, fs: parseFloat(getComputedStyle(t).fontSize), col: getComputedStyle(t).color, barCol: getComputedStyle(bar).backgroundColor, barW: bar.style.width, icCol: getComputedStyle(ic).color, gold: o.classList.contains('gold'),
       box: [r.left, r.top, r.right, r.bottom], vw: innerWidth, vh: innerHeight, sx: document.documentElement.scrollWidth > innerWidth, clearOfBtn: !nr || r.bottom <= nr.top + 1, h: r.height, clipped: t.scrollWidth > t.clientWidth + 1 }; });
-  const want = { white: 'rgb(255, 255, 255)', green: 'rgb(71, 184, 129)', gold: 'rgb(242, 193, 78)' };
+  const want = { white: 'rgb(255, 255, 255)', green: 'rgb(63, 191, 127)', gold: 'rgb(232, 184, 74)' };
   const stills = process.env.OBJ_STILLS; const shot = async (p, name) => { if (stills) { require('fs').mkdirSync(stills, { recursive: true }); await p.screenshot({ path: path.join(stills, name + '.png') }); } };
   const model = async p => p.evaluate(() => { const i = document.querySelector('#s4deb .s4d-me img, #s4deb .s4d-wf img'); return [...document.querySelectorAll('#s4deb img')].map(x => (x.getAttribute('src') || '').slice(0, 80)); });
 

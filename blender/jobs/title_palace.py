@@ -34,7 +34,7 @@ def led_floor():
 SET=layer=='bg'
 STAGEY=19; back=STAGEY+6
 def build_set():
-    fl=mat('floor',(.018,.018,.02),.32); red=mat('carpet',(.20,.006,.01),.95,sheen=.6); blk=mat('blk',(.012,.012,.014),.55); steel=mat('rail',(.6,.62,.65),.25,1); led=emat('led',(1,.96,.9),3.2); ledr=emat('ledr',(1,.03,.02),4.5); ledg=emat('ledg',(1,.55,.14),4.5); iron=mat('iron',(.05,.055,.07),.5,.6)
+    fl=mat('floor',(.018,.018,.02),.32); red=mat('carpet',(.20,.006,.01),.95,sheen=.6); blk=mat('blk',(.012,.012,.014),.55); steel=mat('rail',(.6,.62,.65),.25,1); led=emat('led',(1,.96,.9),3.2); ledr=emat('ledr',(1,.012,.012),3.0); ledg=emat('ledg',(1,.55,.14),4.5); iron=mat('iron',(.05,.055,.07),.5,.6)
     mesh('floor',[(-30,-6,0),(30,-6,0),(30,40,0),(-30,40,0)],[(0,1,2,3)],fl); 
     box('walk',(0,(STAGEY-6)/2-.4,.02),(2.04,STAGEY+5.2,.04),led_floor())
     for s in(-1,1):
@@ -68,7 +68,7 @@ def build_set():
             v=[(r*math.sin(a0+(a1-a0)*u/3),0,r*math.cos(a0+(a1-a0)*u/3)) for r in(r0,r1) for u in range(4)]; mesh('bs',v,[(u,u+1,u+5,u+4) for u in range(3)],m).location=(0,back-.40,3.7)
     q=lathe('hal',[(1.10,0),(1.15,0)],emat('hal',(1,.95,.86),9),64); q.rotation_euler=(math.pi/2,0,0); q.location=(0,back-.3,3.7)
     for s in(-1,1):
-        box('scr',(s*7.6,STAGEY+1.5,6.1),(5.2,.2,3.2),emat('scr',(.55,.02,.03),2.2)); box('scr2',(s*7.6,STAGEY+1.38,6.1),(3.4,.02,1.5),emat('scrg',(1,.72,.3),3.2)); box('scf',(s*7.6,STAGEY+1.6,6.1),(5.5,.2,3.5),blk)
+        box('scr',(s*7.6,STAGEY+1.5,6.1),(5.2,.2,3.2),emat('scr',(.50,.006,.010),1.5)); box('scr2',(s*7.6,STAGEY+1.38,6.1),(3.4,.02,1.5),emat('scrg',(1,.72,.3),3.2)); box('scf',(s*7.6,STAGEY+1.6,6.1),(5.5,.2,3.5),blk)
     # truss with lamps
     for z,y in((9.2,STAGEY-.5),(10.6,STAGEY+3)):
         for dy,dz in((0,0),(.5,0),(0,.5),(.5,.5)): box('tr',(0,y+dy,z+dz),(24,.07,.07),iron)
@@ -116,11 +116,23 @@ def finish_set():
             x=random.uniform(2.2,13.2)*random.choice((-1,1)); y=random.uniform(4.5,18.2); box('ph',(x,y,1.75+max(0,abs(x)-3.5)*.42+random.uniform(-.12,.2)),(.07,.012,.045),ph)
     lens=emat('lens',(1,.98,.95),26)
     for x in(-7,-5.4,-3.8,-2.2,2.2,3.8,5.4,7): q=lathe('ln',[(.0001,0),(.095,0)],lens,16); q.location=(x,STAGEY-.7,9.0); q.rotation_euler=(math.pi/2,0,0)
-    haze(17.5,26,9,3.2,(1,.42,.24),.28); haze(12,20,7,2.4,(.9,.55,.5),.10); haze(30,34,24,12,(.25,.36,.7),.16)
+    haze(17.5,26,8,2.6,(1,.42,.22),.16); haze(30,34,24,12,(.25,.36,.7),.05)
     # stage light on everything
     area('back1',(-6,STAGEY-1,8.6),(-3,4,1),800,3,(1,.93,.85),spread=110); area('back2',(6,STAGEY-1,8.6),(3,4,1),800,3,(1,.93,.85),spread=110)
-    area('backR',(-9,10,7),(-4,6,1.2),900,2.5,(1,.12,.08)); area('backG',(9,10,7),(4,6,1.2),900,2.5,(1,.55,.2)); area('house',(0,-1,12),(0,8,0),160,14,(.35,.5,1))
+    area('backR',(-9,10,7),(-4,6,1.2),700,2.5,(1,.20,.14)); area('backG',(9,10,7),(4,6,1.2),700,2.5,(1,.66,.34)); area('house',(0,-1,12),(0,8,0),160,14,(.35,.5,1))
     area('roofl',(0,20,7),(0,26,20),1500,10,(.35,.5,1)); area('deckl',(0,STAGEY+2,8.8),(0,back,3),900,5,(1,.85,.7)); spot('brd',(0,STAGEY+1,8.5),(0,back,3.6),900,22)
+def fans(me):
+    """grey club polos become fancy dress and team shirts: every copy takes its own colour, on the cloth only"""
+    for s in me.material_slots:
+        t=s.material.node_tree; N=t.nodes; L=t.links
+        for b in [n for n in N if n.type=='BSDF_PRINCIPLED']:
+            l=b.inputs['Base Color'].links
+            if not l: continue
+            src=l[0].from_socket; hs=N.new('ShaderNodeSeparateColor'); hs.mode='HSV'; L.new(src,hs.inputs[0]); m=N.new('ShaderNodeMapRange'); m.inputs[1].default_value=.14; m.inputs[2].default_value=.30; m.inputs[3].default_value=1; m.inputs[4].default_value=0; L.new(hs.outputs[1],m.inputs[0])
+            oi=N.new('ShaderNodeObjectInfo'); r=N.new('ShaderNodeValToRGB'); r.color_ramp.interpolation='CONSTANT'; E=r.color_ramp.elements; cs=[(1.6,.05,.06),(.08,.08,.10),(1.7,1.15,.18),(1.5,1.45,1.3),(.10,.75,.28),(1.6,.04,.05),(.10,.22,1.1),(1.7,.5,.06),(.75,.72,.70)]
+            while len(E)<len(cs): E.new(len(E)/len(cs))
+            for k,c in enumerate(cs): E[k].position=k/len(cs); E[k].color=(*c,1)
+            L.new(oi.outputs['Random'],r.inputs[0]); x=N.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.clamp_result=False; L.new(m.outputs[0],x.inputs[0]); L.new(src,x.inputs[6]); L.new(r.outputs[0],x.inputs[7]); L.new(x.outputs[2],b.inputs['Base Color'])
 def crowd():
     names=['tshazza','tbigmal','ttama','tfallon'] if quick else ['tshazza','tbigmal','ttama','tfallon','tbenrobb','tblair','tcody','tgaz','thaupai','thone','tjonny','tjosh','tkane','tkayden','tmaree','tpita','trangi','tscott','tpete']
     poses=[((-.35,-.25,.9),(-.1,-.3,.95),(.35,-.25,.9),(.1,-.3,.95)),((-.45,-.5,.74),(.12,-.35,.93),(.45,.05,-.88),(.2,-.4,-.85)),((-.4,.05,-.9),(-.1,-.7,-.2),(.4,-.5,.76),(-.1,-.3,.94)),((-.6,-.5,.3),(.55,-.6,.6),(.6,-.5,.3),(-.55,-.6,.6))]
@@ -136,7 +148,7 @@ def crowd():
     def sign(p):
         c=box('sg',p,(.62,.02,.36),card,rot=(0,random.uniform(-.12,.12),0)); cu=bpy.data.curves.new('t','FONT'); cu.body='180'; cu.size=.36; cu.align_x='CENTER'; cu.align_y='CENTER'; cu.extrude=.002; cu.materials.append(cr); o=link(bpy.data.objects.new('t',cu)); o.location=(p[0],p[1]-.014,p[2]); o.rotation_euler=(math.pi/2,c.rotation_euler[1],0)
     for n in names:
-        root,arm,me=load(n); shrink(256); tune(me,sss=0)
+        root,arm,me=load(n); shrink(256); tune(me,sss=0); fans(me)
         for k,(a,b,c,d) in enumerate(poses if not quick else poses[:3]):
             for pb in arm.pose.bones: pb.rotation_quaternion=(1,0,0,0); pb.location=(0,0,0)
             bpy.context.view_layer.update(); aim(arm,'RightArm',a); aim(arm,'RightForeArm',b); aim(arm,'LeftArm',c); aim(arm,'LeftForeArm',d); fingers(arm,'Right',FIST); hp=wpos(arm,'RightHandMiddle1' if k<2 else 'LeftHandMiddle1'); fm=frozen(arm,me,f'{n}{k}'); hz=max(v.co.z for v in fm.vertices); hd=wpos(arm,'Head'); M_.append((fm,Vector(hp),Vector((hd.x,hd.y,hz-.12)),k))
