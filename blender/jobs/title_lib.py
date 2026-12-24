@@ -103,6 +103,10 @@ def tune(me,rough=None,normal=None,spec=None,sss=.06):
                 n.inputs['Metallic'].default_value=0
                 for l in list(n.inputs['Metallic'].links): s.material.node_tree.links.remove(l)
                 if sss: n.inputs['Subsurface Weight'].default_value=sss; n.inputs['Subsurface Radius'].default_value=(.02,.008,.004); n.inputs['Subsurface Scale'].default_value=1
+                r_=n.inputs['Roughness']; mx=s.material.node_tree.nodes.new('ShaderNodeMath'); mx.operation='MAXIMUM'; mx.inputs[1].default_value=.44   # satin, never wet: no glints under the eyes
+                if r_.links: s.material.node_tree.links.new(r_.links[0].from_socket,mx.inputs[0])
+                else: mx.inputs[0].default_value=r_.default_value
+                s.material.node_tree.links.new(mx.outputs[0],r_)
                 if spec is not None: n.inputs['Specular IOR Level'].default_value=spec
 def frozen(arm,me,name):
     dg=bpy.context.evaluated_depsgraph_get(); ev=me.evaluated_get(dg); nm=bpy.data.meshes.new_from_object(ev,depsgraph=dg); nm.name=name; nm.transform(me.matrix_world)

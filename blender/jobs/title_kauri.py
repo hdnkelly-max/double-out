@@ -23,9 +23,8 @@ def text(s,p,size,m,ext=.012,bev=.003,rot=(math.pi/2,0,0),align='CENTER',font=No
     o=link(bpy.data.objects.new('t',c)); o.location=p; o.rotation_euler=rot; return o
 BEB=bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../fonts/bebas.ttf'))
 # ground: wet asphalt footpath and kerb, shallow puddles that hold the door
-gm=mat('asph',(.022,.022,.025),.5); N,L,B=nodes(gm); g=N.new('ShaderNodeNewGeometry'); n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=.9; n.inputs['Detail'].default_value=3; L.new(g.outputs['Position'],n.inputs['Vector']); r=N.new('ShaderNodeMapRange'); r.inputs[1].default_value=.44; r.inputs[2].default_value=.56; r.inputs[3].default_value=.05; r.inputs[4].default_value=.55; L.new(n.outputs[0],r.inputs[0]); L.new(r.outputs[0],B.inputs['Roughness'])
-n2=N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=160; n2.inputs['Detail'].default_value=4; L.new(g.outputs['Position'],n2.inputs['Vector']); bp=N.new('ShaderNodeBump'); bp.inputs['Distance'].default_value=.004; L.new(n2.outputs[0],bp.inputs['Height']); L.new(r.outputs[0],bp.inputs['Strength']); L.new(bp.outputs[0],B.inputs['Normal'])
-mesh('ground',[(-14,-6,0),(14,-6,0),(14,FY+.05,0),(-14,FY+.05,0)],[(0,1,2,3)],gm); box('kerb',(0,-.35,.035),(28,.16,.07),mat('kerb',(.16,.155,.15),.75),bev=.02)
+gm=bricky('paver',(.050,.047,.046),(.075,.070,.066),(.012,.012,.012),1,.24,.12,.006,.42,bump=.9,axes='xy'); N,L,B=nodes(gm); g=N.new('ShaderNodeNewGeometry'); n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=.95; n.inputs['Detail'].default_value=4; L.new(g.outputs['Position'],n.inputs['Vector']); rr_=N.new('ShaderNodeMapRange'); rr_.inputs[1].default_value=.50; rr_.inputs[2].default_value=.60; rr_.inputs[3].default_value=.07; rr_.inputs[4].default_value=.52; L.new(n.outputs[0],rr_.inputs[0]); L.new(rr_.outputs[0],B.inputs['Roughness'])
+mesh('ground',[(-14,-6,0),(14,-6,0),(14,FY+.05,0),(-14,FY+.05,0)],[(0,1,2,3)],gm); wn=wood('walnut',(.030,.014,.007),(.085,.040,.019),.28,'x',3,coat=.8); box('base',(0,-.34,-.07),(28,.20,.20),wn,bev=.035); box('plate',(-1.05,-.445,-.055),(.62,.012,.10),mat('brassp',(.72,.48,.18),.22,1),bev=.006); text('THE KAURI ARMS',(-1.05,-.455,-.055),.062,mat('engr',(.05,.03,.01),.5),.0008,0,font=BEB)
 # front: bottle-green glazed tile below, old painted brick above, a door 1.5 m wide standing open
 DX=.40; DW=1.40; DH=2.12; tile=bricky('tile',(.012,.075,.045),(.016,.10,.058),(.30,.27,.21),1,.20,.10,.0045,.14,coat=1,bump=.5,off=.5); br=bricky('brick',(.30,.24,.16),(.36,.29,.20),(.14,.11,.08),1,.23,.076,.006,.75)
 cap=mat('cap',(.02,.10,.06),.18,coat=1); jam=wood('jam',(.035,.018,.010),(.075,.036,.018),.3,coat=.5); brass=mat('brass',(.72,.48,.18),.24,1)
@@ -42,12 +41,24 @@ box('capr',(DX-DW/2-.12-4.4,FY-.02,1.08),(8.8,.09,.06),cap,bev=.015); box('capr'
 # frosted, gold-lettered windows with the bar's light behind them
 wg=mat('glow',(.9,.6,.3),.5,emit=(1,.52,.18),es=1.0); N,L,B=nodes(wg); g=N.new('ShaderNodeNewGeometry'); n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=1.6; L.new(g.outputs['Position'],n.inputs['Vector']); r=N.new('ShaderNodeMapRange'); r.inputs[1].default_value=.3; r.inputs[2].default_value=.7; r.inputs[3].default_value=.10; r.inputs[4].default_value=1.05; L.new(n.outputs[0],r.inputs[0]); L.new(r.outputs[0],B.inputs['Emission Strength'])
 gold=mat('goldl',(.75,.50,.16),.3,1); sil=mat('silh',(.01,.008,.007),.9)
+BG=[mat('bot'+str(i),c,.08,coat=1) for i,c in enumerate([(.02,.09,.03),(.16,.06,.01),(.3,.22,.12),(.25,.02,.02)])]
+WARM=(1,.60,.27); wp=wood('panel',(.05,.024,.012),(.11,.05,.024),.32,'z',3,coat=.3); gold=mat('goldl',(.75,.50,.16),.3,1)
+def figs(n):
+    root,arm,me=load(n); shrink(512); tune(me,sss=0); aim(arm,'RightArm',(-.35,-.55,-.72)); aim(arm,'RightForeArm',(.25,-.75,.58)); aim(arm,'LeftArm',(.4,-.2,-.88)); aim(arm,'LeftForeArm',(.1,-.6,-.75)); fingers(arm,'Right',GRIP); m=frozen(arm,me,n); bpy.data.objects.remove(me); return m
+CR=[figs(n) for n in('tbigmal','tshazza','ttama','tfallon')]
+gls=mat('pane',(.9,.85,.75),.22); N,L,B=nodes(gls); B.inputs['Transmission Weight'].default_value=.92; B.inputs['IOR'].default_value=1.05; B.inputs['Alpha'].default_value=.55
+rw=wood('rback',(.16,.075,.032),(.26,.125,.055),.5,'z',3); shade=emat('shade',(1,.50,.16),7); pin=mat('pint',(.75,.32,.05),.12,coat=1); foam=mat('foam',(.9,.85,.72),.8)
 for i,(x,w2) in enumerate(WN):
-    box('gl',(x,FY+.16,1.7),(w2,.012,1.3),wg)
+    box('rb',(x,FY+1.75,1.7),(w2+1.2,.1,2.6),rw); box('rs',(x,FY+1.62,1.62),(w2+1,.16,.03),wp); box('rs',(x,FY+1.62,2.02),(w2+1,.16,.03),wp)
+    for z in(1.64,2.04):
+        for k in range(int((w2+.8)/.115)): lathe('bt',[(.0001,0),(.034,0),(.034,.16),(.013,.21),(.013,.27),(.0001,.27)],random.choice(BG),12).location=(x-(w2+.8)/2+k*.115,FY+1.62,z)
+    for k,dx in enumerate((-.30,.28)): o=link(bpy.data.objects.new('dr',CR[(i*2+k)%4])); o.location=(x+dx*w2,FY+.92+.1*k,-.02); o.rotation_euler=(0,0,(.7 if k==0 else -.7)+random.uniform(-.2,.2))
+    lathe('lamp',[(.012,.30),(.05,.27),(.19,.02),(.20,0)],shade,28).location=(x+.02,FY+.85,2.12); area('rl',(x,FY+.85,2.08),(x,FY+.8,1.0),26,.3,WARM)
+    pt=lathe('pint',[(.0001,0),(.03,0),(.042,.14)],pin,20); pt.location=(x+.08*w2,FY+.42,1.075); lathe('fm',[(.042,.14),(.043,.16),(.0001,.165)],foam,20).location=pt.location
+    box('gl',(x,FY+.17,1.70),(w2,.008,1.3),gls); box('fr',(x,FY+.165,1.33),(w2,.004,.50),mat('frost',(.62,.52,.36),.6,emit=(1,.55,.2),es=.10))
     for q in(-1,0,1): box('mul',(x+q*w2/2,FY+.08,1.7),(.055,.10,1.34),jam,bev=.008)
     for z in(1.08,1.98,2.34): box('mul',(x,FY+.08,z),(w2+.05,.10,.055),jam,bev=.008)
-    text(['DARTS','BAR','LOUNGE','MEALS'][i],(x,FY+.13,1.52),.30,gold,.003,.001,font=BEB)
-    for q in range(2): xx=x+random.uniform(-.4,.4)*w2; lathe('drk',[(.0001,0),(.16,0),(.19,.35),(.09,.46),(.12,.55),(.11,.72),(.0001,.76)],sil,20).location=(xx,FY+.24,1.02)
+    text(['DARTS','BAR','LOUNGE','MEALS'][i],(x-w2/4,FY+.145,1.34),.26 if i<2 else .20,gold,.003,.001,font=BEB)
 # doorway, two leaves swung in, brass kickplates, the bar beyond
 for s_ in(-1,1): box('jamb',(DX+s_*(DW/2+.05),FY+.06,DH/2+.15),(.10,.30,DH+.3),jam,bev=.012)
 box('trans',(DX,FY+.06,DH+.02),(DW+.2,.26,.07),jam,bev=.01); box('fan',(DX,FY+.14,DH+.20),(DW,.012,.30),wg); box('lintel',(DX,FY+.06,DH+.38),(DW+.24,.32,.09),jam,bev=.015)
@@ -55,7 +66,7 @@ for s_ in(-1,1):
     e=link(bpy.data.objects.new('leaf',None)); e.location=(DX+s_*DW/2,FY+.2,0); e.rotation_euler=(0,0,s_*-1.32)
     for p,sz,m in(((-s_*DW/4,0,DH/2),(DW/2,.05,DH-.04),jam),((-s_*DW/4,-.03,.17),(DW/2-.08,.008,.24),brass),((-s_*(DW/2-.09),-.05,1.1),(.035,.05,.42),brass)): o=box('lf',p,sz,m,bev=.005); o.parent=e
 RY=FY+6.6; fl=wood('floor',(.05,.022,.010),(.13,.058,.026),.28,'y',4,coat=.4); mesh('inf',[(-2.6,FY+.1,.012),(4.6,FY+.1,.012),(4.6,RY,.012),(-2.6,RY,.012)],[(0,1,2,3)],fl)
-wp=wood('panel',(.05,.024,.012),(.11,.05,.024),.32,'z',3,coat=.3); up=mat('wallg',(.05,.13,.075),.8); box('ib',(1,RY+.1,.6),(8,.2,1.2),wp); box('ib2',(1,RY+.1,2.2),(8,.2,2.0),up); box('isl',(-1.4,(FY+RY)/2,1.6),(.2,6.6,3.2),up); box('isr',(3.9,(FY+RY)/2,1.6),(.2,6.6,3.2),wp); box('ic',(1,(FY+RY)/2,3.2),(8,6.8,.1),mat('ceil',(.22,.17,.11),.9))
+up=mat('wallg',(.05,.13,.075),.8); box('ib',(1,RY+.1,.6),(8,.2,1.2),wp); box('ib2',(1,RY+.1,2.2),(8,.2,2.0),up); box('isl',(-1.4,(FY+RY)/2,1.6),(.2,6.6,3.2),up); box('isr',(3.9,(FY+RY)/2,1.6),(.2,6.6,3.2),wp); box('ic',(1,(FY+RY)/2,3.2),(8,6.8,.1),mat('ceil',(.22,.17,.11),.9))
 BX=.98; BZ=1.73; cream=mat('bcr',(.68,.60,.44),.85); bk=mat('bbk',(.012,.011,.010),.85); rd=mat('brd',(.40,.012,.018),.8); gn=mat('bgn',(.008,.16,.055),.8); cab=wood('cab',(.03,.014,.008),(.06,.028,.014),.35,coat=.4)
 box('surr',(BX,RY-.02,BZ),(.78,.05,.78),cab,bev=.02); q=lathe('bdk',[(.0001,0),(.228,0),(.228,.035)],bk,64); q.rotation_euler=(math.pi/2,0,0); q.location=(BX,RY-.085,BZ)
 for k in range(20):
@@ -67,10 +78,10 @@ q=lathe('rl',[(.36,0),(.375,.0),(.375,.05),(.36,.05)],mat('rlm',(.02,.02,.02),.4
 # bar counter down the left with taps and bottles, stools, two regulars
 box('bar',(-.55,FY+3.9,.55),(.7,4.6,1.1),wp,bev=.02); box('bart',(-.53,FY+3.9,1.13),(.82,4.7,.06),wood('bt',(.10,.045,.02),(.22,.10,.045),.16,'y',4,coat=1),bev=.02)
 for k in range(5): q=lathe('tap',[(.0001,0),(.035,0),(.03,.02),(.018,.24),(.03,.26),(.028,.42),(.0001,.44)],brass,20); q.location=(-.45,FY+2.4+k*.42,1.16)
-bg=[mat('bot'+str(i),c,.08,coat=1) for i,c in enumerate([(.02,.09,.03),(.16,.06,.01),(.3,.22,.12),(.25,.02,.02)])]
+
 for z in(1.55,1.95,2.35):
     box('sh',(-1.22,FY+3.9,z-.03),(.22,4.4,.03),wp)
-    for k in range(26): q=lathe('bt',[(.0001,0),(.036,0),(.036,.17),(.014,.22),(.014,.29),(.0001,.29)],random.choice(bg),12); q.location=(-1.2,FY+1.8+k*.165,z)
+    for k in range(26): q=lathe('bt',[(.0001,0),(.036,0),(.036,.17),(.014,.22),(.014,.29),(.0001,.29)],random.choice(BG),12); q.location=(-1.2,FY+1.8+k*.165,z)
 root,arm,me=load('trangi' if os.path.exists(os.path.join(SITE,'assets/chars/trangi.glb')) else 'tmatt'); tune(me); aim(arm,'RightArm',(-.4,-.5,-.75)); aim(arm,'RightForeArm',(.2,-.8,.4)); root.location=(1.32,FY+2.6,0); root.rotation_euler=(0,0,2.5)
 root,arm,me=load('tshazza'); tune(me); aim(arm,'LeftArm',(.4,-.5,-.7)); aim(arm,'LeftForeArm',(-.2,-.8,.45)); root.location=(1.62,FY+3.5,0); root.rotation_euler=(0,0,-1.0)
 # verandah: corrugated roof edge, posts, fascia with the name, bulbs strung under it
@@ -86,27 +97,33 @@ for x in[-6+.42*k for k in range(34)]: q=lathe('bulb',[(.0001,-.045),(.02,-.035)
 # street furniture: the chalk board, a keg with geraniums, a poster, a bike against the wall is too much: keep three things
 ab=link(bpy.data.objects.new('ab',None)); ab.location=(-1.02,1.9,0); ab.rotation_euler=(0,0,-.16); ch=mat('chalkb',(.018,.02,.019),.9); cw=emat('chalk',(.80,.78,.72),.34)
 for p,sz,m in(((0,0,.46),(.56,.03,.86),wood('abw',(.12,.06,.03),(.22,.11,.05),.5)),((0,-.02,.47),(.48,.012,.76),ch)): o=box('abp',p,sz,m,bev=.006,rot=(-.13,0,0)); o.parent=ab
-for s_,z,sz in(('DARTS',.72,.17),('TONIGHT',.55,.135),('ONE SHORT',.36,.085),('ASK FOR JONNO',.25,.07)): o=text(s_,(0,-.03+(z-.46)*.131,z),sz,cw,.0005,0,rot=(math.pi/2-.13,0,0),font=BEB); o.parent=ab
+for s_,z,sz in(('DARTS',.72,.19),('TONIGHT',.545,.145),('ONE SHORT',.37,.10),('ASK FOR JONNO',.255,.076)): o=text(s_,(0,-.03+(z-.46)*.131,z),sz,cw,.0005,0,rot=(math.pi/2-.13,0,0),font=BEB); o.parent=ab
 q=lathe('keg',[(.0001,0),(.19,0),(.20,.03),(.185,.06),(.20,.20),(.205,.30),(.20,.40),(.185,.54),(.20,.57),(.19,.60),(.0001,.60)],mat('kegm',(.55,.56,.58),.32,1),40); q.location=(1.55,FY-.35,0)
 leaf=mat('leaf',(.03,.10,.03),.6); pet=mat('pet',(.6,.02,.03),.6)
 for k in range(120): a=random.random()*6.28; rr=random.random()**.5*.24; zz=.62+random.random()*.24; m=pet if k%4==0 else leaf; s_=.03; v=[(-s_,0,0),(0,-s_*.6,.01),(s_,0,0),(0,s_*.6,.01)]; o=mesh('lf',v,[(0,1,2,3)],m); o.location=(1.55+rr*math.cos(a),FY-.35+rr*math.sin(a),zz); o.rotation_euler=[random.uniform(-1,1) for _ in range(3)]
-box('post1',(-.72,FY-.012,1.60),(.44,.006,.60),mat('paper',(.70,.62,.46),.8)); text('LEAGUE NIGHT',(-.72,FY-.02,1.78),.10,mat('ink',(.45,.01,.015),.7),.0005,0,font=BEB); text('501 KNOCKOUT',(-.72,FY-.02,1.62),.085,ch,.0005,0,font=BEB); text('THURSDAY 7PM',(-.72,FY-.02,1.47),.075,ch,.0005,0,font=BEB)
+box('post1',(-.72,FY-.012,1.60),(.44,.006,.60),mat('paper',(.70,.62,.46),.8)); text('LEAGUE NIGHT',(-.72,FY-.02,1.78),.082,mat('ink',(.45,.01,.015),.7),.0005,0,font=BEB); text('501 KNOCKOUT',(-.72,FY-.02,1.62),.072,ch,.0005,0,font=BEB); text('THURSDAY 7PM',(-.72,FY-.02,1.48),.068,ch,.0005,0,font=BEB)
 # you, about to go in: back to us, dart case in hand, lit only by the door
 root,arm,me=load('tmatt'); tune(me,sss=0)
 for s_ in me.material_slots:      # his own hair and clothes, turned down to night
     t_=s_.material.node_tree
     for nd in list(t_.nodes):
         if nd.type=='BSDF_PRINCIPLED':
-            l=nd.inputs['Base Color'].links; mx=t_.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1; mx.inputs[7].default_value=(.42,.40,.42,1)
+            l=nd.inputs['Base Color'].links; mx=t_.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1; mx.inputs[7].default_value=(.80,.76,.74,1)
             if l: src=l[0].from_socket; t_.links.new(src,mx.inputs[6])
             else: mx.inputs[6].default_value=nd.inputs['Base Color'].default_value
+            sv=t_.nodes.new('ShaderNodeSeparateColor'); sv.mode='HSV'; t_.links.new(mx.outputs[2],sv.inputs[0]); mr=t_.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value=.10; mr.inputs[2].default_value=.24; mr.inputs[3].default_value=1; mr.inputs[4].default_value=0; t_.links.new(sv.outputs[1],mr.inputs[0])
+            gz=t_.nodes.new('ShaderNodeNewGeometry'); sz=t_.nodes.new('ShaderNodeSeparateXYZ'); t_.links.new(gz.outputs['Position'],sz.inputs[0]); mz=t_.nodes.new('ShaderNodeMath'); mz.operation='GREATER_THAN'; mz.inputs[1].default_value=.80; t_.links.new(sz.outputs[2],mz.inputs[0]); mu=t_.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; t_.links.new(mr.outputs[0],mu.inputs[0]); t_.links.new(mz.outputs[0],mu.inputs[1])
+            gr=t_.nodes.new('ShaderNodeMix'); gr.data_type='RGBA'; gr.blend_type='MULTIPLY'; gr.inputs[7].default_value=(.10,.42,.24,1); t_.links.new(mu.outputs[0],gr.inputs[0]); t_.links.new(mx.outputs[2],gr.inputs[6]); mx=gr
             t_.links.new(mx.outputs[2],nd.inputs['Base Color']); nd.inputs['Sheen Weight'].default_value=.3
 aim(arm,'RightArm',(-.28,.05,-.95)); aim(arm,'RightForeArm',(-.10,-.22,-.97)); aim(arm,'LeftArm',(.30,.08,-.95)); aim(arm,'LeftForeArm',(.12,-.25,-.96)); fingers(arm,'Right',FIST); fingers(arm,'Left',FIST); aim(arm,'RightUpLeg',(-.06,-.22,-.97)); aim(arm,'LeftUpLeg',(.08,.16,-.98)); turn(arm,'Head',ax('z',12))
-root.location=(-.17,.72,0); root.rotation_euler=(0,0,math.pi-.22); bpy.context.view_layer.update(); hp=wpos(arm,'LeftHandMiddle1'); box('case',(hp.x,hp.y,hp.z-.10),(.09,.20,.13),mat('casem',(.05,.012,.012),.35,coat=.5),bev=.02)
+root.location=(-.17,.72,0); root.rotation_euler=(0,0,math.pi-.22); bpy.context.view_layer.update()
+tm=text('FILL-IN',(0,0,0),.105,mat('flock',(.85,.80,.66),.7),0,0,font=BEB); bpy.context.view_layer.update(); tm2=bpy.data.meshes.new_from_object(tm.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(tm); tx=link(bpy.data.objects.new('name',tm2)); sb=tx.modifiers.new('s','SUBSURF'); sb.subdivision_type='SIMPLE'; sb.levels=sb.render_levels=3
+nk=wpos(arm,'Spine2'); fw=Matrix.Rotation(-.22,3,'Z')@Vector((0,-1,0)); tx.rotation_euler=(math.pi/2,0,-.22); tx.location=Vector(nk)+fw*.6+Vector((0,0,.055)); sw=tx.modifiers.new('w','SHRINKWRAP'); sw.target=me; sw.wrap_method='PROJECT'; sw.use_project_z=True; sw.use_negative_direction=True; sw.use_positive_direction=True; sw.offset=.004
+hp=wpos(arm,'LeftHandMiddle1'); box('case',(hp.x,hp.y,hp.z-.10),(.09,.20,.13),mat('casem',(.05,.012,.012),.35,coat=.5),bev=.02)
 # edge: one hard warm kicker each side of him, from the doorway
 # light: the door is the key. Lamps inside, bulbs under the verandah, a cool street far left, everything else dark
 WARM=(1,.60,.27)
-area('in1',(1.0,FY+2.2,3.05),(1.0,FY+2.2,0),60,1.0,WARM); area('in2',(1.4,FY+4.6,3.05),(1.4,FY+4.8,0),75,1.0,WARM); spot('brdl',(BX,RY-1.7,2.9),(BX,RY,BZ),95,34,(1,.86,.68)); area('spill',(DX,FY+.9,2.05),(DX-.45,-1.0,.0),260,1.1,WARM,1.4,spread=100)
+area('in1',(1.0,FY+2.2,3.05),(1.0,FY+2.2,0),60,1.0,WARM); area('in2',(1.4,FY+4.6,3.05),(1.4,FY+4.8,0),75,1.0,WARM); spot('brdl',(BX,RY-1.7,2.9),(BX,RY,BZ),95,34,(1,.86,.68)); area('spill',(DX,FY+.9,2.05),(DX-.45,-1.0,.0),95,1.1,WARM,1.4,spread=100)
 for x in(-2.4,-.6,.9,2.6): area('ver',(x,FY-.8,2.55),(x,FY-.7,0),7,.5,WARM)
 area('edgeR',(1.25,2.3,1.9),(-.17,.72,1.2),34,.35,WARM); area('edgeL',(-1.35,2.2,1.9),(-.17,.72,1.2),16,.35,(1,.66,.36)); area('sign',(-.2,FY-2.0,3.3),(-.2,FY-1,2.6),13,.5,(1,.78,.5),2.4); area('street',(-6.5,-4.5,5.0),(-.5,1.5,.5),110,1.2,(.38,.56,1)); area('moon',(6,-7,8),(0,2,1),45,3,(.40,.55,1))
 def black_all(keep):

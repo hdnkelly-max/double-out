@@ -95,21 +95,25 @@ def build_set():
     box('case',(0,36,2.6),(20,1.2,4.2),mat('case',(.05,.03,.02),.6))
     for i in range(9):
         for s in(-1,1): box('col',(s*13.6,1+i*4.2,5),(.7,.7,10),iron,bev=.05); area('up',(s*12.9,1+i*4.2,.6),(s*13.6,1+i*4.2,9),45,.4,(.25,.42,1),spread=70)
-    RW=emat('rose',(.14,.26,.75),.75); 
+    RW=emat('rose',(.08,.14,.42),.30); 
     for rr0,rr1,n in((.0,.75,8),(.95,2.1,12),(2.3,3.2,24)):
         for k in range(n):
             a0=2*math.pi*(k+.1)/n; a1=2*math.pi*(k+.9)/n; v=[(r*math.cos(a0+(a1-a0)*u/5),0,r*math.sin(a0+(a1-a0)*u/5)) for r in(max(rr0,.12),rr1) for u in range(6)]; mesh('rs',v,[(u,u+1,u+7,u+6) for u in range(5)],RW).location=(0,36.6,17.0)
     # light shafts: white fans over the crowd, two tight ones crossing behind the hero's head
     if layer not in('beama','beamb'): return finish_set()
     A=layer=='beama'
-    W=beam_mat((1,1,1),.85); W2=beam_mat((1,1,1),.55); RD=beam_mat((1,1,1),.8)
-    for i,(x,tx,tz) in enumerate([(-7,-13,15),(-5.4,-8.5,17),(-3.8,-4.6,18.5),(-2.2,-1.4,19),(2.2,1.4,19),(3.8,4.6,18.5),(5.4,8.5,17),(7,13,15)]):
-        if (i%2==0)==A: beam((x,STAGEY-.6,9.0),(tx,2,tz),.10,1.25,W)
-    for i,(x,tx,tz) in enumerate([(-8,-5.5,3),(-6,-2.8,2.2),(6,2.8,2.2),(8,5.5,3)]):
+    W=beam_mat((1,1,1),1.7); W2=beam_mat((1,1,1),1.2); RD=beam_mat((1,1,1),1.0)
+    for i,(x,tx,tz) in enumerate([(-7,-3.2,.2),(-5.4,-11,5),(-3.8,-7.5,1.5),(-2.2,2.6,.2),(2.2,-2.6,.2),(3.8,7.5,1.5),(5.4,11,5),(7,3.2,.2)]):
+        if (i%2==0)==A: beam((x,STAGEY-.6,9.0),(tx,5,tz),.09,1.05,W)
+    for i,(x,tx,tz) in enumerate([(-8,-16,11),(-6,-4,16),(6,4,16),(8,16,11)]):
         if (i in(0,2))==A: beam((x,STAGEY-.6,9.0),(tx,3,tz),.10,1.1,W2)
     for x,tx in((-9,-1),(9,1)):
         if (x<0)==A: beam((x,STAGEY+2.6,10.4),(tx*9,4,8),.10,1.3,RD)
 def finish_set():
+    if layer=='phones':   # the banked seats up both sides: hundreds of small lights
+        ph=emat('phone',(1,1,1),22)
+        for k in range(520):
+            x=random.uniform(2.2,13.2)*random.choice((-1,1)); y=random.uniform(4.5,18.2); box('ph',(x,y,1.75+max(0,abs(x)-3.5)*.42+random.uniform(-.12,.2)),(.07,.012,.045),ph)
     lens=emat('lens',(1,.98,.95),26)
     for x in(-7,-5.4,-3.8,-2.2,2.2,3.8,5.4,7): q=lathe('ln',[(.0001,0),(.095,0)],lens,16); q.location=(x,STAGEY-.7,9.0); q.rotation_euler=(math.pi/2,0,0)
     haze(17.5,26,9,3.2,(1,.42,.24),.28); haze(12,20,7,2.4,(.9,.55,.5),.10); haze(30,34,24,12,(.25,.36,.7),.16)
@@ -146,14 +150,14 @@ def crowd():
                 m,hp,ht,pk=random.choice(M_); o=link(bpy.data.objects.new('fan',m)); g=random.uniform(.93,1.06); o.scale=(g,)*3; r=random.uniform(-.35,.35)-s*.35; o.rotation_euler=(0,0,r); o.location=(s*x+random.uniform(-.1,.1),y+random.uniform(-.15,.15),random.uniform(-.04,.05))
                 RZ=Matrix.Rotation(r,3,'Z'); hat(Vector(o.location)+RZ@(ht*g),r)
                 if pk==0 and random.random()<.22: sign(Vector(o.location)+RZ@Vector((0,-.3*g,1.95*g)))
-                elif random.random()<(.42 if y>5 else .12):
+                elif random.random()<(.55 if y>5 else .15):
                     p=Vector(o.location)+Matrix.Rotation(r,3,'Z')@(hp*g)+Vector((0,-.06,.09)); q=box('ph',p,(.085,.012,.045) if y<6 else (.075,.012,.05),ph)
             x+=.54
         y+=.72; row+=1
 def hero_lights(k=1.0):
     # warm key from high camera left, soft fill low right, two hard rims off the stage: white left, red-gold right
     area('key',(-1.7,-2.5,2.75),(-.05,0,1.42),66*k,1.1,(1,.94,.86)); area('fill',(1.9,-2.6,.9),(0,0,1.2),13*k,1.6,(.62,.76,1))
-    area('floor',(0,-.25,.06),(0,-.1,1.4),9*k,.9,(1,.55,.30)); area('rimL',(-1.55,1.7,2.5),(0,0,1.35),190*k,.55,(.84,.92,1)); area('rimR',(1.5,1.5,2.1),(0,0,1.25),170*k,.55,(1,.28,.12)); area('hair',(.1,1.3,3.1),(0,0,1.7),70*k,.6,(1,.95,.9))
+    area('floor',(0,-.35,.06),(0,-.1,1.4),3.2*k,1.1,(1,.80,.66)); area('rimL',(-1.55,1.7,2.5),(0,0,1.35),190*k,.55,(.84,.92,1)); area('rimR',(1.5,1.5,2.1),(0,0,1.25),170*k,.55,(1,.28,.12)); area('hair',(.1,1.3,3.1),(0,0,1.7),70*k,.6,(1,.95,.9))
 def hero(n,x=0,y=0,rz=0,kind='aim',darts=True,scale=1.78):
     root,arm,me=load(n,scale); tune(me); pose(arm,kind)
     for s in me.material_slots:
@@ -161,6 +165,9 @@ def hero(n,x=0,y=0,rz=0,kind='aim',darts=True,scale=1.78):
             if nd.type=='BSDF_PRINCIPLED': nd.inputs['Sheen Weight'].default_value=.12; nd.inputs['Sheen Roughness'].default_value=.4
     root.location=(x,y,0); root.rotation_euler=(0,0,rz); bpy.context.view_layer.update()
     if darts and kind=='aim': d=dart(scale=3.0); dv=Matrix.Rotation(rz,3,'Z')@Vector((-.72,-.80,.07)); p=pinch(arm); point(d,p+dv.normalized()*.175,dv,.4)
+    if darts and kind=='show':
+        p=(wpos(arm,'LeftHandMiddle2')+wpos(arm,'LeftHandThumb2'))/2
+        for k,(a_,b_) in enumerate(((-.30,.06),(.02,-.10),(.32,.10))): dv=Vector((a_,b_-.25,-1)); d=dart(scale=2.7); point(d,p+dv.normalized()*.16,dv,.3+k)
     return root,arm,me
 def black_all(keep):
     k=mat('void',(0,0,0),1); k.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=0
@@ -187,7 +194,7 @@ if layer in('bg','beama','beamb','phones','depth'):
 elif layer in('hero','rim','group','grim'):
     if layer in('hero','rim'): hero(who); k=1; fr='hero'; nm=f'{layer}_{who}'
     else:
-        for n,x,y,rz,kd in(('tdavid',-.66,.42,.10,'fold'),('tlee',.72,.40,-.12,'cross'),('hayden',-.17,0,.03,'aim'),('tgene',.30,.10,-.05,'fold')): hero(n,x,y,rz,kd)
+        for n,x,y,rz,kd in(('tdavid',-.78,.44,.12,'stand'),('tlee',.76,.38,-.14,'hips'),('hayden',-.17,0,.03,'aim'),('tgene',.30,.12,-.05,'show')): hero(n,x,y,rz,kd)
         k=1.25; fr='four'; nm=layer
     hero_lights(k)
     if layer in('rim','grim'):   # the two stage rims alone: left in red, right in green, packed to grey tiles by title_pack.py
