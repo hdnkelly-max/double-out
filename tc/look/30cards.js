@@ -35,20 +35,23 @@
   /* the label is as wide as the card less its margins: size the name to fit it (Bebas runs about .4 em a letter) */
   const nameK = n => Math.min(.118, .685 / (Math.max(4, String(n).length) * .398)).toFixed(4);
 
+  /* a player's card in the grid says the surname only; the first name comes back on the big card */
+  const PRO = d => (d.set === 'legends' || /^bs_(clayton|aspinall|heta)$/.test(d.id)) && / /.test(d.name), short = d => PRO(d) ? d.name.slice(d.name.indexOf(' ') + 1) : d.name;
+  const nameH = d => PRO(d) ? `<span class="tk-fn">${esc(d.name.slice(0, d.name.indexOf(' ') + 1))}</span>${esc(short(d))}` : esc(d.name);
   function front(d, thumb) {
     const c = d ? d.set : '', id = d && d.id;
     return `<div class="tc__art">${d && d.art ? `<img class="tk-img" src="${url(id, thumb ? 't' : '')}" alt="" decoding="async"${thumb ? ' loading="lazy"' : ''}>` : ''}</div><div class="tc__holo"></div><div class="tc__glare"></div><div class="tc__sweep"></div><div class="tk-rim"></div>
-      <div class="tc__plate"><i class="tk-em">${d ? stamp(c) : ''}</i><div class="tc__name">${d ? esc(d.name) : ''}</div><div class="tc__meta"><span class="tc__set">${d ? setLine(d) : ''}</span><span class="tc__rar">${d ? RAR[d.rarity] : ''}</span></div></div>`;
+      <div class="tc__plate"><i class="tk-em">${d ? stamp(c) : ''}</i><div class="tc__name">${d ? nameH(d) : ''}</div><div class="tc__meta"><span class="tc__set">${d ? setLine(d) : ''}</span><span class="tc__rar">${d ? RAR[d.rarity] : ''}</span></div></div>`;
   }
   const setLine = d => `No. ${String(d.no).padStart(3, '0')}<span class="tc__setname"> · ${esc(d.setName || d.set)}</span>`;
-  const mask = d => url(d.id, 'd'), vars = d => `--sc:${(SET[d.set] || SET.kit)[0]};--nk:${nameK(d.name)}${mask(d) ? `;--dm:url(${mask(d)})` : ''}`;
+  const mask = d => url(d.id, 'd'), vars = d => `--sc:${(SET[d.set] || SET.kit)[0]};--nk:${nameK(d.name)};--nks:${nameK(short(d))}${mask(d) ? `;--dm:url(${mask(d)})` : ''}`;
   function make(def, thumb) {
     const c = document.createElement('div'); c.className = 'tc tk'; c.dataset.r = def ? def.rarity : 'common';
     c.innerHTML = `<div class="tc__tag"></div><div class="tc__inner"><div class="tc__face tc__back"></div><div class="tc__face tc__front">${front(null)}</div></div>`;
     if (def) fill(c, def, thumb); hand(c); return c;
   }
   function fill(c, d, thumb) {
-    c.dataset.r = d.rarity; c.dataset.id = d.id; const f = c.querySelector('.tc__front'); f.innerHTML = front(d, thumb); const s = c.style; s.setProperty('--sc', (SET[d.set] || SET.kit)[0]); s.setProperty('--nk', nameK(d.name)); if (mask(d)) s.setProperty('--dm', `url(${mask(d)})`); else s.removeProperty('--dm'); c.classList.toggle('tk-boxed', boxed(d));
+    c.dataset.r = d.rarity; c.dataset.id = d.id; const f = c.querySelector('.tc__front'); f.innerHTML = front(d, thumb); const s = c.style; s.setProperty('--sc', (SET[d.set] || SET.kit)[0]); s.setProperty('--nk', nameK(d.name)); s.setProperty('--nks', nameK(short(d))); if (mask(d)) s.setProperty('--dm', `url(${mask(d)})`); else s.removeProperty('--dm'); c.classList.toggle('tk-boxed', boxed(d));
     const im = f.querySelector('.tk-img'); if (im) im.addEventListener('error', () => { im.src = d.art; }, { once: true });
   }
   const html = (id, cls) => { const d = BY[id]; if (!d) return ''; return `<div class="tc tk is-flipped is-mini${boxed(d) ? ' tk-boxed' : ''} ${cls || ''}" data-r="${d.rarity}" data-id="${d.id}" style="${vars(d)}"><div class="tc__inner"><div class="tc__face tc__front">${front(d, true)}</div></div></div>`; };
@@ -77,8 +80,8 @@
       c+=bg*pow(.5+.5*sin(dot(v,vec2(4.2,-3.4))-T.x*5.+T.y*3.),4.)*vec3(1.,.70,.28)*(.05+.60*L);
       float fr=1.-step(.036,v.x)*step(v.x,.964)*step(.026,v.y)*step(v.y,.795);c+=fr*(band*.42*(.25+L)+sp*.16*L)*vec3(1.,.84,.52);c+=(1.-fr)*fg*band*.06;}
     gl_FragColor=vec4(c,1.);}`;
-  /* no nearness mask with this picture: take the middle as near, so foil stays round the edge */
-  let soft = ''; const SOFT = () => { if (soft) return soft; const c = document.createElement('canvas'); c.width = 60; c.height = 84; const x = c.getContext('2d'), g = x.createRadialGradient(30, 36, 10, 30, 40, 46); g.addColorStop(0, 'rgba(255,255,255,.8)'); g.addColorStop(.55, 'rgba(255,255,255,.72)'); g.addColorStop(1, 'rgba(255,255,255,.20)'); x.fillStyle = g; x.fillRect(0, 0, 60, 84); return soft = c.toDataURL(); };
+  /* no nearness mask with this picture: take everything but the corners as near, so foil never lies on a face */
+  let soft = ''; const SOFT = () => { if (soft) return soft; const c = document.createElement('canvas'); c.width = 60; c.height = 84; const x = c.getContext('2d'), g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(255,255,255,.8)'); g.addColorStop(.78, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,.15)'); x.fillStyle = 'rgba(255,255,255,.15)'; x.fillRect(0, 0, 60, 84); x.globalCompositeOperation = 'copy'; x.setTransform(29, 0, 0, 48, 30, 48); x.fillStyle = g; x.fillRect(-2, -2, 4, 4); return soft = c.toDataURL(); };
   const LV = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4 }, LIVE = [];
   function live(card, d) {
     const art = card.querySelector('.tc__art'); if (!art || !d.art || card._gl) return null;
