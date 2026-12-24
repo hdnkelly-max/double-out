@@ -270,6 +270,15 @@ def cam_json(S, C, w, h):
     f = (V3(C['tgt'])-V3(C['pos'])).to_track_quat('-Z', 'Y'); return dict(p=[round(v, 4) for v in C['pos']], q=[round(v, 6) for v in (f.x, f.y, f.z, f.w)], fov=round(C['vfov'], 3), shift=C.get('shift', 0.))
 
 GR = ('house', 'studio')
+def light_json(S, amb=None):
+    """the same lights for the live figure: direction from him to the lamp (set frame), colour, and the strength a white cloth would see (a three.js directional light of that intensity)"""
+    t = S.p(*S.fig['pos'])+V3((0, 0, 1.2)); R = S.I.to_3x3(); out = dict(house={}, st={})
+    for o in bpy.data.objects:
+        if o.type != 'LIGHT': continue
+        n = o.name.split('.')[0]; k = dict(key=('house', 'key'), rim=('house', 'rim'), fill=('house', 'fill'), st_lamp=('st', 'key'), st_window=('st', 'rim'), st_fill=('st', 'fill')).get(n)
+        if not k: continue
+        v = o.matrix_world.translation-t; d2 = v.length_squared; E = o.data.energy/((4*pi if o.data.type in ('SPOT', 'POINT') else pi)*d2); d = R @ v.normalized(); out[k[0]][k[1]] = dict(d=[round(q, 4) for q in d], c=[round(q, 4) for q in o.data.color], i=round(E/pi, 4))
+    out['house']['amb'] = (amb or {}).get('house', [[.16, .12, .08], [.07, .04, .02]]); out['st']['amb'] = (amb or {}).get('st', [[.07, .08, .10], [.05, .035, .02]]); return out
 def setup(samples, world=(.35, .5, 1.), wk=.006, thr=.02):
     K.setup(samples, 0., world=world, wk=wk); s = bpy.context.scene; c = s.cycles; c.adaptive_threshold = thr; c.diffuse_bounces = 3; c.max_bounces = 7; c.transparent_max_bounces = 12; s.render.use_persistent_data = True; s.render.image_settings.file_format = 'PNG'; vl = bpy.context.view_layer; vl.cycles.denoising_store_passes = True
     for g in GR: vl.lightgroups.add(name=g)

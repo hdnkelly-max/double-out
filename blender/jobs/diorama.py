@@ -35,4 +35,4 @@ elif what.startswith('turn'):
     _, a, b, n = what.split(':'); a, b, n = int(a), int(b), int(n); J = {}; W0, H0 = int(640*sc)//2*2, int(800*sc)//2*2; bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = W0, H0
     for i in range(a, min(b, n)):
         t = [0, .1*U, .75*U]; C = dict(pos=orbit(t, 24+360*i/n, 20, 23*U), tgt=t, vfov=26, focus=[0, 0, .6*U], blur=.022); im, L = one(C, dict(house=.85, st=1.), W0, H0, 'turn %d' % i, seed=1); save(im, f'{OUT}/{key}_t{i:03d}.webp', 36); save(Image.fromarray(grade(L, house=0., st=1.1, ev=tag, seed=1)), f'{OUT}/{key}_o{i:03d}.webp', 26); J[i] = cam_json(S, C, W0, H0); json.dump(J, open(f'{OUT}/{key}.t{a:03d}.json', 'w'))
-json.dump(dict(fig=S.fig, plate=S.plate, occ=S.occ, U=U, W=S.W, D=S.D, bench=S.bench, pose=POSE), open(f'{OUT}/{key}.set.json', 'w')); print('done', round(time.time()-T0), 's')
+json.dump(dict(fig=S.fig, plate=S.plate, occ=S.occ, U=U, W=S.W, D=S.D, bench=S.bench, pose=POSE, fist=FIST, ev=tag, light=light_json(S, getattr(Q, 'AMB', None))), open(f'{OUT}/{key}.set.json', 'w')); print('done', round(time.time()-T0), 's')
