@@ -1,0 +1,204 @@
+{
+ "checks": [
+  {
+   "ok": true,
+   "name": "host boots",
+   "info": null
+  },
+  {
+   "ok": true,
+   "name": "a room opens"
+  },
+  {
+   "ok": false,
+   "name": "the link lands in the room",
+   "info": {
+    "none": 1,
+    "res": false,
+    "lob": false,
+    "fr": true,
+    "title": false,
+    "status": "Everyone plays a pro, not their career player, so it's fair."
+   }
+  },
+  {
+   "ok": false,
+   "name": "nothing in the way of the lobby"
+  },
+  {
+   "ok": false,
+   "name": "the host can start as soon as a mate is in (no extra Ready tap)"
+  },
+  {
+   "ok": false,
+   "name": "host starts"
+  },
+  {
+   "ok": false,
+   "name": "both phones are in the match"
+  },
+  {
+   "ok": false,
+   "name": "in the match threw",
+   "info": "page.evaluate: TypeError: Cannot read properties of null (reading 'p')"
+  },
+  {
+   "ok": false,
+   "name": "bull off threw",
+   "info": "page.evaluate: TypeError: Cannot read properties of undefined (reading 'first')"
+  },
+  {
+   "ok": false,
+   "name": "the turn passes to the mate",
+   "info": {
+    "none": 1,
+    "res": false,
+    "lob": true,
+    "fr": true,
+    "title": false,
+    "status": "Room JDKF. Share the invite."
+   }
+  },
+  {
+   "ok": true,
+   "name": "after one visit: same board on every phone",
+   "info": [
+    "[null,null,null]",
+    "[null,null,null]"
+   ]
+  },
+  {
+   "ok": false,
+   "name": "nobody snatches the turn back (server referee v bull off winner)",
+   "info": [
+    {
+     "none": 1,
+     "res": false,
+     "lob": false,
+     "fr": true,
+     "title": false,
+     "status": "Everyone plays a pro, not their career player, so it's fair."
+    },
+    {
+     "none": 1,
+     "res": false,
+     "lob": true,
+     "fr": true,
+     "title": false,
+     "status": "Room JDKF. Share the invite."
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "name": "after two visits: same board on every phone",
+   "info": [
+    "[null,null,null]",
+    "[null,null,null]"
+   ]
+  },
+  {
+   "ok": true,
+   "name": "after a drop: same board on every phone",
+   "info": [
+    "[null,null,null]",
+    "[null,null,null]"
+   ]
+  },
+  {
+   "ok": true,
+   "name": "after the visit is finished: same board on every phone",
+   "info": [
+    "[null,null,null]",
+    "[null,null,null]"
+   ]
+  },
+  {
+   "ok": false,
+   "name": "phone reloads mid leg threw",
+   "info": "page.reload: Timeout 60000ms exceeded."
+  },
+  {
+   "ok": false,
+   "name": "the match ends on both phones",
+   "info": [
+    {
+     "none": 1,
+     "res": false,
+     "lob": false,
+     "fr": false,
+     "title": true,
+     "status": "Everyone plays a pro, not their career player, so it's fair."
+    },
+    {
+     "none": 1,
+     "res": false,
+     "lob": false,
+     "fr": true,
+     "title": false,
+     "status": "Everyone plays a pro, not their career player, so it's fair."
+    }
+   ]
+  },
+  {
+   "ok": false,
+   "name": "one result row is saved",
+   "info": 0
+  },
+  {
+   "ok": false,
+   "name": "both tapped Rematch: the next match starts by itself",
+   "info": {
+    "none": 1,
+    "res": false,
+    "lob": false,
+    "fr": false,
+    "title": true,
+    "status": "Everyone plays a pro, not their career player, so it's fair."
+   }
+  },
+  {
+   "ok": false,
+   "name": "the rematch runs on both",
+   "info": [
+    {
+     "none": 1,
+     "res": false,
+     "lob": false,
+     "fr": false,
+     "title": true,
+     "status": "Everyone plays a pro, not their career player, so it's fair."
+    },
+    {
+     "none": 1,
+     "res": false,
+     "lob": false,
+     "fr": true,
+     "title": false,
+     "status": "Everyone plays a pro, not their career player, so it's fair."
+    }
+   ]
+  },
+  {
+   "ok": false,
+   "name": "hayden: no page errors",
+   "info": [
+    "Cannot read properties of null (reading 'bull')"
+   ]
+  },
+  {
+   "ok": true,
+   "name": "david: no page errors",
+   "info": []
+  },
+  {
+   "ok": true,
+   "name": "no request to any host we do not fake",
+   "info": []
+  }
+ ],
+ "rows": [],
+ "msgs": {
+  "fmt": 30
+ }
+}

@@ -1,0 +1,91 @@
+  ok    host boots
+  56.7s  {"none":1,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."}
+  56.7s  == entry
+  59.5s  shot b_01_entry
+  59.5s  == host
+  ok    a room opens
+  62.4s  shot b_02_host_alone
+  62.5s  == join by link, first time on this phone
+  81.0s  shot b_03_join_a
+  FAULT the link lands in the room   {"none":1,"res":false,"lob":false,"fr":true,"title":false,"status":"Everyone plays a pro, not their career player, so it's fair."}
+ 101.2s  join took 38719
+ 105.2s  shot b_04_join_b
+ 105.3s  guest over the lobby: {"e":["ngGo","ng-acts","ng-card","nameGate"],"name":"David","pid":"u:00000002-0000-4000-8000-000000000002","gname":"David Marsh","walkAsk":false,"meta":"David Marsh"}
+  FAULT nothing in the way of the lobby
+ 105.4s  == ready
+  FAULT the host can start as soon as a mate is in (no extra Ready tap)
+ 106.7s  shot b_05_lobby_two
+ 108.5s  shot b_06_lobby_ready
+ 109.4s  shot b_06_guest_ready
+  FAULT host starts
+ 109.4s  == in the match
+  FAULT both phones are in the match
+ 141.4s  shot b_07_intro
+  FAULT in the match threw   page.evaluate: TypeError: Cannot read properties of null (reading 'p')
+ 141.4s  == bull off
+  FAULT bull off threw   page.evaluate: TypeError: Cannot read properties of undefined (reading 'first')
+ 141.4s  == first visit
+ 144.4s  first to throw david
+ 190.5s  shot b_09_watch
+ 281.5s  shot b_10_after_visit
+  FAULT the turn passes to the mate   {"none":1,"res":false,"lob":true,"fr":true,"title":false,"status":"Room JDKF. Share the invite."}
+  ok    after one visit: same board on every phone
+  FAULT nobody snatches the turn back (server referee v bull off winner)   [{"none":1,"res":false,"lob":false,"fr":true,"title":false,"status":"Everyone plays a pro, not their career player, so it's fair."},{"none":1,"res":false,"lob":true,"fr":true,"title":false,"status":"Room JDKF. Share the invite."}]
+ 296.1s  == second visit
+ 341.1s  not my go
+  ok    after two visits: same board on every phone
+ 347.2s  == own link drops for 8 s in the middle of a visit
+ 347.3s  dropping hayden
+ 394.3s  shot b_11_self_drop
+ 395.5s  shot b_12_mate_drop
+ 440.5s  throws offline: not my go
+  ok    after a drop: same board on every phone
+ 502.0s  not my go
+  ok    after the visit is finished: same board on every phone
+ 507.6s  == phone reloads mid leg
+ 552.7s  reloading hayden
+  FAULT phone reloads mid leg threw   page.reload: Timeout 60000ms exceeded.
+ 612.7s  == finish the match
+  FAULT the match ends on both phones   [{"none":1,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."},{"none":1,"res":false,"lob":false,"fr":true,"title":false,"status":"Everyone plays a pro, not their career player, so it's fair."}]
+ 625.1s  shot b_16_result_h
+ 625.9s  shot b_16_result_d
+  FAULT one result row is saved   0
+ 625.9s  null
+ 625.9s  == rematch
+ 629.4s  shot b_17_rematch_guest
+  FAULT both tapped Rematch: the next match starts by itself   {"none":1,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."}
+ 636.0s  shot b_18_rematch_host
+  FAULT the rematch runs on both   [{"none":1,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."},{"none":1,"res":false,"lob":false,"fr":true,"title":false,"status":"Everyone plays a pro, not their career player, so it's fair."}]
+ 642.1s  == mate quits
+ 649.1s  shot b_19_rematch
+ 654.7s  shot b_20_quit_tap
+ 658.5s  shot b_21_mate_left
+ 658.7s  shot b_22_quitter
+ 658.7s  [{"none":1,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."},{"none":1,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."}]
+ 658.7s  == records
+ 661.4s  shot b_23_lobby_after
+ 664.2s  shot b_24_records
+  FAULT hayden: no page errors   ["Cannot read properties of null (reading 'bull')"]
+ 664.2s  hayden warnings: ["Service Worker registration blocked by Playwright","Failed to load resource: the server responded with a status of 404 (Not Found)","tc srv {message: no function}","Failed to load resource: net::ERR_INTERNET_DISCONNECTED","tc srv {message: TypeError: Failed to fetch, details: TypeError: Failed to fetch\n    at https://cdn.jsde…base-js@2.49.1/dist/umd/supabase.min.js:1:107355), hint: , code: }"]
+  ok    david: no page errors
+ 664.2s  david warnings: ["Service Worker registration blocked by Playwright","The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu"]
+  ok    no request to any host we do not fake
+ 664.2s  messages {"fmt":30}
+ 664.2s  rest {"/tops_saves_s4":5,"/rpc/tops_s3_mine":1,"/rpc/tops_init4":1,"/rpc/tc_state":124,"/tops_log":7,"/rpc/tops_save4_put":2,"/tops_mp_results":3,"/tops_players_s4":4}
+
+8/23 ok; faults:
+ - the link lands in the room  {"none":1,"res":false,"lob":false,"fr":true,"title":false,"status":"Everyone plays a pro, not their career player, so it's fair."}
+ - nothing in the way of the lobby  ""
+ - the host can start as soon as a mate is in (no extra Ready tap)  ""
+ - host starts  ""
+ - both phones are in the match  ""
+ - in the match threw  "page.evaluate: TypeError: Cannot read properties of null (reading 'p')"
+ - bull off threw  "page.evaluate: TypeError: Cannot read properties of undefined (reading 'first')"
+ - the turn passes to the mate  {"none":1,"res":false,"lob":true,"fr":true,"title":false,"status":"Room JDKF. Share the invite."}
+ - nobody snatches the turn back (server referee v bull off winner)  [{"none":1,"res":false,"lob":false,"fr":true,"title":false,"status":"Everyone plays a pro, not their career player, so it's fair."},{"none":1,"res":false,"lob":true,"fr":true,"title":false,"status":"Room JDKF. Share the invite."}]
+ - phone reloads mid leg threw  "page.reload: Timeout 60000ms exceeded."
+ - the match ends on both phones  [{"none":1,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."},{"none":1,"res":false,"lob":false,"fr":true,"title":false,"status":"Everyone plays a pro, not their career player, so it's fair."}]
+ - one result row is saved  ""
+ - both tapped Rematch: the next match starts by itself  {"none":1,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."}
+ - the rematch runs on both  [{"none":1,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."},{"none":1,"res":false,"lob":false,"fr":true,"title":false,"status":"Everyone plays a pro, not their career player, so it's fair."}]
+ - hayden: no page errors  ["Cannot read properties of null (reading 'bull')"]
