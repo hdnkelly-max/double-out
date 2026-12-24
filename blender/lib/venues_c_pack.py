@@ -42,7 +42,7 @@ def pack_view(key, view, rd, od, extra=None, tex=None, wg=1.5, flat=None):
     # proof that the layers add up: base without a and b, plus the shipped a and b, against the shipped base
     rd_ = lambda p: Ti(np.asarray(Image.open(p).convert('RGB'), np.float32) / 255); rest = full - sum(fit(G[g], W, H) for g in 'ab' if g in G); s = rest + sum(fit(rd_(f'{od}/{name}_{g}.webp'), W, H) for g in 'ab' if g in G); e = np.abs(T_(s) - np.asarray(Image.open(f'{od}/{name}.webp').convert('RGB'), np.float32) / 255) * 255; J['sum_error'] = dict(mean=round(float(e.mean()), 2), p99=round(float(np.percentile(e, 99)), 1)); print(name, 'rest + a + b v base, 8-bit levels:', J['sum_error'])
     if m.get('walk') and view == 'walk': a, u, v, Hm = walk_mask(m, z); a = fit(a, W, H); webp(T_(fit(full - beauty, W // 2, H // 2)), f'{od}/{name}_c.webp', CAPS['c']); J['walkway'] = walkway(m, W, H, Hm, a, od, name, gain)
-    J['camera'] = cam(m, W, H); return J, T_(full)
+    J['camera'] = cam(m, W, H, 0 if key == 'tc' else .16 if view == 'walk' else 1.6); return J, T_(full)
 
 def with_walk(x, G, m, z, tex, gain, W, H):
     if tex is None or not m.get('walk'): return x
@@ -57,9 +57,9 @@ def walkway(m, W, H, Hm, a, od, name, gain):
     return dict(mask=f'{name}_m.webp', default_light=f'{name}_c.webp', default_content=f'{name.split("_")[0]}_walkway.webp', gain=round(float(gain), 4), size_m=[round(float(w[1][0] - w[0][0]), 2), round(float(w[3][1] - w[0][1]), 2)], H=[[float('%.7g' % c) for c in r] for r in Hm], corners_cam=cs,
                 how='p = H * (x, y, 1), x and y the picture position 0..1 (y down); u = p.x/p.z across the walkway left to right, v = p.y/p.z from the hall end (0) to the stage steps (1). The base picture already carries default_light (default content plus the light it throws). To run your own: lin = lin(base) - lin(default_light) + mask*gain*lin(content(u, v)) + the same spill tinted, then the curve once. corners_cam are the walkway corners in camera space (metres), order hall-left, hall-right, steps-right, steps-left.')
 
-def cam(m, W, H):
+def cam(m, W, H, floor=0.):
     vf = 2 * math.degrees(math.atan(m['sensor'] / 2 / m['lens'])); M = np.array(m['cam']); n, f = .1, 200.; t = n * math.tan(math.radians(vf) / 2); r = t * W / H; P = [[n / r, 0, 0, 0], [0, n / t, 2 * m['shift'], 0], [0, 0, -(f + n) / (f - n), -2 * f * n / (f - n)], [0, 0, -1, 0]]
-    return dict(vfov=round(vf, 2), aspect=round(W / H, 4), height=round(float(M[2, 3]), 3), pitch=0, horizon=round(.5 + m['shift'], 4), focus=round(m['focus'], 2), fstop=round(m['fstop'], 2), projection=[[float('%.6g' % c) for c in q] for q in P], note='camera is level; the horizon is moved by lens shift. projection is a row-major OpenGL matrix, near .1, far 200')
+    return dict(vfov=round(vf, 2), aspect=round(W / H, 4), height=round(float(M[2, 3]) - floor, 3), lensEq=round(12 / math.tan(math.radians(vf) / 2) * 1.5), shiftY=round(m['shift'], 4), pitch=0, horizon=round(.5 + m['shift'], 4), focus=round(m['focus'], 2), fstop=round(m['fstop'], 2), projection=[[float('%.6g' % c) for c in q] for q in P], note='camera is level; the horizon is moved by lens shift. projection is a row-major OpenGL matrix, near .1, far 200')
 
 # figure lights, the same numbers the preview figure is lit with (pane-camera space, from the figure to the light)
 _F = lambda rim, rim2, key=(1, .86, .70), fill=(1, .90, .80): dict(key=dict(dir=(-.61, .50, .61), color=key, intensity=1.), fill=dict(dir=(.55, .10, .83), color=fill, intensity=.35), rim=dict(dir=(.70, .42, -.58), color=rim, intensity=.65), rim2=dict(dir=(-.68, .50, -.54), color=rim2, intensity=.5))
@@ -89,6 +89,10 @@ PANE = dict(palace=dict(gk=2.2, bk=.55, hz=.001, bl=.06, dark=(.5, .42, .26, .34
 def heads(key, rd, od):
     """Foreground card with alpha (straight), blurred like something 40 cm from the lens."""
     m, z = load(find(rd, f'{key}_heads_f'), f'{key}_heads_f'); H, W = z['dep'].shape; a = z['a'][..., None]; im = np.concatenate([z['rgb'][..., :3] * 2 ** LOOK[key]['ev'], a], -1); im = cv2.GaussianBlur(im, (0, 0), W / 110); al = im[..., 3:]; c = T_(im[..., :3] / np.maximum(al, 1e-3)); v = np.concatenate([c, al], -1); p = Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)).resize((W // 2, H // 2), Image.LANCZOS)
+    # shrink each side into its own corner so the card frames the player and never covers him
+    w, h = p.size; s = .44; o = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = p.point([min(255, int(i * .62)) for i in range(256)] * 3 + list(range(256)))
+    for x0, x1 in ((0, w // 2), (w // 2, w)): c = d.crop((x0, 0, x1, h)).resize((round((x1 - x0) * s), round(h * s)), Image.LANCZOS); o.paste(c, (0 if x0 == 0 else w - c.width, h - c.height))
+    p = o
     for q in (80, 60, 40): p.save(f'{od}/{key}_walk_f.webp', quality=q, method=6); 
     print('heads', os.path.getsize(f'{od}/{key}_walk_f.webp') // 1000, 'KB')
 
