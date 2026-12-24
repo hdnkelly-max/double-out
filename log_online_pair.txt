@@ -1,0 +1,124 @@
+  45.2s  == entry and records
+  48.5s  shot 01_entry
+  50.2s  shot 02_records
+  50.8s  shot 02_records_b
+  50.8s  == host
+  ok    a room opens
+  53.9s  shot 03_lobby_alone
+  54.0s  == join by link, a phone that never had the game
+ 114.4s  shot 04_joining
+  FAULT the link lands in the room with no other tap   {"none":1,"view":null,"res":false,"lob":false,"fr":true,"title":false,"status":"Everyone plays a pro, not their career player, so it's fair."}
+ 134.4s  lobby after 20007
+  FAULT no name question for a signed in mate
+ 138.2s  shot 05_lobby_two_host
+ 138.5s  shot 05_lobby_two_guest
+  FAULT the host can start as soon as a mate is in
+  FAULT host starts
+ 138.5s  == in the match
+  FAULT both phones are in the match
+ 170.3s  shot 06_intro
+  FAULT in the match threw   page.evaluate: TypeError: Cannot read properties of null (reading 'p')
+ 170.3s  == first visits
+  FAULT his dart lands on my screen   {"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""}
+ 196.0s  shot 07_watching
+  FAULT the turn passes to the mate   {"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""}
+  ok    after one visit: same board on every phone
+  FAULT nobody snatches the turn back   [{"none":1,"view":null,"res":false,"lob":false,"fr":true,"title":false,"status":"Everyone plays a pro, not their career player, so it's fair."},{"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""}]
+ 262.8s  shot 08_my_go
+ 262.8s  == words
+ 263.4s  shot 09_words
+ 264.4s  shot 10_words_seen
+  FAULT his words show on my phone
+ 264.4s  == second visit
+ 289.4s  not my go
+  FAULT the turn comes back
+  ok    after two visits: same board on every phone
+ 302.9s  == the thrower loses his link mid visit and keeps throwing
+ 331.7s  shot 11_self_drop
+ 333.4s  shot 12_mate_drop
+  FAULT the other phone says who dropped
+ 358.4s  offline: not my go
+  FAULT the link comes back by itself
+ 388.4s  link back after 25000
+  ok    after a drop: same board on every phone
+  ok    the dropped card goes away
+ 419.9s  not my go
+  FAULT the match carries on
+  ok    after the visit is finished: same board on every phone
+ 430.4s  == the waiting phone is killed and reopened
+ 511.8s  shot 13_back_in
+  FAULT a reopened app goes straight back to the match   {"none":1,"view":null,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."}
+ 531.8s  back in after 21926
+  ok    after a reload: same board on every phone
+ 536.8s  == the thrower is killed mid visit
+  FAULT the thrower is back in too   {"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""}
+ 637.0s  shot 14_back_mid_visit
+  FAULT on the same dart   {"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""}
+  ok    after the thrower reloads: same board on every phone
+ 663.5s  not my go
+  FAULT and the turn passes
+ 675.5s  == finish the match
+  FAULT the result shows on both phones   [{"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""},{"none":1,"view":null,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."}]
+ 687.3s  shot 15_result_h
+ 687.8s  shot 15_result_d
+  FAULT one result row is saved   0
+ 694.8s  null
+ 694.8s  == rematch
+ 696.9s  shot 16_rematch_asked
+ 697.3s  shot 16_rematch_waiting
+  FAULT both tapped Rematch: the next match starts by itself   [{"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""},{"none":1,"view":null,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."}]
+ 705.3s  == mate quits
+  FAULT bull off: dart 1   [{"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""},{"none":1,"view":null,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."}]
+ 772.5s  shot 17_quit_ask
+  FAULT the other phone gets the win at once   {"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""}
+ 783.3s  shot 18_mate_left
+ 785.3s  shot 18_quitter
+  FAULT the quitter is out of the room   {"none":1,"view":null,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."}
+ 785.3s  == dropped for good, then back
+  ok    back in by code
+ 788.4s  shot 19_lobby_night
+ 808.8s  bull hayden ok
+ 829.6s  shot bull_2_mine
+ 839.0s  shot bull_2_watch
+ 850.6s  bull david ok
+  ok    the closest dart throws first
+  ok    take the win is offered
+ 937.7s  shot 20_dropped_choice
+  FAULT and ends it
+  ok    the one who dropped is told how it ended
+ 977.4s  shot 21_dropped_told
+  FAULT hayden: no page errors   ["Cannot read properties of null (reading 'visit')"]
+ 977.4s  hayden warnings: ["Service Worker registration blocked by Playwright","Failed to load resource: the server responded with a status of 404 (Not Found)","tc srv {message: no function}"]
+  ok    david: no page errors
+ 977.4s  david warnings: ["Service Worker registration blocked by Playwright","The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu","Failed to load resource: the server responded with a status of 404 (Not Found)","tc srv {message: no function}","Failed to load resource: net::ERR_INTERNET_DISCONNECTED","tc srv {message: TypeError: Failed to fetch, details: TypeError: Failed to fetch\n    at https://cdn.jsde…base-js@2.49.1/dist/umd/supabase.min.js:1:107355), hint: , code: }","TOPS online: put the board right 1 {\"rest\":false,\"cur\":[0,0],\"dart\":[1,1],\"turn\":[\"leg0/1/1\",\"leg0/1/1\"],\"bull\":[false,\"leg\",2],\"s\":[[170,170,0,0],[144,144,0,0]],\"n\":[5,5],\"net\":true,\"fly\":false,\"intr"]
+  ok    no request to any host we do not fake
+ 977.4s  messages {"lq":87,"chat":1,"start":2,"live":213,"dart":6,"lg":4,"cf":1,"syncreq":2}
+ 977.4s  rest {"/tops_saves_s4":26,"/rpc/tops_s3_mine":2,"/rpc/tops_init4":2,"/rpc/tc_state":225,"/tops_mp_results":5,"/tops_players_s4":4,"/rpc/tops_save4_put":9,"/tops_log":9,"/realtime/v1/api/broadcast":2,"/tops_perf":2}
+
+14/40 ok; faults:
+ - the link lands in the room with no other tap  {"none":1,"view":null,"res":false,"lob":false,"fr":true,"title":false,"status":"Everyone plays a pro, not their career player, so it's fair."}
+ - no name question for a signed in mate  ""
+ - the host can start as soon as a mate is in  ""
+ - host starts  ""
+ - both phones are in the match  ""
+ - in the match threw  "page.evaluate: TypeError: Cannot read properties of null (reading 'p')"
+ - his dart lands on my screen  {"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""}
+ - the turn passes to the mate  {"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""}
+ - nobody snatches the turn back  [{"none":1,"view":null,"res":false,"lob":false,"fr":true,"title":false,"status":"Everyone plays a pro, not their career player, so it's fair."},{"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""}]
+ - his words show on my phone  ""
+ - the turn comes back  ""
+ - the other phone says who dropped  ""
+ - the link comes back by itself  ""
+ - the match carries on  ""
+ - a reopened app goes straight back to the match  {"none":1,"view":null,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."}
+ - the thrower is back in too  {"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""}
+ - on the same dart  {"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""}
+ - and the turn passes  ""
+ - the result shows on both phones  [{"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""},{"none":1,"view":null,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."}]
+ - one result row is saved  ""
+ - both tapped Rematch: the next match starts by itself  [{"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""},{"none":1,"view":null,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."}]
+ - bull off: dart 1  [{"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""},{"none":1,"view":null,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."}]
+ - the other phone gets the win at once  {"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""}
+ - the quitter is out of the room  {"none":1,"view":null,"res":false,"lob":false,"fr":false,"title":true,"status":"Everyone plays a pro, not their career player, so it's fair."}
+ - and ends it  ""
+ - hayden: no page errors  ["Cannot read properties of null (reading 'visit')"]

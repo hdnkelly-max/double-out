@@ -1,0 +1,743 @@
+{
+ "checks": [
+  {
+   "ok": true,
+   "name": "a room opens"
+  },
+  {
+   "ok": false,
+   "name": "the link lands in the room with no other tap",
+   "info": {
+    "none": 1,
+    "view": null,
+    "res": false,
+    "lob": false,
+    "fr": true,
+    "title": false,
+    "status": "Everyone plays a pro, not their career player, so it's fair."
+   }
+  },
+  {
+   "ok": false,
+   "name": "no name question for a signed in mate"
+  },
+  {
+   "ok": false,
+   "name": "the host can start as soon as a mate is in"
+  },
+  {
+   "ok": false,
+   "name": "host starts"
+  },
+  {
+   "ok": false,
+   "name": "both phones are in the match"
+  },
+  {
+   "ok": false,
+   "name": "in the match threw",
+   "info": "page.evaluate: TypeError: Cannot read properties of null (reading 'p')"
+  },
+  {
+   "ok": false,
+   "name": "his dart lands on my screen",
+   "info": {
+    "none": 1,
+    "view": null,
+    "res": false,
+    "lob": true,
+    "fr": true,
+    "title": false,
+    "status": ""
+   }
+  },
+  {
+   "ok": false,
+   "name": "the turn passes to the mate",
+   "info": {
+    "none": 1,
+    "view": null,
+    "res": false,
+    "lob": true,
+    "fr": true,
+    "title": false,
+    "status": ""
+   }
+  },
+  {
+   "ok": true,
+   "name": "after one visit: same board on every phone",
+   "info": [
+    "[null,null,null]",
+    "[null,null,null]"
+   ]
+  },
+  {
+   "ok": false,
+   "name": "nobody snatches the turn back",
+   "info": [
+    {
+     "none": 1,
+     "view": null,
+     "res": false,
+     "lob": false,
+     "fr": true,
+     "title": false,
+     "status": "Everyone plays a pro, not their career player, so it's fair."
+    },
+    {
+     "none": 1,
+     "view": null,
+     "res": false,
+     "lob": true,
+     "fr": true,
+     "title": false,
+     "status": ""
+    }
+   ]
+  },
+  {
+   "ok": false,
+   "name": "his words show on my phone"
+  },
+  {
+   "ok": false,
+   "name": "the turn comes back"
+  },
+  {
+   "ok": true,
+   "name": "after two visits: same board on every phone",
+   "info": [
+    "[null,null,null]",
+    "[null,null,null]"
+   ]
+  },
+  {
+   "ok": false,
+   "name": "the other phone says who dropped"
+  },
+  {
+   "ok": false,
+   "name": "the link comes back by itself"
+  },
+  {
+   "ok": true,
+   "name": "after a drop: same board on every phone",
+   "info": [
+    "[null,null,null]",
+    "[null,null,null]"
+   ]
+  },
+  {
+   "ok": true,
+   "name": "the dropped card goes away"
+  },
+  {
+   "ok": false,
+   "name": "the match carries on"
+  },
+  {
+   "ok": true,
+   "name": "after the visit is finished: same board on every phone",
+   "info": [
+    "[null,null,null]",
+    "[null,null,null]"
+   ]
+  },
+  {
+   "ok": false,
+   "name": "a reopened app goes straight back to the match",
+   "info": {
+    "none": 1,
+    "view": null,
+    "res": false,
+    "lob": false,
+    "fr": false,
+    "title": true,
+    "status": "Everyone plays a pro, not their career player, so it's fair."
+   }
+  },
+  {
+   "ok": true,
+   "name": "after a reload: same board on every phone",
+   "info": [
+    "[null,null,null]",
+    "[null,null,null]"
+   ]
+  },
+  {
+   "ok": false,
+   "name": "the thrower is back in too",
+   "info": {
+    "none": 1,
+    "view": null,
+    "res": false,
+    "lob": true,
+    "fr": true,
+    "title": false,
+    "status": ""
+   }
+  },
+  {
+   "ok": false,
+   "name": "on the same dart",
+   "info": {
+    "none": 1,
+    "view": null,
+    "res": false,
+    "lob": true,
+    "fr": true,
+    "title": false,
+    "status": ""
+   }
+  },
+  {
+   "ok": true,
+   "name": "after the thrower reloads: same board on every phone",
+   "info": [
+    "[null,null,null]",
+    "[null,null,null]"
+   ]
+  },
+  {
+   "ok": false,
+   "name": "and the turn passes"
+  },
+  {
+   "ok": false,
+   "name": "the result shows on both phones",
+   "info": [
+    {
+     "none": 1,
+     "view": null,
+     "res": false,
+     "lob": true,
+     "fr": true,
+     "title": false,
+     "status": ""
+    },
+    {
+     "none": 1,
+     "view": null,
+     "res": false,
+     "lob": false,
+     "fr": false,
+     "title": true,
+     "status": "Everyone plays a pro, not their career player, so it's fair."
+    }
+   ]
+  },
+  {
+   "ok": false,
+   "name": "one result row is saved",
+   "info": 0
+  },
+  {
+   "ok": false,
+   "name": "both tapped Rematch: the next match starts by itself",
+   "info": [
+    {
+     "none": 1,
+     "view": null,
+     "res": false,
+     "lob": true,
+     "fr": true,
+     "title": false,
+     "status": ""
+    },
+    {
+     "none": 1,
+     "view": null,
+     "res": false,
+     "lob": false,
+     "fr": false,
+     "title": true,
+     "status": "Everyone plays a pro, not their career player, so it's fair."
+    }
+   ]
+  },
+  {
+   "ok": false,
+   "name": "bull off: dart 1",
+   "info": [
+    {
+     "none": 1,
+     "view": null,
+     "res": false,
+     "lob": true,
+     "fr": true,
+     "title": false,
+     "status": ""
+    },
+    {
+     "none": 1,
+     "view": null,
+     "res": false,
+     "lob": false,
+     "fr": false,
+     "title": true,
+     "status": "Everyone plays a pro, not their career player, so it's fair."
+    }
+   ]
+  },
+  {
+   "ok": false,
+   "name": "the other phone gets the win at once",
+   "info": {
+    "none": 1,
+    "view": null,
+    "res": false,
+    "lob": true,
+    "fr": true,
+    "title": false,
+    "status": ""
+   }
+  },
+  {
+   "ok": false,
+   "name": "the quitter is out of the room",
+   "info": {
+    "none": 1,
+    "view": null,
+    "res": false,
+    "lob": false,
+    "fr": false,
+    "title": true,
+    "status": "Everyone plays a pro, not their career player, so it's fair."
+   }
+  },
+  {
+   "ok": true,
+   "name": "back in by code"
+  },
+  {
+   "ok": true,
+   "name": "the closest dart throws first",
+   "info": "hayden"
+  },
+  {
+   "ok": true,
+   "name": "take the win is offered"
+  },
+  {
+   "ok": false,
+   "name": "and ends it"
+  },
+  {
+   "ok": true,
+   "name": "the one who dropped is told how it ended",
+   "info": {
+    "on": true,
+    "done": true,
+    "cur": "g-bwarts",
+    "mine": true,
+    "dart": 1,
+    "busy": true,
+    "bull": false,
+    "legs": 2,
+    "p": {
+     "David": {
+      "s": 170,
+      "l": 0,
+      "d": 0,
+      "a": 0,
+      "left": true
+     },
+     "Hayden": {
+      "s": 144,
+      "l": 2,
+      "d": 3,
+      "a": 26,
+      "left": false
+     }
+    },
+    "q": 0,
+    "res": false,
+    "fixes": 1,
+    "n": 6,
+    "view": null
+   }
+  },
+  {
+   "ok": false,
+   "name": "hayden: no page errors",
+   "info": [
+    "Cannot read properties of null (reading 'visit')"
+   ]
+  },
+  {
+   "ok": true,
+   "name": "david: no page errors",
+   "info": []
+  },
+  {
+   "ok": true,
+   "name": "no request to any host we do not fake",
+   "info": []
+  }
+ ],
+ "rows": [
+  {
+   "created_at": "2026-12-24T05:39:53.996Z",
+   "room": "OLDD",
+   "fmt": {
+    "mid": "old1"
+   },
+   "winner": "u:00000001-0000-4000-8000-000000000001",
+   "players": [
+    {
+     "pid": "u:00000001-0000-4000-8000-000000000001",
+     "name": "Hayden Kelly",
+     "legs": 2,
+     "avg": 65,
+     "hf": 13,
+     "t180": 0,
+     "coA": 9,
+     "coH": 2,
+     "bl": 16
+    },
+    {
+     "pid": "u:00000002-0000-4000-8000-000000000002",
+     "name": "David Marsh",
+     "legs": 1,
+     "avg": 66,
+     "hf": 17,
+     "t180": 0,
+     "coA": 7,
+     "coH": 1,
+     "bl": 17
+    }
+   ]
+  },
+  {
+   "created_at": "2026-12-24T05:39:53.997Z",
+   "room": "OLDD",
+   "fmt": {
+    "mid": "old1"
+   },
+   "winner": "u:00000001-0000-4000-8000-000000000001",
+   "players": [
+    {
+     "pid": "u:00000001-0000-4000-8000-000000000001",
+     "name": "Hayden Kelly",
+     "legs": 2,
+     "avg": 65,
+     "hf": 13,
+     "t180": 0,
+     "coA": 9,
+     "coH": 2,
+     "bl": 16
+    },
+    {
+     "pid": "u:00000002-0000-4000-8000-000000000002",
+     "name": "David Marsh",
+     "legs": 1,
+     "avg": 66,
+     "hf": 17,
+     "t180": 0,
+     "coA": 7,
+     "coH": 1,
+     "bl": 17
+    }
+   ]
+  },
+  {
+   "created_at": "2026-12-24T04:39:53.997Z",
+   "room": "OLDD",
+   "fmt": {
+    "mid": "old2"
+   },
+   "winner": "u:00000002-0000-4000-8000-000000000002",
+   "players": [
+    {
+     "pid": "u:00000001-0000-4000-8000-000000000001",
+     "name": "Hayden Kelly",
+     "legs": 1,
+     "avg": 72,
+     "hf": 26,
+     "t180": 0,
+     "coA": 9,
+     "coH": 1,
+     "bl": 17
+    },
+    {
+     "pid": "u:00000002-0000-4000-8000-000000000002",
+     "name": "David Marsh",
+     "legs": 2,
+     "avg": 77,
+     "hf": 34,
+     "t180": 0,
+     "coA": 7,
+     "coH": 2,
+     "bl": 18
+    }
+   ]
+  },
+  {
+   "created_at": "2026-12-24T03:39:53.997Z",
+   "room": "OLDD",
+   "fmt": {
+    "mid": "old3"
+   },
+   "winner": "u:00000001-0000-4000-8000-000000000001",
+   "players": [
+    {
+     "pid": "u:00000001-0000-4000-8000-000000000001",
+     "name": "Hayden Kelly",
+     "legs": 2,
+     "avg": 58,
+     "hf": 39,
+     "t180": 1,
+     "coA": 9,
+     "coH": 2,
+     "bl": 18
+    },
+    {
+     "pid": "u:00000002-0000-4000-8000-000000000002",
+     "name": "David Marsh",
+     "legs": 1,
+     "avg": 64,
+     "hf": 51,
+     "t180": 0,
+     "coA": 7,
+     "coH": 1,
+     "bl": 19
+    }
+   ]
+  },
+  {
+   "created_at": "2026-12-22T03:39:53.997Z",
+   "room": "OLDD",
+   "fmt": {
+    "mid": "old51"
+   },
+   "winner": "u:00000003-0000-4000-8000-000000000003",
+   "players": [
+    {
+     "pid": "u:00000001-0000-4000-8000-000000000001",
+     "name": "Hayden Kelly",
+     "legs": 1,
+     "avg": 58,
+     "hf": 58,
+     "t180": 1,
+     "coA": 9,
+     "coH": 1,
+     "bl": 21
+    },
+    {
+     "pid": "u:00000003-0000-4000-8000-000000000003",
+     "name": "Lee Carter",
+     "legs": 2,
+     "avg": 64,
+     "hf": 21,
+     "t180": 0,
+     "coA": 7,
+     "coH": 2,
+     "bl": 18
+    }
+   ]
+  },
+  {
+   "created_at": "2026-12-21T02:39:53.997Z",
+   "room": "OLDD",
+   "fmt": {
+    "mid": "old76"
+   },
+   "winner": "u:00000003-0000-4000-8000-000000000003",
+   "players": [
+    {
+     "pid": "u:00000003-0000-4000-8000-000000000003",
+     "name": "Lee Carter",
+     "legs": 2,
+     "avg": 65,
+     "hf": 20,
+     "t180": 0,
+     "coA": 9,
+     "coH": 2,
+     "bl": 19
+    },
+    {
+     "pid": "u:00000004-0000-4000-8000-000000000004",
+     "name": "Gene Walsh",
+     "legs": 1,
+     "avg": 75,
+     "hf": 23,
+     "t180": 2,
+     "coA": 7,
+     "coH": 1,
+     "bl": 22
+    }
+   ]
+  },
+  {
+   "created_at": "2026-12-20T04:39:53.997Z",
+   "room": "OLDD",
+   "fmt": {
+    "mid": "old98"
+   },
+   "winner": "d:abc",
+   "players": [
+    {
+     "pid": "u:00000001-0000-4000-8000-000000000001",
+     "name": "Hayden Kelly",
+     "legs": 1,
+     "avg": 72,
+     "hf": 64,
+     "t180": 0,
+     "coA": 9,
+     "coH": 1,
+     "bl": 23
+    },
+    {
+     "pid": "d:abc",
+     "name": "David",
+     "legs": 2,
+     "avg": 77,
+     "hf": 115,
+     "t180": 0,
+     "coA": 7,
+     "coH": 2,
+     "bl": 16
+    }
+   ]
+  },
+  {
+   "created_at": "2026-12-20T03:39:53.997Z",
+   "room": "OLDD",
+   "fmt": {
+    "mid": "old99"
+   },
+   "winner": "u:00000001-0000-4000-8000-000000000001",
+   "players": [
+    {
+     "pid": "u:00000001-0000-4000-8000-000000000001",
+     "name": "Hayden Kelly",
+     "legs": 2,
+     "avg": 58,
+     "hf": 77,
+     "t180": 1,
+     "coA": 9,
+     "coH": 2,
+     "bl": 15
+    },
+    {
+     "pid": "u:00000004-0000-4000-8000-000000000004",
+     "name": "Gene Walsh",
+     "legs": 1,
+     "avg": 64,
+     "hf": 132,
+     "t180": 0,
+     "coA": 7,
+     "coH": 1,
+     "bl": 17
+    }
+   ]
+  },
+  {
+   "created_at": "2026-12-15T22:39:53.997Z",
+   "room": "OLDD",
+   "fmt": {
+    "mid": "old200"
+   },
+   "winner": "u:00000002-0000-4000-8000-000000000002",
+   "players": [
+    {
+     "pid": "u:00000001-0000-4000-8000-000000000001",
+     "name": "Hayden Kelly",
+     "legs": 1,
+     "avg": 72,
+     "hf": 59,
+     "t180": 0,
+     "coA": 9,
+     "coH": 1,
+     "bl": 17
+    },
+    {
+     "pid": "u:00000002-0000-4000-8000-000000000002",
+     "name": "David Marsh",
+     "legs": 2,
+     "avg": 71,
+     "hf": 16,
+     "t180": 2,
+     "coA": 7,
+     "coH": 2,
+     "bl": 20
+    }
+   ]
+  },
+  {
+   "created_at": "2026-12-15T21:39:53.997Z",
+   "room": "OLDD",
+   "fmt": {
+    "mid": "old201"
+   },
+   "winner": "u:00000001-0000-4000-8000-000000000001",
+   "players": [
+    {
+     "pid": "u:00000001-0000-4000-8000-000000000001",
+     "name": "Hayden Kelly",
+     "legs": 2,
+     "avg": 58,
+     "hf": 72,
+     "t180": 1,
+     "coA": 9,
+     "coH": 2,
+     "bl": 18
+    },
+    {
+     "pid": "u:00000003-0000-4000-8000-000000000003",
+     "name": "Lee Carter",
+     "legs": 1,
+     "avg": 58,
+     "hf": 33,
+     "t180": 0,
+     "coA": 7,
+     "coH": 1,
+     "bl": 21
+    }
+   ]
+  },
+  {
+   "created_at": "2026-12-15T20:39:53.997Z",
+   "room": "OLDD",
+   "fmt": {
+    "mid": "old202"
+   },
+   "winner": "u:00000003-0000-4000-8000-000000000003",
+   "players": [
+    {
+     "pid": "u:00000004-0000-4000-8000-000000000004",
+     "name": "Gene Walsh",
+     "legs": 1,
+     "avg": 65,
+     "hf": 85,
+     "t180": 0,
+     "coA": 9,
+     "coH": 1,
+     "bl": 19
+    },
+    {
+     "pid": "u:00000003-0000-4000-8000-000000000003",
+     "name": "Lee Carter",
+     "legs": 2,
+     "avg": 69,
+     "hf": 50,
+     "t180": 0,
+     "coA": 7,
+     "coH": 2,
+     "bl": 22
+    }
+   ]
+  }
+ ],
+ "msgs": {
+  "lq": 87,
+  "chat": 1,
+  "start": 2,
+  "live": 213,
+  "dart": 6,
+  "lg": 4,
+  "cf": 1,
+  "syncreq": 2
+ }
+}
