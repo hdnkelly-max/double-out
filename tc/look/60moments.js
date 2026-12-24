@@ -27,7 +27,7 @@
   /* the build lists every file under s4/look: a picture that is not in it is not asked for */
   const there = u => { const L = window.TOPS_LOOK_FILES; return !L || !/^s4\/look\//.test(u) || L.includes(u.slice(8).split('?')[0]); };
   /* a phone-shaped view first. The Palace is the Great Hall from the walkway (venues-c, palace_title), with its light in the picture */
-  const roomURLs = t => { const k = 's4/look/venues/' + KEYS[t]; return (t === 6 ? [ver('s4/look/moments/hall.webp')] : []).concat([ver(k + '_walk.webp'), ver(k + '_card.webp'), ver('s3/img/v' + t + '.jpg')]); };
+  const roomURLs = t => { const k = 's4/look/venues/' + KEYS[t]; return (t === 6 ? [ver(k + '_title.webp'), ver('s4/look/moments/hall.webp')] : []).concat([ver(k + '_walk.webp'), ver(k + '_card.webp'), ver('s3/img/v' + t + '.jpg')]); };
   const prop = (k, id, z) => { try { return (window.TOPS_PROPS && TOPS_PROPS.url(k, id, z)) || ''; } catch (e) { return ''; } };
   const cupURLs = id => [prop('trophies', 'ev_' + id), 's4/home/trophies/tr_ev_' + (({ matchplay: 'grand_slam', champ_inv: 'pl_playoffs' })[id] || id) + '.webp'].filter(Boolean);
 
@@ -36,9 +36,9 @@
   const oppKey = (n, look) => { try { const C = CA(), k = C && C.keyFor ? C.keyFor(n, look || null) : null; return k || (window.TOPS_CASTPIN ? TOPS_CASTPIN.key(n, null) : null); } catch (e) { return null; } };
   const meKey = () => { try { return window.TOPS_TRME ? TOPS_TRME() : null; } catch (e) { return null; } };
   const cast = async (key, kind, look) => { const C = CA(); if (!C || !key || !C.has(key, kind)) return null; try { const u = await C.draw(key, kind, look || null); return u ? { url: u, cast: true, full: true } : null; } catch (e) { return null; } };
-  /* pose: 'win' | 'gut' | 'hero'. Returns { url, full, cast } (full = head to feet) or null while the model is still landing */
+  /* pose: 'win' (a grin) | 'roar' (a title, a promotion, a milestone) | 'gut' (a loss) | 'hero'. Returns { url, full, cast } (full = head to feet) or null while the model is still landing */
   async function meShot(pose) {
-    const s = sv(), c = G.c(), v = G.V(), k = meKey(), C = CA(), a = (pose === 'gut' && C && C.has(k, 'gut') && await cast(k, 'gut', s.look)) || await cast(k, pose === 'win' ? 'win' : 'hero', s.look); if (a) return a;
+    const s = sv(), c = G.c(), v = G.V(), k = meKey(), C = CA(), a = (pose !== 'hero' && await cast(k, { win: 'joy', roar: 'roar', gut: 'gut' }[pose], s.look)) || await cast(k, pose === 'win' || pose === 'roar' ? 'win' : 'hero', s.look); if (a) { if (pose === 'gut' && C.has(k, 'gut')) a.face = true; return a; } if (pose === 'roar') pose = 'win';
     if (!v) return null; const t = clampT(c && c.tier);
     try { if (v.homeShot && pose !== 'hero') { const r = v.homeShot(s.look, s.name || 'You', t, pose); if (r && r.url) return { url: r.url, full: true }; } } catch (e) {}
     try { const u = v.heroShot && v.heroShot(s.look, s.name || 'You', t, s.flight); if (u) return { url: u, full: false }; } catch (e) {} return null; }
@@ -55,7 +55,7 @@
         if (nk > top + H * .30) nk = -1;   /* long hair over the shoulders: no clean neck, so no bobble */ o = { neck: nk > 0 ? nk / H * 100 : null, cx: cx / W * 100, l: Math.max(0, (L - 1.5) / W * 100), r: Math.min(100, (R + 2.5) / W * 100), top: top / H * 100, fist: fy >= 0 && fy < (nk > 0 ? nk + H * .06 : H * .5) ? [fx / W * 100, fy / H * 100] : null }; } } catch (e) { o = null; } return (READ[u] = o); }
   /* a model that has not landed yet: ask again when the game says so (tops-avatars) and on a slow clock, for 12 s */
   function figure(box, get) { const inn = box.querySelector('.in'), im = inn.querySelectorAll('img.p'); let done = false, n = 0; const t0 = Date.now();
-    const show = r => { const i0 = im[0]; box.classList.toggle('full', !!r.full); box.classList.toggle('bust', !r.full); box.classList.toggle('cast', !!r.cast); inn.style.aspectRatio = i0.naturalWidth + '/' + i0.naturalHeight; const q = r.full ? read(i0, r.url) : null;
+    const show = r => { const i0 = im[0]; box.classList.toggle('full', !!r.full); box.classList.toggle('bust', !r.full); box.classList.toggle('cast', !!r.cast); box.classList.toggle('face', !!r.face); inn.style.aspectRatio = i0.naturalWidth + '/' + i0.naturalHeight; const q = r.full ? read(i0, r.url) : null;
       if (q && q.neck) { inn.style.setProperty('--nx', q.cx + '%'); inn.style.setProperty('--ny', q.neck + '%'); const h = `${q.l}% 0,${q.r}% 0,${q.r}% ${q.neck + .4}%,${q.l}% ${q.neck + .4}%`; im[1].style.clipPath = `polygon(${h})`; im[0].style.clipPath = `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${q.l}% 0,${q.l}% ${q.neck}%,${q.r}% ${q.neck}%,${q.r}% 0,${q.l}% 0)`; box.classList.add('bob'); } else im[1].remove();
       if (q && q.fist) { inn.style.setProperty('--fx', q.fist[0] + '%'); inn.style.setProperty('--fy', q.fist[1] + '%'); } box.classList.toggle('grip', !!(q && q.fist)); box.classList.add('on');
       const st = box.closest('.mo-st'); if (st) st._head = () => { const a = inn.getBoundingClientRect(), b = st.getBoundingClientRect(), k = b.width / (st.offsetWidth || b.width) || 1, f = q || { l: 24, r: 76, top: 4, neck: 58 }; return [(a.left - b.left + a.width * f.l / 100) / k - 12, (a.top - b.top + a.height * f.top / 100) / k - 10, (a.left - b.left + a.width * f.r / 100) / k + 12, (a.top - b.top + a.height * (f.neck || f.top + 27) / 100) / k + 4]; }; };
@@ -131,7 +131,7 @@
     const hero = sc.querySelector('.rbw-hero'); if (!hero) return; sc.dataset.mo = '1'; st0.scr = sc;
     const won = !!s.won, r = s.s3res || {}, e = s.s3 ? evInfo(s) : null, champ = won && r.done && r.fin === 'W' && !!e, big = champ && ((e.level | 0) >= 4 || e.id === 'worlds'), z = s.s4 && s.s4.sets, n = i => z ? ((z.won && z.won[i]) || 0) : ((s.p[i] && s.p[i].legs) || 0), t = tierNow(), opp = nm(s.p[1]) || 'your opponent';
     DE.classList.toggle('mo-loss', !won); sc.classList.add(champ ? 'mo-champ' : won ? 'mo-won' : 'mo-lost');
-    const stg = stage(hero, { tier: t, mood: champ ? 'gold' : won ? 'win' : 'loss', type: champ ? null : [n(0), n(1)], get: () => meShot(won ? 'win' : 'gut'), cup: champ ? e.id : '' });
+    const stg = stage(hero, { tier: t, mood: champ ? 'gold' : won ? 'win' : 'loss', type: champ ? null : [n(0), n(1)], get: () => meShot(champ ? 'roar' : won ? 'win' : 'gut'), cup: champ ? e.id : '' });
     const rn = s.s3 ? (window.TOPS_S3_ROUND ? TOPS_S3_ROUND(s.s3.round) : s.s3.round) : '';
     const head = champ ? 'Champion' : won ? `Beat ${opp}` : r.done && r.fin === 'F' ? 'Runner-up' : `Lost to ${opp}`;
     const sub = champ ? `${esc(e.n)}<br>Beat ${esc(opp)} ${n(0)}–${n(1)} in the final` : '';
@@ -163,7 +163,7 @@
      A title has two beats (the celebration, the miniature). A tap moves on one beat; every beat also ends by itself. */
   function open(sc, stg, o) {
     const cer = (() => { try { return performance.now() - TOPS_S4._last.started < 40000; } catch (e) { return false; } })();   /* he has just lifted the cup in the room (tc/s4.js): the poster beat is short */
-    if (o.won && !RM()) { stg._fx.confetti(o.champ ? 150 : 46, o.champ); if (o.champ) { stg._fx.flashes(o.big ? 170 : 60, .05, .42, o.big ? 3.6 : 2.2); setTimeout(() => stg.isConnected && stg._fx.confetti(o.big ? 130 : 60, true, { rain: true }), 1100); } cue(stg, o.champ ? 'title' : 'win', o.champ ? 4200 : 1400); }
+    if (o.won && !RM()) { stg._fx.confetti(o.champ ? 150 : 46, o.champ); if (o.champ) { stg._fx.flashes(o.big ? 170 : 60, .05, .42, o.big ? 3.6 : 2.2); setTimeout(() => stg.isConnected && stg._fx.confetti(o.big ? 130 : 60, true, { rain: true }), 1100); /* it keeps falling while he looks at it: for as long as the screen is up after a world title, 9 s after any other */ const t0 = performance.now(), iv = setInterval(() => { if (!stg.isConnected || (!o.big && performance.now() - t0 > 9000)) return clearInterval(iv); if (!document.hidden && stg._fx.count() < 90) stg._fx.confetti(o.big ? 12 : 7, true, { rain: true }); }, 700); } cue(stg, o.champ ? 'title' : 'win', o.champ ? 4200 : 1400); }
     if (DE.classList.contains('bs-hold') || RM() || !o.won) { if (o.champ) { mini(sc, stg, o); } sc.classList.add('mo-in'); return; }
     const beats = o.champ ? [n => setTimeout(n, cer ? 1700 : o.big ? 4200 : 3000), n => reveal(sc, stg, o, n)] : [n => setTimeout(n, 950)]; let i = -1, done = false, at = 0;
     sc.classList.add('mo-open'); DE.classList.add('mo-hold', 'bs-hold'); try { o.champ && typeof sfxCheer === 'function' && G.S() && G.S().tier && sfxCheer(true); } catch (e) {}
@@ -173,7 +173,7 @@
     const iv = setInterval(() => { if (!sc.isConnected || !$id('rbApp').classList.contains('rb-resmode')) end(); }, 120); document.addEventListener('pointerdown', tap, true); next(); }
 
   /* ================= 2. LEVEL UP (tc/s4lvup.js builds it and runs its clock; this puts it on the stage) ================= */
-  function level(el, o) { const st = stage(el, { tier: tierNow(), mood: o.mile ? 'gold' : 'win', get: () => meShot('win') }); el.classList.add('mo-lv'); const num = el.querySelector('.lv-num'); if (num) { const w = document.createElement('div'); w.className = 'mo-type num'; st.insertBefore(w, st.querySelector('.mo-fx.bk')); const put = () => { w.innerHTML = dg(num.textContent, o.mile ? 'b' : 's'); }; put(); new MutationObserver(put).observe(num, { childList: true, characterData: true, subtree: true }); }
+  function level(el, o) { const st = stage(el, { tier: tierNow(), mood: o.mile ? 'gold' : 'win', get: () => meShot(o.mile ? 'roar' : 'win') }); el.classList.add('mo-lv'); const num = el.querySelector('.lv-num'); if (num) { const w = document.createElement('div'); w.className = 'mo-type num'; st.insertBefore(w, st.querySelector('.mo-fx.bk')); const put = () => { w.innerHTML = dg(num.textContent, o.mile ? 'b' : 's'); }; put(); new MutationObserver(put).observe(num, { childList: true, characterData: true, subtree: true }); }
     const tl = el.querySelector('.lv-tiles'); if (tl) { const n = tl.children.length; tl.classList.add(n > 4 ? 'rail' : 'row'); } el._st = st; }
   function burst(el, mile) { const st = el._st; if (!st || RM()) return; st._fx.confetti(mile ? 130 : 60, mile); if (mile) setTimeout(() => st.isConnected && st._fx.confetti(50, true, { rain: true }), 900); st._fx.flashes(mile ? 40 : 14, .04, .4, 1.4); cue(st, mile ? 'title' : 'win', 2600); }
   /* the old first-ever level-up card (v11.js) showed a second level-up screen on top of this one: one moment per level-up */
@@ -182,7 +182,7 @@
   /* ================= 3. PROMOTION (tc/s4set5.js + s4promo.js) ================= */
   /* the next venue is lowered on to its base like a new set (TOPS_DIORAMA.lower); without that set the room stands dark and its lights come up round him. A drop down a level keeps it quiet: no set, no particles */
   function promo(d) { if (!d || d.dataset.mo || !d.classList.contains('s5promo')) return; const box = d.querySelector('.s3-sbox'), lad = [...d.querySelectorAll('.lad>div')]; if (!box || !lad.length) return; d.dataset.mo = '1'; const to = Math.max(0, lad.findIndex(x => x.classList.contains('now'))), down = !/promot/i.test((d.querySelector('.tagp') || {}).textContent || '');
-    const w = document.createElement('div'); w.className = 'mo-set'; box.prepend(w); const st = stage(w, { tier: to, mood: down ? 'loss' : to === 6 ? 'gold' : 'win', get: () => meShot(down ? 'hero' : 'win') }); d.classList.add(down ? 'mo-down' : 'mo-up'); const low = box.querySelector('.low'), fit = () => { if (!low || !w.isConnected) return; const h = low.getBoundingClientRect().top - box.getBoundingClientRect().top; if (h > 180) w.style.height = Math.round(h + 2) + 'px'; }; if (!down) { fit(); requestAnimationFrame(fit); try { document.fonts.ready.then(fit); new ResizeObserver(fit).observe(low); } catch (e) {} }   /* the picture ends where the words begin, on any phone */
+    const w = document.createElement('div'); w.className = 'mo-set'; box.prepend(w); const st = stage(w, { tier: to, mood: down ? 'loss' : to === 6 ? 'gold' : 'win', get: () => meShot(down ? 'gut' : 'roar') }); d.classList.add(down ? 'mo-down' : 'mo-up'); const low = box.querySelector('.low'), fit = () => { if (!low || !w.isConnected) return; const h = low.getBoundingClientRect().top - box.getBoundingClientRect().top; if (h > 180) w.style.height = Math.round(h + 2) + 'px'; }; if (!down) { fit(); requestAnimationFrame(fit); try { document.fonts.ready.then(fit); new ResizeObserver(fit).observe(low); } catch (e) {} }   /* the picture ends where the words begin, on any phone */
     if (down) return; let v = '', bits = ''; try { v = (typeof TIERS !== 'undefined' && TIERS[to] && TIERS[to].venue) || ''; const h = (career().circuit.history || []).filter(Boolean), n = h.filter(x => x.level === to - 1 && x.fin === 'W').length; bits = h.length ? ` · ${h.length} event${h.length > 1 ? 's' : ''} played${n ? `, ${n} win${n > 1 ? 's' : ''} at the last level` : ''}` : ''; } catch (e) {}
     d.querySelectorAll('h1 br').forEach(b => b.replaceWith(' '));
     const plain = () => { if (!w.querySelector('.mo-pl')) plinth(w, { a: v || 'Level ' + (to + 1), b: `Level ${to + 1} of 7${bits}` }); };
