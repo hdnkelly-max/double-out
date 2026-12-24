@@ -60,7 +60,7 @@ def measure(key, f, LM, VW):
         fv = P[wt(n + 'Foot', n + 'ToeBase', n + 'Toe_End') > .6]; A = B[n + 'Foot'][0]; T0 = B[n + 'ToeBase'][0]; o['f' + s] = {'heel': round(float(A[2] - np.percentile(fv[:, 2], 1)), 4), 'toe': round(float(np.percentile(fv[:, 2], 99) - A[2]), 4), 'w': round(float(np.percentile(np.abs(fv[:, 0] - fv[:, 0].mean()), 97)), 4), 'top': round(float(np.percentile(fv[:, 1], 98)), 4), 'yaw': round(float(np.degrees(np.arctan2((T0 - A)[0], (T0 - A)[2]))), 2)}
         def rad(a, b2, *ns):
             q = P[wt(*ns) > .6]; A0, B0 = B[a][0], B[b2][0]; u = B0 - A0; l = np.linalg.norm(u); u /= l; t = (q - A0) @ u; k = (t > .3 * l) & (t < .9 * l); q = q[k] - A0; return round(float(np.percentile(np.linalg.norm(q - np.outer(q @ u, u), axis=1), 85)), 4) if len(q) > 5 else .05
-        o['a' + s] = [rad(n + 'Arm', n + 'ForeArm', n + 'Arm'), rad(n + 'ForeArm', n + 'Hand', n + 'ForeArm')]
+        o['a' + s] = [rad(n + 'Arm', n + 'ForeArm', n + 'Arm', n + 'ArmTwist'), rad(n + 'ForeArm', n + 'Hand', n + 'ForeArm', n + 'ForeArmTwist')]
     return o
 if __name__ == '__main__':
     src = sys.argv[1]; LM = json.load(open(R0 + '/blender/data/chars_landmarks.json')); VW = json.load(open(R0 + '/blender/data/chars_view.json')); out, rest = {}, {}
