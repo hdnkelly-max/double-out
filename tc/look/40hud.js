@@ -97,7 +97,7 @@
   let warm180 = 0;
   window.TOPS_180 = {
     warm() { if (warm180) return; warm180 = 1; ['base', 'k0', 'k1', 'k2', 'k3', 'k4', 'rim'].forEach(n => { const i = new Image(); i.decoding = 'async'; i.src = a180(n); }); },
-    html: () => `<i class="m-room"></i><div class="mx-nm m180"><i class="m-sh"></i><div class="m-ty"><img src="${a180('base')}" alt="">${[0, 1, 2, 3, 4].map(k => `<img class="k k${k}" src="${a180('k' + k)}" alt="">`).join('')}<i class="rim" style="-webkit-mask-image:url(${a180('rim')});mask-image:url(${a180('rim')})"></i></div><b>180</b><small>MAXIMUM</small></div>`,
+    html: () => `<i class="m-room"></i><div class="mx-nm m180"><i class="m-sh"></i><div class="m-ty"><div class="m-in" style="-webkit-mask-image:url(${a180('base')});mask-image:url(${a180('base')})"><img src="${a180('base')}" alt="">${[0, 1, 2, 3, 4].map(k => `<img class="k k${k}" src="${a180('k' + k)}" alt="">`).join('')}</div><i class="rim" style="-webkit-mask-image:url(${a180('rim')});mask-image:url(${a180('rim')})"></i></div><b>180</b><small>MAXIMUM</small></div>`,
     play(d) {
       const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
       setTimeout(() => { if (!d.isConnected) return; try { if (window.TOPS_ROOM) { TOPS_ROOM.pulse('b', 3, 950); TOPS_ROOM.pulse('a', 1.7, 700); } } catch (e) {} }, 640);

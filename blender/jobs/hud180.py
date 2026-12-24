@@ -53,21 +53,22 @@ def shot(name, on, world):
 shot('base', [front, under], .55)
 for i, k in enumerate(strips): shot(f'k{i}', [k], 0)
 shot('rim', [rim], 0)
-# pack: base keeps its alpha; the light passes become colour with alpha = brightness, so a plain cross-fade adds light
-from PIL import Image
+# pack: base keeps its alpha; the light passes are plain pictures on black, screened over it and cut by its shape in the page (107 KB for all seven); rim keeps brightness as alpha, the page tints it
+from PIL import Image, ImageChops
 import numpy as np
 A = np.asarray(Image.open(os.path.join(OUT, 'base.png')).convert('RGBA')).astype(np.float32) / 255
 ys, xs = np.where(A[..., 3] > .02); PAD = W // 120; BOX = (max(0, xs.min() - PAD), max(0, ys.min() - PAD), min(W, xs.max() + PAD), min(H, ys.max() + PAD)); print('crop', BOX)
-Image.fromarray((A * 255 + .5).astype('uint8')).crop(BOX).save(os.path.join(OUT, 'm180_base.webp'), quality=88, method=6)
+SZ = (620, round(620 * (BOX[3] - BOX[1]) / (BOX[2] - BOX[0]))); full = lambda n: Image.open(os.path.join(OUT, n + '.png')).convert('RGBA').crop(BOX).resize(SZ, Image.LANCZOS); f = lambda n: os.path.join(OUT, f'm180_{n}.webp')
+full('base').save(f('base'), quality=82, alpha_quality=85, method=6)
 for n in ['k0', 'k1', 'k2', 'k3', 'k4', 'rim']:
-    P = np.asarray(Image.open(os.path.join(OUT, n + '.png')).convert('RGBA')).astype(np.float32) / 255; rgb = P[..., :3] * P[..., 3:4]; a = np.clip(rgb.max(-1) - .02, 0, 1) / .98; c = np.where(a[..., None] > .004, rgb / np.maximum(a[..., None], .004), 0)
-    if n == 'rim': c = np.ones_like(c)
-    Image.fromarray((np.dstack([np.clip(c, 0, 1), a]) * 255 + .5).astype('uint8')).crop(BOX).save(os.path.join(OUT, f'm180_{n}.webp'), quality=80, method=6, alpha_quality=80)
+    i = full(n); lit = Image.composite(i.convert('RGB'), Image.new('RGB', SZ), i.getchannel('A'))
+    if n == 'rim': r, g, b = lit.split(); a = ImageChops.lighter(ImageChops.lighter(r, g), b); w = Image.new('RGB', SZ, 'white'); w.putalpha(a); w.save(f(n), quality=20, alpha_quality=75, method=6)
+    else: lit.save(f(n), quality=74, method=6)
 # contact sheet over a mid ground
-W, H = BOX[2] - BOX[0], BOX[3] - BOX[1]; sheet = Image.new('RGB', (W * 2, H * 4), (58, 48, 40)); base = Image.open(os.path.join(OUT, 'm180_base.webp'))
+W, H = SZ; sheet = Image.new('RGB', (W * 2, H * 4), (58, 48, 40)); base = Image.open(f('base')).convert('RGBA')
 for i, n in enumerate(['', 'k0', 'k1', 'k2', 'k3', 'k4', 'rim']):
-    t = base.copy()
-    if n: t.alpha_composite(Image.open(os.path.join(OUT, f'm180_{n}.webp')).convert('RGBA'))
-    sheet.paste(t, ((i % 2) * W, (i // 2) * H), t)
+    t = base.convert('RGB')
+    if n == 'rim': t.paste(Image.open(f(n)).convert('RGB'), (0, 0), Image.open(f(n)).getchannel('A'))
+    elif n: t = ImageChops.screen(t, Image.open(f(n)).convert('RGB'))
+    sheet.paste(t, (W * (i % 2), H * (i // 2)), base.getchannel('A'))
 sheet.save(os.path.join(OUT, 'sheet.jpg'), quality=88)
-print('h', h, {f: os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT) if f.endswith('.webp')})
