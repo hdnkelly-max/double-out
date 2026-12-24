@@ -40,8 +40,12 @@ def table(name='table', cloth=None, L=1.8, W=.76):
         x = s * (hx - .28); b.tube(arc([(x, -hy + .07, 0), (x, -hy + .07, z - .04), (x, hy - .07, z - .04), (x, hy - .07, 0)], .04), .013, STEEL(), 8); b.cyl((x, -hy + .07, .18), (x, hy - .07, .18), .01, STEEL(), 6); b.cyl((x, 0, .18), (x - s * .35, 0, z - .04), .008, STEEL(), 6)
     return b.mesh(name)
 
-def GLASS(): return mat('glass', **{'Base Color': (.95, .97, .96), 'Roughness': .03, 'Transmission Weight': 1, 'IOR': 1.3})
-def BEER(): return mat('beer', **{'Base Color': (.75, .3, .04), 'Roughness': .08, 'Transmission Weight': .65, 'IOR': 1.2, 'Emission Color': (.7, .25, .03), 'Emission Strength': .06})
+def GLASS():
+    """thin glass: clear with a fresnel shine, no refraction to go black at small sizes"""
+    if 'glass' in MATS: return MATS['glass']
+    m = bpy.data.materials.new('glass'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); g = G(nt); f = g.n('ShaderNodeFresnel'); f.inputs[0].default_value = 1.45; t = g.n('ShaderNodeBsdfTransparent'); t.inputs[0].default_value = (.93, .95, .94, 1); b = g.n('ShaderNodeBsdfGlossy'); b.inputs['Roughness'].default_value = .04; x = g.n('ShaderNodeMixShader')
+    g.put(x.inputs[0], g.m('ADD', g.m('MULTIPLY', f.outputs[0], 1.1), .03)); nt.links.new(t.outputs[0], x.inputs[1]); nt.links.new(b.outputs[0], x.inputs[2]); nt.links.new(x.outputs[0], g.n('ShaderNodeOutputMaterial').inputs[0]); MATS['glass'] = m; return m
+def BEER(): return mat('beer', **{'Base Color': (.62, .24, .025), 'Roughness': .12, 'Coat Weight': .6, 'Emission Color': (.8, .3, .03), 'Emission Strength': .16})
 def FOAM(): return worn('foam', (.85, .8, .68), .9, bump=.3, bsc=90)
 def jug(fill=.6, name='jug'):
     b = MB(); g = GLASS(); r = .058; h = .215

@@ -186,4 +186,8 @@ SHOTS = {
     'card': dict(size=(1290, 726), cam=dict(loc=(-5.4, -2.6, 3.25), tgt=(.55, 10.8, 3.0), lens_v=43, focus=13, fstop=2.8), kb=160, haze=.014)}
 ENVROT = math.pi
 META = dict(exposure=1.0, haze_col=(.001, .0011, .0013), black=.003, sat=1.05)
-JSON = dict(groups=dict(a=dict(name='lamps', rate=.55), b=dict(name='crowd', rate=1.7)), haze=.04)
+JSON = dict(groups=dict(a=dict(name='lamps', rate=.55), b=dict(name='crowd', rate=1.7)), haze=.03, shadow=dict(color=[.008,.008,.012], opacity=.6))
+
+def fg(put):
+    """the blurred thing right in front of the lens: the stage camera on the player, tally light on"""
+    put(tv_camera('fgcam'), .335, -1.30, .95, .74, math.pi + .5)

@@ -64,7 +64,7 @@ def build(fig=False, near=2600):
     cream = worn('plaster', (.34, .315, .255), .75, var=.09, sc=.8, bump=.25, bsc=16); rimu = tg('dado', (.21, .085, .035), .1, 1); rimux = tg('dadox', (.21, .085, .035), .1, 0); beamt = timber('beamt', (.17, .075, .032), 0); beamy = timber('beamy', (.17, .075, .032), 1); trim = timber('trimz', (.13, .052, .022), 2, .38); lining = tg('lining', (.42, .24, .11), .11, 0, .55, .08, .18)
     # floor and faded court lines
     MB().quad([(-HW, Y0, 0), (HW, Y0, 0), (HW, YS + .2, 0), (-HW, YS + .2, 0)], floor_mat()).obj('floor')
-    L = MB(); wl = line_mat('lw', (.75, .75, .72)); bl = line_mat('lb', (.05, .12, .32)); yl = line_mat('ly', (.75, .5, .05)); rl = line_mat('lr', (.5, .05, .04))
+    L = MB(); wl = line_mat('lw', (.5, .5, .47)); bl = line_mat('lb', (.05, .12, .32)); yl = line_mat('ly', (.75, .5, .05)); rl = line_mat('lr', (.5, .05, .04))
     def seg(a, b, w, m, z): a, b = Vector((*a, z)), Vector((*b, z)); n = (b - a).normalized().cross(Vector((0, 0, 1))) * w / 2; L.quad([a - n, b - n, b + n, a + n][::-1], m)
     for a, b in (((-4.4, Y0), (-4.4, YS)), ((4.4, Y0), (4.4, YS)), ((-4.4, -2), (4.4, -2))): seg(a, b, .05, wl, .0012)
     for a, b in (((-3.05, Y0), (-3.05, 5)), ((3.05, Y0), (3.05, 5)), ((-3.05, -4.0), (3.05, -4.0)), ((-3.05, 1.5), (3.05, 1.5)), ((0, 1.5), (0, 5))): seg(a, b, .04, yl, .0018)
@@ -170,7 +170,7 @@ def build(fig=False, near=2600):
     mt = worn('mat', (.028, .03, .034), .9, bump=.5, bsc=420)
     for i, x in enumerate(BX):
         dx, rz = rr.uniform(-.03, .03), rr.uniform(-.02, .02); st_ = board_stand(i + 1, sp[i], None, score_png(*sc_[i], *[('TIPENE', 'WARD'), ('RIKI', 'HOLT'), ('SIONE', 'PRICE'), ('TAMA', 'LELEI'), ('BLACK', 'MOANA'), ('FOSTER', 'GREY')][i])); inst(st_, (x + dx, YB, 0), (0, 0, rz)); o = inst(bm_, (x + dx, YB + .03, 1.73), (0, 0, rz)); 
-        lg(area((x + dx, YB - .5, 2.55), (x + dx, YB, 1.66), 9, kelvin(4000), .68, .05, 'boardlamp'), 'a'); oc.box((x + dx, OCHE, .008), (.72, .055, .014), ocw, bev=.003); oc.box((x + dx, (YB + OCHE) / 2 - .35, .003), (.76, 3.1, .005), mt, bev=.002); oc.box((x + .5, YB + .35, .004), (.05, 1.6, .006), gf, rot=(0, 0, rr.uniform(-.1, .1)))
+        lg(area((x + dx, YB - .5, 2.55), (x + dx, YB, 1.66), 5.5, kelvin(4000), .68, .05, 'boardlamp'), 'a'); oc.box((x + dx, OCHE, .008), (.72, .055, .014), ocw, bev=.003); oc.box((x + dx, (YB + OCHE) / 2 - .35, .003), (.76, 3.1, .005), mt, bev=.002); oc.box((x + .5, YB + .35, .004), (.05, 1.6, .006), gf, rot=(0, 0, rr.uniform(-.1, .1)))
     oc.obj('oches')
     # tables, chairs, clutter, people
     cols = [('navy', (.02, .045, .13)), ('grey', (.12, .125, .13)), ('teal', (.02, .12, .13))]; ch = [chair(c, n) for n, c in cols]; tb = [table(f'table{i}') for i in range(3)]; j = [jug(.62, 'j1'), jug(.28, 'j2')]; pp = [pint(.8, 'p1'), pint(.45, 'p2'), pint(.1, 'p3')]; wl = [darts_wallet('w1', (.02, .02, .025)), darts_wallet('w2', (.3, .02, .02)), darts_wallet('w3', (.02, .05, .2))]; bo = bowl(); wj = pint(.85, 'water', mat('water', **{'Base Color': (.8, .9, .95), 'Transmission Weight': .9, 'Roughness': .02, 'IOR': 1.2}))
@@ -188,8 +188,8 @@ def build(fig=False, near=2600):
                     cx, cy = x + sd * rr.uniform(.66, .8), y + e + rr.uniform(-.05, .05); face = -sd * math.pi / 2 + rr.uniform(-.2, .2) + math.pi; turn = sd * rr.uniform(.0, .75)     # turned toward the stage
                     full = rr.random() < (.72 if q < 4 else .55); inst(rr.choice(ch), (cx, cy, 0), (0, 0, (math.pi / 2 if sd < 0 else -math.pi / 2) + (rr.uniform(-.35, .35) if not full else (turn if sd < 0 else turn))), 1.1)
                     if full: inst(rr.choice(sit), (cx, cy + .02, 0), (0, 0, (math.pi / 2 if sd < 0 else -math.pi / 2) + turn), rr.uniform(1.6, 1.76))
-    for x, y, a in ((BX[0] + .1, OCHE - .3, math.pi), (BX[0] - .62, OCHE - .9, 2.4), (BX[1] - .1, OCHE - .35, math.pi - .1), (BX[4], OCHE - .3, math.pi), (BX[4] + .75, OCHE - 1.2, -2.5), (BX[5] + .05, OCHE - .35, math.pi + .1), (4.75, 3.9, -1.9), (4.8, 2.9, 1.2), (-4.75, -10.5, .4), (4.6, -10.2, -.6), (-4.8, 1.4, -1.3)): 
-        o = inst(rr.choice(std), (x, y, 0), (0, 0, a), rr.uniform(1.62, 1.78)); o['std'] = 1
+    for w_, (x, y, a) in zip((2, 9, 3, 7, 1, 8, 0, 4, 5, 11, 6), ((BX[0] + .1, OCHE - .3, math.pi), (BX[0] - .62, OCHE - .9, 2.4), (BX[1] - .1, OCHE - .35, math.pi - .1), (BX[4], OCHE - .3, math.pi), (BX[4] + .75, OCHE - 1.2, -2.5), (BX[5] + .05, OCHE - .35, math.pi + .1), (4.75, 3.9, -1.9), (4.8, 2.9, 1.2), (-4.75, -10.5, .4), (4.6, -10.2, -.6), (-4.8, 1.4, -1.3))): 
+        o = inst(std[w_], (x, y, 0), (0, 0, a), rr.uniform(1.62, 1.78)); o['std'] = 1
     # stacked spare chairs by the back wall, easel with the draw by the aisle, raffle table
     for x, n in ((-4.7, 6), (-4.1, 5), (4.9, 7)): [inst(ch[1], (x + rr.uniform(-.01, .01), -12.2 + i * .012, i * .075), (0, 0, math.pi + rr.uniform(-.02, .02))) for i in range(n)]
     ea = MB(); tim = timber('easel', (.35, .2, .09), 2)
@@ -228,10 +228,15 @@ def build(fig=False, near=2600):
 PC = 18      # pane camera heading, degrees from +x toward the stage
 _d = Vector((math.cos(math.radians(PC)), math.sin(math.radians(PC)), 0)); _P = Vector((BX[1], OCHE - .05, 0)); PZ = math.radians(PC) - math.pi / 2 - .45
 SHOTS = {
-    'walk': dict(size=(1290, 2293), cam=dict(loc=(1.35, -5.0, 1.25), rot=(math.pi / 2, 0, math.radians(10.5)), lens_v=74, shift=(0, -.05), focus=11, fstop=2.0), kb=420, haze=.014),
+    'walk': dict(size=(1290, 2293), cam=dict(loc=(1.3, -4.0, 1.2), rot=(math.pi / 2, 0, math.radians(9.5)), lens_v=74, shift=(0, -.05), focus=11, fstop=2.0), kb=420, haze=.014),
     'oche': dict(size=(1290, 2293), cam=dict(loc=(-6.45, 6.0, 1.62), rot=(math.pi / 2, 0, math.radians(-90 + 12)), lens_v=74, shift=(0, -.12), focus=3.4, fstop=2.0), kb=420, haze=.014, hide=['wallL']),
     'pane': dict(size=(1290, 1130), cam=dict(loc=_P - _d * 2.45 + Vector((0, 0, 1.36)), rot=(math.pi / 2, 0, math.radians(PC - 90)), lens_v=33, focus=2.45, fstop=1.35), kb=420, clear=True, haze=.014, dark=(.5, .42, .2, .34, .35)),
     'card': dict(size=(1290, 726), cam=dict(loc=(-3.9, -3.6, 2.45), tgt=(.75, 8.0, 1.95), lens_v=44), kb=160, exposure=1.25, haze=.012)}
 ENVROT = math.radians(PC - 90)
 META = dict(exposure=.9, haze_col=(.0010, .0011, .0013), black=(.0115, .0025, .0002), gain=(.95, 1, 1.12), sat=1.08)
-JSON = dict(groups=dict(a=dict(name='lamps', rate=.35), b=dict(name='crowd', rate=1.2)), haze=.02)
+JSON = dict(groups=dict(a=dict(name='lamps', rate=.35), b=dict(name='crowd', rate=1.2)), haze=.02, shadow=dict(color=[.03,.018,.01], opacity=.55))
+
+def fg(put):
+    """the blurred things right in front of the lens: two half-finished pints on the scorer's table"""
+    t = MB(); t.box((0, 0, -.012), (.5, .34, .024), paper(), bev=.004); put(t.mesh('fgtable'), -.30, -.262, .84, 1, .25); put(pint(.62, 'fgp1'), -.225, -.25, .80, 1.25, 0); put(pint(.2, 'fgp2'), -.335, -.25, .92, 1.25, 0)
+    b = MB(); m = worn('dbar', (.5, .5, .52), .3, 1); b.cyl((-.05, 0, .008), (.04, .03, .008), .0035, m, 10); b.cyl((.04, .03, .008), (.09, .047, .008), .002, m, 8); put(b.mesh('fgd'), -.16, -.25, .74, 1.2, .5)
