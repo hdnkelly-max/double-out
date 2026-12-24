@@ -19,7 +19,7 @@ def image(j, b, i):
     t = j['textures'][i]; s = t.get('source', t.get('extensions', {}).get('EXT_texture_webp', {}).get('source')); q = j['bufferViews'][j['images'][s]['bufferView']]; o = q.get('byteOffset', 0); return np.asarray(Image.open(io.BytesIO(b[o:o + q['byteLength']])).convert('RGB'))
 class Face:
     def __init__(s, k, src=None, tune=None):
-        s.k = k; f = s.f = rigs.load(src or f'{R0}/s4/look/chars/{k}.glb'); s.tune = tune or {}; LM = np.array(json.load(open(R0 + '/blender/data/chars_landmarks.json'))[k]); v = json.load(open(R0 + '/blender/data/chars_view.json'))[k]; HB = s.HB = f['B']['Head'][0]
+        s.k = k; f = s.f = rigs.load(src or f'{R0}/s4/look/chars/{k}.glb'); s.tune = tune or TUNE.get(k, {}); LM = np.array(json.load(open(R0 + '/blender/data/chars_landmarks.json'))[k]); v = json.load(open(R0 + '/blender/data/chars_view.json'))[k]; HB = s.HB = f['B']['Head'][0]
         f['raw0'] = rigs.glb.mesh(src or f'{R0}/s4/look/chars/{k}.glb')['raw'][0]; s.P, s.N, s.U, s.I, s.prim = f['P'].copy(), f['N'].copy(), f['U'].copy(), f['I'].astype(int).copy(), np.asarray(f['prim']).copy(); s.log = []; s.n0 = len(s.P); s.mix = [{i: 1.} for i in range(s.n0)]
         nR = f['R'][:3, :3]; W = np.stack([np.eye(3)] * 1); s.N = s.N / (np.linalg.norm(s.N, axis=1, keepdims=True) + 1e-9)
         if abs(nR[0, 0]) < .9: s.N = s.N @ nR.T
@@ -104,7 +104,7 @@ class Face:
         def at(pt): u = ((pt[0] - A[:, 0]) * (C[:, 1] - A[:, 1]) - (C[:, 0] - A[:, 0]) * (pt[1] - A[:, 1])) / det; v = ((B[:, 0] - A[:, 0]) * (pt[1] - A[:, 1]) - (pt[0] - A[:, 0]) * (B[:, 1] - A[:, 1])) / det; k = int(np.argmin(np.maximum(0, -np.minimum(np.minimum(u, v), 1 - u - v)))); w = np.clip([1 - u[k] - v[k], u[k], v[k]], 0, 1); w /= w.sum(); return tri[k], w
         nx, ny = 15, 7; s.begin(); T, pr, Pn, Nn = [], [], [], []; base = s.n1
         for sd_, U, Lw in (('R', REU, REL), ('L', LEU, LEL)):
-            u, l = s.L[U], s.L[Lw]; u, l = u[np.argsort(u[:, 0])], l[np.argsort(l[:, 0])]; e0, e1 = u[0, 0], u[-1, 0]; ew = e1 - e0; X = np.linspace(e0 - .0015 * q, e1 + .0015 * q, nx); yu, yd = np.interp(X, u[:, 0], u[:, 1]), np.interp(X, l[:, 0], l[:, 1]); yu, yd = np.maximum(yu, yd), np.minimum(yu, yd); op = yu - yd
+            u, l = s.L[U], s.L[Lw]; u, l = u[np.argsort(u[:, 0])], l[np.argsort(l[:, 0])]; e0, e1 = u[0, 0], u[-1, 0]; ew = e1 - e0; X = np.linspace(e0 - .0035 * q, e1 + .0035 * q, nx); yu, yd = np.interp(X, u[:, 0], u[:, 1]), np.interp(X, l[:, 0], l[:, 1]); yu, yd = np.maximum(yu, yd), np.minimum(yu, yd); op = yu - yd
             # what the lid is painted with: a small seam-free window of his own skin, in a tone between the cheek and the shaded socket, and the darkest spot of the lash band for its edge
             lum = lambda xy: float(map_coordinates(s.alb @ np.array([.3, .6, .1]), s.px(np.atleast_2d(xy)), order=1)[0]); mx = (e0 + e1) / 2; ck = np.mean([lum((mx + d * q, yd.min() - .016 * q)) for d in (-.012, 0, .012)]); sk = np.mean([lum((mx + d * q, yu.max() + .011 * q)) for d in (-.012, 0, .012)]); want = s.tune.get('lidtone', .8) * sk + (1 - s.tune.get('lidtone', .8)) * ck; best = None; uvat = lambda m: (s.U[m[0]] * m[1][:, None]).sum(0)
             for px_ in np.linspace(e0, e1, 13):
@@ -112,12 +112,12 @@ class Face:
                     if yd.min() - .004 * q < py_ < yu.max() + .007 * q: continue
                     cn = [(px_ + a * .006 * q, py_ + b * .003 * q) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1), (0, 0))]; j = np.ptp(np.array([uvat(at(c)) for c in cn]), axis=0).max(); L_ = [lum(c) for c in cn]; sc = abs(np.mean(L_) - want) / 40 + np.ptp(L_) / 60 + (9 if j > .03 else 0)
                     if best is None or sc < best[0]: best = (sc, px_, py_)
-            best = (0, [[at((best[1] + (a / (nx - 1) * 2 - 1) * .006 * q, best[2] + (.5 - b / (ny - 1)) * .006 * q)) for a in range(nx)] for b in range(ny - 1, -1, -1)]); cand = [(a, h_) for a in np.linspace(e0 + ew * .15, e1 - ew * .15, 25) for h_ in (.001, .002, .003, .004, .005)]; dk = min(cand, key=lambda c: lum((c[0], np.interp(c[0], X, yu) + c[1] * q))); dk = at((dk[0], np.interp(dk[0], X, yu) + dk[1] * q)); dk = (dk[0], np.array([.34, .33, .33]) * .3 + dk[1] * .7)
+            best = (0, [[at((best[1] + (a / (nx - 1) * 2 - 1) * .006 * q, best[2] + (.5 - b / (ny - 1)) * .006 * q)) for a in range(nx)] for b in range(ny - 1, -1, -1)]); cand = [(a, h_) for a in np.linspace(e0 + ew * .15, e1 - ew * .15, 25) for h_ in (.001, .002, .003, .004, .005)]; dk = min(cand, key=lambda c: abs(lum((c[0], np.interp(c[0], X, yu) + c[1] * q)) - max(38, want * .50))); dk = at((dk[0], np.interp(dk[0], X, yu) + dk[1] * q)); dk = (dk[0], np.array([.34, .33, .33]) * .3 + dk[1] * .7)
             ids = []
             def put(m, rest, nrm): s.mix.append(m); s.np_.append(rest); Nn.append(nrm); s.lid = np.r_[s.lid, True]; return base + len(s.np_) - 1
-            rows, clo, sq = [], [], []; band = s.tune.get('lash', .0060) * q; yt = yu + band * (.35 + .65 * np.sqrt(np.maximum(0, 1 - ((X - (e0 + e1) / 2) / (ew * .54)) ** 2))); yr = yt + .0008 * q; zr = s.zat(np.c_[X, yr]) - .0014 * q; line = yd + .03 * op; dome = np.sqrt(np.maximum(0, 1 - ((X - (e0 + e1) / 2) / (ew * .53)) ** 2)); cover = lambda bot, v, up, lz=0.: (lambda Y: np.c_[X, Y, np.maximum(s.zat(np.c_[X, Y], 3), s.zat(np.c_[X, Y])) + np.where(Y > yt - .0003 * q, -.0016 * q, (up * dome * .7 + .0007 + lz) * q * ss((yt - Y) / (.0040 * q) + .30))])(yr * (1 - v) + bot * v)
+            rows, clo, sq = [], [], []; band = s.tune.get('lash', .0085) * q; yt = yu + band * (.55 + .45 * np.sqrt(np.maximum(0, 1 - ((X - (e0 + e1) / 2) / (ew * .54)) ** 2))); yr = yt + .0008 * q; zr = s.zat(np.c_[X, yr]) - .0014 * q; line = yd + .03 * op; dome = np.sqrt(np.maximum(0, 1 - ((X - (e0 + e1) / 2) / (ew * .53)) ** 2)); cover = lambda bot, v, up, lz=0.: (lambda Y: np.c_[X, Y, np.maximum(s.zat(np.c_[X, Y], 3), s.zat(np.c_[X, Y])) + np.where(Y > yt - .0003 * q, -.0016 * q, (up * dome * .7 + .0007 + lz) * q * ss((yt - Y) / (.0040 * q) + .30))])(yr * (1 - v) + bot * v)
             for b in range(ny + 2):
-                v = min(1, b / (ny - 1)); lash = b >= ny; dy = (.0030 if b == ny else -.0006) * q * np.minimum(1, .35 + dome) if lash else 0; lz = .0005 if lash else 0.; c = cover(line + dy, v, .0042, lz); sqv = cover(yu - .30 * op + dy, v, .0030, lz); r_ = []
+                v = min(1, b / (ny - 1)); lash = b >= ny; dy = (.0022 if b == ny else -.0006) * q * np.minimum(1, .35 + dome) if lash else 0; lz = .0005 if lash else 0.; c = cover(line + dy, v, .0042, lz); sqv = cover(yu - .30 * op + dy, v, .0030, lz); r_ = []
                 for a in range(nx):
                     if lash: t, w = dk; m = {}
                     else: t, w = best[1][ny - 1 - b][a]; m = {}
@@ -206,7 +206,20 @@ class Face:
         s.mV, s.mC, s.mI, s.mD = np.array(V), np.array(Cc), np.array(I), {k: np.array(v) for k, v in D.items()}; return s
     def jawmove(s, p):
         th = np.radians(s.tune.get('jaw', 17.)); hy, hz = s.L[2][1] + .010 * s.q, s.HB[2] + .035 * s.q; dy, dz = p[1] - hy, p[2] - hz; return np.array([0, dy * np.cos(th) - dz * np.sin(th) - dy, dz * np.cos(th) + dy * np.sin(th) - dz])
-    def build(s): s.refine(); s.cut(); s.lids(); s.shapes(); s.mouth(); return s
+    def build(s):
+        s.refine(); s.cut(); s.lids(); s.Pg, s.Ng = s.P.copy(), s.N.copy()
+        for x, y, rad, k in s.tune.get('flat', []): s.flat(x, y, rad, k)
+        s.shapes(); s.mouth(); s.rest(); return s
+    def flat(s, x, y, rad, k):
+        """press a stray lump back into the face: points and light both go to the smoothed surface"""
+        d = np.hypot(s.P[:, 0] - x, s.P[:, 1] - y); w = k * ss((rad - d) / (rad * .45)) * (s.front() & ~s.lid); q = s.P[:, :2]; e = .002; z = s.zat(q, 6) - .0012; n = np.c_[-(s.zat(q + [e, 0], 6) - s.zat(q - [e, 0], 6)) / (2 * e), -(s.zat(q + [0, e], 6) - s.zat(q - [0, e], 6)) / (2 * e), np.ones(len(q))]; n /= np.linalg.norm(n, axis=1, keepdims=True); s.P[:, 2] += (z - s.P[:, 2]) * w; N = s.N + (n - s.N) * w[:, None]; s.N = N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-9)
+    def rest(s):
+        """a resting face for heads that were modelled smiling: the mix is baked in, every shape then starts from there"""
+        m = s.tune.get('rest')
+        if not m: return
+        m = {**m}; sm = m.pop('smile', 0)
+        if sm: m['smileL'] = m['smileR'] = sm
+        n0 = s.normals(s.P); d = sum(s.D[k] * a for k, a in m.items()); s.mV = s.mV + sum(s.mD[k] * a for k, a in m.items()); s.P = s.P + d; N = s.N + (s.normals(s.P) - n0) * ~s.lid[:, None]; s.N = N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-9); s.ly = s.ly
     # ---------- look at it
     def posed(s, mix):
         P = s.P.copy(); m = s.mV.copy()
@@ -227,7 +240,7 @@ class Face:
         if not hasattr(s, 'n0g'): s.n0g = s.normals(s.P)
         return s.D[k], (s.normals(s.P + s.D[k]) - s.n0g) * ~s.lid[:, None]
     def fitT(s): # canonical -> the file's own units. The head hangs on one bone, so one turn, scale and shift fits every point of it
-        V0 = s.f['raw0'][:s.n0].astype('f8'); h = s.hw[:s.n0] > .9; A = np.c_[s.P[:s.n0][h], np.ones(h.sum())]; s.T, *_ = np.linalg.lstsq(A, V0[h], rcond=None); s.fit_err = float(np.abs(A @ s.T - V0[h]).max()); return s.T
+        V0 = s.f['raw0'][:s.n0].astype('f8'); h = s.hw[:s.n0] > .9; A = np.c_[s.Pg[:s.n0][h], np.ones(h.sum())]; s.T, *_ = np.linalg.lstsq(A, V0[h], rcond=None); s.fit_err = float(np.abs(A @ s.T - V0[h]).max()); return s.T
     def pack(s, path):
         """the shipped file: gzip of [u32 header length][json][blocks]. The mesh is not in it: the splits are replayed on the figure's own points (tc/look/44face.js)"""
         import gzip; B = []; s.fitT(); H = dict(v=1, T=[float(x) for x in s.T.ravel()], names=NAMES, key=s.k, n0=s.n0, n=len(s.P), tris=len(s.I), bl={}); pos = 0
@@ -235,6 +248,7 @@ class Face:
         H['passes'] = [len(m) for m, _ in s.log]; E = np.array([e for m, _ in s.log for e, _ in m]); bl('ea', E[:, 0].astype('<u2')); bl('eb', E[:, 1].astype('<u2')); bl('et', np.round(np.array([t for m, _ in s.log for _, t in m]) * 65535).astype('<u2')); H['flips'] = [len(f) for _, f in s.log]; bl('fl', np.packbits(np.array([x for _, f in s.log for x in f], 'u1'), bitorder='little'))
         bl('cut', np.array(s.cutlog[0]).astype('<u2')); H['cutn'] = len(s.cutlog[1]); bl('low', np.packbits(s.cutlog[1].astype('u1'), bitorder='little')); L = np.nonzero(s.lid)[0]; M = [list(s.mix[i].items()) for i in L]; w = max(len(m) for m in M); bl('lm', np.array([[a for a, _ in m] + [0] * (w - len(m)) for m in M]).astype('<u2')); bl('lw', np.round(np.array([[b for _, b in m] + [0] * (w - len(m)) for m in M]) * 255).astype('u1')); H['lw'] = w
         bl('lp', np.round(s.P[L] * 20000).astype('<i2')); bl('ln', np.round(s.N[L] * 127).astype('i1')); bl('lt', s.I[np.isin(s.I, L).all(1)].astype('<u2')); H['lprim'] = int(s.prim[-1])
+        F_ = np.nonzero((np.abs(s.P - s.Pg).max(1) > 1.5e-4) & ~s.lid)[0]; bl('fi', np.diff(np.r_[0, F_]).astype('<u2')); bl('fp', np.round(s.P[F_] * 20000).astype('<i2')); bl('fn', np.round(s.N[F_] * 127).astype('i1'))
         H['shapes'] = {}; ids, dv, sc = [], [], []; o = 0
         for k in NAMES:
             d = s.D[k]; i = np.nonzero(np.abs(d).max(1) > 2.5e-4)[0]
@@ -260,7 +274,7 @@ class Face:
                 W[i] += V0[q] * w; Wn[i] += N0[q] * w
                 for a, c in zip(JJ[q], WW[q]): d[a] = d.get(a, 0) + c * w
             t = sorted(d.items(), key=lambda x: -x[1])[:4]; oj[i, :len(t)] = [a for a, _ in t]; ow[i, :len(t)] = [c for _, c in t]; ow[i] /= ow[i].sum()
-        W[s.lid] = np.c_[s.P[s.lid], np.ones(s.lid.sum())] @ T; U3 = L3 / np.cbrt(abs(np.linalg.det(L3))); Wn[s.lid] = s.N[s.lid] @ U3; Wn /= np.linalg.norm(Wn, axis=1, keepdims=True) + 1e-9
+        s.fx = s.lid | (np.abs(s.P - s.Pg).max(1) > 1.5e-4); W[s.fx] = np.c_[s.P[s.fx], np.ones(s.fx.sum())] @ T; U3 = L3 / np.cbrt(abs(np.linalg.det(L3))); Wn[s.fx] = s.N[s.fx] @ U3; Wn /= np.linalg.norm(Wn, axis=1, keepdims=True) + 1e-9
         def acc(a, ct, ty, tgt=None):
             a = np.ascontiguousarray(a); b.extend(b'\0' * (-len(b) % 4)); j['bufferViews'].append(dict(buffer=0, byteOffset=len(b), byteLength=a.nbytes)); b.extend(a.tobytes()); d = dict(bufferView=len(j['bufferViews']) - 1, componentType=ct, count=len(a), type=ty)
             if ty == 'VEC3' and ct == 5126: d['min'], d['max'] = a.min(0).tolist(), a.max(0).tolist()
@@ -272,5 +286,7 @@ class Face:
         me = j['meshes'][0]; me['primitives'].append(dict(attributes=dict(POSITION=acc((np.c_[s.mV, np.ones(nm)] @ T).astype('f4'), 5126, 'VEC3'), NORMAL=acc(np.tile((np.array([[0, 0, 1.]]) @ U3), (nm, 1)).astype('f4'), 5126, 'VEC3'), COLOR_0=acc(s.mC.astype('f4'), 5126, 'VEC3'), JOINTS_0=acc(jj, 5123, 'VEC4'), WEIGHTS_0=acc(ww, 5126, 'VEC4')), indices=acc(s.mI.ravel().astype('u4'), 5125, 'SCALAR'), material=len(j['materials']) - 1, targets=[dict(POSITION=acc((s.mD[k_] @ L3).astype('f4'), 5126, 'VEC3')) for k_ in NAMES]))
         for me in j['meshes']: me['extras'] = dict(targetNames=NAMES); me['weights'] = [0] * len(NAMES)
         b.extend(b'\0' * (-len(b) % 4)); j['buffers'] = [dict(byteLength=len(b))]; h = json.dumps(j, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(h) + len(b)) + struct.pack('<I4s', len(h), b'JSON') + h + struct.pack('<I4s', len(b), b'BIN\0') + bytes(b)); return s.fit_err
+# per figure: flat = lumps to press in (x, y, radius, amount); rest = a mix baked into the resting face; the rest are strengths
+TUNE = {'hayden': dict(flat=[(.0985, 1.281, .021, 1.)]), 'tpita': dict(rest=dict(smile=-.62, squint=-.2))}
 EXPR = { # the shared expressions as mixes (docs/look/ANIM.md names)
     'neutral': {}, 'happy': dict(smile=.75, squint=.25, browUp=.15), 'grin': dict(smile=1.1, teeth=.55, open=.10, squint=.45, browUp=.2), 'shout': dict(open=1.05, teeth=.45, browDown=.75, squint=.45, wide=.25), 'grit': dict(teeth=1.0, wide=.45, browDown=1., squint=.6), 'gutted': dict(browSad=1., frown=.8, squint=.25, lookD=.7, open=.08), 'wince': dict(blinkL=.96, blinkR=.96, teeth=.75, browDown=.8, wide=.5, smile=.15), 'surprise': dict(browUp=1.1, wideEye=1., open=.45, pucker=.25), 'focus': dict(browDown=.85, squint=.75, frown=.22), 'smirk': dict(smileL=1.15, smileR=.1, squint=.3, browUp=.35), 'proud': dict(smile=.5, frown=.15, browUp=.35, squint=.3), 'sad': dict(browSad=.8, frown=.6, lookD=.4), 'angry': dict(browDown=1.1, squint=.35, frown=.45, teeth=.15), 'talk': dict(open=.3, wide=.15), 'tongue': dict(tongue=1., open=.42, smile=.7, squint=.4, browUp=.4), 'puff': dict(cheeks=1., pucker=.25, browUp=.6), 'blow': dict(pucker=1., open=.08, browUp=.3), 'blink': dict(blinkL=1., blinkR=1.)}
