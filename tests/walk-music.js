@@ -1,3 +1,4 @@
+// 24 Dec (look sound): run with the new sound engine (tc/look/40audio*.js) on; the checks are unchanged.
 // ENG-11 (Lee 06:56): the walk-on music must be heard with the walk-on, not from the first gameplay tap.
 // node tests/walk-music.js <dir>   (served over http so the mp3 tracks load; 390x844 iPhone UA; rebrand on; tier-1 career; real tap on Walk on)
 // The mp3s are served with a phone-like 600 ms delay (NET_MS). Cases: track rock (synth) / energy (mp3); audio context fresh (the Walk on tap

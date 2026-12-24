@@ -1,3 +1,4 @@
+// 24 Dec (look sound): run with the new sound engine (tc/look/40audio*.js) on; the checks are unchanged.
 // #20 A/B (Overseer 07:58): hub Menu row "Test: no game audio (next match)" = the game's AudioContext suspended for the whole match.
 // node tests/q20-mute.js <dir>   (390 iPhone profile, rebrand on, real taps)
 //  1. row on (real tap in the rebrand Menu sheet) -> stored as 'mute'; Walk on -> the context is suspended in the match; a real touch on the
