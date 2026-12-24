@@ -428,12 +428,12 @@ body.mp-strip .sbrow{display:block!important;padding:0!important}
    return `<div class="ms ${cur?'on':''} ${i===0?'me':''} ${S.teams?'tm'+(i%2):''}"><div class="t">${S.teams?`<em class="tmk">${i%2?'Them':'Us'}</em>`:''}<span class="n">${String(p.name||'').replace(/</g,'&lt;')}${p.left?' (left)':''}</span></div><div class="s">${p.score}</div><div class="b">${tag?`<span class="tag">${tag}</span>`:`<span>${p.legs||0} leg${p.legs===1?'':'s'}</span>`}${cards?`<span>🃏${cards}</span>`:''}${P?`<span class="w" title="Wobble ${lv}/8"><i style="width:${lv/8*100}%"></i></span>`:''}</div></div>`;}).join('');}catch(e){console.warn('strip',e);}return r;};
  setInterval(()=>{try{if(document.body.classList.contains('mp-strip')&&S&&!S.done){const k=S.cur+':'+S.p.map(p=>p.score).join(',');if(k!==mpBoardRender._k){mpBoardRender._k=k;mpBoardRender();}}else if(document.body.classList.contains('mp-strip')&&(!S||S.done)){document.body.classList.remove('mp-strip');const sp=$('mpStrip');if(sp)sp.remove();}}catch(e){}},300);})();
 // ---- shot clock (online): 60s per visit. Pauses for card rounds and bets. Runs out = each remaining dart misses ----
-(function(){const SC={key:null,end:0,auto:0};window.TOPS_SHOT=60;
+(function(){const SC={key:null,end:0,auto:0};window.TOPS_SHOTSEC=60;/* was TOPS_SHOT: the new throw camera (tc/look/21animthrow.js) uses that name, and the clock read NaN */
  const st=document.createElement('style');st.textContent='#shotClk{position:fixed;left:50%;top:calc(var(--lk-hdr,56px) + 10px);transform:translateX(-50%);z-index:60;pointer-events:none;font:800 22px/1 "Barlow Condensed",sans-serif;color:#EDECE5;background:rgba(8,10,12,.78);border:1px solid rgba(237,236,229,.18);border-radius:999px;padding:6px 14px;letter-spacing:.04em}#shotClk.low{color:#fff;background:#c4161c;border-color:#ff6b5e;animation:scPulse 1s infinite}@keyframes scPulse{50%{transform:translateX(-50%) scale(1.08)}}#shotClk[hidden]{display:none}';document.head.appendChild(st);
  const el=document.createElement('div');el.id='shotClk';el.hidden=true;document.body.appendChild(el);
  setInterval(()=>{try{const mine=S&&S.online&&!S.done&&S.cur===0&&S.p&&S.p[0]&&!S.p[0].ai;if(!mine){SC.key=null;el.hidden=true;return;}
   const k=(S.pub?S.pub.visits:0)+':'+S.p.map(p=>p.legs||0).join('.');const now=performance.now();
-  if(k!==SC.key){SC.key=k;SC.end=now+(window.TOPS_SHOT||60)*1000;SC.auto=0;}
+  if(k!==SC.key){SC.key=k;SC.end=now+(window.TOPS_SHOTSEC||60)*1000;SC.auto=0;}
   const held=(window.TOPS_cardHold&&TOPS_cardHold())||(S.pub&&S.pub.wait)||(S.noPullUntil&&now<S.noPullUntil)||!$('cardDraft').hidden||S.busy;
   if(held){SC.end+=250;}
   const left=Math.max(0,Math.ceil((SC.end-now)/1000));el.hidden=left>30;el.textContent='⏱ '+left+'s';el.classList.toggle('low',left<=10);

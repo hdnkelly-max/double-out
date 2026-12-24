@@ -10,8 +10,8 @@ const {chromium}=require('playwright');const http=require('http'),fs=require('fs
 const reqs=[],miss=[];const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';const f=path.join(dir,u);fs.readFile(f,(e,d)=>{if(/\.glb$/.test(u))reqs.push(u);if(e){if(/\.glb$/.test(u))miss.push(u);r.writeHead(404);r.end();return;}r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(d);});}).listen(0);
 const base=`http://127.0.0.1:${srv.address().port}/index.html`;const fails=[];const F=m=>{console.log('FAIL '+m);fails.push(m);};
 const b=await chromium.launch({args:['--use-gl=swiftshader','--ignore-gpu-blocklist','--host-resolver-rules=MAP *.supabase.co 127.0.0.1:9, MAP cdn.jsdelivr.net 127.0.0.1:9, MAP fonts.googleapis.com 127.0.0.1:9, MAP fonts.gstatic.com 127.0.0.1:9']});
-const open=async(q)=>{const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>F('pageerror '+e.message));await p.addInitScript(()=>{window.TOPS_DEBUGHOOKS=true;try{localStorage.setItem('tops_rebrand','1');}catch(e){}});await p.goto(base+q+(q?'&':'?')+'look=0');await p.waitForFunction(()=>window.TOPS_CASTG_INFO&&window.TOPS_LOADCHAR&&window.TOPS_RIGS,null,{timeout:90000});await p.waitForTimeout(1500);return p;};
-// off
+const open=async(q)=>{const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>F('pageerror '+e.message));await p.addInitScript(()=>{window.TOPS_DEBUGHOOKS=true;try{localStorage.setItem('tops_rebrand','1');}catch(e){}});await p.goto(base+q+(q?'&':'?')+'look=0&charcons=0');await p.waitForFunction(()=>window.TOPS_CASTG_INFO&&window.TOPS_LOADCHAR&&window.TOPS_RIGS,null,{timeout:90000});await p.waitForTimeout(1500);return p;};
+// off (25 Dec: the named cast pins, tc/s4cast.js, are on by default since Season 4 and use these same models on purpose, so 'flag off' is the name-hash mapping: ?faces=0. ?charcons=0 likewise: it gives Scott a shirt colour of its own)
 let p=await open('');const info=await p.evaluate(()=>({i:window.TOPS_CASTG_INFO,on:window.TOPS_CASTG}));
 if(info.on)F('flag on by default');
 const keys=info.i.keys;
@@ -20,7 +20,7 @@ for(const k of keys){const f=path.join(dir,'assets/chars',k+'.glb');if(!fs.exist
 const names=await p.evaluate(()=>{const o=[];AINAMES.forEach(t=>t.forEach(n=>o.push(n)));['Gaz Tapsell','Mere Hohepa','Sione Fifita','Old Trev'].forEach(n=>o.push(n));return o;}).catch(()=>null);
 // need trOppKey: debug hook
 await p.close();
-p=await open('?debug=1');const hook=await p.evaluate(()=>typeof (window.TOPS_DBG&&TOPS_DBG.trOppKey));
+p=await open('?debug=1&faces=0');const hook=await p.evaluate(()=>typeof (window.TOPS_DBG&&TOPS_DBG.trOppKey));
 const key=(pg,n,sex)=>pg.evaluate(([n,sex])=>TOPS_DBG.trOppKey(sex?{sex}:{},n),[n,sex]);
 let allNames=names;if(!allNames)allNames=['Big Mal','Shazza','Dave Hurring','Pete the Plumber','Tama Rewiri','Gaz Tapsell'];
 const off={};if(hook==='function'){for(const n of allNames)off[n]=await key(p,n);for(const n of allNames){if(keys.includes(off[n]))F('flag off: '+n+' -> '+off[n]);}}else F('no trOppKey hook (use a debug build)');
