@@ -1,9 +1,6 @@
-home_rooms.py shed 1 900 48
-home_rooms.py shed 4 900 48
-home_rooms.py shed 7 900 48
-home_rooms.py lodge 1 900 48
-home_rooms.py lodge 4 900 48
-home_rooms.py lodge 7 900 48
-home_rooms.py penthouse 1 900 48
-home_rooms.py penthouse 4 900 48
-home_rooms.py penthouse 7 900 48
+home_house.py start rough 1200 96
+home_house.py third rough 1200 96
+home_house.py twothirds lodge 1200 96
+home_house.py twothirds pent 1200 96
+home_house.py done lodge 1200 96
+home_house.py done pent 1200 96
