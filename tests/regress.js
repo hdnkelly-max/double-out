@@ -27,7 +27,8 @@ const run=async(m,fails,stats)=>{
    // v1.71: opponent never stands in a throw pose on your visit; spare darts count down 2/1/0
    {const bad={};setInterval(()=>{try{if(!S||S.bull||S.done||!V._qa.opp)return;const o=V._qa.opp();if(!o)return;const seen=new Set();const chk=(m,c)=>{if(c){seen.add(m);bad[m]=(bad[m]||0)+1;if(bad[m]>=12&&!window.__T.viol.includes(m))window.__T.viol.push(m);}};
     chk('opponent in throw pose on human visit',S.cur===0&&!S.p[0].ai&&!S.mateTurn&&o.visible!==false&&!o.userData.waiting);
-    chk('opponent hidden on his visit',S.p[S.cur].ai&&o.visible!==true);
+    /* while his model file is still loading he is not drawn, by design (fxHold: never the toy, never the wrong face), and a stand-in follows if it is late: that hold has its own, longer limit (15 s of beats); without a hold 1.8 s is still a failure */
+    const held=!!o.userData.fxHold;chk('opponent hidden on his visit',S.p[S.cur].ai&&o.visible!==true&&!held);if(S.p[S.cur].ai&&o.visible!==true&&held){const k='opponent still held (model loading) on his visit after 15 s';window.__T.held=(window.__T.held||0)+1;if(window.__T.held>=100&&!window.__T.viol.includes(k))window.__T.viol.push(k);}else window.__T.held=0;
     if(S.p[S.cur].ai&&o.visible===true){const got=o.userData.B.LeftHand.children.filter(c=>c.userData.spare&&c.visible).length,want=o.userData.noSp?0:Math.max(0,2-S.visit.length);/* CAR-7: wider-build opponents carry no spares (userData.noSp) */chk('opp spares wrong',got!==want);}
     Object.keys(bad).forEach(k=>{if(!seen.has(k))bad[k]=0;});}catch(e){}},150);}
    return 'ok';}catch(e){return 'setup '+e.message;}},m);

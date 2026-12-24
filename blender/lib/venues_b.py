@@ -289,7 +289,7 @@ def text(d, xy, t, f, fill, anchor='mm', track=0):
 def slant(im, k=.18):
     w, h = im.size; return im.transform((int(w + h * k), h), Image.AFFINE, (1, k, -h * k, 0, 1, 0), Image.BICUBIC)
 def logo(h):
-    im = Image.open(os.path.join(SITE, 'assets/ui/logo_tops.png')).convert('RGBA'); return im.resize((int(im.width * h / im.height), h), Image.LANCZOS)
+    p = os.path.join(HERE, '../../s4/look/brand/tops_logo.webp'); im = Image.open(p if os.path.exists(p) else os.path.join(HERE, 'venues_b_tex/tops_logo.webp')).convert('RGBA'); return im.resize((int(im.width * h / im.height), h), Image.LANCZOS)
 def paste_c(bg, im, xy): bg.paste(im, (int(xy[0] - im.width / 2), int(xy[1] - im.height / 2)), im)
 
 BR = {'WINMAU': ('#0d0d0f', '#ffffff', '#e2232a'), 'TARGET': ('#0b0b0c', '#f4f4f4', '#e2232a'), 'RED DRAGON': ('#b3141b', '#ffffff', '#111111'),
@@ -334,8 +334,13 @@ def board_png(N=1536, face=225.5):
 
 def board_mesh(ringled=False):
     """dartboard, origin at the bull, faces -y. sisal, wires, number ring, rubber surround"""
-    im = image('dartboard', board_png())
-    def fn(g, p): c = g.img(im)[0]; return {'Base Color': c, 'Roughness': .85, 'Sheen Weight': .12, 'Normal': g.bump(g.noise(g.obj(), 900, 2), .35, .001)}
+    bd = os.path.join(HERE, '../../s4/look/board'); shared = os.path.exists(bd + '/face.webp')     # the one board of the game (look-board); its square is 451 mm, same as ours
+    im = image('dartboard', Image.open(bd + '/face.webp').convert('RGB') if shared else board_png()); nm = image('dartboard_n', Image.open(bd + '/normal.webp').convert('RGB')) if shared else None
+    if nm: nm.colorspace_settings.name = 'Non-Color'
+    def fn(g, p):
+        c = g.img(im)[0]; b_ = None
+        if nm: q = g.n('ShaderNodeNormalMap'); q.inputs['Strength'].default_value = .8; g.put(q.inputs['Color'], g.img(nm)[0]); b_ = q.outputs[0]
+        return {'Base Color': c, 'Roughness': .85, 'Sheen Weight': .1, 'Normal': g.bump(g.noise(g.obj(), 900, 2), .3, .001, b_)}
     face = mat('sisal', fn); wire = mat('bwire', **{'Base Color': (.62, .63, .65), 'Metallic': 1, 'Roughness': .28}); blk = worn('brub', (.012, .012, .013), .62, bump=.2, bsc=300)
     num = mat('bnum', **{'Base Color': (.72, .73, .75), 'Metallic': .9, 'Roughness': .3})
     b = MB(); S = .001; f = 225.5 * S; n = 72; T = Matrix.Rotation(math.pi / 2, 4, 'X')   # lathe z -> -y

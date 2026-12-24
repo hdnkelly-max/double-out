@@ -93,7 +93,7 @@
      (this week: recommended, the booked event and its opponent, the last result) and the Circuit calendar shifted by whole weeks (what is on later). */
   const money = n => '$' + Math.round(num(n)).toLocaleString('en-NZ');
   const short = n => str(n).replace(/^the\s+/i, '');
-  const TOP32_MONEY = 30000;   // circuit.js checkUp: Tour Card level moves to the Palace at $30,000 of Pro Tour prize money (tc/introcard.js calls it 'top 32')
+  const TOP32_MONEY = (root.TOPS_CIRCUIT || {}).CARD_CUT || 5000;   // circuit.js checkUp: Tour Card level moves to the Palace at $30,000 of Pro Tour prize money (tc/introcard.js calls it 'top 32')
   const SEMI = 'a semi-final';
   const lvName = n => (n === 'Regional Opens' ? 'Opens' : str(n));   // the hub line is short: 'Opens promotion', not 'Regional Opens promotion'
   const firstSentence = s => { const t = str(s).split(/\.\s/)[0].replace(/\.$/, ''); return t.length > 70 ? t.slice(0, 67).replace(/\s+\S*$/, '') + '...' : t; };
@@ -115,13 +115,14 @@
       if (ev < minEv) return evLine();
       return { kind: 'route', text: 'Finish top 10 on the Order of Merit', have: 0, need: 0, pct: null, gold: true, icon: 'up' };
     }
-    if (L.id === 'tt') return { kind: 'tt', text: 'Trans-Tasman: reach the semi-finals', have: 0, need: 0, pct: null, gold: true, icon: 'trophy' };
+    if (L.id === 'tt') return { kind: 'tt', text: 'Win a match in Brisbane for a Tour Card', have: 0, need: 0, pct: null, gold: true, icon: 'trophy' };
     if (L.id === 'card') {
       if (!c.card) { let ph = SEMI; try { ph = CIR.cardBar ? CIR.cardBar().short : 'semi-final'; } catch (e) {} return { kind: 'card', text: 'Win a Tour Card: reach the ' + ph + ' at Q-School', have: 0, need: 0, pct: null, gold: true, icon: 'trophy' }; }
       const have = Math.min(num((c.oom || {}).card), TOP32_MONEY);
       return { kind: 'card', text: 'Palace place: ' + money(have) + ' of ' + money(TOP32_MONEY) + ' prize money', have, need: TOP32_MONEY, pct: pct(have, TOP32_MONEY), gold: true, icon: 'up' };
     }
-    if (L.id === 'palace') return { kind: 'palace', text: 'Win the World Championship', have: 0, need: 0, pct: null, gold: true, icon: 'trophy' };
+    if (L.id === 'palace') { const w = (num(c.week) - 1) % 52 + 1, left = 52 - w, held = CIR.reigning && CIR.reigning(c), when = left ? ' in ' + plural(left, 'week', 'weeks') : ' this week';   // S5: the Worlds with a date on it, and a champion is told to defend it, not to go and win it
+      return { kind: 'palace', text: held ? 'World Champion. Defend it' + when : CIR.champs && CIR.champs(c) ? 'Get it back: the Worlds are' + when : 'The World Championship is' + when, have: w, need: 52, pct: pct(w, 52), gold: true, icon: 'trophy' }; }
     const t = firstSentence(L.up || L.s); return t ? { kind: 'level', text: t, have: 0, need: 0, pct: null, gold: false, icon: 'dart' } : null;
   }
 
@@ -193,7 +194,7 @@
 
   /* ---------------- the line on the debrief (browser only) ---------------- */
   function flagOn() {   // opt-in debrief line; session only, like tc/s4payoff.js (no sticky localStorage key)
-    try { const q = new URLSearchParams(location.search).get('objective'); if (q === '0' || q === '1') { try { sessionStorage.setItem('tops_objective', q); } catch (e) {} return q === '1'; } return sessionStorage.getItem('tops_objective') === '1'; } catch (e) { return false; }
+    try { const q = new URLSearchParams(location.search).get('objective'); if (q === '0' || q === '1') { try { sessionStorage.setItem('tops_objective', q); } catch (e) {} return q === '1'; } return sessionStorage.getItem('tops_objective') !== '0'; } catch (e) { return false; }
   }
   const ICON = {
     trophy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>',
