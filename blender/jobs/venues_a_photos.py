@@ -6,7 +6,7 @@ from PIL import Image, ImageFilter
 import venues_a as K
 from venues_a import *
 OUT = os.environ.get('OUT', '/tmp/va/ph'); os.makedirs(OUT, exist_ok=True); want = sys.argv[1:] or ['team', 'scrum', 'fish', 'boat', 'lake', 'bowls', 'parade', 'darts']
-SP = 32
+SP = 24
 def ground(col, y=60, wat=False):
     W = World(3)
     if wat:

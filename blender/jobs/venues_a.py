@@ -13,7 +13,9 @@ room = __import__('room_'+key)
 R = room.build(view)          # {cams, json, exposure, haze, ...}
 if view == 'fig' or os.environ.get('FIG'):
     f = R['fig']; figure(os.environ.get('WHO', 'hayden'), f['loc'], f['yaw'], 'stand', 1.72, arms=f.get('arms'))
-nm = 'pane' if view == 'fig' else view
+if view == 'white':     # a white polo's worth of cloth where the player stands: the figure is matched to its brightness
+    simple('white80', '#e7e7e7', .8, var=0., bump=0.); W = World(1); x, y, _ = R['fig']['loc']; W.lathe('white80', [(0, .70), (.12, .70), (.17, .78), (.18, 1.0), (.17, 1.25), (.11, 1.38), (0, 1.41)], (x, y, 0), seg=48); W.build(); scale = .25
+nm = 'pane' if view in ('fig', 'white') else view
 SZ = dict(walk=(1290, 2293), oche=(1290, 2293), pane=(1290, 1130), card=(1200, 675), env=(1024, 512))[nm]; CAP = dict(walk=420, oche=420, pane=420, card=160, env=40)[nm]
 w, h = int(SZ[0]*scale), int(SZ[1]*scale); c = R['cams'][nm]
 setup(samples, R.get('exposure', 0.), 'AgX - Medium High Contrast', R.get('world', (.01, .012, .02)), R.get('wk', 1.))
@@ -31,4 +33,6 @@ for g in GROUPS+('depth',):
     f = sorted(glob.glob(os.path.join(ex, '*%s*.exr' % g))); print(g, f); F[g] = load_exr(f[0])
 np.savez_compressed(os.path.join(OUT, '%s_%s.npz' % (key, view)), depth=F['depth'][..., 0].astype('float16'), **{g: np.minimum(F[g], 6e4).astype('float16') for g in GROUPS})
 json.dump(R['json'], open(os.path.join(OUT, key+'.raw.json'), 'w'), indent=1); json.dump(dict(exposure=R['exposure'], glow=R.get('glow', .1), veil=R.get('veil', [0, 0, 0]), vig=R.get('vig', .18)), open(os.path.join(OUT, '%s_%s.grade.json' % (key, view)), 'w'))
-import grade_a; grade_a.run(key, view, OUT, OUT)
+import grade_a
+if view == 'white': grade_a.white(key, OUT)
+else: grade_a.run(key, view, OUT, OUT)

@@ -29,5 +29,16 @@ def run(key, view, src, dst, over=None):
     for g in 'ab': off = enc(inv(b)-up('_'+g)); true = film(full-L[g]); df = np.abs(off-true); row += [off, true]; print('%s off, rebuilt from the shipped files against the real render: mean error %.4f, 99th pct %.4f' % (g, df.mean(), np.percentile(df, 99)))
     Image.fromarray(np.uint8(np.clip(np.concatenate(row, 1), 0, 1)*255)).resize((w*5//3, h//3)).save(os.path.join(dst, '%s_%s_proof.jpg' % (key, view)), quality=85)
     print('lum: under 25%%: %.2f  p5 %s' % ((base.mean(2) < .25).mean(), np.percentile(base.reshape(-1, 3), 5, axis=0)*255))
-if __name__ == '__main__':
+def white(key, src):
+    from venues_a import film, GROUPS
+    d = np.load(os.path.join(src, key+'_white.npz')); G = json.load(open(os.path.join(src, key+'_white.grade.json'))); a = film(sum(d[g].astype('f') for g in GROUPS)*2.**G['exposure']); z = d['depth'].astype('f'); m = (z > 3.0) & (z < 3.56)
+    v = float(a[m].mean()); print('white polo: mean display %.3f, %d px, rgb %s, p95 %.3f' % (v, m.sum(), a[m].mean(0).round(3), np.percentile(a[m], 95))); json.dump(dict(white=round(v, 3), whiteRGB=[round(float(q), 3) for q in a[m].mean(0)]), open(os.path.join(src, key+'_white.json'), 'w'))
+
+def pack(key, src, dst):
+    """<key>.json as the room contract wants it"""
+    J = json.load(open(os.path.join(src, key+'.raw.json'))); n = J.pop('groupNames', dict(a='lamps', b='window and telly')); J['curve'] = dict(type='exp', p=.5)
+    J['groups'] = dict(rest='full', a=dict(name=n['a'], idle=.05, rate=.35), b=dict(name=n['b'], idle=.10, rate=1.1)); J.update(json.load(open(os.path.join(src, key+'_white.json')))); J.setdefault('envGain', 1.); json.dump(J, open(os.path.join(dst, key+'.json'), 'w'), indent=1); print(json.dumps(J))
+
+if __name__ == '__main__' and sys.argv[1] == 'pack': pack(*sys.argv[2:5])
+elif __name__ == '__main__':
     k, v, a, b = sys.argv[1:5]; run(k, v, a, b, json.loads(sys.argv[5]) if len(sys.argv) > 5 else None)

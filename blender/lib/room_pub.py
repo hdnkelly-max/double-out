@@ -231,7 +231,7 @@ def build(view):
     people(view)
     # ---- light for the figure at the oche: warm key high from the bar side, blue rim from the far window side, all soft
     fx = Vector((OCHE+.18, YB, 1.35)); keyp = Vector((1.15, YB+1.25, 2.38)); rimp = Vector((4.1, YB-1.35, 2.25)); rim2 = Vector((3.9, YB+1.3, 2.2)); fillp = Vector((.35, YB-1.3, 1.4))
-    if view in ('pane', 'fig', 'env'):
+    if view in ('pane', 'fig', 'env', 'white'):
         light('AREA', keyp, 34, kelvin(2900), .45, fx, name='key'); light('AREA', rimp, 30, (.42, .62, 1.), .5, fx, name='rim'); light('AREA', rim2, 20, kelvin(2300), .4, fx, name='rim2'); light('AREA', fillp, 3.5, kelvin(3300), 1.2, fx, name='fill')
     light('AREA', (6, -.6, 2.5), 38, kelvin(3300), 5., (6, -.6, 0), size_y=3., name='room', glossy=False, grp='a')   # lamp light bounced off the cream ceiling
     ps = lambda p: [round(float(v), 3) for v in (lambda d: (-d.y, d.z, -d.x))((p-fx).normalized())]
