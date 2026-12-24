@@ -75,9 +75,9 @@ function tidy(w) { const b = Math.min(1, Math.max(w.blinkL || 0, w.blinkR || 0))
   const skinOf = ms => ms.find(m => /skin/i.test(m.material.name || '')) || ms[0];
   function lidMat(src, tx, K) { const m = src.clone(), flat = v => { const t = new T3.DataTexture(new Uint8Array(v), 1, 1, T3.RGBAFormat); t.needsUpdate = true; return t; }; K = K || [235, 145, 0, 255, 60, 0]; tx.encoding = src.map ? src.map.encoding : tx.encoding;
     if (m.isShaderMaterial) { m.uniforms = Object.assign({}, src.uniforms); const set = (n, v) => { if (m.uniforms[n]) m.uniforms[n] = { value: v }; }; set('uMap', tx); set('uNrm', flat([128, 128, 255, 255])); set('uNS', 0); set('uRgh', flat([K[0], K[1], 0, 255])); set('uHasRM', 1); set('uMsk', flat([K[3], K[4], K[5], 255])); set('uHasM', 1); set('uEyeA', new T3.Vector4()); set('uEyeB', new T3.Vector4());
-      m.fragmentShader = src.fragmentShader.replace(/mix\(1\.,1\.-max\(skin,hair\),uAl\)/, 'tx.a*mix(1.,1.-max(skin,hair),uAl)'); }   // the picture's own see-through edge
+      m.fragmentShader = src.fragmentShader.replace('vec4 tx=texture2D(uMap,vUv);', 'vec4 tx=texture2D(uMap,vUv); if(tx.a<.995&&fract(ign(gl_FragCoord.xy)+.61)>tx.a) discard;'); }   // the picture's soft edge, as a fine dither (the way a new figure dissolves in). Not blended: the figure's alpha is spoken for, and blending on it made the lid invisible in the game
     else { m.normalMap = m.roughnessMap = m.metalnessMap = m.aoMap = null; m.roughness = K[1] / 255; m.metalness = 0; if (src.emissiveMap && src.emissiveMap === src.map) m.emissiveMap = tx; else { m.emissiveMap = null; if (m.emissive) m.emissive.setRGB(0, 0, 0); } }   // a lift that has lost its picture would paint the lid white
-    m.map = tx; m.side = T3.DoubleSide; m.transparent = true; m.depthWrite = false; m.needsUpdate = true; return m; }
+    m.map = tx; m.side = T3.DoubleSide; if (!m.isShaderMaterial) m.alphaTest = .5; m.needsUpdate = true; return m; }
   /* weights: shapes 0 .. about 1.3. Only touched points are rewritten, and only when something changed */
   function set(fig, w, keys) {
     const s = fig && fig.userData && fig.userData.face; if (!s) { const u = fig && fig.userData; if (u && u.ck && !u.facing && HAVE.has(u.ck)) fit(fig); return false; }   // first call for a figure starts its face; it moves from the frame the face is ready
