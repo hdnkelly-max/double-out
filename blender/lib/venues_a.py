@@ -417,7 +417,7 @@ def figure(key, loc, yaw=0., pose='stand', height=1.72, seat=.46, look=0., nod=0
     A = dict(L=(.35, .10, -.95), R=(.35, .10, -.95)); FA = dict(L=(.22, .25, -.9), R=(.22, .25, -.9))
     d3 = lambda t, sg: l*(t[0]*sg)+f*t[1]+up*t[2]
     if pose == 'sit' or pose == 'stool':
-        for sd, sg in (('Left', 1), ('Right', -1)): _aim(arm, sd+'UpLeg', f*.95+l*sg*.22-up*.16); _aim(arm, sd+'Leg', f*(.05 if pose == 'sit' else .12)-up*.98); _aim(arm, sd+'Foot', f*.9-up*.35)
+        for sd, sg in (('Left', 1), ('Right', -1)): _aim(arm, sd+'UpLeg', f*.95+l*sg*.22-up*.16); _aim(arm, sd+'Leg', f*(.05 if pose == 'sit' else -.30)-up*.96); _aim(arm, sd+'Foot', f*.95-up*(.35 if pose == 'sit' else .12))
         A = dict(L=(.30, .42, -.75), R=(.30, .42, -.75)); FA = dict(L=(-.25, .95, .12), R=(-.25, .95, .12))
         hz = hd('Hips').z; root.location.z += seat+.055*height-(hz-loc[2]); bpy.context.view_layer.update()
     if arms: A.update(arms.get('A', {})); FA.update(arms.get('F', {}))
