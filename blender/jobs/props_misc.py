@@ -13,7 +13,7 @@ def objs(): return [o for o in bpy.context.scene.objects if o.type == 'MESH' and
 def table_light(R=10, k=1.):
     """one rig for every small object: strip key upper left, hairline, cool rim right, black between"""
     q = R / 10; sb = lambda p, w, h, P, c, **kw: softbox([a * q for a in p], (0, 0, 0), w * q, h * q, P * k, c, **kw)
-    sb((-24, -22, 26), 18, 24, 5.6, (1, .95, .87), edge=.7); sb((-30, -8, 4), 4, 36, 7, (1, .93, .82), edge=.6); sb((26, 14, 14), 10, 34, 10, (.60, .76, 1), edge=.5); sb((-12, 26, 22), 26, 10, 6, (1, .80, .56), edge=.6); sb((4, -14, 34), 24, 20, 1.6, (1, .97, .92), edge=.8); sb((14, -36, -6), 36, 20, .45, (.86, .92, 1), edge=.9); world((.045, .048, .055), (.014, .013, .013))
+    sb((-24, -22, 26), 18, 24, 5.6, (1, .95, .87), edge=.7); sb((-30, -8, 4), 4, 36, 7, (1, .93, .82), edge=.6); sb((26, 14, 14), 10, 34, 10, (.60, .76, 1), edge=.5); sb((-12, 26, 22), 26, 10, 6, (1, .80, .56), edge=.6); sb((4, -14, 34), 24, 20, 1.6, (1, .97, .92), edge=.8); sb((10, -40, 4), 30, 30, 1.5, (.95, .96, 1), edge=.95); world((.045, .048, .055), (.014, .013, .013))
 def out(name, w=700, h=700, loc=(0, -60, 16), look=(0, 0, 0), fill=(.95, .95), kb=52, spp=640, lens=85, R=10, k=1., exposure=.1, folder='misc', fstop=None):
     P = objs(); table_light(R, k); camera(loc, look, lens, fstop=fstop); bpy.context.scene.view_settings.exposure = exposure; fit(P, fill); render(f'{OUT}/{folder}/{name}.webp', kb)
 # ------------------------------------------------------------------ card pack
@@ -32,7 +32,7 @@ def pack(tilt=0, torn=False, art=None):
     for i in range(16): z0, s = rs.rand(), rs.choice([-1, 1]); n += rs.uniform(-.10, .10) * np.exp(-((V - z0 - .1 * (1 - U * s)) / rs.uniform(.012, .03)) ** 2) * np.exp(-(1 - U * s) / rs.uniform(.15, .4))
     cr = .05 * np.sin(U * w * 7.5 * np.pi) * ((V <= sl) | (V >= 1 - sl)); zig = np.where(V < 1e-6, .10 * np.abs(((U * w * 1.6) % 1) - .5) * 2, 0) - np.where(V > 1 - 1e-6, .10 * np.abs(((U * w * 1.6) % 1) - .5) * 2, 0); xs = U * w / 2 * (1 - .030 * np.sin(np.pi * body_) ** .8 + .012 * np.sin(V * 23)); O = []; bend = .22 * np.sin(V * 3.0) + .10 * U * V
     for sg, bk in ((-1, False), (1, True)):
-        y = sg * (T / 2 + n * (T > .1) * .9) + cr + bend; P = np.stack([xs, y, (V - .5) * h + zig], -1); o = grid_mesh('pk', P, uv=np.stack([(U * (-1 if bk else 1) + 1) / 2, V], -1)); o.data.flip_normals() if sg > 0 else None; m = mat('foil', metal=.92, rough=.24); tex(m, art or pack_art(bk)); bump(m, (1, 1, 1), 5, .10, .02, 4); rough_noise(m, .16, .34, .9); setm(o, m); O.append(o)
+        y = sg * (T / 2 + n * (T > .1) * .9) + cr + bend; P = np.stack([xs, y, (V - .5) * h + zig], -1); o = grid_mesh('pk', P, uv=np.stack([(U * (-1 if bk else 1) + 1) / 2, V], -1)); o.data.flip_normals() if sg > 0 else None; m = mat('foil', metal=.62, rough=.27, coat=.5, coatr=.08); tex(m, art or pack_art(bk)); bump(m, (1, 1, 1), 5, .10, .02, 4); rough_noise(m, .16, .34, .9); setm(o, m); O.append(o)
     e = link(bpy.data.objects.new('pack', None)); [setattr(o, 'parent', e) for o in O]; return e, O
 def card(face=False, art=None):
     a = [(math.cos(q), math.sin(q)) for q in np.linspace(0, np.pi / 2, 9)]; w, h, r = 3.05, 4.3, .28; pts = [(sx * (w - r) + (c if sx * sy > 0 else s) * r * sx, sy * (h - r) + (s if sx * sy > 0 else c) * r * sy) for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1)) for c, s in a]; o = poly_mesh('card', [(x, 0, z) for x, z in pts], [tuple(range(len(pts)))[::-1]]); L = o.data.uv_layers.new(name='UV')

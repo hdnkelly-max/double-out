@@ -95,20 +95,20 @@ def dpnz():                # DPNZ ProTour: a cut crystal tower with a red heart 
     z = box_base(15, 11, 5.2, lacquer(), bev=.25); plate('DPNZ PROTOUR|CHAMPION', 8.6, 2.5, 0, 2.6, flat_y=-5.5, col=SIL, f='Bebas'); box('st', 12.4, 8.4, .7, (0, 0, z + .35), .12); setm(bpy.context.scene.objects['st'], metal('s', SIL, .12, turned=False)); z += .7
     prism('cr', [(-4.7, z), (4.7, z), (5.9, z + 24), (1.4, z + 34), (-6.1, z + 27)], 4.6, crystal((.985, .995, 1)), .42); setm(prism('core', [(-3.0, z + .5), (-1.2, z + .5), (4.4, z + 27.2), (2.5, z + 28.6)], .5, None or mat('red', (.8, .012, .02), 0, .15, trans=.35, **{'Emission Color': (.9, .01, .02, 1), 'Emission Strength': .22}), .05, 1.4), mat('red', (.75, .010, .018), 0, .12, coat=1, **{'Emission Color': (.9, .01, .02, 1), 'Emission Strength': .18}))
     etched(compose((laurel(300), 1), (place(board()[0], .92, 0, 95), 0), (darts3(350, 215, .85), 1)), 8.4, -1.2, z + 15.5, k=1.5); shoot_h.v = z + 34
-@tro(.93)
+@tro(.90)
 def trans_tasman():        # Trans-Tasman Championship: silver and gilt cup with both nations' ribbons
     z, r = round_base(10.4, 10.2, lacquer()); plate('TRANS-TASMAN|CHAMPIONSHIP', 12.4, 3.5, r, 5.2, col=SIL); [ring(9.25 - .1, q, .34, .14, metal('sb', SIL, .12)) for q in (2.35, 7.7)]; f = cup('wide', 33, z, .92, relief=[(emblem('ferns'), z + 33 * .62, 15.5, .55, [0], 14.2)], gad=[(z + 33 * .30, z + 33 * .455, 32, .5)], bands=((.80, .7, .24), (.485, .7, .18))); handle(f(.44) - .3, z + 13.2, f(.90) - .2, z + 28.6, 6.6, metal('h', SIL, .11), .55, 'swan')
-    tie(-(f(.62) + 6.0), 0, z + 18.4, ((.006, .006, .007), (.80, .80, .78)), 1.6); tie(f(.62) + 6.0, 0, z + 18.4, ((.012, .20, .06), (.92, .56, .02)), 1.6); shoot_h.v = z + 33
-@tro(.96)
+    tie(-(f(.44) - .3 + 6.6), 0, z + 20.6, ((.006, .006, .007), (.80, .80, .78)), 1.6); tie(f(.44) - .3 + 6.6, 0, z + 20.6, ((.012, .20, .06), (.92, .56, .02)), 1.6); shoot_h.v = z + 33
+@tro(.93)
 def pro_tour():            # Players Championship: a great silver bowl, gilt inside, fluted, on a silver banded drum
     z, r = round_base(12.5, 12.0, lacquer()); plate('PLAYERS CHAMPIONSHIP|WINNER', 15.5, 4.0, r, 6.3, col=SIL); [ring(11.1 - .1, q, .4, .16, metal('sb', SIL, .12)) for q in (2.8, 9.1)]; year_shields(r + .1, 6.3, 3, metal('y', SIL, .14), 3.0, 1.02, 1.62); year_shields(r + .1, 6.3, 3, metal('y', SIL, .14), 3.0, -1.62, -1.02)
     f = cup('bowl', 32, z, .92, relief=[(emblem('boardarts'), z + 32 * .67, 17.5, .60, [0], 17.0)], gad=[(z + 32 * .32, z + 32 * .56, 44, .62)], bands=((.94, .7, .26), (.255, .7, .2))); shoot_h.v = z + 32
 @tro(1.0, tilt=5, dist=4.4)
 def palace(name='WORLD CHAMPION'):   # World Champion: the great silver cup. Lidded, gilt, swan handles, two tier plinth of winners
-    lq = lacquer(); sv = metal('sb', SIL, .11); gd = metal('gd', GOLD, .12); z, r = round_base(17.0, 9.5, lq); [ring(15.05 - .1, q, .42, .18, sv) for q in (2.3, 7.1)]; year_shields(r + .1, 4.85, 13, metal('y', SIL, .14), 3.1, -1.5, 1.5)
-    z2, r2 = round_base(13.2, 9.5, lq, z); plate(name, 15.0, 3.8, r2, z + 4.9, col=GOLD); [ring(11.68 - .1, z + q, .42, .18, gd) for q in (2.3, 7.1)]; z = z2; h = 46
-    f = cup('wide', h, z, .90, relief=[(emblem('boardarts'), z + h * .625, 20.5, .85, [0], 19.4), ((lambda e: (e[0], e[1]))(emblem('darts')), z + h * .625, 16, .7, [2.0, -2.0], 19.4)], gad=[(z + h * .298, z + h * .455, 36, .85), (z + h * .035, z + h * .075, 40, .35)], bands=((.80, .7, .36), (.485, .7, .28), (.985, .6, .34), (.24, .7, .3)), rs=.10)
-    handle(f(.44) - .4, z + h * .405, f(.90) - .3, z + h * .875, 9.6, metal('h', GOLD, .12), .86, 'swan'); bead_row(f(.865) + .18, z + h * .865, 64, .34, gd); R = f(.99); lid(R * .97, z + h * .995, 15, metal('ld', SIL, .10, attr=False), '13', gd); bead_row(R * 1.0, z + h * 1.004, 72, .30, gd); shoot_h.v = z + h + 22
+    lq = lacquer(); sv = metal('sb', SIL, .11); gd = metal('gd', GOLD, .12); z, r = round_base(18.6, 8.4, lq); [ring(18.6 * .885 - .1, q, .42, .18, sv) for q in (2.05, 6.2)]; year_shields(r + .1, 4.3, 15, metal('y', SIL, .14), 2.9, -1.5, 1.5)
+    z2, r2 = round_base(14.4, 7.6, lq, z); plate(name, 15.6, 3.6, r2, z + 3.9, col=GOLD); [ring(14.4 * .885 - .1, z + q, .42, .18, gd) for q in (1.8, 5.6)]; z = z2; h = 47
+    f = cup('wide', h, z, 1.10, relief=[(emblem('boardarts'), z + h * .625, 24, 1.0, [0], 23.6), (emblem('ferns'), z + h * .625, 17, .8, [1.9, -1.9], 23.6)], gad=[(z + h * .298, z + h * .455, 40, 1.0), (z + h * .035, z + h * .075, 44, .4)], bands=((.80, .7, .40), (.485, .7, .32), (.985, .6, .38), (.24, .7, .34)), rs=.10)
+    handle(f(.44) - .4, z + h * .405, f(.90) - .3, z + h * .86, 10.6, metal('h', GOLD, .12), 1.05, 'swan'); bead_row(f(.865) + .18, z + h * .865, 72, .36, gd); R = f(.99); lid(R * .97, z + h * .995, 13, metal('ld', SIL, .10, attr=False), 'ball', gd); bead_row(R * 1.0, z + h * 1.004, 84, .32, gd); shoot_h.v = z + h + 14
 class shoot_h: v = 40
 # =============================================================== event trophies
 @tro(.62, tilt=9)
@@ -133,8 +133,8 @@ def ev_interclub():        # Interclub: the association's fluted silver cup
 @tro(.74)
 def ev_assoc_open():       # Waitakere Open: three bronze darts standing in a bronze board on river stone
     z = box_base(14, 10, 4, stone('green'), bev=.3); plate('WAITĀKERE OPEN', 9.6, 1.9, 0, 2, flat_y=-5, f='FiraB'); b = metal('bz', BRZ, .24, GOLD, .9, True, turned=False); b2 = metal('b2', BRZ, .2); dartboard(0, 0, z + 9.4, 8.0, b, b2, b2, 1.4, -8)
-    for x, q, a in ((-1.6, 11.4, 10), (.4, 12.8, 0), (2.0, 11.0, -12)): e = one_dart(12.5, metal('gd', GOLD, .14)); e.location = (x, -1.3, z + q); e.rotation_euler = (math.radians(58), math.radians(a), 0)
-    setm(sweep('st', [(-3.2, 1.2, z), (0, 1.0, z + 3), (3.2, 1.2, z)], .6, 16), b2); shoot_h.v = z + 19
+    for x, q, a in ((-1.2, 13.6, -17), (.2, 14.6, 3), (1.6, 13.4, 22)): e = one_dart(12.5, metal('gd', GOLD, .14)); e.location = (x, -1.2, z + q); e.rotation_euler = (math.radians(30), math.radians(a), .6)
+    setm(sweep('st', [(-3.2, 1.2, z), (0, 1.0, z + 3), (3.2, 1.2, z)], .6, 16), b2); shoot_h.v = z + 25
 @tro(.78)
 def ev_northland():        # Northland Open: tall kauri panel with a silver tree
     z = box_base(15, 8, 4, W_('ebony', axis='X'), bev=.3); plate('NORTHLAND OPEN', 10, 1.9, 0, 2, flat_y=-4, col=SIL); a = np.linspace(0, np.pi, 40); arch = [(-.62, -1), (.62, -1)] + [(.62 * math.cos(q), .38 + .62 * math.sin(q)) for q in a]; slab('w', arch, 26, 1.6, .2, z + 13, timber('k', (.42, .17, .052), (.20, .066, .018), .9, .8), .3); relief_panel('t', CIRC, compose((tree(), 1), (laurel(318), 0)), 14.6, metal('s', SIL, .15, GOLD, .9, True, turned=False), -.75, z + 17.6, .55, .5); relief_panel('t2', CIRC, emblem('board'), 5.4, metal('s', SIL, .15, GOLD, .9, True, turned=False), -.72, z + 5.0, .3, .2); shoot_h.v = z + 26
@@ -194,10 +194,10 @@ def ev_dpnz_chc():         # Christchurch: slim silver cup
     z = dp('CHRISTCHURCH'); f = cup('bell', 23, z, .96, relief=(emblem('fern'), z + 23 * .68, 9.6, .4, [0], 7.0), bands=((.95, .7, .16), (.42, .7, .14))); handle(f(.46) - .1, z + 10.4, f(.9) - .1, z + 20.6, 4.6, metal('h', SIL, .12), .34, 'loop'); shoot_h.v = z + 23
 @tro(.82, tilt=5)
 def ev_dpnz_dun():         # Dunedin: silver salver on a stand
-    z = dp('DUNEDIN', 15); legs_stand(metal('l', GOLD, .14, turned=False), 11, z, 12); o = relief_panel('sv', SCAL, emblem('kiwi'), 24, metal('s', SIL, .13, GOLD, .85, True, turned=False), 0, z + 12.4, .55, .5); b = slab('bk', SCAL, 24, .3, .35, z + 12.4, metal('b', SIL, .2, turned=False), .1); shoot_h.v = z + 24.5
+    z = dp('DUNEDIN', 15); legs_stand(metal('l', GOLD, .14, turned=False), 11, z, 12); o = relief_panel('sv', SCAL, emblem('fern'), 24, metal('s', SIL, .13, GOLD, .85, True, turned=False), 0, z + 12.4, .55, .5); b = slab('bk', SCAL, 24, .3, .35, z + 12.4, metal('b', SIL, .2, turned=False), .1); shoot_h.v = z + 24.5
 @tro(.92)
 def ev_tt_bne():           # Trans-Tasman event: gold cup, green and gold against black and white
-    z, r = round_base(9.6, 8.6, lacquer()); plate('TRANS-TASMAN|BRISBANE', 10.6, 3.2, r, 4.5); f = cup('loving', 31, z, .96, base=GOLD, gilt=SIL, inner=GOLD, relief=(emblem('stars'), z + 31 * .645, 13.6, .5, [0], 10.0), gad=[(z + 31 * .335, z + 31 * .50, 28, .42)], bands=((.80, .7, .2),)); handle(f(.45) - .2, z + 13.8, f(.9) - .1, z + 27.6, 6.0, metal('h', GOLD, .13), .5, 'scroll'); tie(-(f(.6) + 5.2), 0, z + 17.5, ((.006, .006, .007), (.80, .80, .78)), 1.4); tie(f(.6) + 5.2, 0, z + 17.5, ((.012, .20, .06), (.92, .56, .02)), 1.4); shoot_h.v = z + 31
+    z, r = round_base(9.6, 8.6, lacquer()); plate('TRANS-TASMAN|BRISBANE', 10.6, 3.2, r, 4.5); f = cup('loving', 31, z, .96, base=GOLD, gilt=SIL, inner=GOLD, relief=(emblem('stars'), z + 31 * .645, 13.6, .5, [0], 10.0), gad=[(z + 31 * .335, z + 31 * .50, 28, .42)], bands=((.80, .7, .2),)); handle(f(.45) - .2, z + 13.8, f(.9) - .1, z + 27.6, 6.0, metal('h', GOLD, .13), .5, 'scroll'); tie(-(f(.45) - .2 + 6.0), 0, z + 20.4, ((.006, .006, .007), (.80, .80, .78)), 1.4); tie(f(.45) - .2 + 6.0, 0, z + 20.4, ((.012, .20, .06), (.92, .56, .02)), 1.4); shoot_h.v = z + 31
 @tro(.84, exposure=0)
 def ev_qschool():          # Q-School: the tour card itself, in gold, set in a crystal block
     z = box_base(15, 9, 4.4, lacquer(), bev=.25); plate('Q-SCHOOL', 8, 1.9, 0, 2.2, flat_y=-4.5, f='Bebas'); prism('bl', [(-6.2, z), (6.2, z), (6.2, z + 19), (-6.2, z + 19)], 4.4, crystal(), .45); g = metal('g', GOLD, .16, turned=False); o = box('cd', 8.0, .22, 12.4, (0, 0, z + 9.7), .09); o.rotation_euler = (0, math.radians(-7), 0); setm(o, g); a = etched(compose((type_('TOUR|CARD', 'Bebas', 190, 420), 1), (place(board()[0], .75, 0, -190), 0)), 7.2, -.55, z + 9.7, (.05, .03, .01), .0); shoot_h.v = z + 19
@@ -226,7 +226,7 @@ def ev_wc_pairs():         # World Cup pairs: two cups on one base
     for s in (1, -1):
         B = set(bpy.context.scene.objects); f = cup('loving', 26, z, .80, relief=(emblem('fern' if s < 0 else 'boardarts'), z + 26 * .645, 9.6, .4, [0], 7.0), gad=[(z + 26 * .335, z + 26 * .5, 22, .32)], bands=((.80, .7, .16),)); handle(f(.45) - .2, z + 11.4, f(.9) - .1, z + 23.0, 3.6, metal('h', GOLD, .13), .34, 'ear')
         for o in set(bpy.context.scene.objects) - B: o.location.x += s * 7.4 * 1.02; o.location.y += (s > 0) * 1.2
-    darts_top(0, -3.0, z + .4, 14, metal('g', GOLD, .13), 13); shoot_h.v = z + 26
+    shoot_h.v = z + 26
 @tro(.84, tilt=5)
 def ev_pt_floor():         # Pro Tour floor: black and gold shield
     z = box_base(14, 8, 4.4, lacquer(), bev=.3); plate('PRO TOUR|WIGAN', 8.4, 2.4, 0, 2.2, flat_y=-4, f='Bebas'); slab('w', SHIELD, 25, 1.4, .3, z + 12, mat('rd', (.24, .006, .010), 0, .25, coat=1, coatr=.03), .3); relief_panel('b', SHIELD, emblem('boardarts'), 21.5, metal('b', GOLD, .13, SIL, .92, True, turned=False), -.5, z + 12.1, .55, .5); shoot_h.v = z + 24

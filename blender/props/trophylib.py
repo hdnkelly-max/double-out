@@ -34,18 +34,24 @@ def darts3(cx=350, cy=350, k=1., spread=17):
         for g in range(7): i4 = cv(); ImageDraw.Draw(i4).line([f(-15, 20 + g * 13), f(15, 20 + g * 13)], fill=255, width=4); h = h - arr(i4) * .25 * (h > .3)
         H = np.where(h > .02, h * (.9 + .1 * (q == 2)), H)
     return H
-def fern(x0=130, y0=600, x1=560, y1=110, n=24, w=150, bow=60):
+def fern(x0=130, y0=620, x1=590, y1=70, n=14, w=185, bow=70):
     H = np.zeros((S, S), np.float32); P = catmull([(x0, y0), ((x0 + x1) / 2 - bow, (y0 + y1) / 2 - bow * .4), (x1, y1)], n); m = len(P); i = cv(); d = ImageDraw.Draw(i); d.line([tuple(p) for p in P], fill=255, width=9); H = pillow(i, 5)
     for sg in (-1, 1):
         i = cv(); d = ImageDraw.Draw(i)
         for k in range(3, m - 1):
-            t = k / (m - 1); T = P[min(k + 1, m - 1)] - P[k - 1]; a = math.atan2(T[1], T[0]); L = w * math.sin(math.pi * (.12 + .88 * t) ** .8) ** .8 + 12; leaf(d, *P[k], a + sg * 1.02, L, 7.5)
+            t = k / (m - 1); T = P[min(k + 1, m - 1)] - P[k - 1]; a = math.atan2(T[1], T[0]); L = w * math.sin(math.pi * (.12 + .88 * t) ** .8) ** .8 + 12; leaf(d, *P[k], a + sg * .98, L, 8.6)
         H = np.maximum(H, pillow(i, 8) * .85)
     return H
 def silhouette(pts, r=30, lines=()):
     i = cv(); ImageDraw.Draw(i).polygon([tuple(p) for p in catmull(pts, 10, True)], fill=255); h = pillow(i, r)
     for L, w in lines: j = cv(); ImageDraw.Draw(j).line([tuple(p) for p in catmull(L, 10)], fill=255, width=w); h = np.maximum(h, pillow(j, w / 2) * .8)
     return h
+def crossed(cx=350, cy=350, k=1.):
+    """two crossed darts, flights up"""
+    out = np.zeros((S, S), np.float32)
+    for q, an in enumerate((-40, 40)): i = Image.fromarray((np.clip(one_flat(1.5 * k), 0, 1) * 255).astype(np.uint8)).rotate(an, Image.BICUBIC, translate=(cx - 350, cy - 350)); h = arr(i); out = np.where(h > .03, h * (.82 + .18 * q), out)
+    return out
+def one_flat(k): H = darts3(350, 350, k, 0); return H
 def kiwi(): return silhouette([(300, 200), (430, 190), (540, 260), (570, 370), (510, 450), (400, 470), (290, 430), (240, 350), (215, 300), (180, 268), (178, 225), (215, 205), (255, 222)], 90, [([(185, 262), (120, 340), (82, 430)], 13), ([(380, 460), (372, 540), (400, 590), (330, 600)], 18), ([(460, 455), (470, 535), (500, 590), (430, 600)], 18)])
 def tree():
     H = np.zeros((S, S), np.float32); rs = np.random.RandomState(2); i = cv(); d = ImageDraw.Draw(i); d.polygon([(318, 600), (382, 600), (366, 380), (372, 250), (330, 250), (336, 380)], fill=255); [d.line([(350, 330), (350 + dx, 330 - dy)], fill=255, width=14) for dx, dy in ((-150, 110), (150, 120), (-80, 170), (90, 170))]; H = pillow(i, 14) * .7
@@ -74,8 +80,8 @@ def compose(*L):
     return H, gf(G, .8)
 def emblem(n):
     b, bg = board(150, 350, 330)
-    return dict(board=lambda: compose((laurel(300), 1), (place(b, 1.), bg)), darts=lambda: compose((laurel(300), 1), (darts3(350, 330, 1.05), 1)), boardarts=lambda: compose((laurel(310), 1), (place(b, .92, 0, 95), bg), (darts3(350, 215, .85), 1)), fern=lambda: compose((fern(), 1)), kiwi=lambda: compose((laurel(320), 1), (place(kiwi(), .72), 1)),
-        tree=lambda: compose((laurel(315), 0), (place(tree(), .82, 0, -10), 1)), ferns=lambda: compose((place(fern(), .8, 150, 0), 1), (place(np.fliplr(fern()), .8, -150, 0), 1), (place(b, .72, 0, 60), bg)), waves=lambda: compose((waves(), 0), (darts3(350, 230, .9), 1)), stars=lambda: compose((stars(12, 285, 34), 1), (place(b, .95, 0, 20), bg)), one=lambda: compose((laurel(300), 1), (type_('1', 'Cinzel', 330, 345), 1)),
+    return dict(board=lambda: compose((laurel(300), 1), (place(b, 1.), bg)), darts=lambda: compose((laurel(312), 1), (crossed(350, 338, .98), 1)), boardarts=lambda: compose((laurel(318), 1), (place(b, 1.18, 0, 18), bg), (place(stars(1, 0, 46), 1, 0, -268), 1)), fern=lambda: compose((fern(), 1)), kiwi=lambda: compose((laurel(320), 1), (place(kiwi(), .72), 1)),
+        tree=lambda: compose((laurel(315), 0), (place(tree(), .82, 0, -10), 1)), ferns=lambda: compose((place(np.fliplr(fern()), .74, 178, 0), 1), (place(fern(), .74, -178, 0), 1), (place(b, .74, 0, -20), bg)), waves=lambda: compose((waves(), 0), (darts3(350, 230, .9), 1)), stars=lambda: compose((stars(12, 285, 34), 1), (place(b, .95, 0, 20), bg)), one=lambda: compose((laurel(300), 1), (type_('1', 'Cinzel', 330, 345), 1)),
         n180=lambda: compose((laurel(300), 1), (type_('180', 'Anton', 190, 340), 1)), text=lambda: compose((laurel(300), 1)))[n]()
 
 # ---------------------------------------------------------------- materials
@@ -129,19 +135,20 @@ def bead_row(r, z, n, q, m):
 def handle(r0, z0, r1, z1, out, m, th=.32, style='scroll', rise=0):
     """pair of cast handles between (r0, z0) low and (r1, z1) high"""
     h = z1 - z0; e = r0 + out
-    if style == 'scroll': P = [(r0 - .1, z0), (r0 + out * .30, z0 - h * .06), (r0 + out * .62, z0 + h * .10), (e * .98, z0 + h * .42), (e * 1.0 + out * .08, z0 + h * .78), (r1 + out * .72, z1 + h * .10 + rise), (r1 + out * .34, z1 + h * .10 + rise), (r1 + out * .16, z1 - h * .02 + rise), (r1 + out * .30, z1 - h * .10 + rise), (r1 + out * .42, z1 - h * .03 + rise), (r1 + out * .36, z1 + h * .015 + rise)]
+    if style == 'scroll': P = [(r0 - .1, z0), (r0 + out * .34, z0 - h * .05), (r0 + out * .74, z0 + h * .08), (e, z0 + h * .36), (e * 1.0, z0 + h * .66), (r1 + out * .80, z0 + h * .92), (r1 + out * .40, z1 + h * .06), (r1 + out * .10, z1 + h * .01), (r1 - .15, z1 - h * .05)]
     elif style == 'loop': P = [(r0 - .1, z0), (r0 + out * .5, z0 + h * .02), (e, z0 + h * .36), (r1 + out * .98, z0 + h * .74), (r1 + out * .55, z1 + h * .06), (r1 - .1, z1)]
-    elif style == 'swan': P = [(r0 - .1, z0), (r0 + out * .42, z0 - h * .02), (r0 + out * .86, z0 + h * .20), (r0 + out * .80, z0 + h * .48), (r1 + out * .52, z0 + h * .72), (r1 + out * .56, z1 + h * .02), (r1 + out * .92, z1 + h * .14), (r1 + out * 1.10, z1 + h * .02), (r1 + out * .98, z1 - h * .07), (r1 + out * .86, z1 - h * .01)]
+    elif style == 'swan': P = [(r0 - .1, z0), (r0 + out * .46, z0 - h * .03), (r0 + out * .96, z0 + h * .16), (r0 + out * 1.02, z0 + h * .44), (r1 + out * .72, z0 + h * .70), (r1 + out * .70, z1 - h * .02), (r1 + out * .52, z1 + h * .13), (r1 + out * .20, z1 + h * .10), (r1 - .12, z1 - h * .04)]
     elif style == 'ear': P = [(r0 - .1, z0), (r0 + out * .7, z0 + h * .12), (r0 + out * 1.0, z0 + h * .50), (r1 + out * .78, z1 - h * .10), (r1 + out * .40, z1 + h * .02), (r1 - .1, z1 - h * .05)]
-    Q = catmull([(x, 0, z) for x, z in P], 14 * D); n = len(Q); t = np.linspace(0, 1, n); rad = th * (.62 + .55 * np.sin(np.pi * np.clip(t * 1.06, 0, 1)) ** .8) * np.where(t > .9, 1 - (t - .9) * 4, 1); L = []
+    Q = catmull([(x, 0, z) for x, z in P], 14 * D); n = len(Q); t = np.linspace(0, 1, n); rad = 1.28 * th * (.62 + .55 * np.sin(np.pi * np.clip(t * 1.06, 0, 1)) ** .8) * np.where(t > .9, 1 - (t - .9) * 4, 1); L = []
     for s in (1, -1): L.append(setm(sweep('handle', Q * (s, 1, 1), rad, 24, .8), m))
-    if style in ('scroll', 'swan'):       # curled leaf on the shoulder and a ball in the scroll
-        for s in (1, -1):
-            i = int(n * .52); lf = catmull([Q[i] * (s, 1, 1), (Q[i] + (out * .24, 0, h * .10)) * (s, 1, 1), (Q[i] + (out * .30, 0, h * .24)) * (s, 1, 1)], 10); L.append(setm(sweep('leaf', lf, th * np.linspace(.8, .04, len(lf)), 16, .7), m)); b = Q[-1]; bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=14, radius=th * .95, location=(b[0] * s, 0, b[2])); o = bpy.context.object; o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); L.append(setm(o, m))
+    if style in ('scroll', 'swan'):       # a cast curl springs from the shoulder, a smaller one under the elbow
+        def curl(i, dx, dz, R, turn=1, w=.8):
+            tt = np.linspace(0, 1, 50); c0 = Q[i] + np.array([dx, 0, dz]); a0 = math.atan2(Q[i][2] - c0[2], Q[i][0] - c0[0]); aa = a0 + turn * tt * 7.6; rr = math.hypot(dx, dz) * (1 - tt) ** .8 + th * .5
+            C = np.stack([c0[0] + rr * np.cos(aa), 0 * aa, c0[2] + rr * np.sin(aa)], -1); ra = th * w * (1 - .55 * tt); ra[-3:] *= 1.35
+            for s in (1, -1): L.append(setm(sweep('curl', C * (s, 1, 1), ra, 16, .8), m))
+        curl(int(n * .60), out * .21, h * .055, 0, -1); curl(int(n * .22), -out * .17, h * .085, 0, 1, .7)
     for s in (1, -1):
-        for (x, z) in ((r0, z0),) + (((r1, z1),) if style in ('loop', 'ear') else ()): bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=14, radius=th * 1.5, location=(x * s, 0, z)); o = bpy.context.object; o.scale.x = .5; o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); L.append(setm(o, m))
-    if style == 'swan':
-        for s in (1, -1): L.append(setm(sweep('strut', catmull([((r1 - .1) * s, 0, z1 - h * .16), ((r1 + out * .3) * s, 0, z1 - h * .17), ((r1 + out * .55) * s, 0, z1 - h * .10)], 8), th * .7, 16), m))
+        for (x, z) in ((r0, z0),) + ((r1, z1 - (h * .045 if style != 'loop' else 0)),): bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=14, radius=th * 1.5, location=(x * s, 0, z)); o = bpy.context.object; o.scale.x = .5; o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); L.append(setm(o, m))
     return L
 
 # ---------------------------------------------------------------- bases
@@ -180,7 +187,11 @@ def trophy_studio(H, warm=(1, .87, .70), cool=(.52, .70, 1), k=1.0):
     c = (0, 0, H * .5); q = H / 20; sb = lambda p, w, h, P, col, **kw: softbox((p[0] * q, p[1] * q, p[2] * q), c, w * q, h * q, P * k, col, **kw)
     sb((-21, -24, 27), 16, 22, 5.2, warm, edge=.7); sb((-26, -9, 9), 5, 34, 7.0, (1, .92, .80), edge=.6); sb((-13, -30, 9), 1.6, 26, 5.5, (1, .95, .86), edge=.5)
     sb((25, 10, 15), 11, 34, 11, cool, edge=.5); sb((27, -12, 8), 3.2, 28, 5.0, (.86, .92, 1), edge=.6); sb((-17, 22, 20), 9, 26, 8.0, (1, .74, .46), edge=.6)
-    sb((0, -8, 44), 26, 18, 2.2, (1, .94, .86), edge=.8); sb((6, -40, 2), 40, 14, .32, (1, .85, .70), edge=.9); sb((0, -20, -14), 34, 14, .22, (.8, .5, .3), edge=.9)
+    sb((0, -8, 44), 26, 18, 2.2, (1, .94, .86), edge=.8); sb((8, -42, 10), 30, 26, 1.05, (1, .93, .85), edge=.95); sb((0, -20, -14), 34, 14, .5, (.9, .62, .42), edge=.9)
+    pl = [o for o in bpy.context.scene.objects if o.name.startswith(('plate', 'ys', 'pe'))]
+    if pl: only([softbox((0, -34 * q, 1.5 * q), (0, 0, 1.5 * q), 44 * q, 20 * q, 1.5 * k, (1, .95, .87), edge=.8)], pl, 'plates')
+    gl = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name.startswith('crystal')]
+    if gl: bpy.context.scene.cycles.film_transparent_glass = False; [sb(p, w, h, P, col, edge=e) for p, w, h, P, col, e in (((-9, 24, 12), 16, 34, 1.5, (.80, .90, 1), .95), ((11, 26, 4), 10, 30, .55, (1, .84, .68), .95), ((0, 20, 34), 30, 14, 2.4, (1, 1, 1), .8))]
     world((.030, .032, .038), (.018, .014, .011))
 def shoot(name, H, scale=1.0, tilt=7, k=1.0, spp=640, dist=5.0, exposure=.1, yaw=0):
     trophy_studio(H, k=k); obs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('sb')]; a = math.radians(tilt); d = H * dist; ya = math.radians(yaw); camera((math.sin(ya) * d * math.cos(a), -d * math.cos(a) * math.cos(ya), H * .5 + d * math.sin(a)), (0, 0, H * .5), 85); bpy.context.scene.view_settings.exposure = exposure
