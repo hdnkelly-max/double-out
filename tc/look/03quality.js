@@ -10,7 +10,7 @@
     { bloom: false, grain: false, particles: false, parallax: false, shadow: .5, scale: 1.85 }, { bloom: false, grain: false, particles: false, parallax: false, shadow: .5, scale: 1.5 }], MAX = FX.length - 1;
   const soft = (() => { try { const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|software/i.test(String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER))); } catch (e) { return false; } })();
   const pinQ = qs.get('q'), off = qs.get('adapt') === '0' || (soft && qs.get('adapt') !== '1' && pinQ == null); const KEY = 'tops_q';
-  let st = { l: 0, floor: 0, lock: 0 }; try { st = Object.assign(st, JSON.parse(sessionStorage.getItem(KEY) || 'null') || { l: !off && window.TOPS_AM && TOPS_AM.tier() === 'low' ? 2 : 0 }); } catch (e) {} if (off) st = { l: 0, floor: 0, lock: 0 }; if (pinQ != null) st.l = Math.max(0, Math.min(MAX, pinQ | 0));
+  /* starts one step down (no glow pass, no grain) and stays there or below: look-all drew half the frames of the live game on the test machine, and no iPhone has measured it yet. START = 0 gives the full picture back */ const START = 1; let st = { l: START, floor: START, lock: 0 }; try { st = Object.assign(st, JSON.parse(sessionStorage.getItem(KEY) || 'null') || { l: !off && window.TOPS_AM && TOPS_AM.tier() === 'low' ? 2 : START }); } catch (e) {} if (off) st = { l: qs.get('adapt') === '0' ? 0 : START, floor: START, lock: 0 }; if (pinQ != null) st.l = Math.max(0, Math.min(MAX, pinQ | 0));
   const fns = [], Q = window.TOPS_QUALITY = { level: st.l, fx: FX[st.l], off, soft, on(f) { fns.push(f); try { f(Q.level, Q.fx); } catch (e) {} }, stats: { avg: 0, slow: 0, n: 0, changes: [] } };
   /* the pixel ratio: what a module asks for, capped by the level */
   const setPR = R.setPixelRatio.bind(R); let asked = R.getPixelRatio(); const eff = () => Math.min(asked, Q.fx.scale); R.setPixelRatio = v => { asked = v; const e = eff(); if (Math.abs(e - R.getPixelRatio()) > .001) setPR(e); };
@@ -28,6 +28,6 @@
     if (st.lock) return;   /* the phone itself holds 30 (low power mode): full looks, nothing to win */
     if (share > .33) { good = 0; if (++bad < 2) return; bad = 0; if (Q.level === upTo) st.floor = Q.level + 1;   /* a step up that did not hold is never tried again */
       if (!test) { test = 1; from = avg; } if (Q.level < MAX) { want = Q.level + 1; return; }
-      if (avg > from * .92) { st.lock = 1; want = 0; } test = 0; return; }   /* at the plainest level and no faster than at the start: the pace is not ours to fix */
+      if (avg > from * .92) { st.lock = 1; want = START; } test = 0; return; }   /* at the plainest level and no faster than at the start: the pace is not ours to fix */
     bad = 0; test = 0; if (share < .04 && Q.level > st.floor) { if (++good >= 20) { good = 0; upTo = want = Q.level - 1; } } else good = 0; }
 })();

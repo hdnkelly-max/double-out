@@ -20,6 +20,8 @@
     { id: 'taroha', sex: 'f' }, { id: 'tpriya', sex: 'f' }, { id: 'tshazza', sex: 'f' },
     { id: 'tblair', sex: 'f' }, { id: 'trangi', sex: 'f' }, { id: 'tfallon', sex: 'f' }, { id: 'tmaree', sex: 'f' }
   ];
+  // people the story names (messages, pairs partners, the bar): one face each everywhere, the same one the cards use. Kept out of PIN so the per-tier spread is unchanged.
+  const STORY = { 'JONNO': 'tkayden', 'DEANO MARSH': 'tdave', 'KEV MERCER': 'tbenrobb', 'ANIKA SHAH': 'tpriya', "TAMA 'STEADY' NGATA": 'ttama', 'TAMA NGATA': 'ttama', 'SHAZZA BELL': 'tshazza', "GAZ 'MOUTH' TUREI": 'tgaz', 'GAZ TUREI': 'tgaz' };
   const PIN = {'BIG MAL':'tbigmal','SHAZZA':'tshazza','DAVE HURRING':'tdave','PETE THE PLUMBER':'tpete','TAMA REWIRI':'ttama','KEV MARSH':'tjosh','LISA TANE':'taroha','SHANE BELL':'tkane','TUKINA WEKO':'ttane','LANCE ODGERS':'tpita','IAN MAKUCH':'tbenrobb','TERRY JOWETT':'tgraham','HAUPAI PUHA':'thaupai','BEN ROBB':'tbenrobb','KAYDEN MILNE':'tkayden','JONNY TATA':'tjonny','RAYMOND SMITH':'tpita','CRAIG CALDWELL':'tscott','WARREN PARRY':'tcody','SIMON WHITLOCK':'tgraham','RICKY EVANS':'tdave','JOE CULLEN':'tgaz','DIRK VAN DUIJVENBODE':'thaupai','NATHAN ASPINALL':'tjosh','LUKE LITTLER':'tkayden','MICHAEL VAN GERWEN':'tmatt','GERWYN PRICE':'tcody','LUKE HUMPHRIES':'tjonny','GAZ TAPSELL':'tgaz','MERE HOHEPA':'tpriya','SIONE FIFITA':'thaupai','OLD TREV':'thone','PANIA WALTERS':'tfallon','BRETT NUKU':'tdave','CARL MADDOX':'tbigmal','NGAIRE POU':'tmaree','DION HARRIS':'ttama','TAINE KERR':'thaupai','LOGAN PRICE':'tjosh','MAIA TUHOE':'taroha','STU CRAWFORD':'tbigmal','JORDAN FALE':'tmatt','HONE RATA':'thone','BLAIR SIMMONS':'tblair','PITA LELEI':'tpita','SCOTT MABEY':'tscott','RANGI MEIHANA':'trangi','JOSH TEDDY':'tjosh','CODY HARWOOD':'tcody','KANE LISTER':'tkane','PAUL LIM':'tdave','LUCAS CAVANAGH':'tgaz','DAMON HETA':'ttama','KYLE ANDERSON':'tkayden','COREY CADBY':'tpete','KOHA KOKIRI':'ttane','RYAN SEARLE':'tkane','JOSH ROCK':'thone','ROSS SMITH':'tmatt','DANNY NOPPERT':'tgraham','JONNY CLAYTON':'ttama','MARTIN SCHINDLER':'tcody','CHRIS DOBEY':'tscott','GABRIEL CLEMENS':'tjonny','PETER WRIGHT':'thone','GARY ANDERSON':'tscott','STEPHEN BUNTING':'tbenrobb','JACK SHEPPARD':'thone','JAYMIE HILTON-JONES':'tdave','MARK CLEAVER':'tpete','DAVID BOWERS':'tmatt','MIKE DAY':'tgaz','FRANK BUSH':'tkane','DEAN REYLAND':'tcody','MAX DALLIMORE':'tjonny','ANTHONY BENITEZ':'ttama','JORDAN BENNETT-DAVIES':'tjosh','NEVIN FILIMOEATU':'tbenrobb','CLINTON JULIES':'tscott','CRAIG PULLEN':'tdave','JAMIE HAMILL':'ttama','JOSH ROBERTS':'tkayden','SAM NATHAN':'tmatt','NICK BROWN':'tpita','DANIEL HALES':'tgraham','JOSH WALTERS':'tgraham','JOHN HURRING':'tbigmal','DARREN DUMMIGAN':'tgaz','BRIAN CORBETT':'thaupai','HAUNUI HIRA':'ttane','ALAN SKAYMAN':'tpete','STU IRWIN':'tbigmal','MONTE TUHUA':'ttane','FALLON SHERROCK':'tfallon','GORDON MATHERS':'tmatt','TIM PUSEY':'tgaz','JOE COMITO':'tjonny','BRODY KLINGE':'thone','ANDREW GILDING':'tpete','RYAN JOYCE':'tbenrobb','CAMERON MENZIES':'tpita','DARYL GURNEY':'tkayden','KRZYSZTOF RATAJSKI':'ttane','LUKE WOODHOUSE':'tjonny','MICHAEL SMITH':'tjosh','ROB CROSS':'tpete','JAMES WADE':'thaupai','DAVE CHISNALL':'ttane','GIAN VAN VEEN':'tkane','DIMITRI VAN DEN BERGH':'tpita','PHIL TAYLOR':'tgraham','RAYMOND VAN BARNEVELD':'tbenrobb','MAREE COOPER':'tmaree'};
   const norm = n => String(n || '').toUpperCase().replace(/\s+/g, ' ').trim();
   const sexOf = id => { const m = MODELS.find(x => x.id === id); return m ? m.sex : null; };
@@ -37,12 +39,12 @@
   const hsh = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
   const useOf = {}; Object.keys(PIN).forEach(n => { useOf[PIN[n]] = (useOf[PIN[n]] || 0) + 1; });
   function key(name, me) {
-    const nm = norm(name), k = PIN[nm]; if (!k) return null;
+    const nm = norm(name).replace(/[\u2018\u2019]/g, "'"), k = PIN[nm] || STORY[nm]; if (!k) return null;
     if (k !== me) return k;
     const pool = MODELS.filter(x => x.sex === sexOf(k) && x.id !== me && x.id !== 'tbigmal').map(x => x.id); if (!pool.length) return k;   // Big Mal's face is the pub's: it never fills in for a pro
     const tier = CORE.find(t => t.includes(nm)) || [nm], cnt = {};
     tier.forEach(n => { const q = PIN[n]; if (q && q !== me) cnt[q] = (cnt[q] || 0) + 1; });
-    const moved = tier.filter(n => PIN[n] === me).sort();   // every name of the tier that the player's model displaces, settled in a fixed order
+    const moved = tier.filter(n => (PIN[n] || STORY[n]) === me).sort();   // every name of the tier that the player's model displaces, settled in a fixed order
     for (const d of moved) {
       const c = pool.map(id => [id, cnt[id] || 0, useOf[id] || 0, hsh(d + '|' + id)]).sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[3] - b[3])[0][0];
       if (d === nm) return c; cnt[c] = (cnt[c] || 0) + 1; }
@@ -60,7 +62,7 @@
   // who a model was made for. A story screen shows a face only for these (and the friends): for anyone else it sets the name in type rather than pass one man's face off as another's
   const OWN = { tbigmal: 'BIG MAL', tshazza: 'SHAZZA', tdave: 'DAVE HURRING', tpete: 'PETE THE PLUMBER', tgaz: 'GAZ TAPSELL', ttama: 'TAMA REWIRI', taroha: 'LISA TANE', tpriya: 'MERE HOHEPA', ttane: 'TUKINA WEKO', tbenrobb: 'BEN ROBB', thaupai: 'HAUPAI PUHA', tkayden: 'KAYDEN MILNE', tjonny: 'JONNY TATA', thone: 'HONE RATA', tpita: 'PITA LELEI', tscott: 'SCOTT MABEY', tjosh: 'JOSH TEDDY', tcody: 'CODY HARWOOD', tkane: 'KANE LISTER', tblair: 'BLAIR SIMMONS', trangi: 'RANGI MEIHANA', tfallon: 'FALLON SHERROCK', tmaree: 'MAREE COOPER' };
   const own = name => { const n = norm(name); return /^(DAVID|LEE|GENE)$/.test(n) || OWN[PIN[n]] === n; };
-  const API = { on: () => ON, own, key, stand, alt, PIN, MODELS, norm };
+  const API = { on: () => ON, own, key, stand, alt, PIN, STORY, MODELS, norm };
   root.TOPS_CASTPIN = API;
   root.TOPS_CASTSTAND = (want, loaded, me) => ON ? stand(want, loaded, me) : null;
 })(typeof window !== 'undefined' ? window : globalThis);

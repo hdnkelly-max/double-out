@@ -24,14 +24,15 @@
 
   /* ---------- Title ---------- */
   function title() { const t = $id('title'); if (!t) return; t.classList.add('s4r');
-    const bg = $id('titleBg'); if (bg && bg.dataset.s4 !== '1') { bg.dataset.s4 = '1'; bg.src = asset('s3/town/art/title/title_tunnel.webp'); } if (bg) bg.hidden = false;
+    const bg = $id('titleBg'); const LK = !!window.TOPS_LOOK;   /* the look's title stage draws the room and the figure (tc/look/60stage.js): the old plate and still are not fetched */
+    if (bg && !LK && bg.dataset.s4 !== '1') { bg.dataset.s4 = '1'; bg.src = asset('s3/town/art/title/title_tunnel.webp'); } if (bg) bg.hidden = LK;
     if (!t.querySelector('.s4r-fade')) { const f = document.createElement('div'); f.className = 's4r-fade'; (bg && bg.nextSibling ? bg.parentNode.insertBefore(f, bg.nextSibling) : t.prepend(f)); }
     // your own figure: the game's own title hero (#tlHero, V.heroShot), placed on the walkway; until it renders the walkway shows alone
     const th = $id('tlHero'); if (th) t.querySelector('.s4r-fade').after(th);
     /* Hayden 6 Dec: the title hero is the current Hayden art (the bearded model the new homes use), not the old rendered figure; the old one stays if the still is missing */
     /* doc 16/17 (6 Dec): Walk-On Hero. A frozen walk-on frame (three-quarter front, dart low in the right hand, breathing only), one per Tripo player: Hayden, David, Lee, Gene each get their own.
        Falls back to the Hayden release still, then to the game's own hero, if a file is missing. Frozen because the baked Tripo rig tears under walking clips. */
-    if (th) { const who = (() => { try { return window.TOPS_TRME ? (window.TOPS_TRME() || 'hayden') : 'hayden'; } catch (e) { return 'hayden'; } })(), hc = asset('s3/town/art/home/home_char_walkon_' + who + '.webp'), hc0 = asset('s3/town/art/home/home_char_release.webp');
+    if (th && LK) th.hidden = true; else if (th) { const who = (() => { try { return window.TOPS_TRME ? (window.TOPS_TRME() || 'hayden') : 'hayden'; } catch (e) { return 'hayden'; } })(), hc = asset('s3/town/art/home/home_char_walkon_' + who + '.webp'), hc0 = asset('s3/town/art/home/home_char_release.webp');
       if (th.dataset.hc === hc) { th.src = hc; th.hidden = false; } else { const put = (u, k) => { th.src = u; th.dataset.hc = u; th.dataset.pose = k; th.hidden = false; }, im = new Image(); im.onload = () => { if (im.naturalWidth > 8) put(hc, 'walkon'); }; im.onerror = () => { const i2 = new Image(); i2.onload = () => { if (i2.naturalWidth > 8) put(hc0, 'release'); }; i2.src = hc0; }; im.src = hc; }
       if (!t.querySelector('.tl-pool')) { const pool = document.createElement('div'); pool.className = 'tl-pool'; pool.setAttribute('aria-hidden', 'true'); th.before(pool); } }
     // Sound and Caller: icon buttons that press the game's own (hidden) ones, so the flags and the save are the game's
@@ -44,7 +45,7 @@
     const foot = low.querySelector('.s4r-foot');
     ['btnContinue', 'btnNewCareer', 'mmTiles'].forEach(id => { const e = $id(id); if (e) low.insertBefore(e, foot); });
     ['btnLesson', 'tlAuth', 'btnCredits'].forEach(id => { const e = $id(id); if (e) foot.appendChild(e); });
-    const ver = $id('tlVer'); if (ver) { low.appendChild(ver); ver.textContent = ver.textContent.replace(/Season \d+/, 'Season 4'); }   /* Experience punch list #2: the S4 build says Season 4 */
+    const ver = $id('tlVer'); if (ver) { low.appendChild(ver); ver.textContent = ver.textContent.replace(/Season \d+/, 'Season 5'); }   /* Experience punch list #2: the S4 build says Season 4 */
     const L = lvName();
     const sub = (id, s) => { const b = $id(id); if (!b) return; let sm = b.querySelector('small.s4r-sub'); if (!sm) { sm = document.createElement('small'); sm.className = 's4r-sub'; b.appendChild(sm); } sm.textContent = s; };
     sub('btnNewCareer', 'Start at the Kauri Arms'); if (L) sub('btnContinue', `${L.n} · Week ${L.wk}`);
@@ -73,7 +74,7 @@
 
   /* ---------- Login ---------- */
   function login() { const l = $id('login'); if (!l || l.classList.contains('s4r')) return; l.classList.add('s4r');
-    const bg = $id('loginBg'); if (bg) { bg.src = asset('s3/plates/pub_walk.webp'); bg.hidden = false; }
+    const bg = $id('loginBg'); if (bg && !window.TOPS_LOOK) { bg.src = asset('s3/plates/pub_walk.webp'); bg.hidden = false; }
     const k = l.querySelector('.lgn-kick'); if (k) k.outerHTML = '<h2 class="s4r-h">Start at the local.<br>Aim for the Palace.</h2><p class="s4r-p">Build your darts career. Take it anywhere.</p>';
     const g = $id('btnGoogle'); if (g && !g.querySelector('.s4r-g,img,svg')) g.insertAdjacentHTML('afterbegin', '<span class="s4r-g" aria-hidden="true"></span>');
     const st = l.querySelector('.lgn-stack'); if (st && !l.querySelector('.s4r-perks')) st.insertAdjacentHTML('beforebegin', `<div class="s4r-perks"><div>${IC.cloud}<span>Saves to the cloud</span></div><div>${IC.devices}<span>Any device</span></div><div>${IC.trophy}<span>Records with your mates</span></div></div>`);

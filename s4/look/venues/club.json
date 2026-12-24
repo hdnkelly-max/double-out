@@ -1,1 +1,118 @@
-{"envGain":1.1,"key":{"dir":[0.666,0.577,0.473],"color":"#ffe6c8","intensity":2.6,"kelvin":4000},"rim":{"dir":[0.517,0.377,-0.768],"color":"#9dbcff","intensity":1.6},"rim2":{"dir":[-0.726,0.459,-0.512],"color":"#ffc98e","intensity":1.2},"fill":{"dir":[-0.359,0.058,0.932],"color":"#ffe9d0","intensity":0.5},"shadow":{"color":"#07060a","opacity":0.55},"exposure":1.0,"haze":{"color":"#2b2a2a","amount":0.05},"camera":{"walk":{"height":1.12,"vfov":58.7,"lensEq":21,"shiftY":0,"pitch":4.0},"oche":{"height":1.46,"vfov":54,"lensEq":24,"shiftY":-0.07,"pitch":0},"pane":{"height":1.2699999809265137,"vfov":20.9,"lensEq":65,"shiftY":0,"pitch":0},"card":{"height":1.55,"vfov":38,"lensEq":35,"shiftY":0.02,"pitch":0},"env":{"height":1.42,"vfov":null,"lensEq":null,"shiftY":0,"pitch":0}},"groupNames":{"a":"tubes","b":"windows and telly"},"floor":{"y":0.0,"player":[2.55,-0.5],"toPane":3.5},"palette":"burgundy, aged brass, warm white","curve":{"type":"film"},"groups":{"rest":"full","a":{"name":"lamps","idle":1},"b":{"name":"crowd","idle":0.7}}}
+{
+ "envGain": 1.1,
+ "key": {
+  "dir": [
+   0.666,
+   0.577,
+   0.473
+  ],
+  "color": "#ffe6c8",
+  "intensity": 2.6,
+  "kelvin": 4000
+ },
+ "rim": {
+  "dir": [
+   0.517,
+   0.377,
+   -0.768
+  ],
+  "color": "#9dbcff",
+  "intensity": 1.6
+ },
+ "rim2": {
+  "dir": [
+   -0.726,
+   0.459,
+   -0.512
+  ],
+  "color": "#ffc98e",
+  "intensity": 1.2
+ },
+ "fill": {
+  "dir": [
+   -0.359,
+   0.058,
+   0.932
+  ],
+  "color": "#ffe9d0",
+  "intensity": 0.5
+ },
+ "shadow": {
+  "color": "#07060a",
+  "opacity": 0.55
+ },
+ "exposure": 1.0,
+ "haze": {
+  "color": "#2b2a2a",
+  "amount": 0.05
+ },
+ "camera": {
+  "walk": {
+   "height": 1.16,
+   "vfov": 65.5,
+   "lensEq": 19,
+   "shiftY": -0.075,
+   "pitch": 1.5
+  },
+  "oche": {
+   "height": 1.46,
+   "vfov": 54,
+   "lensEq": 24,
+   "shiftY": -0.07,
+   "pitch": 0
+  },
+  "pane": {
+   "height": 1.2699999809265137,
+   "vfov": 20.9,
+   "lensEq": 65,
+   "shiftY": 0,
+   "pitch": 0
+  },
+  "card": {
+   "height": 1.55,
+   "vfov": 38,
+   "lensEq": 35,
+   "shiftY": 0.02,
+   "pitch": 0
+  },
+  "env": {
+   "height": 1.42,
+   "vfov": null,
+   "lensEq": null,
+   "shiftY": 0,
+   "pitch": 0
+  }
+ },
+ "floor": {
+  "y": 0.0,
+  "player": [
+   2.55,
+   -0.5
+  ],
+  "toPane": 3.5
+ },
+ "palette": "burgundy, aged brass, warm white",
+ "curve": {
+  "type": "exp",
+  "p": 0.5
+ },
+ "groups": {
+  "rest": "full",
+  "a": {
+   "name": "tubes",
+   "idle": 1.0,
+   "rate": 0.35
+  },
+  "b": {
+   "name": "windows and telly",
+   "idle": 1.0,
+   "rate": 1.1
+  }
+ },
+ "white": 0.656,
+ "whiteRGB": [
+  0.728,
+  0.651,
+  0.588
+ ]
+}
