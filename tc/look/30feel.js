@@ -153,6 +153,9 @@
     return { x: cx, y: cy, fov, r }; };
   /* the thrower's pane. The side-on throw camera is the motion system's (TOPS_SHOT); two things happen on top of it, neither while anyone aims, draws or throws:
      a cut between the two players settles 2.5 % over 300 ms, and a visit worth a look gets ONE reaction shot after the third dart: a cut to a 3/4 front close-up, 0.8 to 1.4 s, and back */
+  /*closeUp:start*/const closeUp = (cam, at, hx, hy, hz, off, board, hid, k) => { let bx = board.x - hx, bz = board.z - hz; const l = Math.hypot(bx, bz) || 1; bx /= l; bz /= l; const a = 50 * Math.PI / 180, dx = bz * Math.cos(a) + bx * Math.sin(a), dz = -bx * Math.cos(a) + bz * Math.sin(a);   // 50 degrees round from square, toward the board: his face, 3/4
+    const push = 1 - .05 * (k * k * (3 - 2 * k)), full = off * 1.62 / (1 - hid) * push, fov = 24, dist = full / 2 / Math.tan(fov * Math.PI / 360), cy = hy + off + off * .12 - full / 2;
+    cam.position.set(hx + dx * dist, cy - .05, hz + dz * dist); cam.up.set(0, 1, 0); cam.lookAt(at.set(hx, cy, hz)); cam.fov = fov; };/*closeUp:end*/
   let fk = '', fT = -1e9, re = null; const w1 = new T.Vector3(), w2 = new T.Vector3();
   const MOODMS = { ton: 900, ton40: 1050, max: 1250, bust: 850, missdbl: 900, leg: 1100, match: 1250 };
   function react(who, mood, at) { if (cur() && cur().online) return; re = { S: cur(), who, mood, t0: now() + at, ms: MOODMS[mood] || 900, told: 0 }; }
@@ -161,9 +164,7 @@
     if (!re) return; const k = (t - re.t0) / re.ms; if (k < 0) return; const mine = st.cur === 0 && !st.mateTurn; if (k >= 1 || re.S !== st || st.pulling || (re.who === 0) !== mine) { re = null; return; }
     const B = fig && fig.userData && fig.userData.B, H = B && B.Head; if (!H) return; if (!re.told) { re.told = 1; tell('react', { who: re.who, mood: re.mood, ms: re.ms }); }
     H.updateWorldMatrix(true, false); w1.setFromMatrixPosition(H.matrixWorld); if (!re.h) re.h = { y: w1.y, off: (fig.userData.bpl && fig.userData.bpl.off) || .4 }; const off = re.h.off, y0 = re.h.y;   // the frame is set on the cut and stays: the head moves in it
-    let bx = board.x - w1.x, bz = board.z - w1.z; const l = Math.hypot(bx, bz) || 1; bx /= l; bz /= l; if (!re.x) re.x = { x: w1.x, z: w1.z }; const a = 50 * Math.PI / 180, dx = bz * Math.cos(a) + bx * Math.sin(a), dz = -bx * Math.cos(a) + bz * Math.sin(a);   // 50 degrees round from square, toward the board: his face, 3/4
-    const push = 1 - .05 * ease(k), full = off * 2.15 / (1 - (hid || 0)) * push, fov = 24, dist = full / 2 / Math.tan(fov * Math.PI / 360), cy = y0 + off + off * .17 - full / 2;
-    cam.position.set(re.x.x + dx * dist, cy - .05, re.x.z + dz * dist); cam.up.set(0, 1, 0); cam.lookAt(w2.set(re.x.x, cy, re.x.z)); cam.fov = fov; };
+    if (!re.x) re.x = { x: w1.x, z: w1.z }; closeUp(cam, w2, re.x.x, y0, re.x.z, off, board, hid || 0, k); };
   /* the cross fades up when it is your dart again */
   let rT = 0, r0 = 0; F.retOp = (t, st) => { if (t - rT > 70) r0 = t; rT = t; const k = (t - r0) / 150; return st.pulling || k >= 1 ? undefined : clamp(.15 + k, 0, 1); };
   { const _vf = V.frame; V.frame = function (t, st) { safe(() => { stepBits(t); stepRing(t); stepLeaving(t); }); return _vf.apply(this, arguments); }; }
