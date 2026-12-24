@@ -78,6 +78,11 @@ html.look:not(#_) #rbApp .rb-cd.tk-cell .tc.tk{width:100%}
 /* ---------- card detail ---------- */
 html.look:not(#_) .tc-inspect .tc-big .tc.tk{--card-w:min(90vw,400px,46vh)}
 html.look:not(#_) .tc-inspect .tc-big{padding-top:60px;filter:drop-shadow(0 26px 34px rgba(0,0,0,.6))}
+html.look:not(#_) .tk-rw{display:block;width:104px;height:104px;margin:8px auto 6px;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a2d33,#131518)}
+html.look:not(#_) .tk-rw img{display:block;width:100%;height:100%;object-fit:contain}html.look:not(#_) .tk-rw img[src*="cards/r/"]{object-fit:cover}
+html.look:not(#_) .tk-rw.tk-plate{width:min(100%,250px);height:auto;padding:12px 18px;border-radius:5px;background:linear-gradient(100deg,#9a6f2a,#e9c878 34%,#b98a3c 54%,#f0d592 74%,#8f6524);box-shadow:0 3px 10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,240,200,.7),inset 0 -1px 0 rgba(60,36,6,.6)}
+html.look:not(#_) .tk-rw.tk-plate b{display:block;font:400 24px/1 var(--lk-disp,'Bebas Neue',sans-serif);letter-spacing:.02em;color:#2a1904;text-shadow:0 1px 0 rgba(255,232,176,.62)}
+html.look:not(#_) .tc-rew:has(.tk-plate)>b{display:none}
 /* ---------- pack row: 5:7 instead of 2:3 (look-moments owns the motion) ---------- */
 html.look:not(#_) .tcpk__row .tc.tk{position:absolute;--card-w:228px;margin:-160px 0 0 -114px}
 /* ---------- the Card Room wall ---------- */

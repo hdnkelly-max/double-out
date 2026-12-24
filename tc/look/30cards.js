@@ -127,5 +127,14 @@
   /* every place that asks for a card picture by its old address gets the new one (small screens' wall frames, shelves, recaps) */
   const M = /^(?:s3\/(?:v3\/)?)?assets\/cards\/art\/([\w-]+)\.webp(?:\?.*)?$/;
   root.TOPS_CARD_URL = p => { const m = M.exec(p); if (!m) return null; const id = FILE[m[1]] || m[1]; return has(id) ? url(id, 't') : null; };
-  root.TOPS_CARD = { on: true, render, html, make, fill, url, has, live, SET, stamp };
+  /* the reward under a card, as a thing you can see: worn pieces are ours (cards/r), flights and barrels come from the props range, a title is a brass plate with your new name on it */
+  function reward(cos) {
+    const o = D.COS && D.COS[cos]; if (!o) return ''; const f = 'cards/r/' + cos + '.webp', P = root.TOPS_PROPS, im = u => u ? `<span class="tk-rw"><img src="${esc(u)}" alt="" decoding="async"></span>` : '';
+    if (F.has(f)) return im(ver(f));
+    if (o.kind === 'title') return `<span class="tk-rw tk-plate" aria-hidden="true"><b>${esc(o.n)}</b></span>`;
+    if (P && o.flight) return im(P.url('flights', o.flight));
+    if (P && /^barrel_/.test(cos)) return im(P.url('parts', cos));
+    return '';
+  }
+  root.TOPS_CARD = { on: true, render, html, make, fill, url, has, live, reward, SET, stamp };
 })(window);

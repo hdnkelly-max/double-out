@@ -20,6 +20,7 @@ def rebuilt():
 os.environ.setdefault('CHARS', rebuilt())
 J = json.load(open(os.path.join(HERE, '..', 'cards', 'cards.json')))
 import base as K, people as P, studio as S
+import faces_cast
 RAR = {c['id']: c['rarity'] for c in J['cards']}; SH = {}; SETS = {c['id']: c['set'] for c in J['cards']}
 for f in sorted(glob.glob(os.path.join(HERE, '..', 'cards', 'shots_*.py'))):
     try: m = importlib.import_module(os.path.basename(f)[:-3]); SH.update(m.SHOTS)
@@ -35,11 +36,12 @@ def one(cid, fn, conf):
     t = time.time(); S.reset(); K.random.seed(sum(map(ord, cid))); P.CARD.update(id=cid, set=SETS.get(cid, '') if not A.get('cast') else 'regulars'); fn(); RAR.get(cid) in ('epic', 'legendary') and S.boxfront(RAR[cid]); tb = time.time() - t; a, z = S.render(cid, W, SP, conf); p = Image.fromarray((S.develop(a, cid) * 255 + .5).astype('uint8')); print('CARD', cid, 'build', round(tb), 'render', round(time.time() - t - tb), flush=True); return p, z
 
 if __name__ == '__main__':
-    done = []; os.makedirs(os.path.join(OUT, 'cards/t'), exist_ok=True); os.makedirs(os.path.join(OUT, 'cards/d'), exist_ok=True); err = []
+    done = []; os.makedirs(os.path.join(OUT, 'cards/t'), exist_ok=True); os.makedirs(os.path.join(OUT, 'cards/d'), exist_ok=True); os.makedirs(os.path.join(OUT, 'cards/r'), exist_ok=True); err = []
     if A.get('cast'):
         import castsheet; L = castsheet.LIST
     else:
         q = A.get('ids', 'all').split(','); L = [(c['id'], SH.get(c['id'])) for c in J['cards'] if q == ['all'] or c['id'] in q or c['set'] in q]
+        if 'rewards' in q: L = L + [(k, f) for k, f in SH.items() if k.startswith('wear_')]
     if A.get('back') or q_all(A): L = [('back', SH.get('back'))] + L
     if 'shard' in A: i, n = map(int, A['shard'].split('/')); L = L[i::n]
     conf = {c['id']: c.get('grade', {}) for c in J['cards']}
@@ -48,6 +50,7 @@ if __name__ == '__main__':
         try: p, z = one(cid, fn, conf.get(cid, {}))
         except Exception: traceback.print_exc(); err.append(cid + ': ' + traceback.format_exc().strip().split('\n')[-1]); continue
         done.append((cid, p))
+        if cid.startswith('wear_') and W >= 600: h = p.height; K.webp(p.crop((0, (h - W) // 2, W, (h - W) // 2 + W)).resize((360, 360), Image.LANCZOS), os.path.join(OUT, 'cards/r', cid + '.webp'), 22, 84); continue
         if not A.get('cast') and W >= 600:
             K.webp(p, os.path.join(OUT, 'cards', cid + '.webp'), 90, 90); K.webp(p.resize((300, 420), Image.LANCZOS), os.path.join(OUT, 'cards/t', cid + '.webp'), 18, 84)
             q = np.asarray(Image.fromarray((S.depth8(z) * 255).astype('uint8')).resize((150, 210), Image.BOX)); Image.fromarray(np.dstack([np.full_like(q, 255)] * 3 + [q]), 'RGBA').save(os.path.join(OUT, 'cards/d', cid + '.webp'), quality=50, method=6, alpha_quality=70)

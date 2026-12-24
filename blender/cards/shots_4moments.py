@@ -8,11 +8,32 @@ def bigboard(W, rot=(0, 0, 0), loc=(0, 0, 0), s=1., wear=.25):
     M = W.L(loc, rot) @ Matrix.Scale(s, 4); W.st.append(W.st[-1] @ M); board(W, True, wear); W.st.pop(); return M
 def onboard(W, M, num, ring, d=(.05, 1, .12), k=1., fl='#d1161f', off=(0, 0), barrel='tung', roll=.4, shape='std', depth=.006):
     a, b = at_board(num, ring, off); p = M @ V3((a, depth, b)); q = (M.to_3x3() @ V3(d)).normalized(); hdart(W, p, q, fl, barrel, k * M.to_scale().x, roll, shape=shape); return p
-def macro(W, look, size, rg='moody', az=-28, el=10, f=5.6, k=1., foc=None, roll=0, kaz=-58, kel=40, lens=100, deep=True, flip=False):
-    """board close-ups: warm raking key, pub lights far behind"""
-    if deep: [W.box('wd_dado', (.118, .02, 3.), (-1.8 + i * .12, .055, 0), r=.005, seg=2, grain='z') for i in range(31)]; light('AREA', (V3(look) + V3((.45, -.75, .55)))[:], 7 * k, kelvin(3000), .5, look, name='wall')
-    still(W, look, size, rg, az, el, lens, f, k, .30, kaz, kel, foc, roll, flip)
-
+def macro(W, look, size, rg='moody', az=-28, el=10, f=5.6, k=1., foc=None, roll=0, kaz=-58, kel=40, lens=100, deep=True, flip=False, scale=.30):
+    """board close-ups: warm raking key well up on the rest, so the sisal shows its colour, pub panelling behind"""
+    if deep: [W.box('wd_dado', (.118, .02, 3.), (-1.8 + i * .12, .055, 0), r=.005, seg=2, grain='z') for i in range(31)]; light('AREA', (V3(look) + V3((.45, -.75, .55)))[:], 9 * k, kelvin(3000), .5, look, name='wall')
+    light('AREA', (V3(look) + V3((-.35, -1.0, .25)))[:], 6 * k * (size / .3), kelvin(4200), .8, look, name='boardfill'); still(W, look, size, rg, az, el, lens, f, 1.35 * k, scale, kaz, kel, foc, roll, flip)
+def gcrown(W, x, y, z, r=.05, h=.05, m='goldm'):
+    """a small gold crown on its own; z is its foot"""
+    metal('goldm', '#e2ae48', .13, '#7c5214', .35); simple('ruby', '#a00f1c', .08, coat=1., bump=0.); hh = lambda u: h * (.45 + .55 * abs(math.cos(pi * 5 * u)) ** 1.6)
+    for q, inv in ((1, False), (.975, True)): W.grid(m, lambda u, v: (x + r * q * (1 + .16 * v) * math.cos(2 * pi * u), y + r * q * (1 + .16 * v) * math.sin(2 * pi * u), z + hh(u) * v), 121, 8, inv)
+    for i in range(5): a = 2 * pi * i / 5; ball(W, m, (x + r * 1.16 * math.cos(a), y + r * 1.16 * math.sin(a), z + h * 1.06), h * .10, 14)
+    for i in range(10): a = 2 * pi * (i + .5) / 10; ball(W, 'ruby', (x + r * 1.03 * math.cos(a), y + r * 1.03 * math.sin(a), z + h * .18), h * .085, 14)
+    for q in (.02, .36): W.tube(m, [(x + r * 1.02 * math.cos(a), y + r * 1.02 * math.sin(a), z + h * q) for a in np.linspace(0, 2 * pi, 61)[:-1]], h * .035, 8, True)
+def shelf(W, z=-.225, d=.34):
+    """the ledge under a board: a bit of bar to stand the joke on"""
+    W.box('wd_table', (1.8, d, .03), (0, -d / 2 + .02, z - .015), r=.006, seg=3)
+def text3(W, t, h, p, m, depth=.012, font='BebasNeue-Regular.ttf', bevel=.0012):
+    """solid letters, foot at p, facing the camera"""
+    c = bpy.data.curves.new('t3', 'FONT'); c.body = t; c.font = bpy.data.fonts.load(FONT(font), check_existing=True); c.size = h * 1.40; c.extrude = depth / 2; c.bevel_depth = bevel; c.bevel_resolution = 2; c.align_x = 'CENTER'; o = bpy.data.objects.new('t3', c); bpy.context.scene.collection.objects.link(o); o.matrix_world = W.st[-1] @ Matrix.Translation(p) @ Matrix.Rotation(pi / 2, 4, 'X'); c.materials.append(MATS[m]); return o
+def candle(W, x, y, z, ch, h=.075, col='#e2232a'):
+    """a number candle: solid digit, wick and flame"""
+    n = 'cnd' + col[1:]; simple(n, col, .35, sss=.4, coat=.3, bump=0.); text3(W, ch, h, (x, y, z), n, .016); W.tube('blk_paint', [(x, y, z + h * .98), (x + .001, y, z + h + .012)], .0011, 6); flame(W, x, y - .012, z + h + .004, .020, .052, 3 + ord(ch), 9.); light('POINT', (x, y - .03, z + h + .05), .25, kelvin(1900), .01)
+def horn(W, m, g, x, z, y=-.02, s=1.):
+    """a steer's horn on a wall mount: out, forward and up"""
+    P_ = [(0, 0, 0), (.07, -.004, -.004), (.14, -.014, .002), (.20, -.030, .030), (.235, -.052, .075), (.245, -.076, .125)]; Q = smooth([(x + g * a * s, y + b * s, z + c * s) for a, b, c in P_], 8); n = len(Q); W.tube(m, Q, [(.027 * (1 - i / (n - 1)) ** .75 + .0012) * s for i in range(n)], 20)
+def turned(W, x, y, z, turn, col='#7c1217', r=.31):
+    """a board on its surround, turned toward us; returns its frame for onboard()"""
+    M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(turn, 4, 'Z'); W.st.append(M); surround(W, r=r, col=col); board(W, True); W.st.pop(); return M
 def soft(W, p, k=1.):
     """a big quiet softbox and a dark card for polished metal to reflect"""
     light('AREA', (p[0] - .55, p[1] - 1.1, p[2] + .35), 7 * k, (1., .95, .88), .7, p, name='soft', size_y=1.3); light('AREA', (p[0] + .75, p[1] - .8, p[2] + .1), 4 * k, (.8, .9, 1.), .25, p, name='soft2', size_y=1.2)
@@ -30,24 +51,41 @@ def nine():
     smoke(W, [(-.3, .4, .5, .8), (.35, .45, .55, .8)], .10, 4, .28); still(W, (0, .02, .205), .52, 'gold', el=8, scale=.42, f=6., k=.85, kel=52)
 @card
 def robin():
-    W = new(); M = bigboard(W); p = onboard(W, M, 20, 'T', (.20, 1, .10), 1.05, '#8f1a20', roll=.2); d = (M.to_3x3() @ V3((.20, 1, .10))).normalized(); tail = p - d * .148; hdart(W, tail + d * .004, V3((.05, 1, -.03)), '#e8b84a', 'tung', 1.05, .8); [ball(W, 'emb' if emit('emb', (1., .7, .3), 1., 22.) or 1 else '', (tail + V3((W.jit(.03), W.jit(.03), W.jit(.03))))[:], .0009, 6) for _ in range(26)]; macro(W, (tail + V3((.0, .03, .0)))[:], .30, az=-46, el=8, f=9, k=1.15, foc=tail)
+    W = new(); M = bigboard(W); p = onboard(W, M, 20, 'T', (.24, 1, .06), 1.1, '#8f1a20', roll=.2); d = V3((.24, 1, .06)).normalized(); tail = p - d * .152; d2 = V3((.10, 1, -.04)).normalized(); hdart(W, tail + d * .004, d2, '#e8b84a', 'tung', 1.1, .8); e = tail - d2 * .135
+    cloth('felt_g', '#2a7a3a', '#1a5228', 900., sheen=.5); simple('feath', '#d1161f', .6, sss=.2)      # his hat, hung on the back dart
+    with W.at(e.x + .004, e.y + .020, e.z + .012, .35, .10, -.28, 1.0):
+        W.grid('felt_g', lambda u, v: ((.052 * (1 - v ** 2.2) + .002) * math.cos(2 * pi * u) * 1.35, (.052 * (1 - v ** 2.2) + .002) * math.sin(2 * pi * u), .072 * v + .012 * math.sin(pi * v) * math.cos(2 * pi * u)), 60, 20); W.grid('felt_g', lambda u, v: ((.050 + .034 * v) * math.cos(2 * pi * u) * (1.35 + .30 * v * (math.cos(2 * pi * u) < 0)), (.050 + .024 * v) * math.sin(2 * pi * u), .004 + .022 * v ** 1.4 * (1 - 1.5 * max(0, -math.cos(2 * pi * u)) ** 3)), 72, 8)
+        W.tube('blk_paint', [(.053 * 1.35 * math.cos(a), .053 * math.sin(a), .010) for a in np.linspace(0, 2 * pi, 49)[:-1]], .0042, 8, True); W.grid('feath', lambda u, v: (.030 + .085 * v + .010 * v * v, -.052 - .006 * math.sin(v * 3), .012 + .075 * v ** .8 + (u - .5) * .026 * math.sin(pi * min(1, v * 1.06 + .02)) ** .6), 9, 24)
+    macro(W, (.0, -.09, .118), .38, 'pub', az=-32, el=8, f=7, k=1.0, foc=(.0, -.10, .12))
 @card
 def bullfinish():
-    W = new(); M = bigboard(W); p = onboard(W, M, 20, 'B', (-.22, 1, .20), 1.05, '#1f8a4c'); macro(W, (.018, -.05, .018), .235, az=34, el=14, f=7, k=1.1, foc=(0, 0, .005), roll=-6)
+    W = new(); M = bigboard(W); onboard(W, M, 20, 'B', (-.14, 1, .12), 1.5, '#e2232a', roll=.5); food('hornm', '#d9c8a2', '#4a3420', .28, 22., .3, coat=.6, sss=.1); metal('goldm', '#e2ae48', .13, '#7c5214', .35)
+    W.lathe('wd_bar', [(0, .0), (.245, .0), (.255, -.012), (.250, -.030), (.232, -.034)], (0, .035, 0), (pi / 2, 0, 0), 96)
+    for g in (-1, 1): horn(W, 'hornm', g, g * .195, .165, -.012, 1.05); W.lathe('goldm', [(.029, -.006), (.033, -.002), (.033, .012), (.029, .016)], (g * .205, -.012, .165), (0, g * pi / 2, 0), 32)
+    W.tube('goldm', [(.050 * math.sin(a), -.014 - .012 * (1 + math.cos(a)), -.078 - .050 * math.cos(a)) for a in np.linspace(-2.7, 2.7, 41)], .0062, 14); macro(W, (0, -.05, .035), .80, 'pub', az=-8, el=3, f=6, k=.95, foc=(0, -.02, 0), scale=.60, lens=85)
 @card
 def ton40():
-    W = new(); M = bigboard(W); [onboard(W, M, 20, 'T' if i < 2 else 'S', d, 1.05, '#d1161f', o, roll=.3 + i) for i, (d, o) in enumerate((((.10, 1, .06), (-.008, .0)), ((-.05, 1, .14), (.007, .001)), ((.02, 1, .0), (.0, -.004))))]; macro(W, (.005, -.05, .118), .30, az=-30, el=6, f=7, k=1.1, foc=(0, -.01, .11), roll=4)
+    W = new(); M = bigboard(W); [onboard(W, M, 20, 'T', d, 1.2, '#d1161f', o, roll=.3 + i) for i, (d, o) in enumerate((((.16, 1, .06), (-.009, .0)), ((-.08, 1, .16), (.008, .001))))]
+    def dr(d): d.rectangle([0, 0, 600, 116], fill=(196, 26, 34)); d.text((300, 62), 'SPEEDING', font=F_(AN, 84), fill=(250, 246, 236), anchor='mm'); d.text((300, 270), '140', font=F_(AN, 250), fill=(24, 24, 28), anchor='mm'); d.text((300, 420), 'in a 100 zone', font=F_(BB, 84), fill=(24, 24, 28), anchor='mm'); [d.line([(60, y), (540, y)], fill=(150, 146, 134), width=4) for y in (500, 640, 700)]; d.text((60, 560), 'Driver:  Kev', font=F_(CH_, 74), fill=(28, 34, 110), anchor='lm')
+    tk = pic_mat('spd', paper_img((600, 740), dr, (238, 232, 214), .25, 4), .8, bump=.05); a, b = at_board(20, 'S'); paper(W, tk, .128, .158, (a + .010, -.014, b - .055), (0, -.10, 0), .010); hdart(W, (a + .004, -.006, b + .008), (-.10, 1, .04), '#d1161f', 'tung', 1.2, 1.1); macro(W, (.004, -.05, .066), .335, 'pub', az=-22, el=6, f=9, k=.95, foc=(0, -.02, .05), roll=2)
 @card
 def shanghai():
-    W = new(); M = bigboard(W); [onboard(W, M, 20, r, d, 1.05, '#c9554a', roll=.3 + i) for i, (r, d) in enumerate((('T', (.06, 1, .10)), ('D', (-.04, 1, .16)), ('S', (.10, 1, .02))))]; simple('lant', '#b8161c', .6, sss=.4)
-    for x, z in ((-.62, .42), (.50, .60), (.86, .15)): W.lathe('lantg' if emit('lantg', (1., .22, .06), 3., 7.) or 1 else '', [(.03, -.10), (.09, -.06), (.105, 0), (.09, .06), (.03, .10)], (x, 1.6, z), seg=24); NOSHADOW.add('lantg')
-    macro(W, (.0, -.05, .135), .30, az=-36, el=4, f=8, k=1.1, foc=(0, -.02, .135))
+    W = new(); M = bigboard(W); [onboard(W, M, 20, r, d, 1.2, c, roll=.3 + i) for i, (r, d, c) in enumerate((('T', (.06, 1, .10), '#e2232a'), ('D', (-.04, 1, .16), '#e8b84a'), ('S', (.10, 1, .02), '#e2232a')))]
+    simple('goldp', '#d8a23c', .35, coat=.4); simple('lantr', '#b8161c', .7); emit('lantg', (1., .10, .035), 1.7, 2.6); NOSHADOW.add('lantg')
+    for x, y, z, r in ((-.150, -.20, .205, .056), (.150, -.12, .035, .048), (.13, .02, .30, .036)):      # paper lanterns: ribbed, lit from inside, a gold cap, a tassel
+        W.grid('lantg', lambda u, v: (x + r * (.36 + .64 * math.sin(pi * v) ** .55) * (1 - .035 * abs(math.sin(2 * pi * 8 * u))) * math.cos(2 * pi * u), y + r * (.36 + .64 * math.sin(pi * v) ** .55) * (1 - .035 * abs(math.sin(2 * pi * 8 * u))) * math.sin(2 * pi * u), z + r * .92 * (2 * v - 1)), 129, 24)
+        for g in (-1, 1): W.lathe('goldp', [(0, -.004), (r * .40, -.004), (r * .42, .0), (r * .40, .006), (0, .006)], (x, y, z + g * r * .93), seg=32)
+        for q in np.linspace(.2, .8, 5): rr = r * (.36 + .64 * math.sin(pi * q) ** .55) * 1.002; W.tube('lantr', [(x + rr * math.cos(t), y + rr * math.sin(t), z + r * .92 * (2 * q - 1)) for t in np.linspace(0, 2 * pi, 49)[:-1]], .0009, 6, True)
+        W.tube('goldp', [(x, y, z + r * .95), (x, y, z + .8)], .0012, 6); W.tube('lantr', [(x, y, z - r * .95), (x, y, z - r * 1.25)], .0016, 8); W.lathe('lantr', [(0, 0), (r * .10, -.004), (r * .13, -r * .75), (0, -r * .75)], (x, y, z - r * 1.2), seg=16); light('POINT', (x, y - .02, z), .9, (1., .30, .12), .03)
+    macro(W, (.0, -.05, .125), .40, 'gold', az=-14, el=4, f=8, k=.85, foc=(0, -.02, .12))
 @card
 def bigfish():
     W = new(); bucket_ = None; tabletop(W, .15, 0, -1.4, 1.4, 1.1); M = bigboard(W, (-pi / 2 + .20, 0, .0), (0, .02, .075), 1.); beer('bw', '#cfe6ea', .0); Mt = Matrix.Translation((.03, .03, .40)) @ Matrix.Rotation(.12, 4, 'Z') @ Matrix.Rotation(-1.02, 4, 'Y') @ Matrix.Rotation(.18, 4, 'X'); fish(W, Mt, 'snapper', .50); splash((0, .04, .06), 170, .34, 4, 1.05, .60); [onboard(W, M, 20, r, d, 1.1, '#e8b84a', o, roll=i) for i, (r, d, o) in enumerate((('T', (.1, 1, .1), (.0, .0)), ('T', (-.12, 1, .12), (.010, .0))))]; r = random.Random(3); [W.box('wl_green', (5, .05, 3), (0, 2.6, .8))]; bokeh(W, [(r.uniform(-1.1, 1.1), 2.4, r.uniform(.3, 1.5), .03, 2700) for _ in range(11)], 26.); still(W, (.02, 0, .345), .86, 'gold', el=14, scale=.6, f=5., k=1.1, kaz=-46)
 @card
 def back2back():
-    W = new(); M = bigboard(W); [onboard(W, M, 20, 'T', d, 1.0, c, o, roll=i * .7) for i, (d, o, c) in enumerate((((.12, 1, .04), (-.010, -.002), '#e8b84a'), ((-.02, 1, .14), (-.003, .002), '#e8b84a'), ((.05, 1, -.06), (.004, -.002), '#e8b84a')))]; [flame(W, x, .020 - .004 * i, .165, .20, .30, 3 + i, 2.4) for i, x in enumerate((-.13, .12, -.01))]; macro(W, (.0, -.05, .135), .36, 'gold', az=-22, el=2, f=8, k=1., foc=(0, -.03, .11))
+    W = new(); A = Fig('tjosh', -.19, .0, 58, shirt='#141418', outfit=dict(kind='panel', c2='#e2232a', c3='#e8b84a')); B_ = Fig('tpita', .20, .03, -56, shirt='#e8e2d2', outfit=dict(kind='panel', c2='#141418', c3='#e2232a')); [(F.stance(.04), F.lean(6), F.fold(), F.look(-22 * g, 3, 3 * g), F.settle()) for F, g in ((A, 1), (B_, -1))]      # two 180s on the trot
+    [flame(W, x, .62 + .05 * (i % 2), .70, w, h, 3 + i, 1.5) for i, (x, w, h) in enumerate(((-.56, .42, 1.15), (-.24, .40, 1.5), (.06, .42, 1.65), (.36, .40, 1.45), (.62, .42, 1.1)))]; light('AREA', (0, .75, 1.35), 60, (1., .42, .10), .9, (0, 0, 1.45))
+    m = chalk('b2b', (900, 420), lambda d: ct(d, 900, 210, '180 180', 300)); slate(W, m, .92, .42, (0, 1.6, 2.02), frame='wd_bar'); pub(W, 1.7, brd=None, lamps=(), pics=[]); go(W, A, 'gold', 1.46, dx=.19, z=1.36, y=0, focus=face(A), f=3.2)
 @card
 def whitewash():
     W = new(); F = Fig('tpita', .02, 0, -6, shirt='#141418', outfit=dict(kind='panel', c2='#1f3a78')); F.stance(.06); up2(F, 'LR', .42, .12, .10, OPEN, (1, -.2, -.1)); F.look(4, 8, 4); F.settle(); m = score('sww', [1, 2, 3, 4, 5], [0, 0, 0, 0, 0], heads=('YOU', 'HIM'), s=100); pub(W, 1.9, brd=None); slate(W, m, .52, .68, (-.62, 1.82, 1.66), frame='wd_bar'); B_ = person('tmatt', .74, .95, -20, 'stand', shirt='#6a6a6e'); simple('wwp', '#f2f0ea', .5, coat=.3, bump=.2); [blob('wwp', [(F.pos(b).x + dx, F.pos(b).y - dy, F.pos(b).z + dz, r_) for b, dx, dy, dz, r_ in (('LeftArm', .02, .02, .055, .055), ('LeftArm', .06, .03, .03, .04), ('RightArm', -.02, .02, .055, .055), ('RightArm', .03, .05, .05, .04))], .010, 'paint')]; bucket_d(W, .40, -.25, .0); go(W, F, 'pub', 1.42)
@@ -70,20 +108,30 @@ def madhouse():
     W = new(); F = Fig('tkane', 0, 0, 6, shirt='#24323e', outfit=dict(kind='panel', c2='#c01f26')); F.stance(.03); headhold(F); F.look(-4, -5, 4); F.settle(); pub(W, 1.9, brd=None, lamps=((-.75, 1.1, 2.1),)); board_wall(W, .60, 1.86, 1.66); [dartin(W, n, r, 1.80, .60, 1.66, k=1.4, d=d, off=o) for n, r, d, o in ((1, 'D', (0, 1, .1), (.022, 0)), (20, 'D', (.1, 1, .12), (.02, .005)), (18, 'S', (-.1, 1, .1), (0, 0)))]; slate(W, score('smad', [501, 321, 140, 40, 2], [501, 401, 321, 261, 200], ring=(.26, 4)), .44, .58, (-.62, 1.86, 1.66), frame='wd_bar'); bartop(W, -.36, .80, -1.4, 1.4, .46); [pint(W, -.42 + .14 * i + W.jit(.02), -.36 + W.jit(.08), .80, .05 if i % 3 else .2, 'beer_ale') for i in range(7)]; go(W, F, 'pub', 1.36, z=1.27, el=5)
 @card
 def fly():
-    W = new(); M = bigboard(W); a, b = at_board(20, 'T'); c = V3((a + .002, -.0050, b + .008)); metal('flyb', '#1f5a4a', .22, '#12203a', .5); simple('flye', '#a01c14', .15, coat=1., bs=4000.); s = 2.9
-    with W.at(c.x, c.y, c.z, 0, 0, .5, s):
-        ball(W, 'flyb', (0, -.0022, -.0052), .0036, 20, (.85, .72, 1.5)); ball(W, 'flyb', (0, -.0026, .0012), .0030, 20, (1, .9, 1.1)); ball(W, 'flyb', (0, -.0026, .0056), .0022, 18); [ball(W, 'flye', (g * .0014, -.0032, .0060), .00155, 16, (.9, .9, 1.2)) for g in (-1, 1)]
-        glass('wing', '#dfe8ea', .02, 1.1, smudge=.1); [W.grid('wing', lambda u, v: (g * (.0010 + .0062 * v ** .8 + (u - .5) * .0042 * math.sin(pi * v) ** .6), -.0062 - .0010 * math.sin(pi * v), .0010 - .0125 * v), 10, 14) for g in (-1, 1)]; [W.tube('flyb', [(g * .001, -.002, z0), (g * (.0052 + q), -.0050, z0 + dz * .5), (g * (.0078 + q), 0., z0 + dz)], [.0004, .0003, .0002], 5) for g in (-1, 1) for z0, dz, q in ((.002, .006, 0), (.0, .0, .001), (-.002, -.007, 0))]
-    hdart(W, (c.x + .034, c.y - .060, c.z + .024), (-.30, 1, -.20), '#e2232a', 'tung', 1.05, .5); macro(W, (.012, -.03, .120), .125, az=24, el=14, f=11, k=1.15, foc=(c.x, c.y, c.z))
+    W = new(); M = bigboard(W); a, b = at_board(20, 'T'); c = V3((a, -.012, b - .004)); metal('flyb', '#1f6a5a', .20, '#12203a', .5); metal('flyb2', '#0e2a28', .3); simple('flye', '#b01e14', .12, coat=1., bs=4000.); simple('flyleg', '#0c0b0c', .4); s = 8.2      # as big as he feels when you are on 32
+    with W.at(c.x, c.y, c.z, 0, 0, .42, s):
+        ball(W, 'flyb', (0, -.0022, -.0052), .0036, 32, (.85, .72, 1.5)); ball(W, 'flyb', (0, -.0026, .0012), .0030, 32, (1, .9, 1.1)); ball(W, 'flyleg', (0, -.0026, .0056), .0021, 28); [ball(W, 'flye', (g * .0014, -.0032, .0060), .00155, 28, (.9, .9, 1.2)) for g in (-1, 1)]
+        [W.tube('flyb2', [(.0036 * .87 * math.sqrt(max(0, 1 - q * q)) * math.cos(t), -.0022 + .0036 * .74 * math.sqrt(max(0, 1 - q * q)) * math.sin(t), -.0052 + .0036 * 1.5 * q) for t in np.linspace(0, 2 * pi, 40)[:-1]], .00016, 6, True) for q in (-.7, -.42, -.12, .2)]; glass('wing', '#dfe8ea', .04, 1.15, smudge=.1)
+        for g in (-1, 1):
+            wg = lambda u, v, g=g: (g * (.0012 + .0074 * v ** .8 + (u - .5) * .0056 * math.sin(pi * v) ** .6), -.0058 - .0012 * math.sin(pi * v), .0012 - .0150 * v); W.grid('wing', wg, 14, 20); [W.tube('flyleg', [wg(.5 + (q - .5) * min(1, v * 2.2), v) for v in np.linspace(.02, .96, 12)], .00007, 5) for q in (.0, .28, .52, .76, 1.)]
+        [W.tube('flyleg', [(g * .001, -.0016, z0), (g * .0046, -.0052, z0 + dz * .45), (g * .0074, -.0012, z0 + dz * .9), (g * .0092, .0010, z0 + dz * 1.15)], [.00042, .00034, .00022, .00014], 8) for g in (-1, 1) for z0, dz in ((.0032, .0050), (.0008, .0002), (-.0016, -.0060))]; [W.tube('flyleg', [(g * .0004, -.0042, .0070), (g * .0012, -.0056, .0086)], [.00022, .0001], 6) for g in (-1, 1)]
+    onboard(W, M, 1, 'S', (.30, 1, .12), 1.2, '#e2232a', (.004, .0)); macro(W, (.012, -.03, .100), .285, 'pub', az=22, el=10, f=9, k=.95, foc=(c.x, c.y - .015, c.z))
 @card
 def loan():
     W = new(); M = bigboard(W); dr = lambda d: (d.text((300, 110), 'I.O.U.', font=F_(CH_, 150), fill=(28, 34, 84), anchor='mm'), d.text((300, 270), '$200', font=F_(CH_, 170), fill=(170, 26, 34), anchor='mm'), d.line([(150, 345), (450, 338)], fill=(170, 26, 34), width=8), d.text((300, 420), 'back Friday,', font=F_(CH_, 84), fill=(28, 34, 84), anchor='mm'), d.text((300, 500), 'honest', font=F_(CH_, 84), fill=(28, 34, 84), anchor='mm'), d.text((400, 640), 'Kev', font=F_(CH_, 130), fill=(28, 34, 84), anchor='mm')); pm = pic_mat('iou', paper_img((600, 740), dr, (236, 226, 196), .6), .85, bump=.1); paper(W, pm, .150, .185, (.018, -.006, .030), (0, .10, 0), .010, 2); hdart(W, (.060, .003, .118), (-.30, 1, .10), '#1f8a4c', 'tung', 1.05, .5); simple('coin', '#b98d3c', .3, .9); macro(W, (.012, -.02, .032), .285, az=16, el=8, f=9, k=1.15, foc=(.015, -.01, .04), roll=3)
 @card
 def bounceout():
-    W = new(); M = bigboard(W, (0, 0, .0)); p = V3((-.052, -.105, .128)); hdart(W, p, (.35, .75, .42), '#d1161f', 'tung', 1.05, .4); a, b = at_board(5, 'T', (.012, .002)); emit('emb', (1., .72, .32), 1., 34.); r = random.Random(3); [W.tube('emb', [(a + math.cos(t) * q * .3, -.004 - q * .35, b + math.sin(t) * q * .3), (a + math.cos(t) * q, -.006 - q, b + math.sin(t) * q)], [.0007, .0002], 5) for t, q in [(r.uniform(0, 6.28), r.uniform(.012, .038)) for _ in range(34)]]; glare(W, a, -.008, b, .055, 9.); macro(W, (-.03, -.06, .125), .30, az=-34, el=8, f=8, k=1.15, foc=(-.052, -.10, .128))
+    W = new(); F = Fig('tjosh', -.20, .16, 30, shirt='#141418', outfit=dict(kind='panel', c2='#1f8a4c', c3='#e8b84a')); F.stance(.04); F.lean(9); [F.arm(s, .30, .16, .18, elbow=(1, -.4, 0), fwd=(.1, .95, .25), axis=(-.4, .3, .9), curl=OPEN) for s in 'LR']; F.look(8, 2, -6); F.settle()
+    M = turned(W, .42, .30, 1.55, -.95); a, b = at_board(20, 'T'); w = M @ V3((a, -.01, b)); emit('emb', (1., .72, .32), 1., 34.); r = random.Random(3); n = (M.to_3x3() @ V3((0, -1, 0))).normalized()      # straight off the wire and back at him
+    for _ in range(26): t, q = r.uniform(0, 2 * pi), r.uniform(.03, .11); s_ = M.to_3x3() @ V3((math.cos(t) * q, -q * .9, math.sin(t) * q)); W.tube('emb', [(w + s_ * .3)[:], (w + s_)[:]], [.0022, .0006], 5)
+    glare(W, w.x - .02, w.y - .05, w.z, .30, 6.); p = V3((.12, -.34, 1.60)); d = V3((.62, .40, .10)).normalized(); hdart(W, p + d * .10, d, '#e2232a', 'tung', 1.9, .5); pub(W, 1.9, brd=None, lamps=((-.6, 1.1, 2.1),)); crowdrow(W, 1.35, 3, .75, ('shock', 'shock', 'stand'), 5, x=-.45); go(W, F, 'pub', 1.30, dx=.21, z=1.36, f=2.8, az=2)
 @card
 def bagofnails():
-    W = new(); M = bigboard(W, (0, 0, 0)); [onboard(W, M, n, r, d, 1.0, c, o, roll=i) for i, (n, r, d, c, o) in enumerate(((5, 'S', (.35, 1, .2), '#d1161f', (0, 0)), (12, 's', (-.3, 1, -.1), '#1f8a4c', (0, 0)), (18, 'D', (-.25, 1, .35), '#2d6cc0', (.02, .03)), (3, 'S', (.2, 1, -.3), '#e8b84a', (0, 0))))]; hdart(W, (-.085, -.0, -.215), (.1, 1, .3), '#8a3aa0', k=1.); simple('nail_', '#8a8f94', .3, .9); macro(W, (0, -.02, .0), .56, az=-20, el=8, f=9, k=1.25, foc=(0, 0, .05), lens=90)
+    W = new(); F = Fig('tcody', -.26, .24, 24, shirt='#3a2a4a', outfit=dict(kind='panel', c2='#e8b84a')); F.stance(.02); facepalm(F, 'R'); F.arm('L', .24, -.36, .10, curl=SOFT); F.look(6, -6, 6); F.settle(); M = turned(W, .24, -.02, 1.30, -.28, r=.30); metal('nailm', '#a9adb2', .30, '#5a4a3a', .5)
+    def nail(x, z, dx, dz, k=1.5):
+        d = V3((dx, 1, dz)).normalized(); W.st.append(M @ Matrix.Translation((x, .015, z)) @ V3((0, 0, 1)).rotation_difference(-d).to_matrix().to_4x4()); W.lathe('nailm', [(.0034 * k, 0), (.0034 * k, .088 * k), (.0040 * k, .092 * k), (.0092 * k, .094 * k), (.0094 * k, .0975 * k), (0, .0985 * k)], seg=20); W.st.pop()
+    for q in ((-.10, .12, .30, .10), (-.02, .155, -.25, .30), (.075, .10, .25, -.20), (.140, .045, -.35, .05), (.03, .03, .35, .25), (-.145, .01, .1, -.3), (-.07, -.065, -.3, .15), (.09, -.055, .25, .30), (.01, -.14, -.2, .1)): nail(*q)
+    onboard(W, M, 1, 'S', (.35, 1, .20), 1.4, '#e2232a', (.0, .11)); pub(W, 2.0, brd=None, lamps=((-.6, 1.2, 2.1),)); B_ = person('tpete', -.72, .95, 28, 'fold', shirt='#1f4a33'); go(W, F, 'pub', 1.36, dx=.21, z=1.34, f=3.2, focus=(M @ V3((0, -.06, .05)))[:])
 @card
 def bust():
     W = new(); F = Fig('tgraham', .36, .16, -20, shirt='#3a4a3a'); F.stance(.02); headhold(F); F.look(8, -3, 4); F.settle()
@@ -154,19 +202,30 @@ def shafts():
 # ------------------------------------------------ Doubles and Outs
 @card
 def db_top():
-    W = new(); M = bigboard(W); onboard(W, M, 20, 'D', (.05, 1, .10), 1.05, '#e2232a'); macro(W, (0, -.045, .150), .235, 'gold', az=-28, el=0, f=8, k=1.05, foc=(0, -.01, .166))
+    W = new(); M = bigboard(W); onboard(W, M, 20, 'D', (.16, 1, .06), 1.35, '#e2232a'); gcrown(W, 0, -.040, .218, .062, .066); macro(W, (0, -.045, .160), .345, 'gold', az=-18, el=2, f=8, k=.95, foc=(0, -.02, .17))
 def aimer(W, key, num, bx=.52, by=.62, yaw=62, x=-.30, turn_=-.55, fl='#d1161f', **k):
     """side-on at the line, the board turned to us so we can see which double the dart is on its way to"""
     F = Fig(key, x, .05, yaw, **k); F.stance(.0, .10); F.lean(-8); F.aimthrow(); F.arm('L', .16, -.20, .22, elbow=(.8, -.5, -.6), axis=(0, 1, .2), curl=GRIP); F.look(-8, 1); F.settle(); M = Matrix.Translation((bx, by, 1.52)) @ Matrix.Rotation(turn_, 4, 'Z'); W.st.append(M); surround(W, r=.31, col='#7c1217'); board(W, True); W.st.pop(); onboard(W, M, num, 'D', (-.1, 1, .1), 1.45, fl); return F
 @card
 def db_16():
-    W = new(); F = aimer(W, 'tjosh', 16, shirt='#17335e', outfit=dict(kind='panel', c2='#c8d2dc')); darthand(W, F, 'R', 1, sc=1.6); fistdarts(W, F, 'L', 1); pub(W, 2.3, brd=None); go(W, F, 'pub', 1.30, dx=.27, f=3.)
+    W = new(); M = bigboard(W, (0, .0, 0), (0, 0, .02)); onboard(W, M, 16, 'D', (-.10, 1, .20), 1.5, '#2d6cc0'); shelf(W, -.235, .46); simple('ice_p', '#e8899c', .30, sss=.4, coat=.5, bump=.1); simple('ice_w', '#f2e6d0', .4, sss=.4, coat=.3, bump=.1); simple('jamr', '#c01c2a', .2, coat=.8); plate(W, .03, -.24, -.235, .125)      # sixteen today
+    with W.at(.03, -.24, -.212): W.lathe('ice_w', [(0, 0), (.088, 0), (.092, .006), (.092, .058), (.086, .066), (0, .068)], seg=80); [ball(W, 'ice_p', (.080 * math.cos(a), .080 * math.sin(a), .070), .0125, 18, (1, 1, .85)) for a in np.linspace(0, 2 * pi, 21)[:-1]]; [ball(W, 'ice_p', (.093 * math.cos(a), .093 * math.sin(a), .006), .0095, 16) for a in np.linspace(0, 2 * pi, 33)[:-1]]; W.tube('jamr', [(.0935 * math.cos(a), .0935 * math.sin(a), .036 + .006 * math.sin(9 * a)) for a in np.linspace(0, 2 * pi, 181)[:-1]], .0036, 8, True)
+    candle(W, -.002, -.262, -.146, '1', .090, '#e2232a'); candle(W, .056, -.262, -.146, '6', .090, '#e2232a'); macro(W, (-.02, -.12, -.065), .40, 'pub', az=8, el=9, f=6, k=.80, foc=(.03, -.26, -.10), scale=.42)
 @card
 def db_8():
-    W = new(); F = aimer(W, 'tblair', 8, shirt='#1d4a52', outfit=dict(kind='panel', c2='#e8b84a'), fl='#2d6cc0'); darthand(W, F, 'R', 1, '#2d6cc0', sc=1.6); fistdarts(W, F, 'L', 1, '#2d6cc0'); pub(W, 2.3, brd=None); crowdrow(W, 1.6, 3, .8, ('stand', 'clap', 'drink'), 6, x=-.4); go(W, F, 'pubcool', 1.30, dx=.27, f=3.)
+    W = new(); M = bigboard(W); onboard(W, M, 8, 'D', (.18, 1, .14), 1.5, '#e8b84a'); cloth('baize', '#17804a', '#0e5a30', 1200., sheen=.4); W.box('baize', (1.8, .6, .03), (0, -.26, -.245), r=.004); W.box('wd_bar', (1.8, .05, .05), (0, .02, -.225), r=.012, seg=3); simple('cueb', '#f2ead6', .08, coat=1., bump=0.)      # two eight balls on the pub pool table
+    im = Image.new('RGB', (1024, 512), (9, 9, 11)); d = ImageDraw.Draw(im); [(d.ellipse([x - 82, 256 - 118, x + 82, 256 + 118], fill=(244, 240, 228)), d.text((x, 262), '8', font=F_(AN, 176), fill=(10, 10, 12), anchor='mm')) for x in (256, 768)]; m8 = pic_mat('eight', im, .06, coat=1.)
+    for x, y, rz_, r in ((-.105, -.17, .10, .058), (.028, -.235, -.12, .058)):
+        with W.at(x, y, -.230 + r, rz_, -.22, .12): W.grid(m8, lambda u, v: (r * math.sin(pi * v) * math.cos(2 * pi * u + pi), r * math.sin(pi * v) * math.sin(2 * pi * u + pi), -r * math.cos(pi * v)), 97, 49)
+    ball(W, 'cueb', (.145, -.12, -.230 + .058), .058, 48); macro(W, (-.01, -.12, -.075), .42, 'pub', az=-6, el=9, f=7, k=.95, foc=(.0, -.24, -.17), scale=.42)
 @card
 def db_4():
-    W = new(); F = aimer(W, 'thone', 4, shirt='#5a4a34', outfit=dict(kind='check', c2='#2a2018'), hat=True, fl='#e8b84a'); flatcap(W, F, '#6a5a3a'); darthand(W, F, 'R', 1, '#e8b84a', sc=1.6); rtable(W, .06, -.42, .22, .92); pint(W, .06, -.42, .92, .6, 'beer_ale'); pub(W, 2.3, brd=None, lamps=((-.3, 1.0, 2.1),)); go(W, F, 'pub', 1.30, dx=.27, f=3.)
+    W = new(); M = bigboard(W); a, b = at_board(4, 'D'); simple('golf', '#f4f2ec', .28, coat=.6, sss=.1, bump=0.); simple('crk', '#0a0705', 1.); r = .032; ph = pi * (3 - math.sqrt(5)); n = 330; Dp = np.array([(math.sqrt(1 - (1 - 2 * (i + .5) / n) ** 2) * math.cos(ph * i), math.sqrt(1 - (1 - 2 * (i + .5) / n) ** 2) * math.sin(ph * i), 1 - 2 * (i + .5) / n) for i in range(n)])      # FORE!
+    def g_(u, v): q = np.array((math.sin(pi * v) * math.cos(2 * pi * u), math.sin(pi * v) * math.sin(2 * pi * u), -math.cos(pi * v))); d = max(0, 1 - np.arccos(min(1, float((Dp @ q).max()))) / .088); return tuple(np.array((a * 1.0, -.013, b)) + q * r * (1 - .055 * d ** .7))
+    W.grid('golf', g_, 241, 121); rr = random.Random(4)
+    for i in range(11): t = 2 * pi * i / 11 + rr.uniform(-.2, .2); L = rr.uniform(.022, .060); W.tube('crk', [(a + math.cos(t + .25 * math.sin(k * 2.1 + i)) * (r * .85 + L * k / 5), -.0008, b + math.sin(t + .25 * math.sin(k * 2.1 + i)) * (r * .85 + L * k / 5)) for k in range(6)], [.0022 * (1 - k / 6.2) for k in range(6)], 6)
+    def dr(d): d.text((300, 170), 'FORE!', font=F_(CH_, 230), fill=(170, 26, 34), anchor='mm'); d.text((300, 320), 'Sorry. Kev', font=F_(CH_, 104), fill=(28, 34, 84), anchor='mm')
+    nt = pic_mat('fore', paper_img((600, 420), dr, (240, 232, 206), .3, 6), .85, bump=.05); paper(W, nt, .150, .105, (-.010, -.012, .070), (0, .08, 0), .009); hdart(W, (-.012, -.006, .106), (.12, 1, .10), '#1f8a4c', 'tung', 1.25, .4); macro(W, (.058, -.04, .060), .33, 'pub', az=14, el=6, f=9, k=.95, foc=(a, -.03, b), scale=.34)
 @card
 def db_bull():
     W = new(); M = bigboard(W); onboard(W, M, 20, 'B', (.02, 1, .02), 1.05, '#e2232a'); [W.tube('bmk' if emit('bmk', (1., .16, .10), .5, 3.) or 1 else '', [(r * math.sin(a), -.004, r * math.cos(a)) for a in np.linspace(0, 2 * pi, 97)[:-1]], .0007, 5, True) for r in (.026, .042)]; macro(W, (0, -.05, .0), .22, 'gold', az=-14, el=6, f=7, k=1.1, foc=(0, 0, 0))
@@ -177,7 +236,17 @@ def db_bnb():
     p = M.translation; smoke(W, [(p.x + .01 * i, p.y, p.z + .10 + .05 * i, .08 + .02 * i) for i in range(4)], .5, 5, .3); pub(W, 1.9, brd=None, wall='wl_cream', lamps=()); board_wall(W, .56, 1.86, 1.66); [dartin(W, n, r, 1.80, .56, 1.66, k=1.4, d=d) for n, r, d in ((20, 'S', (.1, 1, .1)), (5, 'S', (0, 1, .15)), (1, 'S', (-.1, 1, .1)))]; sign(W, 'B&B', .40, .22, (.44, 1.74, 1.22), bg='#e8e0c8', fg='#4a2a18', lamps=False); light('AREA', (-1.8, .4, 2.2), 80, (1., .86, .62), 1., (0, .8, 1.2)); go(W, F, 'hall', 1.36, dx=.12)
 @card
 def db_threebed():
-    W = new(); M = bigboard(W); [onboard(W, M, 20, 'T', d, 1.05, c, o, roll=.2 + i * .9) for i, (d, o, c) in enumerate((((.16, 1, .02), (-.011, -.001), '#e2232a'), ((-.02, 1, .16), (0, .0005), '#f4f0e8'), ((-.16, 1, -.02), (.011, -.001), '#2d6cc0')))]; macro(W, (0, -.055, .103), .235, 'pub', az=8, el=10, f=9, k=1.1, foc=(0, -.02, .103))
+    W = new(); bartop(W, 0, 1., -1.4, 1.4, .9, False); wood('bedw', '#5a3018', '#8a5630', '#b07a48', rough=(.25, .45), coat=.5); cloth('shee', '#f0ebde', None, 900.); cloth('blan', '#b3202a', '#8a141c', 700., sheen=.5); cloth('blan2', '#e8d8b4', None, 700.)      # three in a bed, tucked in
+    with W.at(0, .02, 1., .30):
+        w, L = .205, .275
+        for y, h in ((L / 2 + .010, .150), (-L / 2 - .008, .072)): W.box('bedw', (w + .036, .014, h - .03), (0, y, .02 + (h - .03) / 2), r=.004, seg=3); W.box('bedw', (w + .05, .022, .014), (0, y, h), r=.005, seg=3); [(W.box('bedw', (.020, .020, h + .012), (g * (w / 2 + .012), y, (h + .012) / 2), r=.004), ball(W, 'bedw', (g * (w / 2 + .012), y, h + .024), .013, 20)) for g in (-1, 1)]
+        [W.box('bedw', (.012, L, .026), (g * (w / 2 + .006), 0, .038), r=.003) for g in (-1, 1)]; W.box('shee', (w, L, .046), (0, 0, .050), r=.014, seg=5); X = (-.064, .0, .064)
+        [W.grid('shee', lambda u, v, x=x: (x + .030 * (abs(2 * u - 1) ** .8) * (1 if u > .5 else -1), L / 2 - .038 + .028 * (2 * v - 1), .073 + .017 * (max(0, (1 - abs(2 * u - 1) ** 3)) * max(0, 1 - abs(2 * v - 1) ** 3)) ** .5), 24, 18) for x in X]
+        for x, c, t in zip(X, ('#e2232a', '#e8b84a', '#2d6cc0'), (.06, -.05, .08)): hdart(W, (x + t * .20, -L / 2 + .030, .085), (t * .6, -1, -.03), c, 'tung', 1.42, .78)
+        bump_ = lambda x: sum(.022 * math.exp(-((x - q) / .017) ** 2) for q in X)
+        def bl(u, v): x = (u - .5) * (w + .046); e = max(0, abs(x) - w / 2) / .023; y = -L / 2 - .002 + .150 * v; return (x * (1 - .06 * e), y, .077 + bump_(x) * (.45 + .55 * min(1, v * 2.2)) * (1 - e) + .0022 * math.sin(38 * v + 17 * u) - .040 * e ** 1.4 + .004 * math.exp(-((v - 1) / .06) ** 2))
+        W.grid('blan', bl, 90, 60); W.grid('blan2', lambda u, v: (lambda p: (p[0] * 1.004, p[1], p[2] + .0035 + .003 * math.sin(pi * v)))(bl(u, .84 + .19 * v)), 90, 14)
+    turned(W, .10, .52, 1.36, 0., r=.30); pint(W, -.23, .20, 1., .55, 'beer_lager'); backbar(W, 2.2, -1.5, 1.5, rows=4); still(W, (0, .0, 1.085), .43, 'pub', az=-16, el=26, scale=.42, f=4.5, k=1.15)
 @card
 def db_167():
     W = new(); F = Fig('tbigmal', .0, .42, 4, shirt='#1c1e26'); F.stance(.02); F.look(-10, 0, 6); F.settle(); M = Matrix.Translation((.30, -.10, 1.44)) @ Matrix.Rotation(-.42, 4, 'Z') @ Matrix.Scale(1.0, 4); W.st.append(M); surround(W, r=.32, col='#141418'); board(W, True); W.st.pop(); [onboard(W, M, n, r, d, 1.15, '#e8b84a', roll=i) for i, (n, r, d) in enumerate(((20, 'T', (.05, 1, .1)), (19, 'T', (.1, 1, .05)), (20, 'B', (0, 1, .1))))]; pub(W, 2.3, brd=None); W.build(); rig('gold', (.05, .1, 1.45), 1.2, scale=1.1); shot((.08, .0, 1.40), 1.02, 0, 0, 80, 3.2, 0, (.2, -.05, 1.45))
@@ -203,7 +272,7 @@ def db_shotgun():
 def ninex():
     W = new(); M = bigboard(W, (.0, 0, 0)); a, b = at_board(12, 'D'); 
     for i in range(8): t = i / 7; q = V3((-.30 + .27 * t, -.62 + .54 * t, .30 - .175 * t + .10 * math.sin(pi * t))); hdart(W, q, (.40, 1, -.18 - .25 * t), '#e8b84a', 'gold_b', .78, .4 + i * .5, '#17130a')
-    onboard(W, M, 20, 'T', (.12, 1, -.05), 1.05, '#e8b84a', barrel='gold_b'); glare(W, 0, -.012, .103, .10, 8.); macro(W, (-.07, -.20, .165), .46, 'gold', az=-34, el=6, f=9, k=.9, foc=(-.04, -.10, .14))
+    onboard(W, M, 20, 'T', (.12, 1, -.05), 1.05, '#e8b84a', barrel='gold_b'); glare(W, 0, -.012, .103, .10, 8.); macro(W, (-.07, -.20, .165), .44, 'gold', az=-34, el=6, f=9, k=1.25, foc=(-.04, -.10, .14))
 @card
 def ticket():
     W = new(); food('corkb', '#a87a4a', '#7a5430', .9, 90., 1.2, sss=0.); W.box('corkb', (1.2, .03, 1.4), (0, .02, 1.4)); W.box('wd_dark', (.06, .05, 1.4), (-.33, 0, 1.4), r=.01)

@@ -62,6 +62,8 @@ class NB:
         n = s.new('TexNoise'); s.put(n.inputs['Vector'], v); n.inputs['Scale'].default_value = sc; n.inputs['Detail'].default_value = det; n.inputs['Roughness'].default_value = ro; return n.outputs[0]
     def scale(s, v, k): n = s.new('VectorMath', operation='MULTIPLY'); s.put(n.inputs[0], v); n.inputs[1].default_value = k if hasattr(k, '__len__') else (k,) * 3; return n.outputs[0]
 
+# who pulls which face on which card (moves: faces.EXPR). A dict beats a name.
+FACES = {}
 def pil_image(name, im):
     p = os.path.join(TMP, name + '.png'); im.save(p); return p
 def label(txt, col=(255, 255, 255), font='BebasNeue-Regular.ttf', px=150, pad=14, sub=None):
@@ -91,10 +93,16 @@ def heal(o):
 
 class Fig:
     """Fig('tdave', x, y, yaw, shirt='#...', outfit=dict(kind=..., ...), pants=, hair=(tint, amount), eyes='open|closed|wink', main=True)"""
-    def __init__(F, key, x=0, y=0, yaw=0, z=0, h=None, shirt=None, outfit=None, pants=None, sleeves=None, shorts=False, hair=None, skin=None, eyes='open', main=True, shoes=None, tuck=None, hat=False, blush=0., chest=None, reach=1.12, var=None):
+    def __init__(F, key, x=0, y=0, yaw=0, z=0, h=None, shirt=None, outfit=None, pants=None, sleeves=None, shorts=False, hair=None, skin=None, eyes='open', main=True, shoes=None, tuck=None, hat=False, blush=0., chest=None, reach=1.12, var=None, face=None):
+        face = FACES.get(CARD['id'], {}).get(key) or face
         F.var = var if var is not None else (0 if CARD['set'] in ('regulars', 'legends') or CARD['id'] in KEEP or not CARD['id'] else 1 + sum(ord(q) * (i + 3) for i, q in enumerate(CARD['id'] + key)) % 9973); F.key = key;
         if F.var and hair is None and key in FAIR and F.var % 3: hair = (HAIRC[F.var % len(HAIRC)], .72, 1.25)
-        old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=next(q for q in (os.path.join(CHN, key + '.glb'), os.path.join(CHD, key + '.glb')) if os.path.exists(q)), bone_heuristic='BLENDER', merge_vertices=True); new = [o for o in bpy.data.objects if o not in old]
+        old = set(bpy.data.objects); src = None
+        if face:
+            try: import faces; src = faces.get(key, face)
+            except Exception as e: print('FACE', key, face, repr(e)[:160], flush=True)
+        if eyes in ('closed', 'wink') and src: eyes = 'open'
+        bpy.ops.import_scene.gltf(filepath=src or next(q for q in (os.path.join(CHN, key + '.glb'), os.path.join(CHD, key + '.glb')) if os.path.exists(q)), bone_heuristic='BLENDER', merge_vertices=True); new = [o for o in bpy.data.objects if o not in old]
         for o in list(new):
             if o.name.startswith('Icosphere'): new.remove(o); bpy.data.objects.remove(o)
         F.arm_ = next(o for o in new if o.type == 'ARMATURE'); F.meshes = [o for o in new if o.type == 'MESH']; F.arm_.animation_data_clear()
@@ -252,6 +260,8 @@ class Fig:
             for sl in o.material_slots:
                 m = sl.material
                 if m.name in done: continue
+                if '_mouth' in m.name:      # teeth, tongue and the dark behind them: painted per point
+                    nt = m.node_tree; nt.nodes.clear(); n = NB(nt); p = n.new('BsdfPrincipled'); n.put(p.inputs['Base Color'], n.new('VertexColor').outputs[0]); p.inputs['Roughness'].default_value = .32; p.inputs['Coat Weight'].default_value = .4; ot = n.new('OutputMaterial'); nt.links.new(p.outputs[0], ot.inputs[0]); done[m.name] = 1; continue
                 nt = m.node_tree; im = {n.image.name.split('.')[0]: n.image for n in nt.nodes if n.type == 'TEX_IMAGE' and n.image}
                 if 'mask' in im and 'orm' in im: F._build(nt, im['color'], im.get('normal'), im['orm'], im['mask']); done[m.name] = 1; continue
                 pr = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); s = pr.inputs['Base Color'].links[0].from_node
@@ -376,6 +386,7 @@ class Fig:
 CROWD = ['tmatt', 'taroha', 'tgraham', 'ttane', 'tpriya', 'tshazza', 'tdave', 'tgaz', 'ttama', 'tbigmal', 'tpete', 'tbenrobb', 'thaupai', 'tkayden', 'tjonny', 'thone', 'tblair', 'tpita', 'tscott', 'trangi', 'tjosh', 'tcody', 'tkane', 'tfallon', 'tmaree']
 CC = ['#5a1a1f', '#1f3a5c', '#24482f', '#7a5a1f', '#3a3440', '#8c3b1f', '#1d4a52', '#6a6a6e', '#a8a294', '#26262c', '#4a2a50', '#2f5a3a']
 
+MOODS = dict(cheer=('roar', 'laugh', 'grin'), one=('grin', 'laugh'), clap=('happy', 'grin'), shock=('surprise', 'cringe'), drink=('happy',), fold=('smirk',))
 def crowd_pose(F, kind, r):
     j = lambda a: r.uniform(-a, a); F.stance(.02)
     if kind == 'cheer':
@@ -392,7 +403,7 @@ def crowd_pose(F, kind, r):
         for s in 'LR': F.arm(s, .24 + j(.03), -.46, .06 + j(.05), elbow=(.5, -.2, -1))
     F.look(j(16), j(6), j(6)); return F
 
-def aimthrow(F, x=.15, z=.24, f=.42):
+def aimthrow(F, x=.20, z=.175, f=.45):
     """the throwing hand out in front of the eye line, never over the face"""
     return F.arm('R', x, z, f, elbow=(.35, -.95, .35), fwd=(-.05, .85, .5), axis=(-.2, .3, -1), curl=PINCH)
 Fig.aimthrow = aimthrow
@@ -402,7 +413,7 @@ Fig.fold = fold
 
 def person(key, x, y, yaw=0, kind='stand', r=None, seat=None, z=0, **k):
     """quick background person"""
-    r = r or random.Random(hash((key, round(x, 2), round(y, 2))) & 0xffff); k.setdefault('shirt', r.choice(CC)); F = Fig(key, x, y, yaw, z=z, main=False, **k); crowd_pose(F, kind, r)
+    r = r or random.Random(hash((key, round(x, 2), round(y, 2))) & 0xffff); k.setdefault('shirt', r.choice(CC)); k.setdefault('face', (r.choice(MOODS[kind]) if kind in MOODS and CARD.get('near', True) else None)); F = Fig(key, x, y, yaw, z=z, main=False, **k); crowd_pose(F, kind, r)
     if seat: F.sit(seat)
     else: F.settle()
     return F
