@@ -209,12 +209,14 @@
 
   /* ---------------- 7. moments that arrive as screens ---------------- */
   const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const bootS = () => { E.load('moment'); hold = now() + 600; };
   let sheetAt = -9e9;   /* a sheet that opens or closes on this tap makes the sound, not the button */
   function came(n) {
     const c = n.classList || { contains: () => false }, id = n.id || '';
     if (id === 's4Lvl') { sting('levelup', RM ? { from: .88 } : {}, 1500); SND.musicWait(0); }
     else if (c.contains('s5promo')) setTimeout(() => { if (n.classList.contains('s4pm')) { sting('promo', { at: .1 }, 2600); setTimeout(() => React('big'), 700); } }, 30);
     else if (id === 's4spReveal') { P('ui_pen'); P('ui_stamp', { at: .62 }); P('ui_note', { at: .75 }); hushLeg(1200); }
+    else if (id === 's4Intro') { bootS(); P('walk', { gain: tier() < 2 || tier() === 5 ? -11 : -5 }); }   /* the face-off */
     else if (id === 'tcWalk') { const music = safe(() => save.walkon && save.walkon !== 'off', false); if (!music) P('walk', { gain: tier() < 2 ? -7 : tier() === 5 ? -9 : -1 }); React('mc', { at: music ? .2 : 1 }); }
     else if (c.contains('tcpk')) { E && E.load('moment'); n.addEventListener('click', e => { const r = e.target.closest && e.target.closest('.s4rip'); if (r) sting('pack', { at: .06 }, 1300); }, true); }
     else if (c.contains('tc-sheet') || c.contains('s4sp-sheet') || id === 'rbMenuSheet') { sheetAt = now(); P('ui_open'); }

@@ -3,6 +3,7 @@
      TOPS_AM.want([urls], pri)     -> warms the browser's cache for later (images are decoded off the main thread); safe to call twice
      TOPS_AM.screen(name)          -> warms what that screen usually leads to (TOPS_AM.next[name] = [urls] or a function returning them; look modules add their own)
      TOPS_AM.art(path, {pri, as})  -> as get(), for pictures and models under s4/look: kept on the phone by content (a repaint is a new address), within the limits below
+     TOPS_AM.settled               -> a promise: the loading screen has gone, or a match is starting. Art for later screens waits on it, so the first screen has the line to itself
      TOPS_AM.tier()                -> 'low' | 'mid' | 'high': what this phone can hold; TOPS_AM.maxTex() = longest side worth keeping for a texture on it
    Rules: at most 4 at a time, 2 on a slow line; idle work waits while a match is live, the page is hidden, data saver is on, or anything more urgent is waiting; a failed file is
    tried 3 times. Nothing here touches the save, sign-in or the throw. */
@@ -27,6 +28,7 @@
     tier() { const m = navigator.deviceMemory || 0, c = navigator.hardwareConcurrency || 4, px = Math.max(screen.width, screen.height) * (devicePixelRatio || 1); return (m && m <= 3) || c <= 3 || px < 1500 ? 'low' : (m && m <= 6) || px < 2500 ? 'mid' : 'high'; },
     maxTex() { return { low: 1024, mid: 1536, high: 2048 }[AM.tier()]; }, idle: () => !Q.length && !busy, state: () => ({ queued: Q.length, busy }) };
   document.addEventListener('visibilitychange', pump);
+  let settle; AM.settled = new Promise(r => { settle = r; }); AM.settle = () => settle(); { const iv = setInterval(() => { const l = document.getElementById('loading'); if (document.readyState !== 'loading' && (!l || l.classList.contains('gone'))) { clearInterval(iv); setTimeout(settle, 400); } }, 200); }
 
   /* What the phone keeps, and the most of it. An iPhone short of space clears a site's storage as a whole, saves included, so the kept art stays well under what would make this site the
      one to clear: models 45 MB, pictures 40 MB, the least recently used goes first. ix = {url: [bytes, last used, cache]}. */
@@ -56,5 +58,5 @@
   const tierNow = () => { try { const c = career(); return (c && (c.circuit ? c.circuit.level : c.tier)) | 0; } catch (e) { return 0; } };
   const warm = pri => { dart(pri).catch(() => {}); const k = kinds(tierNow()); if (!ready(k)) load(k, pri).catch(() => {}); };
   window.addEventListener('load', () => setTimeout(() => warm(1), 600)); AM.matchData = () => warm(0);
-  document.addEventListener('DOMContentLoaded', () => { const f = window.beginMatch; if (typeof f === 'function') window.beginMatch = function () { try { AM.matchData(); } catch (e) {} return f.apply(this, arguments); }; });
+  document.addEventListener('DOMContentLoaded', () => { const f = window.beginMatch; if (typeof f === 'function') window.beginMatch = function () { try { AM.settle(); AM.matchData(); } catch (e) {} return f.apply(this, arguments); }; });
 })();
