@@ -30,7 +30,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await p.evaluate(() => { save.authSeen = true; $('login').hidden = true; showTitle(); });
     const t = []; for (let i = 0; i < 12; i++) { t.push(await p.evaluate(() => { const m = document.getElementById('mmTiles'); return m ? !!m.closest('.s4r-low') : null; })); await p.waitForTimeout(100); }
     out.title = { ver: await p.evaluate(() => ($('tlVer') || {}).textContent), tiles: t };
-    if (!/Season 4/.test(out.title.ver || '')) fail.push('#2 footer ' + out.title.ver);
+    if (!/Season 5/.test(out.title.ver || '')) fail.push('#2 footer ' + out.title.ver);
     if (t.some(x => x === false)) fail.push('#4 mode tiles outside the low block ' + JSON.stringify(t));
     // 15 + 3: hub ring, menu
     await career(p, { bank: 60 }); await p.evaluate(() => TOPS_RB.open('circuit')); await p.waitForTimeout(800);
@@ -41,8 +41,8 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     if (!out.menu.det || out.menu.open || out.menu.n < 1 || out.menu.empty) fail.push('#3 menu ' + JSON.stringify(out.menu));
     await p.evaluate(() => { const d = document.getElementById('rbMenuSheet'); if (d) d.remove(); });
     // 9: login
-    await p.evaluate(() => { showLogin(); }); await p.waitForTimeout(1200); out.login = await p.evaluate(() => (document.getElementById('loginBg') || {}).getAttribute && document.getElementById('loginBg').getAttribute('src'));
-    if (!/pub_walk/.test(out.login || '')) fail.push('#9 login art ' + out.login);
+    await p.evaluate(() => { showLogin(); }); await p.waitForTimeout(1200); out.login = await p.evaluate(() => (document.getElementById('loginBg') || {}).getAttribute && (document.getElementById('loginBg').getAttribute('src') || (document.querySelector('#login .lkt-stage') ? 'stage' : '')));
+    if (!/pub_walk|^stage$/.test(out.login || '')) fail.push('#9 login art ' + out.login);
     await p.evaluate(() => { $('login').hidden = true; });
     // 10: play online
     await p.evaluate(() => openMultiplayer()); await p.waitForTimeout(1200);
