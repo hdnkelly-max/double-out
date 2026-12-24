@@ -1,0 +1,9 @@
+{
+ "mode": "caught",
+ "sha": "7e33313",
+ "rows": [],
+ "notes": [
+  "CRASH page.evaluate: Execution context was destroyed, most likely because of a navigation."
+ ],
+ "raw": {}
+}

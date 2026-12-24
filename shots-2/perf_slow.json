@@ -1,0 +1,763 @@
+{
+ "mode": "slow",
+ "sha": "7e33313",
+ "rows": [
+  {
+   "k": "first paint",
+   "v": 0.4,
+   "unit": "s",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "title can be tapped",
+   "v": 21,
+   "unit": "s",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "bytes to the title",
+   "v": 5099,
+   "unit": "KB",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "requests to the title",
+   "v": 47,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "longest main-thread block before the title",
+   "v": 4454,
+   "unit": "ms",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "main-thread blocks before the title, total",
+   "v": 10.9,
+   "unit": "s",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "script compile",
+   "v": 0,
+   "unit": "s",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "title to hub, pictures in",
+   "v": 6.7,
+   "unit": "s",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "bytes for the hub",
+   "v": 5001,
+   "unit": "KB",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "Play to first throw",
+   "v": 20.3,
+   "unit": "s",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "bytes for the first match",
+   "v": 2344,
+   "unit": "KB",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "longest block, hub to first throw",
+   "v": 2230,
+   "unit": "ms",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "result closed to hub again",
+   "v": 0.1,
+   "unit": "s",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "next start (practice) to first throw",
+   "v": 30.3,
+   "unit": "s",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "bytes between matches",
+   "v": 13587,
+   "unit": "KB",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "repeat open, title can be tapped",
+   "v": 12.6,
+   "unit": "s",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "bytes on a repeat open",
+   "v": 185,
+   "unit": "KB",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "missing files",
+   "v": 4,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "page errors",
+   "v": 0,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  }
+ ],
+ "notes": [
+  "Main-thread work to the title, ms (4x slower CPU): {\"FunctionCall\":1704,\"V8.CompileCode\":332,\"ParseHTML\":363,\"EvaluateScript\":4774,\"v8.compile\":18,\"UpdateLayoutTree\":639,\"Layout\":258,\"Paint\":167,\"v8.parseOnBackground\":34673,\"v8.parseOnBackgroundParsing\":57232,\"v8.parseOnBackgroundWaiting\":34457,\"ParseAuthorStyleSheet\":76}",
+  "To the title by type: html 87 KB in 1, images 502 KB in 10, fonts 108 KB in 8, css 162 KB in 3, js 1500 KB in 19, other 98 KB in 3, models 2642 KB in 3",
+  "First match by type: audio 1015 KB in 35, images 27 KB in 1, models 1302 KB in 1",
+  "After the match: the hub stayed up (the fresh page waits for the next start)",
+  "Between matches by type: audio 2727 KB in 81, images 1653 KB in 21, missing 0 KB in 26, other 99 KB in 4, html 87 KB in 1, models 8745 KB in 7, css 59 KB in 1, js 217 KB in 2",
+  "Missing: 127.0.0.1/assets/.s3/assets/ui/bg_pub.webp, 127.0.0.1/assets/ui/s3/assets/ui/th_backroom.webp, 127.0.0.1/assets/ui/s3/assets/ui/bg_pub.webp, 127.0.0.1/assets/ui/s3/assets/ui/th_local.webp"
+ ],
+ "raw": {
+  "cold": {
+   "fcp": 443.6999999999971,
+   "tap": 20991.59999999999,
+   "dcl": 19966.5,
+   "longN": 11,
+   "longMax": 4454,
+   "longSum": 10924,
+   "script": 11.4,
+   "comp": {
+    "FunctionCall": 1704,
+    "V8.CompileCode": 332,
+    "ParseHTML": 363,
+    "EvaluateScript": 4774,
+    "v8.compile": 18,
+    "UpdateLayoutTree": 639,
+    "Layout": 258,
+    "Paint": 167,
+    "v8.parseOnBackground": 34673,
+    "v8.parseOnBackgroundParsing": 57232,
+    "v8.parseOnBackgroundWaiting": 34457,
+    "ParseAuthorStyleSheet": 76
+   },
+   "wall": 21956
+  },
+  "coldBytes": {
+   "html": {
+    "n": 1,
+    "kb": 87
+   },
+   "images": {
+    "n": 10,
+    "kb": 502
+   },
+   "fonts": {
+    "n": 8,
+    "kb": 108
+   },
+   "css": {
+    "n": 3,
+    "kb": 162
+   },
+   "js": {
+    "n": 19,
+    "kb": 1500
+   },
+   "other": {
+    "n": 3,
+    "kb": 98
+   },
+   "models": {
+    "n": 3,
+    "kb": 2642
+   }
+  },
+  "warm": {
+   "fcp": 414.19999999998254,
+   "tap": 12561.799999999988,
+   "dcl": 10182,
+   "longN": 9,
+   "longMax": 4094,
+   "longSum": 10885,
+   "script": 56.3,
+   "comp": null,
+   "wall": 12956
+  },
+  "quota": {
+   "quota": 92996203314,
+   "usage": 4711168,
+   "usageDetails": {
+    "caches": 4711168
+   }
+  },
+  "req": [
+   [
+    "seed",
+    "/index.html",
+    87
+   ],
+   [
+    "seed",
+    "/assets/ui/app-css-base-ace3291f.css",
+    59
+   ],
+   [
+    "seed",
+    "/assets/ui/app-css-main-0d25f596.css",
+    103
+   ],
+   [
+    "seed",
+    "/assets/ui/app-three-9274bbce.js",
+    146
+   ],
+   [
+    "seed",
+    "/assets/ui/app-game-55abb395.js",
+    319
+   ],
+   [
+    "seed",
+    "/assets/ui/app-career-37c00e5c.js",
+    85
+   ],
+   [
+    "seed",
+    "/assets/ui/app-rules-7da2b200.js",
+    122
+   ],
+   [
+    "seed",
+    "/assets/ui/app-cards-13a4bec7.js",
+    66
+   ],
+   [
+    "seed",
+    "/assets/ui/app-menus-49f4e9bc.js",
+    66
+   ],
+   [
+    "seed",
+    "/assets/ui/app-season-3fb8631c.js",
+    98
+   ],
+   [
+    "seed",
+    "/assets/ui/app-screens-3ad71556.js",
+    51
+   ],
+   [
+    "seed",
+    "/assets/ui/app-home-60208d8f.js",
+    88
+   ],
+   [
+    "seed",
+    "/assets/ui/app-moments-e09af351.js",
+    94
+   ],
+   [
+    "seed",
+    "/assets/ui/app-extras-a3db6407.js",
+    65
+   ],
+   [
+    "seed",
+    "/s3/plates/mb/palace_walk.webp",
+    59
+   ],
+   [
+    "seed",
+    "/assets/m/chars/leonard.glb",
+    669
+   ],
+   [
+    "seed",
+    "/s3/town/art/title/title_tunnel.webp",
+    51
+   ],
+   [
+    "seed",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "seed",
+    "/s3/assets/rb/venue_t0.jpg",
+    78
+   ],
+   [
+    "seed",
+    "/s3/assets/rb/venue_t2.jpg",
+    84
+   ],
+   [
+    "seed",
+    "/s3/assets/ui/th_practice.webp",
+    67
+   ],
+   [
+    "seed",
+    "/assets/m/chars/hayden.glb",
+    1174
+   ],
+   [
+    "seed",
+    "/s3/plates/mb/pub_walk.webp",
+    57
+   ],
+   [
+    "seed",
+    "/s3/plates/mb/pub_oche.webp",
+    57
+   ],
+   [
+    "seed",
+    "/assets/ui/app-dartgeo-99e82a91.js",
+    197
+   ],
+   [
+    "cold",
+    "/index.html",
+    87
+   ],
+   [
+    "cold",
+    "/s3/plates/mb/palace_walk.webp",
+    59
+   ],
+   [
+    "cold",
+    "/assets/ui/app-css-base-ace3291f.css",
+    59
+   ],
+   [
+    "cold",
+    "/assets/ui/app-css-main-0d25f596.css",
+    103
+   ],
+   [
+    "cold",
+    "/assets/ui/app-three-9274bbce.js",
+    146
+   ],
+   [
+    "cold",
+    "/assets/ui/app-game-55abb395.js",
+    319
+   ],
+   [
+    "cold",
+    "/assets/ui/app-career-37c00e5c.js",
+    85
+   ],
+   [
+    "cold",
+    "/assets/ui/app-rules-7da2b200.js",
+    122
+   ],
+   [
+    "cold",
+    "/assets/ui/app-cards-13a4bec7.js",
+    66
+   ],
+   [
+    "cold",
+    "/assets/ui/app-menus-49f4e9bc.js",
+    66
+   ],
+   [
+    "cold",
+    "/assets/ui/app-season-3fb8631c.js",
+    98
+   ],
+   [
+    "cold",
+    "/assets/ui/app-screens-3ad71556.js",
+    51
+   ],
+   [
+    "cold",
+    "/assets/ui/app-home-60208d8f.js",
+    88
+   ],
+   [
+    "cold",
+    "/assets/ui/app-moments-e09af351.js",
+    94
+   ],
+   [
+    "cold",
+    "/assets/ui/app-extras-a3db6407.js",
+    65
+   ],
+   [
+    "cold",
+    "/assets/m/chars/leonard.glb",
+    669
+   ],
+   [
+    "cold",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "cold",
+    "/s3/town/art/title/title_tunnel.webp",
+    51
+   ],
+   [
+    "cold",
+    "/s3/assets/rb/venue_t0.jpg",
+    78
+   ],
+   [
+    "cold",
+    "/s3/assets/rb/venue_t2.jpg",
+    84
+   ],
+   [
+    "cold",
+    "/s3/assets/ui/th_practice.webp",
+    67
+   ],
+   [
+    "cold",
+    "/assets/m/chars/hayden.glb",
+    1174
+   ],
+   [
+    "cold",
+    "/s3/plates/mb/club_walk.webp",
+    74
+   ],
+   [
+    "cold",
+    "/s3/plates/mb/club_oche.webp",
+    60
+   ],
+   [
+    "cold",
+    "/s4/look/perf/anims.glb",
+    799
+   ],
+   [
+    "cold",
+    "/assets/ui/app-dartgeo-99e82a91.js",
+    197
+   ],
+   [
+    "cold",
+    "/assets/m/chars/tkayden.glb",
+    897
+   ],
+   [
+    "hub",
+    "/assets/ui/noise.png",
+    31
+   ],
+   [
+    "hub",
+    "/s3/img/v1.jpg",
+    246
+   ],
+   [
+    "hub",
+    "/assets/cards/hub_cabinet.webp",
+    122
+   ],
+   [
+    "hub",
+    "/assets/cards/back.webp",
+    130
+   ],
+   [
+    "hub",
+    "/s4/home/stages/home_int_shed_s1.webp",
+    140
+   ],
+   [
+    "hub",
+    "/assets/cards/tr_club_night.webp",
+    30
+   ],
+   [
+    "hub",
+    "/assets/voice/pub_3.mp3",
+    352
+   ],
+   [
+    "hub",
+    "/assets/voice/pub_1.mp3",
+    352
+   ],
+   [
+    "hub",
+    "/assets/voice/lee_180.mp3",
+    57
+   ],
+   [
+    "hub",
+    "/assets/m/chars/tmaree.glb",
+    887
+   ],
+   [
+    "hub",
+    "/assets/m/chars/tgraham.glb",
+    1377
+   ],
+   [
+    "hub",
+    "/assets/m/chars/ttane.glb",
+    1260
+   ],
+   [
+    "match1",
+    "/assets/voice/crowd_2.mp3",
+    206
+   ],
+   [
+    "match1",
+    "/assets/voice/pub_5.mp3",
+    352
+   ],
+   [
+    "match1",
+    "/s3/music/walkon/arena.mp3",
+    229
+   ],
+   [
+    "match1",
+    "/assets/m/chars/taroha.glb",
+    1302
+   ],
+   [
+    "between",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "between",
+    "/s3/music/club.mp3",
+    890
+   ],
+   [
+    "between",
+    "/s3/assets/rb/w_win_t1.jpg",
+    137
+   ],
+   [
+    "between",
+    "/s3/assets/rb/lk_m.jpg",
+    144
+   ],
+   [
+    "between",
+    "/assets/cards/sfx/rev_legendary.mp3",
+    38
+   ],
+   [
+    "between",
+    "/assets/cards/frame_common.webp",
+    52
+   ],
+   [
+    "between",
+    "/s4/home/stages/home_int_shed_s1.webp",
+    140
+   ],
+   [
+    "between",
+    "/assets/cards/tr_club_night.webp",
+    30
+   ],
+   [
+    "between",
+    "/assets/cards/foil.webp",
+    242
+   ],
+   [
+    "between",
+    "/s3/v3/assets/cards/art/nuke.webp",
+    70
+   ],
+   [
+    "between",
+    "/assets/cards/frame_legendary.webp",
+    66
+   ],
+   [
+    "between",
+    "/index.html",
+    87
+   ],
+   [
+    "between",
+    "/assets/m/chars/ttane.glb",
+    1260
+   ],
+   [
+    "between",
+    "/assets/m/chars/taroha.glb",
+    1302
+   ],
+   [
+    "between",
+    "/assets/m/chars/tgraham.glb",
+    1377
+   ],
+   [
+    "between",
+    "/assets/ui/app-css-base-ace3291f.css",
+    59
+   ],
+   [
+    "between",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "between",
+    "/s3/assets/rb/venue_t0.jpg",
+    78
+   ],
+   [
+    "between",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "between",
+    "/s3/assets/rb/venue_t2.jpg",
+    84
+   ],
+   [
+    "between",
+    "/s3/assets/rb/venue_t3.jpg",
+    80
+   ],
+   [
+    "between",
+    "/assets/voice/pub_2.mp3",
+    352
+   ],
+   [
+    "between",
+    "/assets/voice/pub_1.mp3",
+    352
+   ],
+   [
+    "between",
+    "/assets/voice/lee_180.mp3",
+    57
+   ],
+   [
+    "between",
+    "/assets/m/chars/tmatt.glb",
+    1328
+   ],
+   [
+    "between",
+    "/assets/m/chars/tshazza.glb",
+    843
+   ],
+   [
+    "between",
+    "/s4/home/stages/home_int_shed_s1.webp",
+    140
+   ],
+   [
+    "between",
+    "/assets/cards/art/ninex.webp",
+    122
+   ],
+   [
+    "between",
+    "/assets/m/chars/tgraham.glb",
+    1377
+   ],
+   [
+    "between",
+    "/assets/m/chars/ttane.glb",
+    1260
+   ],
+   [
+    "between",
+    "/assets/ui/app-dartgeo-99e82a91.js",
+    197
+   ],
+   [
+    "between",
+    "/assets/voice/crowd_4.mp3",
+    206
+   ],
+   [
+    "between",
+    "/assets/voice/pub_2.mp3",
+    352
+   ],
+   [
+    "between",
+    "/assets/m/chars/tshazza.glb",
+    843
+   ],
+   [
+    "between",
+    "/assets/m/chars/tmatt.glb",
+    1328
+   ],
+   [
+    "between",
+    "/assets/m/chars/tgraham.glb",
+    1377
+   ],
+   [
+    "between",
+    "/assets/m/chars/ttane.glb",
+    1260
+   ],
+   [
+    "warm",
+    "/index.html",
+    87
+   ],
+   [
+    "warm",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "warm",
+    "/assets/ui/app-dartgeo-99e82a91.js",
+    197
+   ]
+  ]
+ }
+}

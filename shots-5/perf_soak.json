@@ -1,0 +1,895 @@
+{
+ "mode": "soak",
+ "sha": "7e33313",
+ "rows": [
+  {
+   "k": "heap after the last match",
+   "v": 22.2,
+   "unit": "MB",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "heap growth",
+   "v": 2.8,
+   "unit": "MB",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "texture memory growth",
+   "v": 9,
+   "unit": "MB",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "node growth",
+   "v": 30,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "listener growth",
+   "v": 10,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "geometry growth",
+   "v": 138,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "missing files",
+   "v": 7,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "page errors",
+   "v": 0,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  }
+ ],
+ "notes": [
+  "| match | level | heap MB | nodes | listeners | hub texture MB | match texture MB | geometries | textures | buffers MB | programs |\n|---|---|---|---|---|---|---|---|---|---|---|\n| 1 | 1 | 18.9 | 3367 | 390 | 95 | 90 | 79 | 40 | 8 | 59 |\n| 2 | 1 | 19.4 | 3218 | 383 | 96 | 98 | 98 | 45 | 8 | 59 |\n| 3 | 1 | 19.5 | 3219 | 384 | 98 | 100 | 115 | 51 | 9 | 59 |\n| 4 | 1 | 19.9 | 3211 | 385 | 100 | 102 | 135 | 56 | 9 | 59 |\n| 5 | 1 | 20.3 | 3156 | 386 | 99 | 104 | 150 | 59 | 7 | 59 |\n| 6 | 1 | 20.5 | 3162 | 387 | 101 | 105 | 170 | 65 | 7 | 59 |\n| 7 | 1 | 20.6 | 3165 | 386 | 103 | 107 | 189 | 70 | 8 | 60 |\n| 8 | 1 | 21.7 | 3251 | 391 | 102 | 117 | 204 | 79 | 9 | 78 |\n| 9 | 1 | 22.3 | 3241 | 392 | 106 | 126 | 224 | 84 | 9 | 90 |\n| 10 | 1 | 22.2 | 3248 | 393 | 105 | 131 | 236 | 86 | 8 | 90 |",
+  "Growth is match 2 to 10 (the first match fills caches).",
+  "Missing: 127.0.0.1/assets/ui/s3/assets/ui/bg_pub.webp, 127.0.0.1/assets/.s3/assets/ui/bg_pub.webp, 127.0.0.1/assets/ui/s3/assets/ui/th_backroom.webp, 127.0.0.1/assets/ui/s3/assets/ui/th_local.webp, 127.0.0.1/assets/s4/cheeky/hm_kebab.webp, 127.0.0.1/assets/.s3/assets/ui/bg_club.webp, 127.0.0.1/assets/ui/s3/assets/ui/bg_club.webp"
+ ],
+ "raw": {
+  "soak": [
+   {
+    "m": 1,
+    "level": 1,
+    "heap": 18.9,
+    "nodes": 3367,
+    "lis": 390,
+    "tex": 95,
+    "texLive": 90,
+    "geo": 79,
+    "texN": 40,
+    "buf": 8,
+    "progs": 59,
+    "script": 5.3
+   },
+   {
+    "m": 2,
+    "level": 1,
+    "heap": 19.4,
+    "nodes": 3218,
+    "lis": 383,
+    "tex": 96,
+    "texLive": 98,
+    "geo": 98,
+    "texN": 45,
+    "buf": 8,
+    "progs": 59,
+    "script": 1
+   },
+   {
+    "m": 3,
+    "level": 1,
+    "heap": 19.5,
+    "nodes": 3219,
+    "lis": 384,
+    "tex": 98,
+    "texLive": 100,
+    "geo": 115,
+    "texN": 51,
+    "buf": 9,
+    "progs": 59,
+    "script": 0.7
+   },
+   {
+    "m": 4,
+    "level": 1,
+    "heap": 19.9,
+    "nodes": 3211,
+    "lis": 385,
+    "tex": 100,
+    "texLive": 102,
+    "geo": 135,
+    "texN": 56,
+    "buf": 9,
+    "progs": 59,
+    "script": 0.7
+   },
+   {
+    "m": 5,
+    "level": 1,
+    "heap": 20.3,
+    "nodes": 3156,
+    "lis": 386,
+    "tex": 99,
+    "texLive": 104,
+    "geo": 150,
+    "texN": 59,
+    "buf": 7,
+    "progs": 59,
+    "script": 0.7
+   },
+   {
+    "m": 6,
+    "level": 1,
+    "heap": 20.5,
+    "nodes": 3162,
+    "lis": 387,
+    "tex": 101,
+    "texLive": 105,
+    "geo": 170,
+    "texN": 65,
+    "buf": 7,
+    "progs": 59,
+    "script": 0.8
+   },
+   {
+    "m": 7,
+    "level": 1,
+    "heap": 20.6,
+    "nodes": 3165,
+    "lis": 386,
+    "tex": 103,
+    "texLive": 107,
+    "geo": 189,
+    "texN": 70,
+    "buf": 8,
+    "progs": 60,
+    "script": 0.8
+   },
+   {
+    "m": 8,
+    "level": 1,
+    "heap": 21.7,
+    "nodes": 3251,
+    "lis": 391,
+    "tex": 102,
+    "texLive": 117,
+    "geo": 204,
+    "texN": 79,
+    "buf": 9,
+    "progs": 78,
+    "script": 2.5
+   },
+   {
+    "m": 9,
+    "level": 1,
+    "heap": 22.3,
+    "nodes": 3241,
+    "lis": 392,
+    "tex": 106,
+    "texLive": 126,
+    "geo": 224,
+    "texN": 84,
+    "buf": 9,
+    "progs": 90,
+    "script": 1.5
+   },
+   {
+    "m": 10,
+    "level": 1,
+    "heap": 22.2,
+    "nodes": 3248,
+    "lis": 393,
+    "tex": 105,
+    "texLive": 131,
+    "geo": 236,
+    "texN": 86,
+    "buf": 8,
+    "progs": 90,
+    "script": 0.7
+   }
+  ],
+  "quota": {
+   "quota": 92996203314,
+   "usage": 16214784,
+   "usageDetails": {
+    "caches": 16214784
+   }
+  },
+  "req": [
+   [
+    "soak",
+    "/index.html",
+    87
+   ],
+   [
+    "soak",
+    "/assets/ui/app-css-base-ace3291f.css",
+    59
+   ],
+   [
+    "soak",
+    "/assets/ui/app-css-main-0d25f596.css",
+    103
+   ],
+   [
+    "soak",
+    "/assets/ui/app-three-9274bbce.js",
+    146
+   ],
+   [
+    "soak",
+    "/assets/ui/app-game-55abb395.js",
+    319
+   ],
+   [
+    "soak",
+    "/assets/ui/app-career-37c00e5c.js",
+    85
+   ],
+   [
+    "soak",
+    "/assets/ui/app-rules-7da2b200.js",
+    122
+   ],
+   [
+    "soak",
+    "/assets/ui/app-cards-13a4bec7.js",
+    66
+   ],
+   [
+    "soak",
+    "/assets/ui/app-menus-49f4e9bc.js",
+    66
+   ],
+   [
+    "soak",
+    "/assets/ui/app-season-3fb8631c.js",
+    98
+   ],
+   [
+    "soak",
+    "/assets/ui/app-screens-3ad71556.js",
+    51
+   ],
+   [
+    "soak",
+    "/assets/ui/app-home-60208d8f.js",
+    88
+   ],
+   [
+    "soak",
+    "/assets/ui/app-moments-e09af351.js",
+    94
+   ],
+   [
+    "soak",
+    "/assets/ui/app-extras-a3db6407.js",
+    65
+   ],
+   [
+    "soak",
+    "/s3/plates/mb/palace_walk.webp",
+    59
+   ],
+   [
+    "soak",
+    "/assets/m/chars/leonard.glb",
+    669
+   ],
+   [
+    "soak",
+    "/s3/town/art/title/title_tunnel.webp",
+    51
+   ],
+   [
+    "soak",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "soak",
+    "/assets/m/chars/hayden.glb",
+    1174
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/venue_t0.jpg",
+    78
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/venue_t2.jpg",
+    84
+   ],
+   [
+    "soak",
+    "/s3/assets/ui/th_practice.webp",
+    67
+   ],
+   [
+    "soak",
+    "/s3/plates/mb/pub_walk.webp",
+    57
+   ],
+   [
+    "soak",
+    "/s3/plates/mb/pub_oche.webp",
+    57
+   ],
+   [
+    "soak",
+    "/assets/ui/app-dartgeo-99e82a91.js",
+    197
+   ],
+   [
+    "soak",
+    "/index.html",
+    87
+   ],
+   [
+    "soak",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "soak",
+    "/s3/plates/mb/club_walk.webp",
+    74
+   ],
+   [
+    "soak",
+    "/s3/plates/mb/club_oche.webp",
+    60
+   ],
+   [
+    "soak",
+    "/assets/ui/app-dartgeo-99e82a91.js",
+    197
+   ],
+   [
+    "soak",
+    "/assets/ui/noise.png",
+    31
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "soak",
+    "/assets/voice/pub_4.mp3",
+    352
+   ],
+   [
+    "soak",
+    "/assets/voice/pub_2.mp3",
+    352
+   ],
+   [
+    "soak",
+    "/assets/voice/lee_180.mp3",
+    57
+   ],
+   [
+    "soak",
+    "/assets/m/chars/tmaree.glb",
+    887
+   ],
+   [
+    "soak",
+    "/assets/voice/crowd_3.mp3",
+    206
+   ],
+   [
+    "soak",
+    "/assets/voice/pub_3.mp3",
+    352
+   ],
+   [
+    "soak",
+    "/s3/music/walkon/arena.mp3",
+    229
+   ],
+   [
+    "soak",
+    "/s4/look/perf/anims.glb",
+    799
+   ],
+   [
+    "soak",
+    "/assets/m/chars/tpriya.glb",
+    1350
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "soak",
+    "/s3/music/club.mp3",
+    890
+   ],
+   [
+    "soak",
+    "/s3/img/v1.jpg",
+    246
+   ],
+   [
+    "soak",
+    "/assets/cards/back.webp",
+    130
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/w_win_t1.jpg",
+    137
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/lk_m.jpg",
+    144
+   ],
+   [
+    "soak",
+    "/assets/cards/sfx/rev_legendary.mp3",
+    38
+   ],
+   [
+    "soak",
+    "/assets/cards/frame_common.webp",
+    52
+   ],
+   [
+    "soak",
+    "/assets/cards/hub_cabinet.webp",
+    122
+   ],
+   [
+    "soak",
+    "/s4/home/stages/home_int_shed_s1.webp",
+    140
+   ],
+   [
+    "soak",
+    "/assets/cards/tr_club_night.webp",
+    30
+   ],
+   [
+    "soak",
+    "/assets/m/chars/tshazza.glb",
+    843
+   ],
+   [
+    "soak",
+    "/assets/cards/art/ninex.webp",
+    122
+   ],
+   [
+    "soak",
+    "/s3/v3/assets/cards/art/nuke.webp",
+    70
+   ],
+   [
+    "soak",
+    "/assets/cards/foil.webp",
+    242
+   ],
+   [
+    "soak",
+    "/assets/cards/frame_legendary.webp",
+    66
+   ],
+   [
+    "soak",
+    "/assets/m/chars/tgraham.glb",
+    1377
+   ],
+   [
+    "soak",
+    "/assets/m/chars/ttane.glb",
+    1260
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/w_win_t1.jpg",
+    137
+   ],
+   [
+    "soak",
+    "/s4/home/stages/home_int_shed_s1.webp",
+    140
+   ],
+   [
+    "soak",
+    "/assets/cards/tr_club_night.webp",
+    30
+   ],
+   [
+    "soak",
+    "/assets/m/chars/tjosh.glb",
+    910
+   ],
+   [
+    "soak",
+    "/assets/cards/art/ninex.webp",
+    122
+   ],
+   [
+    "soak",
+    "/assets/cards/art/ninex.webp",
+    122
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/w_win_t1.jpg",
+    137
+   ],
+   [
+    "soak",
+    "/s4/home/stages/home_int_shed_s1.webp",
+    140
+   ],
+   [
+    "soak",
+    "/assets/cards/tr_club_night.webp",
+    30
+   ],
+   [
+    "soak",
+    "/assets/m/chars/ttama.glb",
+    834
+   ],
+   [
+    "soak",
+    "/assets/cards/art/ninex.webp",
+    122
+   ],
+   [
+    "soak",
+    "/assets/cards/art/ninex.webp",
+    122
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/w_win_t1.jpg",
+    137
+   ],
+   [
+    "soak",
+    "/s4/home/stages/home_int_shed_s1.webp",
+    140
+   ],
+   [
+    "soak",
+    "/assets/cards/tr_club_night.webp",
+    30
+   ],
+   [
+    "soak",
+    "/assets/m/chars/tbigmal.glb",
+    963
+   ],
+   [
+    "soak",
+    "/assets/cards/art/ninex.webp",
+    122
+   ],
+   [
+    "soak",
+    "/assets/cards/art/ninex.webp",
+    122
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/w_win_t1.jpg",
+    137
+   ],
+   [
+    "soak",
+    "/s4/home/stages/home_int_shed_s1.webp",
+    140
+   ],
+   [
+    "soak",
+    "/assets/cards/tr_club_night.webp",
+    30
+   ],
+   [
+    "soak",
+    "/assets/m/chars/tpete.glb",
+    941
+   ],
+   [
+    "soak",
+    "/assets/cards/art/ninex.webp",
+    122
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/w_win_t1.jpg",
+    137
+   ],
+   [
+    "soak",
+    "/s4/home/stages/home_int_shed_s1.webp",
+    140
+   ],
+   [
+    "soak",
+    "/assets/cards/tr_club_night.webp",
+    30
+   ],
+   [
+    "soak",
+    "/assets/m/chars/tkane.glb",
+    899
+   ],
+   [
+    "soak",
+    "/assets/cards/art/ninex.webp",
+    122
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/w_win_t1.jpg",
+    137
+   ],
+   [
+    "soak",
+    "/s4/home/stages/home_int_shed_s1.webp",
+    140
+   ],
+   [
+    "soak",
+    "/assets/cards/tr_club_night.webp",
+    30
+   ],
+   [
+    "soak",
+    "/assets/cards/art/ninex.webp",
+    122
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "soak",
+    "/assets/voice/crowd_2.mp3",
+    206
+   ],
+   [
+    "soak",
+    "/assets/voice/crowd_3.mp3",
+    206
+   ],
+   [
+    "soak",
+    "/s3/img/v2.jpg",
+    245
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/w_win_t2.jpg",
+    134
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/lk_m.jpg",
+    144
+   ],
+   [
+    "soak",
+    "/assets/ui/app-env-club-55b54fc7.bin",
+    155
+   ],
+   [
+    "soak",
+    "/s4/home/stages/home_int_shed_s1.webp",
+    140
+   ],
+   [
+    "soak",
+    "/assets/cards/tr_club_champs.webp",
+    35
+   ],
+   [
+    "soak",
+    "/assets/cards/tr_club_night.webp",
+    30
+   ],
+   [
+    "soak",
+    "/assets/cards/art/ninex.webp",
+    122
+   ],
+   [
+    "soak",
+    "/s3/plates/mb/opens_walk.webp",
+    47
+   ],
+   [
+    "soak",
+    "/s3/plates/mb/opens_oche.webp",
+    59
+   ],
+   [
+    "soak",
+    "/assets/cards/art/ninex.webp",
+    122
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "soak",
+    "/assets/voice/pub_4.mp3",
+    352
+   ],
+   [
+    "soak",
+    "/assets/voice/pub_2.mp3",
+    352
+   ],
+   [
+    "soak",
+    "/assets/voice/crowd_2.mp3",
+    206
+   ],
+   [
+    "soak",
+    "/assets/voice/crowd_3.mp3",
+    206
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/w_win_t2.jpg",
+    134
+   ],
+   [
+    "soak",
+    "/s4/home/stages/home_int_shed_s1.webp",
+    140
+   ],
+   [
+    "soak",
+    "/assets/cards/tr_club_champs.webp",
+    35
+   ],
+   [
+    "soak",
+    "/assets/cards/tr_club_night.webp",
+    30
+   ],
+   [
+    "soak",
+    "/assets/cards/art/ninex.webp",
+    122
+   ],
+   [
+    "soak",
+    "/assets/m/chars/taroha.glb",
+    1302
+   ],
+   [
+    "soak",
+    "/assets/cards/art/ninex.webp",
+    122
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "soak",
+    "/assets/voice/pub_4.mp3",
+    352
+   ],
+   [
+    "soak",
+    "/assets/voice/pub_3.mp3",
+    352
+   ],
+   [
+    "soak",
+    "/assets/voice/crowd_3.mp3",
+    206
+   ],
+   [
+    "soak",
+    "/assets/voice/crowd_2.mp3",
+    206
+   ],
+   [
+    "soak",
+    "/s3/assets/rb/w_win_t2.jpg",
+    134
+   ],
+   [
+    "soak",
+    "/s4/home/stages/home_int_shed_s1.webp",
+    140
+   ],
+   [
+    "soak",
+    "/assets/cards/tr_club_champs.webp",
+    35
+   ],
+   [
+    "soak",
+    "/assets/cards/tr_club_night.webp",
+    30
+   ],
+   [
+    "soak",
+    "/assets/m/chars/tpita.glb",
+    899
+   ],
+   [
+    "soak",
+    "/assets/cards/art/ninex.webp",
+    122
+   ]
+  ]
+ }
+}

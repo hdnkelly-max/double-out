@@ -1,0 +1,769 @@
+{
+ "mode": "gpu",
+ "sha": "7e33313",
+ "rows": [
+  {
+   "k": "draw calls, worst frame of any level",
+   "v": 729,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "triangles in a match frame",
+   "v": 90798,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "texture memory in a match",
+   "v": 135,
+   "unit": "MB",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "bytes to start one match",
+   "v": 5480,
+   "unit": "KB",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "missing files",
+   "v": 0,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "page errors",
+   "v": 0,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  }
+ ],
+ "notes": [
+  "| level | draw calls | worst | triangles | texture MB | peak MB | textures | models+pictures KB |\n|---|---|---|---|---|---|---|---|\n| 0 | 98 | 337 | 90798 | 135 | 140 | 53 | 5480 |\n| 1 | 107 | 261 | 56274 | 91 | 96 | 42 | 1971 |\n| 2 | 98 | 634 | 90798 | 104 | 108 | 52 | 2846 |\n| 3 | 107 | 657 | 56238 | 104 | 105 | 50 | 2112 |\n| 4 | 98 | 729 | 90798 | 102 | 107 | 50 | 2157 |\n| 5 | 98 | 287 | 90798 | 100 | 104 | 46 | 2497 |\n| 6 | 107 | 361 | 56238 | 105 | 106 | 49 | 2163 |"
+ ],
+ "raw": {
+  "levels": [
+   {
+    "tex": 135,
+    "peak": 140,
+    "texN": 53,
+    "buf": 4,
+    "calls": 98,
+    "tris": 90798,
+    "callsMax": 337,
+    "geo": 171,
+    "texLive": 51,
+    "progs": 65,
+    "level": 0,
+    "kb": 5480,
+    "ok": true
+   },
+   {
+    "tex": 91,
+    "peak": 96,
+    "texN": 42,
+    "buf": 4,
+    "calls": 107,
+    "tris": 56274,
+    "callsMax": 261,
+    "geo": 137,
+    "texLive": 40,
+    "progs": 51,
+    "level": 1,
+    "kb": 1971,
+    "ok": true
+   },
+   {
+    "tex": 104,
+    "peak": 108,
+    "texN": 52,
+    "buf": 4,
+    "calls": 98,
+    "tris": 90798,
+    "callsMax": 634,
+    "geo": 325,
+    "texLive": 50,
+    "progs": 76,
+    "level": 2,
+    "kb": 2846,
+    "ok": true
+   },
+   {
+    "tex": 104,
+    "peak": 105,
+    "texN": 50,
+    "buf": 4,
+    "calls": 107,
+    "tris": 56238,
+    "callsMax": 657,
+    "geo": 322,
+    "texLive": 48,
+    "progs": 76,
+    "level": 3,
+    "kb": 2112,
+    "ok": true
+   },
+   {
+    "tex": 102,
+    "peak": 107,
+    "texN": 50,
+    "buf": 4,
+    "calls": 98,
+    "tris": 90798,
+    "callsMax": 729,
+    "geo": 365,
+    "texLive": 48,
+    "progs": 80,
+    "level": 4,
+    "kb": 2157,
+    "ok": true
+   },
+   {
+    "tex": 100,
+    "peak": 104,
+    "texN": 46,
+    "buf": 4,
+    "calls": 98,
+    "tris": 90798,
+    "callsMax": 287,
+    "geo": 143,
+    "texLive": 44,
+    "progs": 76,
+    "level": 5,
+    "kb": 2497,
+    "ok": true
+   },
+   {
+    "tex": 105,
+    "peak": 106,
+    "texN": 49,
+    "buf": 4,
+    "calls": 107,
+    "tris": 56238,
+    "callsMax": 361,
+    "geo": 176,
+    "texLive": 47,
+    "progs": 72,
+    "level": 6,
+    "kb": 2163,
+    "ok": true
+   }
+  ],
+  "quota": {
+   "quota": 92996203314,
+   "usage": 8158464,
+   "usageDetails": {
+    "caches": 8158464
+   }
+  },
+  "req": [
+   [
+    "seed",
+    "/index.html",
+    87
+   ],
+   [
+    "seed",
+    "/assets/ui/app-css-base-ace3291f.css",
+    59
+   ],
+   [
+    "seed",
+    "/assets/ui/app-css-main-0d25f596.css",
+    103
+   ],
+   [
+    "seed",
+    "/assets/ui/app-three-9274bbce.js",
+    146
+   ],
+   [
+    "seed",
+    "/assets/ui/app-game-55abb395.js",
+    319
+   ],
+   [
+    "seed",
+    "/assets/ui/app-career-37c00e5c.js",
+    85
+   ],
+   [
+    "seed",
+    "/assets/ui/app-rules-7da2b200.js",
+    122
+   ],
+   [
+    "seed",
+    "/assets/ui/app-cards-13a4bec7.js",
+    66
+   ],
+   [
+    "seed",
+    "/assets/ui/app-menus-49f4e9bc.js",
+    66
+   ],
+   [
+    "seed",
+    "/assets/ui/app-season-3fb8631c.js",
+    98
+   ],
+   [
+    "seed",
+    "/assets/ui/app-screens-3ad71556.js",
+    51
+   ],
+   [
+    "seed",
+    "/assets/ui/app-home-60208d8f.js",
+    88
+   ],
+   [
+    "seed",
+    "/assets/ui/app-moments-e09af351.js",
+    94
+   ],
+   [
+    "seed",
+    "/assets/ui/app-extras-a3db6407.js",
+    65
+   ],
+   [
+    "seed",
+    "/s3/plates/mb/palace_walk.webp",
+    59
+   ],
+   [
+    "seed",
+    "/assets/m/chars/leonard.glb",
+    669
+   ],
+   [
+    "seed",
+    "/s3/town/art/title/title_tunnel.webp",
+    51
+   ],
+   [
+    "seed",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "seed",
+    "/s3/assets/rb/venue_t0.jpg",
+    78
+   ],
+   [
+    "seed",
+    "/s3/assets/rb/venue_t2.jpg",
+    84
+   ],
+   [
+    "seed",
+    "/s3/assets/ui/th_practice.webp",
+    67
+   ],
+   [
+    "seed",
+    "/assets/m/chars/hayden.glb",
+    1174
+   ],
+   [
+    "seed",
+    "/s3/plates/mb/pub_walk.webp",
+    57
+   ],
+   [
+    "seed",
+    "/s3/plates/mb/pub_oche.webp",
+    57
+   ],
+   [
+    "seed",
+    "/assets/ui/app-dartgeo-99e82a91.js",
+    197
+   ],
+   [
+    "seed",
+    "/s4/look/perf/anims.glb",
+    799
+   ],
+   [
+    "level0",
+    "/index.html",
+    87
+   ],
+   [
+    "level0",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "level0",
+    "/s3/plates/mb/club_walk.webp",
+    74
+   ],
+   [
+    "level0",
+    "/s3/plates/mb/club_oche.webp",
+    60
+   ],
+   [
+    "level0",
+    "/assets/ui/app-dartgeo-99e82a91.js",
+    197
+   ],
+   [
+    "match0",
+    "/assets/ui/noise.png",
+    31
+   ],
+   [
+    "match0",
+    "/assets/voice/pub_5.mp3",
+    352
+   ],
+   [
+    "match0",
+    "/assets/voice/pub_4.mp3",
+    352
+   ],
+   [
+    "match0",
+    "/assets/voice/lee_180.mp3",
+    57
+   ],
+   [
+    "match0",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "match0",
+    "/assets/voice/crowd_1.mp3",
+    206
+   ],
+   [
+    "match0",
+    "/assets/voice/pub_5.mp3",
+    352
+   ],
+   [
+    "match0",
+    "/assets/m/chars/tmaree.glb",
+    887
+   ],
+   [
+    "match0",
+    "/s3/music/walkon/arena.mp3",
+    229
+   ],
+   [
+    "match0",
+    "/assets/m/chars/tpriya.glb",
+    1350
+   ],
+   [
+    "match0",
+    "/assets/m/chars/taroha.glb",
+    1302
+   ],
+   [
+    "level1",
+    "/index.html",
+    87
+   ],
+   [
+    "level1",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "match1",
+    "/assets/voice/pub_4.mp3",
+    352
+   ],
+   [
+    "match1",
+    "/assets/voice/pub_2.mp3",
+    352
+   ],
+   [
+    "match1",
+    "/assets/voice/lee_180.mp3",
+    57
+   ],
+   [
+    "match1",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "match1",
+    "/assets/voice/crowd_1.mp3",
+    206
+   ],
+   [
+    "match1",
+    "/assets/voice/pub_4.mp3",
+    352
+   ],
+   [
+    "match1",
+    "/s3/music/walkon/arena.mp3",
+    229
+   ],
+   [
+    "level2",
+    "/index.html",
+    87
+   ],
+   [
+    "level2",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "match2",
+    "/assets/ui/app-env-club-55b54fc7.bin",
+    155
+   ],
+   [
+    "match2",
+    "/assets/voice/crowd_2.mp3",
+    206
+   ],
+   [
+    "match2",
+    "/assets/voice/crowd_1.mp3",
+    206
+   ],
+   [
+    "match2",
+    "/assets/voice/lee_180.mp3",
+    57
+   ],
+   [
+    "match2",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "match2",
+    "/assets/voice/crowd_2.mp3",
+    206
+   ],
+   [
+    "match2",
+    "/assets/voice/pub_5.mp3",
+    352
+   ],
+   [
+    "match2",
+    "/s3/plates/mb/opens_walk.webp",
+    47
+   ],
+   [
+    "match2",
+    "/s3/plates/mb/opens_oche.webp",
+    59
+   ],
+   [
+    "match2",
+    "/s3/music/walkon/arena.mp3",
+    229
+   ],
+   [
+    "match2",
+    "/assets/m/chars/thone.glb",
+    928
+   ],
+   [
+    "level3",
+    "/index.html",
+    87
+   ],
+   [
+    "level3",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "match3",
+    "/assets/ui/app-dartgeo-99e82a91.js",
+    197
+   ],
+   [
+    "match3",
+    "/assets/ui/app-env-club-55b54fc7.bin",
+    155
+   ],
+   [
+    "match3",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "match3",
+    "/assets/voice/crowd_4.mp3",
+    206
+   ],
+   [
+    "match3",
+    "/assets/voice/crowd_3.mp3",
+    206
+   ],
+   [
+    "match3",
+    "/assets/voice/lee_180.mp3",
+    57
+   ],
+   [
+    "match3",
+    "/assets/voice/crowd_4.mp3",
+    206
+   ],
+   [
+    "match3",
+    "/assets/voice/pub_3.mp3",
+    352
+   ],
+   [
+    "match3",
+    "/s3/plates/mb/dpnz_walk.webp",
+    38
+   ],
+   [
+    "match3",
+    "/s3/plates/mb/dpnz_oche.webp",
+    44
+   ],
+   [
+    "match3",
+    "/s3/music/walkon/arena.mp3",
+    229
+   ],
+   [
+    "level4",
+    "/index.html",
+    87
+   ],
+   [
+    "level4",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "match4",
+    "/assets/ui/app-dartgeo-99e82a91.js",
+    197
+   ],
+   [
+    "match4",
+    "/assets/ui/app-env-stage-205a84e0.bin",
+    187
+   ],
+   [
+    "match4",
+    "/assets/voice/crowd_3.mp3",
+    206
+   ],
+   [
+    "match4",
+    "/assets/voice/crowd_2.mp3",
+    206
+   ],
+   [
+    "match4",
+    "/assets/voice/lee_180.mp3",
+    57
+   ],
+   [
+    "match4",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "match4",
+    "/assets/voice/crowd_4.mp3",
+    206
+   ],
+   [
+    "match4",
+    "/assets/voice/pub_1.mp3",
+    352
+   ],
+   [
+    "match4",
+    "/s3/plates/mb/tt_walk.webp",
+    53
+   ],
+   [
+    "match4",
+    "/s3/plates/mb/tt_oche.webp",
+    62
+   ],
+   [
+    "match4",
+    "/s3/music/walkon/arena.mp3",
+    229
+   ],
+   [
+    "level5",
+    "/index.html",
+    87
+   ],
+   [
+    "level5",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "match5",
+    "/assets/ui/app-dartgeo-99e82a91.js",
+    197
+   ],
+   [
+    "match5",
+    "/assets/ui/app-env-stage-205a84e0.bin",
+    187
+   ],
+   [
+    "match5",
+    "/s3/assets/venue/plate_5.webp",
+    52
+   ],
+   [
+    "match5",
+    "/assets/voice/pub_3.mp3",
+    352
+   ],
+   [
+    "match5",
+    "/assets/voice/pub_2.mp3",
+    352
+   ],
+   [
+    "match5",
+    "/assets/voice/lee_180.mp3",
+    57
+   ],
+   [
+    "match5",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "match5",
+    "/assets/voice/crowd_1.mp3",
+    206
+   ],
+   [
+    "match5",
+    "/assets/voice/pub_5.mp3",
+    352
+   ],
+   [
+    "match5",
+    "/s3/plates/mb/tc_walk.webp",
+    55
+   ],
+   [
+    "match5",
+    "/s3/plates/mb/tc_oche.webp",
+    55
+   ],
+   [
+    "match5",
+    "/s3/music/walkon/arena.mp3",
+    229
+   ],
+   [
+    "level6",
+    "/index.html",
+    87
+   ],
+   [
+    "level6",
+    "/s3/town/art/title/title_tunnel.webp",
+    51
+   ],
+   [
+    "level6",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "level6",
+    "/s3/assets/rb/venue_t0.jpg",
+    78
+   ],
+   [
+    "level6",
+    "/s3/assets/rb/venue_t2.jpg",
+    84
+   ],
+   [
+    "match6",
+    "/assets/ui/app-dartgeo-99e82a91.js",
+    197
+   ],
+   [
+    "match6",
+    "/assets/ui/app-env-stage-205a84e0.bin",
+    187
+   ],
+   [
+    "match6",
+    "/assets/voice/crowd_1.mp3",
+    206
+   ],
+   [
+    "match6",
+    "/assets/voice/crowd_2.mp3",
+    206
+   ],
+   [
+    "match6",
+    "/assets/voice/lee_180.mp3",
+    57
+   ],
+   [
+    "match6",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "match6",
+    "/assets/voice/crowd_4.mp3",
+    206
+   ],
+   [
+    "match6",
+    "/assets/voice/pub_1.mp3",
+    352
+   ],
+   [
+    "match6",
+    "/s3/plates/mb/palace_walk.webp",
+    59
+   ],
+   [
+    "match6",
+    "/s3/plates/mb/palace_oche.webp",
+    42
+   ],
+   [
+    "match6",
+    "/s3/music/walkon/arena.mp3",
+    229
+   ]
+  ]
+ }
+}
