@@ -47,6 +47,7 @@ if (grp === 'feel') { srv.close(); const r = require('child_process').spawnSync(
     await sheet(her.map(r => `<div style="position:relative;width:188px;height:282px;background:#4a4038"><img src="${r[1]}" style="position:absolute;inset:0;width:100%;height:100%"><img src="${r[0]}" style="position:absolute;inset:0;width:100%;height:100%"></div>`).join('')); await p.waitForTimeout(1200); await shot(p, 'c_2_figures');
     const f = await p.evaluate(() => { const N = Object.keys(TOPS_CASTPIN.PIN), seen = {}; return N.map(n => { const k = TOPS_CASTART.keyFor(n), u = V.portrait(oppLookFor({ oppName: n, oppKey: n }), n, 0, 0); if (seen[k]) return null; seen[k] = 1; return [n, k, u]; }).filter(Boolean); });
     log.push('no art: ' + (f.filter(r => !/look\/cast/.test(r[2])).map(r => r[1]).join(' ') || 'none')); await sheet(f.map(r => `<div style="width:60px;text-align:center"><img src="${r[2]}" class="pt" style="width:60px;height:60px;border-radius:50%;border:0"><br>${r[1].slice(1)}</div>`).join('')); await p.waitForTimeout(1200); await shot(p, 'c_3_faces');
+  }
   /* features: a brand-new player's first hub and the name chip (390 and 360), the match intro with the opponent line, and the promotion card to the Opens, the Trans-Tasman and the Palace */
   if (grp === 'features') {
     const loginOff = p => p.evaluate(() => { try { $('login').hidden = true; } catch (e) {} });

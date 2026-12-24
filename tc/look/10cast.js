@@ -40,28 +40,37 @@ if (window.TOPS_LOOK) (function () {
   /* ---------- recolour: scene-linear light on a grey shirt x the new colour, through the same filmic curve the stills were graded with ---------- */
   const C = D.curve || { ex: 1, A: .22, B: .3, C: .1, D: .2, E: .012, F: .3, W: 5 };
   const fz = v => ((v * (C.A * v + C.C * C.B) + C.D * C.E) / (v * (C.A * v + C.B) + C.D * C.F)) - C.E / C.F, fw = fz(C.W * 2);
-  const curve = x => { const y = Math.min(1, Math.max(0, fz(Math.max(0, x) * C.ex * 2) / fw)); return y <= .0031308 ? y * 12.92 : 1.055 * Math.pow(y, 1 / 2.4) - .055; };
-  const lin = c => (c /= 255) <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
   const LIGHT = new Float32Array(256); for (let i = 0; i < 256; i++) LIGHT[i] = Math.pow(i / 255, 2.2) * (D.lmax || 1.6);
-  const shade = (L, a) => curve(Math.max(0, L - .012) / .4 * a + L * .02);
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const IMG = {}; const load = u => IMG[u] || (IMG[u] = new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => ok(im); im.onerror = () => { delete IMG[u]; no(new Error('cast art ' + u)); }; im.src = u; }));
   function label(text, trim) { /* a sponsor with no logo file: its name in the trim colour, stacked */
     const c = document.createElement('canvas'); c.width = 256; c.height = 160; const x = c.getContext('2d'), w = String(text || '').toUpperCase().split(/\s+/).filter(Boolean), L = []; let cur = ''; w.forEach(q => { if (cur && (cur + ' ' + q).length > 11) { L.push(cur); cur = q; } else cur = cur ? cur + ' ' + q : q; }); if (cur) L.push(cur);
     const l = L.slice(0, 3); let fs = Math.min(92, 150 / Math.max(1, l.length)); x.font = `400 ${fs}px "Bebas Neue","Barlow Condensed",sans-serif`; const mw = Math.max(...l.map(t => x.measureText(t).width), 1); fs = Math.min(fs, fs * 244 / mw); x.font = `400 ${fs}px "Bebas Neue","Barlow Condensed",sans-serif`; x.fillStyle = trim || '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; l.forEach((t, i) => x.fillText(t, 128, 82 + (i - (l.length - 1) / 2) * fs * .98)); return c; }
-  async function paint(k, kind, W) {
-    const base = await load(url(k, kind)), sh = await load(file(k + '_' + kind + '_shirt')), w = base.naturalWidth, h = base.naturalHeight;
-    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(sh, 0, 0, w, h); const m = x.getImageData(0, 0, w, h).data; x.clearRect(0, 0, w, h); x.drawImage(base, 0, 0); const id = x.getImageData(0, 0, w, h), d = id.data;
-    /* the chest badge, projected onto the shirt (corners measured in the render) */
-    let art = null; const q = D.quad && D.quad[k + '_' + kind]; if (q && (W.logo || W.label)) try {
-      let im = null; if (W.logo) im = await load(W.logo).catch(() => null); if (!im && W.label) { try { await document.fonts.load('400 40px "Bebas Neue"'); } catch (e) {} im = label(W.label, W.trim); } if (im) {
-        const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, ac = document.createElement('canvas'); ac.width = w; ac.height = h; const a = ac.getContext('2d', { willReadFrequently: true });
-        const ox = q[0] * w, oy = q[1] * h, ux = q[2] * w - ox, uy = q[3] * h - oy, vx = q[4] * w - ox, vy = q[5] * h - oy;   /* top left, top right, bottom left */
-        const s = Math.min(1, iw / ih), t = Math.min(1, ih / iw); a.setTransform(ux * s / iw, uy * s / iw, vx * t / ih, vy * t / ih, ox + ux * (1 - s) / 2 + vx * (1 - t) / 2, oy + uy * (1 - s) / 2 + vy * (1 - t) / 2); a.imageSmoothingQuality = 'high'; a.drawImage(im, 0, 0); art = a.getImageData(0, 0, w, h).data; } } catch (e) { art = null; }
-    const T = (W.col ? rgb(W.col) : null), LU = [0, 1, 2].map(c => { const t = new Uint8ClampedArray(256), a = T ? lin(T[c]) : 0; for (let i = 0; i < 256; i++) t[i] = shade(LIGHT[i], a) * 255 + .5; return t; });
+  /* the pixel work, self-contained so it can run in a worker (a 900 px picture is ~100 ms of a phone's main thread otherwise). in: base, shirt, badge as pixels; out: base recoloured */
+  function px(d, m, art, T, LIGHT, C, Cw) {
+    const fz = v => ((v * (C.A * v + C.C * C.B) + C.D * C.E) / (v * (C.A * v + C.B) + C.D * C.F)) - C.E / C.F, curve = x => { const y = Math.min(1, Math.max(0, fz(Math.max(0, x) * C.ex * 2) / Cw)); return y <= .0031308 ? y * 12.92 : 1.055 * Math.pow(y, 1 / 2.4) - .055; };
+    const lin = c => (c /= 255) <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4), shade = (L, a) => curve(Math.max(0, L - .012) / .4 * a + L * .02);
+    const LU = [0, 1, 2].map(c => { const t = new Uint8ClampedArray(256), a = T ? lin(T[c]) : 0; for (let i = 0; i < 256; i++) t[i] = shade(LIGHT[i], a) * 255 + .5; return t; });
     for (let i = 0; i < d.length; i += 4) { const ma = m[i + 3]; if (ma < 3 || !d[i + 3]) continue; const f = Math.min(1, ma / d[i + 3]), g = m[i], la = art ? art[i + 3] / 255 * .94 : 0; if (!T && !la) continue;
-      for (let c = 0; c < 3; c++) { let v = T ? LU[c][g] : d[i + c]; if (la) v += (shade(LIGHT[g], lin(art[i + c])) * 255 - v) * la; d[i + c] += (v - d[i + c]) * f; } }
-    x.putImageData(id, 0, 0);
+      for (let c = 0; c < 3; c++) { let v = T ? LU[c][g] : d[i + c]; if (la) v += (shade(LIGHT[g], lin(art[i + c])) * 255 - v) * la; d[i + c] += (v - d[i + c]) * f; } } }
+  const OFF = typeof OffscreenCanvas !== 'undefined' && typeof Worker !== 'undefined' && typeof createImageBitmap !== 'undefined'; let WK = null, wid = 0; const WP = new Map();
+  function worker() {
+    if (WK || !OFF) return WK; try {
+      const src = 'const px=' + px.toString() + ';const J=' + (async function (e) { const q = e.data; try {
+        const w = q.base.width, h = q.base.height, c = new OffscreenCanvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), get = b => { x.clearRect(0, 0, w, h); x.drawImage(b, 0, 0, w, h); return x.getImageData(0, 0, w, h); };
+        const m = get(q.sh).data, art = q.art ? get(q.art).data : null, id = get(q.base); px(id.data, m, art, q.T, q.L, q.C, q.Cw); x.putImageData(id, 0, 0); let b = await c.convertToBlob({ type: 'image/webp', quality: .92 }); self.postMessage({ id: q.id, b }); } catch (x) { self.postMessage({ id: q.id, err: String(x) }); } }).toString() + ';self.onmessage=J;';
+      WK = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); WK.onmessage = e => { const r = WP.get(e.data.id); WP.delete(e.data.id); if (r) e.data.b ? r[0](e.data.b) : r[1](new Error(e.data.err)); }; WK.onerror = () => { WP.forEach(r => r[1](new Error('worker'))); WP.clear(); WK = 0; }; } catch (e) { WK = 0; } return WK; }
+  /* the chest badge, projected onto the shirt (three corners measured in the render: top left, top right, bottom left) */
+  async function badge(k, kind, W, w, h) {
+    const q = D.quad && D.quad[k + '_' + kind]; if (!q || !(W.logo || W.label)) return null; let im = null; if (W.logo) im = await load(W.logo).catch(() => null); if (!im && W.label) { try { await document.fonts.load('400 40px "Bebas Neue"'); } catch (e) {} im = label(W.label, W.trim); } if (!im) return null;
+    const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, ac = document.createElement('canvas'); ac.width = w; ac.height = h; const a = ac.getContext('2d'), ox = q[0] * w, oy = q[1] * h, ux = q[2] * w - ox, uy = q[3] * h - oy, vx = q[4] * w - ox, vy = q[5] * h - oy;
+    const s = Math.min(1, iw / ih), t = Math.min(1, ih / iw); a.setTransform(ux * s / iw, uy * s / iw, vx * t / ih, vy * t / ih, ox + ux * (1 - s) / 2 + vx * (1 - t) / 2, oy + uy * (1 - s) / 2 + vy * (1 - t) / 2); a.imageSmoothingQuality = 'high'; a.drawImage(im, 0, 0); return ac; }
+  async function paint(k, kind, W) {
+    const base = await load(url(k, kind)), sh = await load(file(k + '_' + kind + '_shirt')), w = base.naturalWidth, h = base.naturalHeight, art = await badge(k, kind, W, w, h).catch(() => null), T = W.col ? rgb(W.col) : null;
+    if (kind !== 'face' && worker()) try { const bm = await Promise.all([createImageBitmap(base), createImageBitmap(sh), art ? createImageBitmap(art) : null]), id = ++wid;
+      const b = await new Promise((ok, no) => { WP.set(id, [ok, no]); setTimeout(() => { if (WP.delete(id)) no(new Error('slow')); }, 8000); WK.postMessage({ id, base: bm[0], sh: bm[1], art: bm[2], T, L: LIGHT, C, Cw: fw }, bm.filter(Boolean)); }); return URL.createObjectURL(b); } catch (e) {}
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d', { willReadFrequently: true }), get = i => { x.clearRect(0, 0, w, h); x.drawImage(i, 0, 0, w, h); return x.getImageData(0, 0, w, h); };
+    const m = get(sh).data, ad = art ? get(art).data : null, id = get(base); px(id.data, m, ad, T, LIGHT, C, fw); x.putImageData(id, 0, 0);
     if (kind === 'face') return cv.toDataURL('image/png');   /* small, and the loader card keeps it across the page change */
     return new Promise((ok, no) => cv.toBlob(b => b ? ok(URL.createObjectURL(b)) : no(new Error('blob')), 'image/png')); }
 
