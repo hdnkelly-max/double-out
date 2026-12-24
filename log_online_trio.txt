@@ -1,0 +1,75 @@
+  94.8s  == three in a room
+  ok    lee joins
+  ok    gene joins
+ 166.4s  shot c01_lobby3_h
+ 166.7s  shot c01_lobby3_l
+ 166.7s  == the host app is killed in the lobby
+  ok    the host lands back in his room
+  ok    one room, one host, three players
+ 196.2s  == the host leaves for good
+  ok    someone else runs the room
+ 197.4s  shot c02_new_host
+  ok    with the same rules
+  ok    the old host can come back in
+ 197.6s  == three way match with ability cards
+  ok    the new host starts it
+  FAULT hayden is in
+  ok    lee is in
+  FAULT gene is in
+ 252.7s  bull lee stuck
+ 270.0s  shot bull_3_mine
+ 278.2s  shot bull_3_watch
+ 286.7s  bull gene ok
+ 310.3s  bull hayden ok
+  ok    the closest dart throws first
+  ok    three way start: same board on every phone
+ 345.2s  shot c03_match3
+ 345.2s  == a round
+ 366.0s  lee ok,stuck
+ 383.9s  lee stuck
+ 392.2s  shot c04_round_h
+ 403.1s  shot c04_round_l
+ 437.1s  gene ok,ok,stuck
+  ok    three way round: same board on every phone
+ 442.4s  == one leaves on his go
+ 460.9s  hayden stuck
+ 479.0s  hayden stuck
+ 512.7s  hayden ok,not my go
+  FAULT gene gets his go   lee
+ 551.6s  shot c05_left
+  ok    the game goes on without him
+  ok    after someone left: same board on every phone
+ 557.8s  == watching from the lobby
+ 565.3s  shot c06_watch
+  FAULT the lobby shows the match he left, live   {"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""}
+ 565.3s  == finish 3
+ 595.0s  lee on 85: T15,D20 not my go
+ 633.1s  hayden on 167: T20,T19,BULL ok,ok,ok
+  ok    the result shows on both
+ 642.9s  shot c07_result3_h
+ 647.6s  shot c07_result3_l
+  ok    one row
+ 654.6s  == rematch with the one who left
+  ok    starts
+  ok    and he is in it
+ 672.3s  == code nobody hosts
+ 680.1s  shot c08_join_a
+ 687.0s  shot c09_nobody
+  ok    an empty room says so
+ 705.0s  shot c10_offline
+  ok    offline says so
+  ok    hayden: no page errors
+ 705.0s  hayden warnings: ["Service Worker registration blocked by Playwright","Failed to load resource: the server responded with a status of 404 (Not Found)","tc srv {message: no function}","TOPS online: put the board right 1 {\"rest\":false,\"cur\":[0,0],\"dart\":[1,1],\"turn\":[\"leg0/2/2\",\"leg0/2/2\"],\"bull\":[false,\"leg\",3],\"s\":[[170,170,0,0],[125,125,0,0],[144,144,0,0]],\"n\":[9,9],\"net\":true,\"fl","TOPS online: put the board right 2 {\"rest\":false,\"cur\":[0,0],\"dart\":[1,1],\"turn\":[\"leg0/4/2\",\"leg0/4/2\"],\"bull\":[false,\"leg\",3],\"s\":[[167,167,0,0],[65,65,0,0],[144,144,0,0]],\"n\":[16,16],\"net\":true,\"fl"]
+  ok    lee: no page errors
+ 705.0s  lee warnings: ["Service Worker registration blocked by Playwright","Failed to load resource: the server responded with a status of 404 (Not Found)","tc srv {message: no function}","TOPS online: put the board right 1 {\"rest\":false,\"cur\":[0,0],\"dart\":[1,1],\"turn\":[\"leg0/3/0\",\"leg0/3/0\"],\"bull\":[false,\"leg\",3],\"s\":[[125,125,0,0],[144,144,0,0],[167,167,0,0]],\"n\":[12,12],\"net\":true,\""]
+  ok    gene: no page errors
+ 705.0s  gene warnings: ["Service Worker registration blocked by Playwright","TOPS online: put the board right 1 {\"rest\":false,\"cur\":[0,0],\"dart\":[1,1],\"turn\":[\"leg0/1/1\",\"leg0/1/1\"],\"bull\":[false,\"leg\",3],\"s\":[[170,170,0,0],[170,170,0,0],[125,125,0,0]],\"n\":[6,6],\"net\":true,\"fl","Failed to load resource: net::ERR_INTERNET_DISCONNECTED","join Error: offline\n    at http://127.0.0.1:33557/index.html?s3=1&s4=1&join=QZHA:48160:356\n    at https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js:1:74479\n    at Obje"]
+  ok    no request to any host we do not fake
+ 705.0s  messages {"lq":329,"start":4,"live":743,"chand":15,"cdone":9,"dart":19,"lg":15,"ach":4,"cf":32}
+ 705.0s  rest {"/tops_saves_s4":4,"/rpc/tops_s3_mine":2,"/rpc/tops_init4":2,"/rpc/tc_state":138,"/rpc/tops_save4_put":7,"/tops_mp_results":12,"/tops_players_s4":6,"/tops_log":6,"/tops_perf":1,"/rpc/tops_s4_conflict_put":1}
+
+24/28 ok; faults:
+ - hayden is in  ""
+ - gene is in  ""
+ - gene gets his go  "lee"
+ - the lobby shows the match he left, live  {"none":1,"view":null,"res":false,"lob":true,"fr":true,"title":false,"status":""}

@@ -1,0 +1,494 @@
+{
+ "checks": [
+  {
+   "ok": true,
+   "name": "lee joins",
+   "info": {
+    "none": 1,
+    "view": null,
+    "res": false,
+    "lob": true,
+    "fr": true,
+    "title": false,
+    "status": ""
+   }
+  },
+  {
+   "ok": true,
+   "name": "gene joins",
+   "info": {
+    "none": 1,
+    "view": null,
+    "res": false,
+    "lob": true,
+    "fr": true,
+    "title": false,
+    "status": ""
+   }
+  },
+  {
+   "ok": true,
+   "name": "the host lands back in his room",
+   "info": {
+    "none": 1,
+    "view": null,
+    "res": false,
+    "lob": true,
+    "fr": true,
+    "title": false,
+    "status": ""
+   }
+  },
+  {
+   "ok": true,
+   "name": "one room, one host, three players",
+   "info": [
+    {
+     "room": "QZHA",
+     "seat": 1,
+     "hosts": 1,
+     "n": 3
+    },
+    {
+     "room": "QZHA",
+     "seat": 0,
+     "hosts": 1,
+     "n": 3
+    },
+    {
+     "room": "QZHA",
+     "seat": 1,
+     "hosts": 1,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "name": "someone else runs the room"
+  },
+  {
+   "ok": true,
+   "name": "with the same rules"
+  },
+  {
+   "ok": true,
+   "name": "the old host can come back in"
+  },
+  {
+   "ok": true,
+   "name": "the new host starts it",
+   "info": "lee"
+  },
+  {
+   "ok": false,
+   "name": "hayden is in"
+  },
+  {
+   "ok": true,
+   "name": "lee is in"
+  },
+  {
+   "ok": false,
+   "name": "gene is in"
+  },
+  {
+   "ok": true,
+   "name": "the closest dart throws first",
+   "info": "lee"
+  },
+  {
+   "ok": true,
+   "name": "three way start: same board on every phone",
+   "info": [
+    "[\"g-82gdez\",0,[[\"Gene\",170,0,0],[\"Hayden\",170,0,0],[\"Lee\",170,0,0]]]",
+    "[\"g-82gdez\",0,[[\"Gene\",170,0,0],[\"Hayden\",170,0,0],[\"Lee\",170,0,0]]]",
+    "[\"g-82gdez\",0,[[\"Gene\",170,0,0],[\"Hayden\",170,0,0],[\"Lee\",170,0,0]]]"
+   ]
+  },
+  {
+   "ok": true,
+   "name": "three way round: same board on every phone",
+   "info": [
+    "[\"07fdfd5d-mr4tza\",0,[[\"Gene\",144,0,3],[\"Hayden\",170,0,0],[\"Lee\",125,0,3]]]",
+    "[\"07fdfd5d-mr4tza\",0,[[\"Gene\",144,0,3],[\"Hayden\",170,0,0],[\"Lee\",125,0,3]]]",
+    "[\"07fdfd5d-mr4tza\",0,[[\"Gene\",144,0,3],[\"Hayden\",170,0,0],[\"Lee\",125,0,3]]]"
+   ]
+  },
+  {
+   "ok": false,
+   "name": "gene gets his go",
+   "info": "lee"
+  },
+  {
+   "ok": true,
+   "name": "the game goes on without him",
+   "info": [
+    {
+     "on": true,
+     "done": false,
+     "cur": "g-82gdez",
+     "mine": false,
+     "dart": 1,
+     "busy": true,
+     "bull": false,
+     "legs": 0,
+     "p": {
+      "Hayden": {
+       "s": 167,
+       "l": 0,
+       "d": 3,
+       "a": 3,
+       "left": false
+      },
+      "Lee": {
+       "s": 125,
+       "l": 0,
+       "d": 3,
+       "a": 45,
+       "left": false
+      },
+      "Gene": {
+       "s": 144,
+       "l": 0,
+       "d": 3,
+       "a": 26,
+       "left": true
+      }
+     },
+     "q": 0,
+     "res": false,
+     "fixes": 1,
+     "n": 13,
+     "view": null
+    },
+    {
+     "on": true,
+     "done": false,
+     "cur": "g-82gdez",
+     "mine": true,
+     "dart": 1,
+     "busy": false,
+     "bull": false,
+     "legs": 0,
+     "p": {
+      "Lee": {
+       "s": 125,
+       "l": 0,
+       "d": 3,
+       "a": 45,
+       "left": false
+      },
+      "Gene": {
+       "s": 144,
+       "l": 0,
+       "d": 3,
+       "a": 26,
+       "left": true
+      },
+      "Hayden": {
+       "s": 167,
+       "l": 0,
+       "d": 3,
+       "a": 3,
+       "left": false
+      }
+     },
+     "q": 0,
+     "res": false,
+     "fixes": 1,
+     "n": 13,
+     "view": null
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "name": "after someone left: same board on every phone",
+   "info": [
+    "[\"g-82gdez\",0,[[\"Gene\",144,0,3],[\"Hayden\",167,0,3],[\"Lee\",125,0,3]]]",
+    "[\"g-82gdez\",0,[[\"Gene\",144,0,3],[\"Hayden\",167,0,3],[\"Lee\",125,0,3]]]"
+   ]
+  },
+  {
+   "ok": false,
+   "name": "the lobby shows the match he left, live",
+   "info": {
+    "none": 1,
+    "view": null,
+    "res": false,
+    "lob": true,
+    "fr": true,
+    "title": false,
+    "status": ""
+   }
+  },
+  {
+   "ok": true,
+   "name": "the result shows on both"
+  },
+  {
+   "ok": true,
+   "name": "one row",
+   "info": 1
+  },
+  {
+   "ok": true,
+   "name": "starts",
+   "info": [
+    {
+     "on": true,
+     "done": false,
+     "cur": "g-82gdez",
+     "mine": false,
+     "dart": 1,
+     "busy": true,
+     "bull": false,
+     "legs": 0,
+     "p": {
+      "Hayden": {
+       "s": 170,
+       "l": 0,
+       "d": 0,
+       "a": 0,
+       "left": false
+      },
+      "Gene": {
+       "s": 170,
+       "l": 0,
+       "d": 0,
+       "a": 0,
+       "left": false
+      },
+      "Lee": {
+       "s": 170,
+       "l": 0,
+       "d": 0,
+       "a": 0,
+       "left": false
+      }
+     },
+     "q": 0,
+     "res": false,
+     "fixes": 2,
+     "n": 0,
+     "view": null
+    },
+    {
+     "on": true,
+     "done": false,
+     "cur": "g-82gdez",
+     "mine": true,
+     "dart": 1,
+     "busy": false,
+     "bull": true,
+     "legs": 0,
+     "p": {
+      "Lee": {
+       "s": 170,
+       "l": 0,
+       "d": 0,
+       "a": 0,
+       "left": false
+      },
+      "Hayden": {
+       "s": 170,
+       "l": 0,
+       "d": 0,
+       "a": 0,
+       "left": false
+      },
+      "Gene": {
+       "s": 170,
+       "l": 0,
+       "d": 0,
+       "a": 0,
+       "left": false
+      }
+     },
+     "q": 0,
+     "res": false,
+     "fixes": 1,
+     "n": 0,
+     "view": null
+    },
+    {
+     "on": true,
+     "done": false,
+     "cur": "g-82gdez",
+     "mine": false,
+     "dart": 1,
+     "busy": true,
+     "bull": true,
+     "legs": 0,
+     "p": {
+      "Gene": {
+       "s": 170,
+       "l": 0,
+       "d": 0,
+       "a": 0,
+       "left": false
+      },
+      "Lee": {
+       "s": 170,
+       "l": 0,
+       "d": 0,
+       "a": 0,
+       "left": false
+      },
+      "Hayden": {
+       "s": 170,
+       "l": 0,
+       "d": 0,
+       "a": 0,
+       "left": false
+      }
+     },
+     "q": 0,
+     "res": false,
+     "fixes": 1,
+     "n": 0,
+     "view": null
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "name": "and he is in it",
+   "info": {
+    "on": true,
+    "done": false,
+    "cur": "g-82gdez",
+    "mine": false,
+    "dart": 1,
+    "busy": true,
+    "bull": true,
+    "legs": 0,
+    "p": {
+     "Gene": {
+      "s": 170,
+      "l": 0,
+      "d": 0,
+      "a": 0,
+      "left": false
+     },
+     "Lee": {
+      "s": 170,
+      "l": 0,
+      "d": 0,
+      "a": 0,
+      "left": false
+     },
+     "Hayden": {
+      "s": 170,
+      "l": 0,
+      "d": 0,
+      "a": 0,
+      "left": false
+     }
+    },
+    "q": 0,
+    "res": false,
+    "fixes": 1,
+    "n": 0,
+    "view": null
+   }
+  },
+  {
+   "ok": true,
+   "name": "an empty room says so"
+  },
+  {
+   "ok": true,
+   "name": "offline says so"
+  },
+  {
+   "ok": true,
+   "name": "hayden: no page errors",
+   "info": []
+  },
+  {
+   "ok": true,
+   "name": "lee: no page errors",
+   "info": []
+  },
+  {
+   "ok": true,
+   "name": "gene: no page errors",
+   "info": []
+  },
+  {
+   "ok": true,
+   "name": "no request to any host we do not fake",
+   "info": []
+  }
+ ],
+ "rows": [
+  {
+   "created_at": "2026-12-24T06:39:14.988Z",
+   "room": "QZHA",
+   "fmt": {
+    "legs": 1,
+    "start": 170,
+    "din": false,
+    "level": 1,
+    "venue": 1,
+    "mode": 0,
+    "mid": "QZHA-my16ovi0-g6m0"
+   },
+   "winner": "u:00000001-0000-4000-8000-000000000001",
+   "players": [
+    {
+     "pid": "u:00000003-0000-4000-8000-000000000003",
+     "name": "Lee",
+     "pro": "shane",
+     "fig": "tlee",
+     "legs": 0,
+     "avg": 52.5,
+     "hf": 0,
+     "t180": 0,
+     "coA": 0,
+     "coH": 0,
+     "bl": 0
+    },
+    {
+     "pid": "d:347abb52-700a-4c0f-8aee-37f166ed1948",
+     "name": "Gene",
+     "pro": "shane",
+     "fig": "tgene",
+     "legs": 0,
+     "avg": 26,
+     "hf": 0,
+     "t180": 0,
+     "coA": 0,
+     "coH": 0,
+     "bl": 0
+    },
+    {
+     "pid": "u:00000001-0000-4000-8000-000000000001",
+     "name": "Hayden Kelly",
+     "pro": "shane",
+     "fig": "hayden",
+     "legs": 1,
+     "avg": 85,
+     "hf": 167,
+     "t180": 0,
+     "coA": 1,
+     "coH": 1,
+     "bl": 6
+    }
+   ]
+  }
+ ],
+ "msgs": {
+  "lq": 329,
+  "start": 4,
+  "live": 743,
+  "chand": 15,
+  "cdone": 9,
+  "dart": 19,
+  "lg": 15,
+  "ach": 4,
+  "cf": 32
+ }
+}
