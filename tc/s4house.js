@@ -88,7 +88,7 @@
   }
   /* ---------- the house ---------- */
   function trophiesHtml(n) { try { const t = TC_API.st(), L = TC_API.D.TROPHIES; const won = window.TOPS_S4TROPH && TOPS_S4TROPH.newest ? TOPS_S4TROPH.newest(t, L, n || 3) : L.filter(x => (t.troph || []).some(y => y.id === x.id)).slice(-(n || 3));   // the newest n (was: the n highest levels)
-      return won.length ? won.map(x => `<img alt="" src="${asset('assets/cards/' + x.img + '.webp')}">`).join('') : ''; } catch (e) { return ''; } }
+      return won.length ? won.map(x => `<img alt="" src="${(window.TOPS_PROPS && TOPS_PROPS.url('trophies', x.img, 't')) || asset('assets/cards/' + x.img + '.webp')}">`).join('') : ''; } catch (e) { return ''; } }
   function cardsOwned() { try { const t = TC_API.st(), D = TC_API.D; const own = Object.keys(t.own || {}).filter(id => t.own[id] > 0); const ids = own.slice(-6);
       return ids.map(id => { const c = D.CARDS.find(x => (x.id || x[0]) === id); return { id, r: c ? (c.rarity || c[4] || 'common') : 'common' }; }); } catch (e) { return []; } }
   let IO = 'int', VIS = 0;
@@ -165,7 +165,7 @@
   // wall-shelf capacity: 3, then the slots of the highest shelf stage you own (3,5,7,9,11,13,15) (TOPS_S4TVIEW.shelfSlots, doc 123); any failure = the old 3
   function shelfCap() { try { const n = window.TOPS_S4TVIEW && TOPS_S4TVIEW.shelfSlots && window.TOPS_HOMEITEMS && TOPS_HOMEITEMS.shelfUps ? TOPS_S4TVIEW.shelfSlots(TOPS_HOMEITEMS.shelfUps(career())) : 3; return n > 0 ? n : 3; } catch (e) { return 3; } }
   function trophyZone(id) { const T = NH_TZ[id], P = v => (v * 100).toFixed(2) + '%'; if (!T || !T.slots) return ''; const won = troRanked(); if (!won.length) return '';
-    const used = new Set(); let imgs = '', over = 0; const wallIdx = T.slots.map((sl, j) => sl.k === 'wall' ? j : -1).filter(j => j >= 0); const CABP = window.TOPS_CAB && TOPS_CAB.on(id) ? TOPS_CAB.plan() : null; let shelfLeft = CABP ? wallIdx.length : shelfCap();   /* the Penthouse cabinet ladder (Director doc 21): the wall ledge holds 3, the cabinet opens bay by bay, bottom first; a trophy past the open slots is '+N more' */   /* Career's live model (doc 123): your newest N stand on the open wall shelf (a room without one: first in the cabinet), the rest in the cabinet, newest first */ const box = (sl, x, j) => { const w = sl.w, h = sl.h, up = CABP && sl.k === 'cab' ? CABP.raise : 0, nw = CABP && CABP.newIx && CABP.newIx.has(j); return `<img class="tr${nw ? ' cab-nw' : ''}" alt="" data-slot="${esc(sl.k)}" src="${asset('assets/cards/' + x.img + '.webp')}" style="left:${P(sl.x - w / 2)};top:${P(sl.base - up - h)};width:${P(w)};height:${P(h)}${nw ? ';--d:' + (.8 + .1 * ((j * 7) % 3)).toFixed(2) + 's' : ''}">`; };
+    const used = new Set(); let imgs = '', over = 0; const wallIdx = T.slots.map((sl, j) => sl.k === 'wall' ? j : -1).filter(j => j >= 0); const CABP = window.TOPS_CAB && TOPS_CAB.on(id) ? TOPS_CAB.plan() : null; let shelfLeft = CABP ? wallIdx.length : shelfCap();   /* the Penthouse cabinet ladder (Director doc 21): the wall ledge holds 3, the cabinet opens bay by bay, bottom first; a trophy past the open slots is '+N more' */   /* Career's live model (doc 123): your newest N stand on the open wall shelf (a room without one: first in the cabinet), the rest in the cabinet, newest first */ const box = (sl, x, j) => { const w = sl.w, h = sl.h, up = CABP && sl.k === 'cab' ? CABP.raise : 0, nw = CABP && CABP.newIx && CABP.newIx.has(j); return `<img class="tr${nw ? ' cab-nw' : ''}" alt="" data-slot="${esc(sl.k)}" src="${(window.TOPS_PROPS && TOPS_PROPS.url('trophies', x.img, 't')) || asset('assets/cards/' + x.img + '.webp')}" style="left:${P(sl.x - w / 2)};top:${P(sl.base - up - h)};width:${P(w)};height:${P(h)}${nw ? ';--d:' + (.8 + .1 * ((j * 7) % 3)).toFixed(2) + 's' : ''}">`; };
     won.forEach(x => { const cls = x.cls || (x.id === 'palace' ? 'world' : 'standard');   /* the catalogue carries no class: the World Champion (the Palace) is the lit plinth's trophy */ if (cls === 'world' && T.plinth && !used.has('p')) { used.add('p'); imgs += box(T.plinth, x); return; }
       let i = -1; if (wallIdx.length && shelfLeft > 0) { i = wallIdx.find(j => !used.has(j)); if (i === undefined) i = -1; else shelfLeft--; }
       if (i < 0 && CABP) { i = CABP.open.find(j => !used.has(j)); if (i === undefined) i = -1; }
@@ -189,7 +189,8 @@
      Asked at most once per page load; Not yet asks again next visit. Only the player's move (career().home.alt) is saved, exactly as the old chooser did. */
   const MOVE_LV = 2, MOVES = [{ id: 'lodge', line: 'Timber, a stone fire, a real card room and a proper bar' }, { id: 'penthouse', line: 'Marble and gold, a city view and room for the whole trophy cabinet' }];
   let ASKED = false;
-  function moveOffer() { try { const here = nhId(); const MO = window.TOPS_MOVEOFFER; let moKey = null;
+  function moveOffer() { try { const ra = $id('rbApp'); if (window.TOPS_LOOK && ra && (ra.classList.contains('rb-resmode') || typeof S !== 'undefined' && S && !S.done)) return void setTimeout(moveOffer, 1500);   /* the hub builds behind the result: the offer waits until you are home */
+      const here = nhId(); const MO = window.TOPS_MOVEOFFER; let moKey = null;
       if (MO && MO.due) { let sid = null; try { sid = window.TOPS_SPONSORS && TOPS_SPONSORS.state && (TOPS_SPONSORS.state() || {}).id || null; } catch (e) {} const cc = career(), r = MO.due({ here, io: IO, level: (cc.circuit && cc.circuit.level) | 0, sponsorId: sid, sheetOpen: !!document.querySelector('.s4hh-sh'), midMatch: false }); if (!r.offer) return; moKey = r.key; }
       else { if (ASKED || here !== 'shed' || IO !== 'int' || document.querySelector('.s4hh-sh')) return; const c0 = career(), lv0 = (c0.circuit && c0.circuit.level) | 0; if (lv0 < MOVE_LV) return; }
       ASKED = true; let brand = 'A sponsor'; try { const k = window.TOPS_SPONSORS && TOPS_SPONSORS.kit && TOPS_SPONSORS.kit(); if (k && k.brand) brand = k.brand; } catch (e) {}
@@ -365,7 +366,9 @@
   function mini(title, body) { sheet(`<span class="k">My Phone</span><h3>${esc(title)}</h3>${body}<button type="button" class="no" data-x>Back</button>`, () => {}); }
   document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#rbApp [data-hh]'); if (!b || b.disabled) return; if (HELD && HELD === b) { HELD = null; ev.preventDefault(); return; } HELD = null; const a = b.dataset.hh; LOG('s4hh_' + a, {});
     if (b.classList.contains('s4hh-mk') && !b.dataset.go) { ev.preventDefault(); ev.stopPropagation(); const h = b.closest('.s4hh'); if (h) h.classList.remove('lbl'); b.classList.add('tap'); b.dataset.go = '1';
-      const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })(); setTimeout(() => { b.click(); delete b.dataset.go; }, still ? 0 : 150); return; }
+      const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })(); setTimeout(() => { delete b.dataset.go;
+        /* the home may have been drawn again in these 150 ms (the portrait refresh does it every 2.5 s while figures load): the pressed button is gone then and its click went nowhere. The same spot on the new drawing takes it. */
+        const t = b.isConnected ? b : document.querySelector(`#rbApp:not([hidden]) .s4hh-mk[data-hh="${a}"]`); if (!t || t.disabled) return; t.dataset.go = '1'; t.click(); delete t.dataset.go; }, still ? 0 : 150); return; }
     try {
       if (a === 'book') book(b);
       else if (a === 'play' || a === 'next') { b.disabled = true; setTimeout(() => { try { if (a === 'play') TOPS_S3.play(); else window.playNext(); } catch (e) { b.disabled = false; } }, 0); }

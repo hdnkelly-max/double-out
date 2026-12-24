@@ -38,6 +38,7 @@
     // the format: the match header's own words when a format board set them (sets, pairs), else from the match options
     const legs = opts.legs === 1 ? 'ONE LEG' : 'FIRST TO ' + Math.ceil((opts.legs || 3) / 2) + ' LEGS';
     o.fmt = [legs, String(opts.start || 501), opts.din ? 'DOUBLE IN' : '', opts.pairs ? 'PAIRS' : ''].filter(Boolean).join(' · ');
+    try { const z = S && S.s4 && S.s4.sets; if (z && z.toWin) o.fmt = 'FIRST TO ' + z.toWin + ' SETS · ' + (opts.start || 501); } catch (e) {}   // a sets match carries 99 legs inside, so the card said 'first to 50 legs'
     try { const h = (document.querySelector('.s4m-ev span') || {}).textContent || ''; const m = h.match(/first to [^·]+/i); if (m && /set/i.test(m[0])) o.fmt = m[0].trim().toUpperCase() + ' · ' + (opts.start || 501); } catch (e) {}
     // pairs (Gene, 9 Dec: a partner visit read as the game throwing for him): say the rule on the card, in plain words
     if (opts.pairs) { const mt = (opts.mateName || (p0 && p0.mate && p0.mate.name) || 'Your partner').split(' ')[0]; o.rule = 'You and ' + mt + ' take turns throwing. You share one score.'; }

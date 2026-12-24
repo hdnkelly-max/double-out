@@ -169,15 +169,17 @@
     return el;
   }
   // when the result screen shows (after Big Stage lets it), and this match levelled you up
-  function check() { try { const app = document.getElementById('rbApp'); if (!app || !app.classList.contains('rb-resmode') || app.hidden || document.documentElement.classList.contains('bs-hold')) return;
+  function check() { try { const app = document.getElementById('rbApp'); if (!app || !app.classList.contains('rb-resmode') || app.hidden || document.documentElement.classList.contains('bs-hold')) { try { window.TOPS_FEEL && TOPS_FEEL.wonHold(0); } catch (e) {} return; }
+      const wh = window.TOPS_FEEL && TOPS_FEEL.wonHold(1);   /* look 30feel: WON stands on its own for 2.5 s first */
       if (!M.start || M.shown || document.getElementById('s4Lvl')) return;
       /* money first, then the level (TOPS_S4CASH counts the prize into the bank; it fires s4cash:done) */
       if (window.TOPS_S4CASH) { try { TOPS_S4CASH.check(); } catch (e) {} if (TOPS_S4CASH.active()) return; }
+      if (wh) return;
       if (window.TOPS_S4BEST) { try { TOPS_S4BEST.check(); } catch (e) {} if (TOPS_S4BEST.active()) return; }   /* then NEW BEST, then the level */
       if (window.TOPS_S4RIVAL) { try { TOPS_S4RIVAL.check(); } catch (e) {} if (TOPS_S4RIVAL.active()) return; }   /* then RIVAL BEATEN */
       const v = V3(); if (!v || !(v.lv > M.start.lv)) return; M.shown = { pending: true }; show(M.start, v); } catch (e) { console.warn('s4 lvup', e); } }
   const watch = () => { const app = document.getElementById('rbApp'); if (!app) return setTimeout(watch, 500); new MutationObserver(check).observe(app, { attributes: true, attributeFilter: ['class', 'hidden'] });
     new MutationObserver(check).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); };
-  watch(); window.addEventListener('s4cash:done', () => setTimeout(check, 0)); window.addEventListener('s4best:done', () => setTimeout(check, 0)); window.addEventListener('s4rival:done', () => setTimeout(check, 0));
+  watch(); window.addEventListener('s4cash:done', () => setTimeout(check, 0)); window.addEventListener('feel:won', () => setTimeout(check, 0)); window.addEventListener('s4best:done', () => setTimeout(check, 0)); window.addEventListener('s4rival:done', () => setTimeout(check, 0));
   window.TOPS_S4LVUP = { show: (from, v) => show(from, v || V3(), 0), check, M, tiles, teaser };
 })();
