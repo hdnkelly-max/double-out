@@ -1,1 +1,4 @@
-# none
+diorama.py palace reveal:0:30:60 1 48
+diorama.py palace reveal:30:60:60 1 48
+diorama.py palace turn:0:36:36 1 48
+diorama.py palace extras 1 64 bench
