@@ -80,6 +80,7 @@
       '<span class="s4oh-cal"><i>' + IC.cal + '</i><small>Calendar</small></span>';
   }
 
+  let shutAt = 0;
   function paint() {
     try {
       const h = document.querySelector('#rbApp .s4hh'); if (!h) return;
@@ -90,6 +91,7 @@
       b.setAttribute('aria-label', 'Next goal: ' + m.goal.text + '. Open the calendar');
       b.innerHTML = lineHtml(m.goal, m.s.circuit.week);
       h.insertBefore(b, h.firstChild); h.classList.add('s4oh-on');
+      if (Date.now() - shutAt < 3000 && (!document.activeElement || document.activeElement === document.body)) b.focus({ preventScroll: true });   // the hub redrew just after the calendar closed: keep the keyboard on the line
     } catch (e) {}
   }
 
@@ -115,7 +117,7 @@
     const prev = from || document.activeElement, d = document.createElement('div'); d.className = 's4oc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 's4ocH');
     d.innerHTML = sheetHtml(cal);
     const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); } else if (ev.key === 'Tab') { const f = [...d.querySelectorAll('button')], i = f.indexOf(document.activeElement); ev.preventDefault(); f[(i + (ev.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } };
-    const close = () => { d.remove(); document.removeEventListener('keydown', key, true); try { const t = prev && prev.isConnected ? prev : document.querySelector('#rbApp [data-s4oh]'); t && t.focus && t.focus(); } catch (e) {} };   // the hub can redraw while the sheet is open: focus the line that is on the page now
+    const close = () => { shutAt = Date.now(); d.remove(); document.removeEventListener('keydown', key, true); try { const t = prev && prev.isConnected ? prev : document.querySelector('#rbApp [data-s4oh]'); t && t.focus && t.focus(); } catch (e) {} };   // the hub can redraw while the sheet is open: focus the line that is on the page now
     d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('.s4oc-x,.s4oc-done')) close(); });
     app.appendChild(d); document.addEventListener('keydown', key, true); const x = d.querySelector('.s4oc-x'); if (x) x.focus();
   }
