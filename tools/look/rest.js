@@ -40,7 +40,7 @@ module.exports = async ({ arg, args, open, boot, shot, safe, log, out, url, root
   if (part === 'new') {
     await boot(p); await rig(); await ev(() => { save.authSeen = true; try { persist(); } catch (e) {} document.getElementById('login').hidden = true; showTitle(); }); await p.waitForTimeout(1500);
     await step('01_choose', () => ev(() => { showCreator(); }), 9000);
-    await step('02_choose_b', () => click('#s4c2 [data-k="taroha"],.lkc [data-k="taroha"]'), 9000); await step('03_choose_c', () => click('#s4c2 [data-k="ttane"],.lkc [data-k="ttane"]'), 9000);
+    await step('02_choose_b', () => click('#s4c2 [data-k="taroha"],#lkcRow [data-k="taroha"]'), 9000); await step('03_choose_c', () => click('#s4c2 [data-k="ttane"],#lkcRow [data-k="ttane"]'), 9000);
     await step('04_named', () => ev(() => { const i = document.getElementById('cName'); i.value = 'Tāne'; i.dispatchEvent(new Event('input', { bubbles: true })); }), 1500);
     await step('05_home', () => click('#btnCreate'), 9000); await step('06_phone', () => click('.s4hh-phone,[data-hh="phone"]'), 2500);
     await step('07_jonno', () => ev(() => { document.querySelectorAll('.s4hh-sh').forEach(e => e.remove()); showMsg({ from: 'Jonno', lines: ['Thursday. Kauri Arms. We’re one short.', 'Bring your own darts. First round’s on you.'], replies: [['I’m in', 'y'], ['What’s the format?', 'f']] }, () => {}); }), 3500);
