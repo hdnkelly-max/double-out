@@ -11,7 +11,7 @@ def quat(R):
     R = R / np.linalg.norm(R, axis=0); from scipy.spatial.transform import Rotation as Q; return Q.from_matrix(R).as_quat()
 def fit(geo, key, pics, log=print):
     m = glb.mesh(geo); j, b = m['j'], m['b']; j = copy.deepcopy(j); names = list(m['names']); W0 = glb.worlds(m['j']); sk = m['j']['skins'][0]; IB = glb.acc(m['j'], b, sk['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1).astype('f8'); JM = np.stack([W0[n] for n in sk['joints']]) @ IB
-    A = JM[names.index('RightHand')]; assert np.abs(JM - A).max() < 2e-3 * np.abs(A[:3, :3]).max(), 'bind pose differs from rest pose'
+    A = JM[names.index('RightHand')]; used = np.unique(m['J'][m['W'] > 1e-4]); assert np.abs(JM[used] - A).max() < 2e-3 * np.abs(A[:3, :3]).max(), 'bind pose differs from rest pose'      # leaf joints without skin may differ
     P = m['P'].copy(); raw = m['raw'][0]; c, s_ = None, None
     G = np.linalg.lstsq(np.c_[raw, np.ones(len(raw))], P, rcond=None)[0].T; G = np.vstack([G, [0, 0, 0, 1]]); Gi = np.linalg.inv(G); C = G @ np.linalg.inv(A)      # raw -> canonical, and node world -> canonical
     B = m['bones']; Jn, Wt = m['J'], m['W'] / m['W'].sum(1, keepdims=True); N = m['N'].copy(); I = m['I']; wn = np.zeros((len(P), len(names))); np.add.at(wn, (np.arange(len(P))[:, None], Jn), Wt); sidx = {}; out = dict(shapes={}, frame={}); T = {}

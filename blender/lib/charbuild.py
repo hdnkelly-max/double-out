@@ -158,8 +158,8 @@ class Build:
     def beard(b, L, how):
         s = b.s; b.corner(L) if how == 'chin' else None; pt = lambda i: np.median(s.pos[s.disc(i, s.fw * .025)], 0); c0, l0 = pt(152), pt(17); fw3 = s.fw / s.scale; X, Y, Z = s.pos[..., 0], s.pos[..., 1], s.pos[..., 2]; zone = np.exp(-(((X - c0[0]) / (fw3 * .30)) ** 2 + ((Y - c0[1] - fw3 * .06) / (fw3 * .22)) ** 2) ** 2) * ss(c0[2] - .060, c0[2] - .030, Z) * (1 - ss(l0[1] - .002, l0[1] + .001, Y)); zone = zone.astype('f4') * (1 - s.lips)
         low = s.head & (s.pos[..., 1] < b.m['bones']['Head'][1] + .32 * s.hh); side = low & (s.hair > .8) & (zone < .15) & (s.pos[..., 2] > -.02); bt = np.median((b.hairref if b.hairref is not None else s.Lab0)[side], 0); lo, _ = b.lowfield(L, np.clip(s.hair + s.skin, 0, 1) * (1 - s.lips), .010, 60); lo = b.raster(lo[b.weld]); b.bt = bt
-        if how == 'chin':     # the bleached patch on the chin goes back to his own beard brown, a touch lighter in the middle, single hairs kept
-            w = zone * ss(bt[0] + 4, bt[0] + 20, lo[..., 0]) * np.maximum(s.hair, .85); tg = np.array([bt[0] + 7, bt[1], bt[2]]); D = L - lo; N = tg + D * [.85, .4, .4]; L += (N - L) * (w * .92)[..., None]; s.skin *= 1 - w * .6; s.hair = np.maximum(s.hair, w * .6)
+        if how == 'chin':     # the bleached patch on the chin goes back to his own beard brown, the same brown as the rest, single hairs kept
+            w = zone * ss(bt[0] + 1, bt[0] + 8, lo[..., 0]) * np.maximum(s.hair, .85); tg = np.array([bt[0] + 1.5, bt[1], bt[2]]); D = L - lo; N = tg + D * [.6, .4, .4]; L += (N - L) * np.clip(w * 1.15, 0, .97)[..., None]; s.skin *= 1 - w * .6; s.hair = np.maximum(s.hair, w * .6)
         else:     # real salt and pepper: only the blue-white cast goes
             h = s.hair * ss(0, 1, 1); warm = np.array([0, 1.2, 5.0]); L[..., 1:] += (warm[1:] - L[..., 1:]) * (h * .55)[..., None] * (L[..., 2] < 4)[..., None]; w = zone * ss(48, 66, lo[..., 0]); tg = np.array([50, 3.5, 11]); L += ((tg + (L - lo) * .9) - L) * (w * .7)[..., None]
     def hands(b, L):
