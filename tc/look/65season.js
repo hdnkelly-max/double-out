@@ -52,10 +52,23 @@
   const rival = async () => (await cast(['tbigmal', 'tdave', 'tmatt'].find(k => k !== myKey()), 'hero')) || live({ s3: { base: 'mal' } }, 'Big Mal', 3);
   /* one picture: the room to the glass, then the people in it. Each person is shaded by the room they stand in (a tint laid over their own outline), and lit from the side the room is lit from */
   function person(box, get, cls) {
-    const w = document.createElement('div'); w.className = 'so-p ' + (cls || ''); w.innerHTML = '<i class="sh"></i><img alt=""><i class="lt"></i>'; box.appendChild(w); const im = w.querySelector('img'); let n = 0;
+    const w = document.createElement('div'); w.className = 'so-p' + (cls ? ' at-' + cls : ''); w.innerHTML = '<i class="sh"></i><img alt=""><i class="lt"></i>'; box.appendChild(w); const im = w.querySelector('img'); let n = 0;
     const go = async () => { if (!w.isConnected || im.src) return; const a = await get(); if (!w.isConnected || im.src) return;
       if (a && a.url) { im.onload = () => { w.classList.toggle('full', !!a.full); w.style.setProperty('--f', `url("${a.url}")`); if (a.sh) w.style.setProperty('--s', `url("${new URL(a.sh, document.baseURI).href}")`); w.classList.add('on'); }; im.src = a.url; } else if (++n < 30) setTimeout(go, 450); }; go(); }
-  function scene(box, o) { box.innerHTML = ''; box.dataset.t = o.tier; const r = document.createElement('div'); r.className = 'so-room'; r.style.backgroundImage = `url("${o.img}")`; box.appendChild(r); (o.who || []).forEach(x => person(box, x[0], x[1])); if (o.party) confetti(box); }
+  const ROOMS = [['pub', 'The Kauri Arms'], ['club', 'The RSA'], ['opens', 'Regional Opens'], ['dpnz', 'DPNZ'], ['tt', 'Trans-Tasman'], ['tc', 'Pro Tour'], ['palace', 'The Great Hall']];
+  const el = (cls, html, css) => { const e = document.createElement('div'); e.className = cls; if (html) e.innerHTML = html; if (css) e.style.cssText = css; return e; };
+  /* THE REVEAL: you are in the hall, then the camera pulls back and it is a set on a walnut base, on somebody's workbench. The real thing is rendered (s4/look/diorama/palace_r000.webp ...,
+     branch look-diorama) and plays as frames; until it is in the build the room plate goes in a box made here */
+  function reveal(box, o) {
+    const k = ROOMS[o.tier][0], fr = [...files].filter(f => f.startsWith('diorama/' + k + '_r') && /_r\d+\.webp$/.test(f)).sort();
+    if (fr.length > 8) { const c = el('so-reel'), im = document.createElement('img'); im.alt = ''; c.appendChild(im); box.appendChild(c); const src = i => 's4/look/' + fr[i], L = []; im.src = src(RM() ? fr.length - 1 : 0); if (RM()) return; let ready = 0; fr.forEach((_, i) => { const x = new Image(); x.onload = () => { ready++; }; x.src = src(i); L.push(x); });
+      let t0 = 0, last = 0; const step = t => { if (!im.isConnected) return; if (ready < fr.length && !t0) return requestAnimationFrame(step); t0 = t0 || t; const n = Math.max(0, Math.min(fr.length - 1, Math.floor((t - t0 - 900) / 1000 * 24))); if (n !== last) { im.src = L[n].src; last = n; } if (n < fr.length - 1) requestAnimationFrame(step); }; requestAnimationFrame(step); return; }
+    box.appendChild(el('so-bench')); const S = el('so-set', `<div class="so-box"><i class="sd l"></i><i class="sd r"></i><i class="tp"></i><div class="im"><b></b><u></u></div><i class="fr"></i></div><div class="so-pl"><div class="so-br"><b>${esc(ROOMS[o.tier][1])}</b><small>Alexandra Palace · Season ${N}</small></div></div><i class="gs"></i>`); S.querySelector('.im b').style.backgroundImage = `url("${o.img}")`; box.appendChild(S); }
+  /* THE SEVEN ROOMS in one cabinet, the pub at the bottom and the hall across the top. Their lights come on one at a time, in the order you'll get there. You are standing in the first one */
+  function cabinet(box) {
+    const c = el('so-cab'); [6, 5, 4, 3, 2, 1, 0].forEach(t => { const r = el('so-cell' + (t === 6 ? ' top' : ''), `<div class="im"><b></b></div><span>${esc(ROOMS[t][1])}</span>`, `--n:${t}`); r.querySelector('b').style.backgroundImage = `url("${room(t)}")`; if (!t) person(r.querySelector('.im'), me('hero'), 'sm'); c.appendChild(r); }); box.appendChild(el('so-bench')); box.appendChild(c); }
+  function scene(box, o) { box.innerHTML = ''; box.dataset.t = o.tier; if (o.set === 'reveal') return reveal(box, o); if (o.set === 'cabinet') return cabinet(box);
+    const r = el('so-room'); r.style.backgroundImage = `url("${o.img}")`; box.appendChild(r); (o.who || []).forEach(x => person(box, x[0], x[1])); if (o.party) confetti(box); }
   /* paper falling across the whole width, three depths, for about six seconds. None with reduced motion */
   function confetti(box) {
     if (RM()) return; const c = document.createElement('canvas'), g = c.getContext('2d'), d = Math.min(2, window.devicePixelRatio || 1), W = box.clientWidth || innerWidth, H = box.clientHeight || innerHeight; c.className = 'so-cf'; c.width = W * d; c.height = H * d; box.appendChild(c);
@@ -66,8 +79,8 @@
 
   /* ---------- the pages ---------- */
   const CARDS = [
-    { id: 'hall', tier: 6, k: 'Season ' + N, t: L.name, x: 'The Worlds have moved into the big room at Alexandra Palace. More than five thousand people, and a walkway of light with your name on it.' },
-    { id: 'room', tier: 0, k: 'Seven rooms', t: 'Walk into the room', x: 'From the Kauri Arms to the Palace. New light, a new board, new faces, and you standing in all of it.', who: () => [[me('hero'), 'mid']] },
+    { id: 'hall', tier: 6, set: 'reveal', k: 'Season ' + N, t: L.name, x: 'The Worlds have moved into the big room at Alexandra Palace. More than five thousand people, and a walkway of light with your name on it.' },
+    { id: 'room', tier: 0, set: 'cabinet', k: 'From the pub to the Palace', t: 'Seven rooms', x: 'Every one built again: new light, a new board, new faces, and you standing in it.' },
     { id: 'career', tier: 3, plate: 'oche', k: 'New career', t: 'Something to play for', x: 'A rival who keeps turning up in your draw. A list worth ticking off. A wrap at the end of every year on tour.', who: () => [[rival, 'r'], [me('hero'), 'l']] },
     { id: 'pub', tier: 0, plate: 'oche', k: 'Clean slate', t: 'Back to the pub', x: `Sixty dollars, a brass set and a Thursday night. Everybody starts again. Seasons 1 to ${PREV} stay on the wall.` }];
   const num = (v, d) => v == null || v === '' ? '–' : d ? (+v).toFixed(d) : String(v);
@@ -86,7 +99,7 @@
     const others = [...document.body.children].filter(e => e !== d && !e.inert && !/^(SCRIPT|STYLE)$/.test(e.tagName)); others.forEach(e => { e.inert = true; });
     const q = s => d.querySelector(s); let pages = CARDS.slice(), at = -1, t0 = Date.now(); LOG('s5_open', {});
     const draw = i => { at = i; const p = pages[i], last = p.last; d.dataset.page = p.id; q('.so-seg').innerHTML = pages.concat(last ? [] : [0]).map((_, n) => `<i class="${n < i ? 'done' : n === i ? 'on' : ''}"></i>`).join(''); q('.so-skip').hidden = last;
-      { const own = !last && files.has(`season/${i + 1}.webp`); scene(q('.so-pic'), { tier: p.tier, img: own ? `s4/look/season/${i + 1}.webp` : room(p.tier, p.plate), who: p.who && !own ? p.who() : null, party: p.party }); }
+      { const own = !last && files.has(`season/${i + 1}.webp`); scene(q('.so-pic'), { tier: p.tier, img: own ? `s4/look/season/${i + 1}.webp` : room(p.tier, p.plate), who: p.who && !own ? p.who() : null, party: p.party, set: own ? null : p.set }); }
       q('.so-body').innerHTML = `<div class="so-in"><small class="so-k">${esc(p.k)}</small><h2>${esc(p.t)}</h2>${p.gold ? `<b class="so-gold">${window.TOPS_ICON ? TOPS_ICON('trophy') : ''}${esc(p.gold)}</b>` : ''}${p.x ? `<p>${esc(p.x)}</p>` : ''}${p.html || ''}</div>`; q('.so-body').scrollTop = 0;
       q('.so-ft').innerHTML = last ? `<button type="button" class="lk-btn" data-so="go"><span>Start your Season ${N} career</span><small>The Kauri Arms, Thursday night</small></button><button type="button" class="lk-btn is-q" data-so="look">Change my player first</button>` : '<button type="button" class="lk-btn" data-so="next"><span>Next</span></button>';
       try { d.focus({ preventScroll: true }); } catch (e) {} };
