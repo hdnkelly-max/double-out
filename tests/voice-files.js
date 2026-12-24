@@ -1,3 +1,4 @@
+// 24 Dec (look sound): run with the new sound engine (tc/look/40audio*.js) on; the checks are unchanged.
 // EXP-VOICE: every caller/crowd/walk-on voice file the game can request exists in assets/voice, and the caller only asks
 // for scores that can happen (no 404s on phones). usage: node tests/voice-files.js [path to assets/voice]
 const fs = require('fs'), path = require('path');

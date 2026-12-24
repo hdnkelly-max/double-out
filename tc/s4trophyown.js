@@ -72,7 +72,7 @@
     const f = facts(w), wh = when(w);
     return '<div class="trw-pl"><b>' + esc(title(w)) + '</b>' + (wh ? '<span class="when">' + esc(wh) + '</span>' : '') +
       (f.length ? '<div class="trw-g">' + f.map(x => '<div class="trw-t"><small>' + esc(x.label) + '</small><b>' + esc(x.value) + '</b></div>').join('') + '</div>' : '') +
-      (w.up ? '<p class="trw-n">Awarded for moving up a level.</p>' : !f.length ? '<p class="trw-n">The save did not keep the final for this win.</p>' : !w.opp && !w.score ? '<p class="trw-n">The final opponent and score were not kept for this win.</p>' : '') + '</div>';
+      (w.up ? '<p class="trw-n">Awarded for moving up a level.</p>' : '') + '</div>';
   }
   function sheetHtml(m) {
     const cap = 8;
@@ -145,7 +145,7 @@
     const app = document.getElementById('rbApp'); if (!app || app.querySelector('.trw-c')) return;
     const m = model(i | 0); if (!m) return; css();
     const prev = from || document.activeElement, d = document.createElement('div'); d.className = 'trw-c'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'trwH'); d.innerHTML = sheetHtml(m);
-    const im = d.querySelector('.trw-im'); if (im && im.getAttribute('data-img')) { const u = 'assets/cards/' + im.getAttribute('data-img') + '.webp', t = new Image(); t.onload = () => { im.style.backgroundImage = 'url("' + u + '")'; }; t.src = u; }
+    const im = d.querySelector('.trw-im'); if (im && im.getAttribute('data-img')) { const u = (root.TOPS_PROPS && TOPS_PROPS.url('trophies', im.getAttribute('data-img'))) || 'assets/cards/' + im.getAttribute('data-img') + '.webp', t = new Image(); t.onload = () => { im.style.backgroundImage = 'url("' + u + '")'; }; t.src = u; }
     const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); } else if (ev.key === 'Tab') { const f = [...d.querySelectorAll('button')], n = f.indexOf(document.activeElement); ev.preventDefault(); f[(n + (ev.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } };
     const close = () => { d.remove(); document.removeEventListener('keydown', key, true); try { const t = prev && prev.isConnected ? prev : document.querySelector('#rbApp [data-trw="' + (i | 0) + '"]'); t && t.focus && t.focus(); } catch (e) {} };
     d.addEventListener('click', ev => { if (ev.target === d || (ev.target.closest && ev.target.closest('.trw-x,.trw-done'))) close(); });

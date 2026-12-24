@@ -7,8 +7,12 @@
      .keyFor(name[, look])      the model key this name plays with (the player: their own pick), or null
      .me(kind)                  sync URL for the player wearing their current shirt; '' while a recolour is being made ('tops-avatars' fires when it is ready)
      .img(name, kind, cls)      <img> markup for a name, or ''
+     <img data-cast="win">      in any markup: becomes the player, in the shirt he has on
+   window.TOPS_MEART(kind, cls) markup for a picture of the player that also works with the look off (then the game's own render)
    The game's own V.portrait / V.heroShot are wrapped: same arguments, same '' = not ready yet contract, a file URL instead of a WebGL read-back. A look this art cannot show (Tripo off, a model with no
    art, the custom creator face) goes to the original render. Presentation only: nothing here reads or writes a throw, score, price or save. */
+window.TOPS_CASTFILE = (k, kind) => { const D = window.TOPS_CASTDATA; return D && D.keys[k] ? `s4/look/cast/${k}_${kind}.webp?v=${D.v}` : ''; };   /* plain file, look on or off */
+window.TOPS_MEART = function (kind, cls) { const c = cls ? ` class="${cls}"` : ''; if (window.TOPS_CASTART) return `<img${c} alt="" data-cast="${kind}">`; let u = ''; try { u = kind === 'face' ? V.portrait(save.look, save.name || 'You', 0, 0) : V.heroShot(save.look, save.name || 'You', 0, save.flight); } catch (e) {} return u ? `<img${c} alt="" src="${u}">` : ''; };
 if (window.TOPS_LOOK) (function () {
   'use strict';
   const D = window.TOPS_CASTDATA || { keys: {}, quad: {}, v: '0' }, DIR = 's4/look/cast/', LET = { bust: 'b', hero: 'h', win: 'w', face: 'f' };
@@ -107,8 +111,8 @@ if (window.TOPS_LOOK) (function () {
   if (!hook()) { let n = 0; const iv = setInterval(() => { if (hook() || ++n > 400) clearInterval(iv); }, 50); }
   window.addEventListener('tops-sponsor-change', ping);
 
-  /* ---------- fixed pictures of one man (s3/town/art/home/s4char/*_pump, *_waist, *_bust) become the player who is playing ---------- */
-  const FIX = /s4char\/[A-Z]_(pump|waist|bust)\.webp/, KIND = { pump: 'win', waist: 'bust', bust: 'bust' };
-  const swap = im => { const m = FIX.exec(im.getAttribute('src') || ''); if (!m) return; const s = sv(), k = meKey(), kind = KIND[m[1]]; if (!s || !has(k, kind)) return; im.dataset.cast = kind; draw(k, kind, s.look).then(u => { if (im.isConnected) im.src = u; }, () => {}); };
-  try { new MutationObserver(L => { for (const r of L) for (const n of r.addedNodes) if (n.nodeType === 1) { if (n.tagName === 'IMG') swap(n); else if (n.querySelectorAll) n.querySelectorAll('img[src*="s4char/"]').forEach(swap); } }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  /* ---------- pictures of the player that a screen writes into its own markup: <img data-cast="win|bust|hero|face"> is filled with the player who is playing, in the shirt he has on ---------- */
+  const fill = im => { const s = sv(), k = meKey(), kind = im.dataset.cast; if (im.getAttribute('src') || !s || !has(k, kind)) return; draw(k, kind, s.look).then(u => { if (u) im.src = u; }, () => {}); };
+  API.fill = fill;
+  try { new MutationObserver(L => { for (const r of L) for (const n of r.addedNodes) if (n.nodeType === 1) { if (n.matches('img[data-cast]')) fill(n); else if (n.firstElementChild) n.querySelectorAll('img[data-cast]').forEach(fill); } }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
 })();

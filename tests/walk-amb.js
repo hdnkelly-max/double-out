@@ -1,3 +1,4 @@
+// 24 Dec (look sound): run with the new sound engine (tc/look/40audio*.js) on; the checks are unchanged.
 // ENG-AMB (Lee 07:27): the walk-out must have the match venue's ambience from its first moment, with no second bed over it at the handover.
 // node tests/walk-amb.js <dir>   (served over http; 390x844 iPhone UA; rebrand on; career; real tap on Walk on)
 // The crowd beds (assets/voice/crowd_1-4.mp3, the big stadium crowd, 206 KB each) and pub beds (pub_1-5.mp3, Lee's pub, 352 KB each) are served
