@@ -1,1 +1,278 @@
-{"key":{"dir":[-0.45,0.7,0.55],"color":[0.97,0.99,1],"intensity":2.4},"rim":{"dir":[0.7,0.5,-0.5],"color":[0.82,0.9,1],"intensity":1.6},"fill":{"dir":[0.7,0.1,0.7],"color":[0.85,0.92,1],"intensity":0.6},"haze":0}
+{
+ "venue": "tc",
+ "season": 5,
+ "curve": {
+  "type": "exp",
+  "p": 0.5
+ },
+ "groups": {
+  "rest": "full",
+  "a": {
+   "name": "lamps",
+   "rate": 0.3
+  },
+  "b": {
+   "name": "screens",
+   "rate": 1.4
+  }
+ },
+ "envGain": 1.0,
+ "env": {
+  "file": "tc_env.webp",
+  "encoding": "curve",
+  "mean_linear": [
+   0.4408,
+   0.5107,
+   0.5984
+  ]
+ },
+ "key": {
+  "dir": [
+   -0.6118,
+   0.5015,
+   0.6118
+  ],
+  "color": [
+   0.95,
+   0.98,
+   1
+  ],
+  "intensity": 2.7
+ },
+ "fill": {
+  "dir": [
+   0.5496,
+   0.0999,
+   0.8294
+  ],
+  "color": [
+   0.92,
+   0.96,
+   1
+  ],
+  "intensity": 0.94
+ },
+ "rim": {
+  "dir": [
+   0.699,
+   0.4194,
+   -0.5792
+  ],
+  "color": [
+   0.9,
+   0.96,
+   1
+  ],
+  "intensity": 1.76
+ },
+ "rim2": {
+  "dir": [
+   -0.6786,
+   0.499,
+   -0.5389
+  ],
+  "color": [
+   0.9,
+   0.96,
+   1
+  ],
+  "intensity": 1.35
+ },
+ "shadow": {
+  "color": [
+   0.05,
+   0.07,
+   0.09
+  ],
+  "opacity": 0.42
+ },
+ "exposure": 1.0,
+ "key_to_fill": 0.35,
+ "key_kelvin": 5600,
+ "stand": {
+  "walk": {
+   "from_camera_m": 3.4
+  }
+ },
+ "walk_lights": {
+  "key": {
+   "dir": [
+    -0.6,
+    0.42,
+    0.68
+   ],
+   "color": [
+    1,
+    0.9,
+    0.78
+   ],
+   "intensity": 4.0
+  },
+  "rim": {
+   "dir": [
+    0.75,
+    0.48,
+    -0.45
+   ],
+   "color": [
+    0.9,
+    0.96,
+    1
+   ],
+   "intensity": 4.0
+  },
+  "rim2": {
+   "dir": [
+    -0.75,
+    0.48,
+    -0.45
+   ],
+   "color": [
+    0.9,
+    0.96,
+    1
+   ],
+   "intensity": 4.0
+  }
+ },
+ "haze": {
+  "color": [
+   0.2,
+   0.23,
+   0.26
+  ],
+  "amount": 0.05
+ },
+ "white": 0.7806,
+ "camera": {
+  "walk": {
+   "vfov": 52.0,
+   "aspect": 0.5625,
+   "height": 2.15,
+   "lensEq": 37,
+   "shiftY": -0.1,
+   "pitch": 0,
+   "horizon": 0.4,
+   "focus": 8.0,
+   "fstop": 5.6,
+   "projection": [
+    [
+     3.64475,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     2.0503,
+     -0.2,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.001,
+     -0.2001
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "note": "camera is level; the horizon is moved by lens shift. projection is a row-major OpenGL matrix, near .1, far 200"
+  },
+  "oche": {
+   "vfov": 62.0,
+   "aspect": 0.5625,
+   "height": 1.55,
+   "lensEq": 30,
+   "shiftY": -0.1,
+   "pitch": 0,
+   "horizon": 0.4,
+   "focus": 3.9,
+   "fstop": 4.0,
+   "projection": [
+    [
+     2.95853,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.66428,
+     -0.2,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.001,
+     -0.2001
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "note": "camera is level; the horizon is moved by lens shift. projection is a row-major OpenGL matrix, near .1, far 200"
+  },
+  "pane": {
+   "vfov": 27.0,
+   "aspect": 1.1416,
+   "height": 1.42,
+   "lensEq": 75,
+   "shiftY": 0.0,
+   "pitch": 0,
+   "horizon": 0.5,
+   "focus": 2.55,
+   "fstop": 2.0,
+   "projection": [
+    [
+     3.64867,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     4.1653,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.001,
+     -0.2001
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "note": "camera is level; the horizon is moved by lens shift. projection is a row-major OpenGL matrix, near .1, far 200"
+  }
+ },
+ "walkway": {},
+ "sum_error": {
+  "walk": {
+   "mean": 1.15,
+   "p99": 6.9
+  },
+  "oche": {
+   "mean": 0.96,
+   "p99": 4.8
+  },
+  "pane": {
+   "mean": 0.79,
+   "p99": 3.0
+  }
+ }
+}
