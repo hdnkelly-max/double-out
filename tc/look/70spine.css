@@ -25,6 +25,8 @@ html.look .sp-go{margin-top:18px}
 /* a landscape picture on a tall phone: hold it to the top half at its own size, fade it into the page */
 html.look .sp-reel .sp-rm{bottom:34%}html.look .sp-reel[data-kind="final"] .sp-rm,html.look .sp-reel[data-kind="next"] .sp-rm{bottom:26%}
 html.look .sp-rm::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(180deg,rgba(11,12,14,0),#0B0C0E)}
+/* the credits roll over the picture: turn it down */
+html.look .sp-reel[data-kind="cast"] .sp-rm{opacity:.34}
 /* only the older square portrait is there: lose its edges */
 html.look .sp-fig.sq{height:44%;bottom:34%;-webkit-mask:radial-gradient(closest-side,#000 62%,transparent 98%);mask:radial-gradient(closest-side,#000 62%,transparent 98%);filter:none}
 /* the fan of rays behind a level-up and a promotion is gone: light comes from the room */

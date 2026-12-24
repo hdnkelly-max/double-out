@@ -58,7 +58,7 @@
   function goal(k) {
     const E = C(), n = E.champs(k), L = E.LEVELS[k.level | 0], at = k.level | 0;
     if (!n) { const step = at < 6 ? E.LEVELS[at + 1].n : null, left = 6 - at, wk = worldsIn(k);
-      return { dream: 'Win the World Championship', step, done: at, of: 7, pct: Math.round(at / 7 * 100), champ: false, line: at === 6 ? (E.topSeed(k) ? 'Top seed: you start in the last 16' : 'Win an event first: start in the last 16') : left === 1 ? 'One rung below the Palace' : `${left} rungs below the Palace`, now: L.up }; }
+      return { dream: 'Win the World Championship', step, done: at, of: 7, pct: Math.round(at / 7 * 100), champ: false, line: at === 6 && k.live && k.live.id === 'worlds' && k.live.rounds ? (n => n <= 1 ? 'One match from the title' : `${n} wins from the title`)(k.live.rounds.length - k.live.round) : at === 6 ? (E.topSeed(k) ? 'Top seed: you start in the last 16' : 'Win an event first: start in the last 16') : left === 1 ? 'One rung below the Palace' : `${left} rungs below the Palace`, now: L.up }; }
     const h = E.champOf(k), maj = MAJORS.filter(m => wins(k, m[0])).length, next = CHASE.find(c => c[0] > n), wk = worldsIn(k), rg = E.reigning(k);
     const dream = rg && h.run === 1 && n === 1 ? 'Defend the World Championship' : maj < 5 ? 'Win every major there is' : next ? `Catch ${next[1]} on ${next[0]} world titles` : 'There is nobody left to catch';
     return { dream, step: null, done: maj, of: 5, pct: maj * 20, champ: true, line: rg ? (wk ? `World Champion. ${plural(wk, 'week')} until you defend it` : 'World Champion. You defend it this week') : `${plural(n, 'world title')}. Somebody else has the trophy`, now: L.up };
