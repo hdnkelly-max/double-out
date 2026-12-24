@@ -247,9 +247,9 @@ def build(fig=False, near=2600):
 PC = 18      # pane camera heading, degrees from +x toward the stage
 _d = Vector((math.cos(math.radians(PC)), math.sin(math.radians(PC)), 0)); _P = Vector((BX[1], OCHE - .05, 0)); PZ = math.radians(PC) - math.pi / 2 - .45
 SHOTS = {
-    'walk': dict(size=(1290, 2293), cam=dict(loc=(.9, -6.4, 1.05), rot=(math.pi / 2 + math.radians(4), 0, math.radians(6)), lens_v=58.7, shift=(0, 0), focus=12, fstop=1.6), kb=420, haze=.014),
+    'walk': dict(size=(1290, 2293), cam=dict(loc=(.9, -6.4, 1.05), rot=(math.pi / 2 + math.radians(4), 0, math.radians(6)), lens_v=58.7, shift=(0, 0), focus=12, fstop=1.6), kb=420, haze=.014, lift=[(.578, .353, .25, .024, 2.3), (.115, .427, .08, .045, 1.5)]),
     'oche': dict(size=(1290, 2293), cam=dict(loc=(-6.45, 6.0, 1.62), rot=(math.pi / 2, 0, math.radians(-90 + 12)), lens_v=74, shift=(0, -.12), focus=3.4, fstop=2.0), kb=420, haze=.014, hide=['wallL']),
-    'pane': dict(size=(1290, 1130), cam=dict(loc=_P - _d * 2.9 + Vector((0, 0, 1.36)), rot=(math.pi / 2, 0, math.radians(PC - 90)), lens_v=28, focus=2.9, fstop=1.7), kb=420, clear=True, haze=.014, dark=(.5, .42, .2, .34, .35)),
+    'pane': dict(size=(1290, 1130), cam=dict(loc=_P - _d * 2.9 + Vector((0, 0, 1.36)), rot=(math.pi / 2, 0, math.radians(PC - 90)), lens_v=28, focus=2.9, fstop=1.7), kb=420, clear=True, heal=[(.068, .56, .86, .085, .15, .70, .78)], haze=.014, dark=(.5, .42, .2, .34, .35)),
     'card': dict(size=(1290, 726), cam=dict(loc=(-3.9, -3.6, 2.45), tgt=(.75, 8.0, 1.95), lens_v=44), kb=160, exposure=1.05, haze=.012)}
 ENVROT = math.radians(PC - 90)
 META = dict(exposure=.9, haze_col=(.0004, .0004, .0005), black=(.0095, .0070, .0052), gain=(.98, 1, 1.03), sat=1.08)

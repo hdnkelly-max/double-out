@@ -15,10 +15,13 @@ def finish(V, key, shot, L, out, tag, final=False):
     for cx, cy, rx, ry, k_ in s.get('lift', []):
         m = np.clip(1.6 - np.maximum(np.abs(xx - cx) / rx, np.abs(yy - cy) / ry), 0, .6)[..., None] / .6; m = m * m * (3 - 2 * m)
         for g in o: o[g] = o[g] * (1 + (k_ - 1) * m)
-    for w_, y0, y1 in s.get('heal', []):
+    for w_, y0, y1, sx0, sx1, sy0, sy1 in s.get('heal', []):
         n_ = int(w_ * W_); m = (np.clip((yy - y0) / .02, 0, 1) * np.clip((y1 - yy) / .02, 0, 1))[:, :n_, None] * np.clip((n_ - np.arange(n_)) / (n_ * .25), 0, 1)[None, :, None]
-        for g in o: o[g][:, :n_] = o[g][:, :n_] * (1 - m) + o[g][:, n_:2 * n_][:, ::-1] * m
-    o['rest'] = np.maximum(o['rest'] - np.array(M.get('black', 0), 'f'), 0); full = sum(o.values()); base = pil(full, .006)
+        for g in o: src_ = np.median(o[g][int((1 - sy1) * H_):int((1 - sy0) * H_), int(sx0 * W_):int(sx1 * W_)], axis=(0, 1)); o[g][:, :n_] = o[g][:, :n_] * (1 - m) + src_ * m
+    # black point: the darkest 5% of the frame lands on about 10 of 255 and neutral, with a soft toe (taken out of the layers themselves, so they still add up to the picture)
+    for g in [g for g in ('rest', 'a', 'rest') if g in o]:
+        bk = np.clip([np.percentile(sum(o[q][::3, ::3, c] for q in o), 5) - .0014 for c in range(3)], 0, .016).astype('f'); y_ = o[g] - bk; o[g] = (y_ + np.sqrt(y_ * y_ + 1e-6)) / 2 if g == 'rest' else np.maximum(y_, 0)
+    full = sum(o.values()); base = pil(full, .006)
     if final and 'fig' not in tag and 'white' not in tag: base = base.filter(ImageFilter.UnsharpMask(1.1, 45, 1))
     a = np.asarray(base).astype('f'); print(tag, 'p5', np.percentile(a.reshape(-1, 3), 5, axis=0), 'mean', a.mean().round(1), 'under 25%', (a.mean(2) < 64).mean().round(2), flush=True)
     if not final: base.save(f'{out}/{tag}.jpg', quality=92)
@@ -28,7 +31,7 @@ def finish(V, key, shot, L, out, tag, final=False):
     for g in 'ab':
         p = pil(o[g]).resize(hs, Image.LANCZOS); webp(p, f'{out}/{tag}_{g}.webp', 90) if shot != 'card' else None
     if shot == 'card': return full
-    z = np.maximum(d[::-1].astype('f') * 60, .3); near, far = np.percentile(z, .5), np.percentile(z, 99.5); q = np.clip((1 / z - 1 / far) / (1 / near - 1 / far), 0, 1); q = Image.fromarray((q * 255).astype('uint8')).resize(hs, Image.LANCZOS).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(5 * W / 1290 + 1)); webp(q, f'{out}/{tag}_d.webp', 40)
+    z = d[::-1].astype('f') * 60; z = np.maximum(np.where(z < .05, 40, z), .3); near, far = np.percentile(z, .5), np.percentile(z, 99.5); q = np.clip((1 / z - 1 / far) / (1 / near - 1 / far), 0, 1); q = Image.fromarray((q * 255).astype('uint8')).resize(hs, Image.LANCZOS).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(5 * W / 1290 + 1)); webp(q, f'{out}/{tag}_d.webp', 40)
     # proof: what ships, with both groups taken away again, against the rest layer
     if final:
         rd = lambda x, sz=None: np.asarray((Image.open(f'{out}/{tag}{x}.webp').convert('RGB').resize(sz, Image.BICUBIC) if sz else Image.open(f'{out}/{tag}{x}.webp').convert('RGB'))).astype('f') / 255
