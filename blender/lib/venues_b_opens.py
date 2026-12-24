@@ -160,7 +160,7 @@ def build(fig=False, near=2600):
     for sx in (-1, 1): inst(curtain('cur' + str(sx), 3.75, PH - SH + .05, red, 15, .1, 4 + sx), (sx * 1.86, yp + .38, SH + .015))
     inst(curtain('pelmet', 2 * PW, .62, red, 40, .05, 9, bottom=.03), (0, yp + .2, PH - .55)); g_ = worn('fringe', (.6, .61, .63), .4, .7, bump=.6, bsc=300); f_ = MB(); f_.box((0, yp + .16, PH - .56), (2 * PW, .02, .07), g_); f_.obj('fringe')
     bn = Image.new('RGB', (2400, 360), '#f2f3f4'); d = ImageDraw.Draw(bn); d.rectangle([0, 0, 2400, 22], fill='#14264f'); d.rectangle([0, 338, 2400, 360], fill='#14264f'); lgo = logo(290); paste_c(bn, lgo, (430, 180)); text(d, (1500, 190), 'REGIONAL OPEN', font('a', 210), '#14264f'); 
-    bb = MB(); bb.grid(lambda u, v: ((u - .5) * 4.8, yp - .3 + .02 * math.sin(u * 7) - .03 * (1 - v) * math.sin(u * 5 + 1), PH - 1.02 + v * .72 - .09 * (1 - (2 * u - 1) ** 2)), 40, 8, pic('banner', bn, .7, dirt=.08, bump=.3), uv=True); [bb.cyl((x, yp - .3, PH - .3), (x * 1.3, yp - .2, PH + .05), .004, STEEL(), 5) for x in (-2.4, 2.4)]; bb.obj('banner')
+    bb = MB(); bb.grid(lambda u, v: ((u - .5) * 4.8, yp - .36 + .02 * math.sin(u * 7) - .03 * (1 - v) * math.sin(u * 5 + 1), PH + .04 + v * .7 - .06 * (1 - (2 * u - 1) ** 2)), 40, 8, pic('banner', bn, .7, dirt=.08, bump=.3), uv=True); [bb.cyl((x, yp - .34, PH + .74), (x * 1.12, yp - .1, PH + 1.0), .004, STEEL(), 5) for x in (-2.4, 2.4)]; bb.obj('banner')
     # either side of the stage: the hand-lettered draw everyone crowds round, and a club banner
     dr = Image.new('RGB', (900, 900), '#14264f'); d = ImageDraw.Draw(dr); text(d, (450, 66), 'THE DRAW', font('b', 100), '#f2f3f4', track=10); r4 = random.Random(8); nm = ['TIPENE', 'WARD', 'RIKI', 'HOLT', 'SIONE', 'PRICE', 'TAMA', 'LELEI', 'BLACK', 'MOANA', 'FOSTER', 'GREY', 'NGATA', 'BEECH', 'PARATA', 'KING']
     for sx_ in (0, 1):
@@ -186,7 +186,7 @@ def build(fig=False, near=2600):
     oc.obj('oches')
     # tables, chairs, clutter, people
     cols = [('navy', (.02, .045, .13)), ('grey', (.12, .125, .13)), ('silver', (.3, .31, .33))]; ch = [chair(c, n) for n, c in cols]; tb = [table(f'table{i}') for i in range(3)]; j = [jug(.62, 'j1'), jug(.28, 'j2')]; pp = [pint(.8, 'p1'), pint(.45, 'p2'), pint(.1, 'p3')]; wl = [darts_wallet('w1', (.02, .02, .025)), darts_wallet('w2', (.3, .02, .02)), darts_wallet('w3', (.02, .05, .2))]; bo = bowl(); wj = pint(.85, 'water', mat('water', **{'Base Color': (.8, .9, .95), 'Transmission Weight': .9, 'Roughness': .02, 'IOR': 1.2}))
-    C = Clips(); P = [Person(k_, near) for k_ in CAST[:(12 if near < 4000 else 20)]]; sits = [(('sit', 20), None), (('sit', 40), ('clap', 6)), (('sit', 20), ('sittalk', 300)), (('sit', 55), ('sittalk', 640)), (('sit', 20), ('drink', 90)), (('sit', 30), ('look', 60)), (('sit', 60), ('look', 110))]
+    C = Clips(); P = [Person(k_, near, 256 if near < 4000 else 1024) for k_ in CAST[:(12 if near < 4000 else 20)]]; sits = [(('sit', 20), None), (('sit', 40), ('clap', 6)), (('sit', 20), ('sittalk', 300)), (('sit', 55), ('sittalk', 640)), (('sit', 20), ('drink', 90)), (('sit', 30), ('look', 60)), (('sit', 60), ('look', 110))]
     sit = [p.bake(C, *sits[(i * 3 + q) % len(sits)]) for i, p in enumerate(P) for q in range(2)]; std = [p.bake(C, *c) for p, c in zip(P, [(('idle', 10), None), (('idle', 60), ('look', 60)), (('talk', 80), None), (('idle', 40), ('drink', 90)), (('idle', 90), ('clap', 10)), (('shift', 60), None)] * 4)]
     rr = random.Random(23); 
     for s in (-1, 1):
@@ -232,7 +232,9 @@ def build(fig=False, near=2600):
     for sx in (-1, 1): lg(area((sx * 2.2, -3, 4.3), (sx * 3.6, -2.6, 0), 22, (1, .86, .7), 1, 8, 'crowdlight'), 'b')
     lg(area((0, 4.6, 4.2), (0, 9.4, 1.6), 18, (1, .9, .78), 6, .3, 'stageflash'), 'b')
     # the light on the player at the oche (board 2), as the game repeats it: camera looks along the board row
-    P0 = Vector((BX[1], OCHE - .05, 0)); rig(P0, _d, -45, kelvin(4600), (.5, .68, 1), (.9, .95, 1), bounce=(1, .62, .34))
+    P0 = Vector((BX[1], OCHE - .05, 0))
+    if fig == 'walk': rig(Vector((.35, -2.6, 0)), Vector((0, 1, 0)), -42, kelvin(4000), (.5, .68, 1), (.9, .95, 1), E=17, el=14, bounce=(1, .62, .34))
+    else: rig(P0, _d, -45, kelvin(4600), (.5, .68, 1), (.9, .95, 1), bounce=(1, .62, .34))
     if fig: hero(C, P0 if fig != 'walk' else Vector((.35, -2.6, 0)), PZ if fig != 'walk' else 0, white=fig == 'white')
     return dict(P0=P0, P={p.key: p for p in P}, C=C)
 
@@ -253,4 +255,4 @@ def fg(put):
     b = MB(); m = worn('dbar', (.5, .5, .52), .3, 1); b.cyl((-.05, 0, .008), (.04, .03, .008), .0035, m, 10); b.cyl((.04, .03, .008), (.09, .047, .008), .002, m, 8); put(b.mesh('fgd'), -.13, -.2, .72, 1.1, .5)
 
 def fgwalk(put, P, C):
-    put(P['tmatt'].bake(C, ('idle', 60), ('clap', 6), name='fgw1'), .42, -1.42, 1.05, 1.72, math.pi + .15)
+    put(P['tmatt'].bake(C, ('idle', 60), ('clap', 6), name='fgw1'), .47, -1.5, .98, 1.72, math.pi + .35)

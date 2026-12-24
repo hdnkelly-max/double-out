@@ -125,7 +125,7 @@ def build(fig=False, near=2600):
         for i in range(9): inst(BA[seq[(i + (3 if s > 0 else 0)) % 10]], (s * 1.52 + rr.uniform(-.015, .015), -11 + i * 2.03, 0), (0, 0, -s * math.pi / 2 + rr.uniform(-.012, .012)))
         for i in range(4): inst(BA[seq[i * 2 % 10] if i % 2 else 6], (s * (2.6 + i * 2.03), 6.35, 0), (0, 0, math.pi * 0 + rr.uniform(-.012, .012)))
     # seats and people: floor blocks, raked side stands, a raked back stand
-    C = Clips(); P = [Person(k_, near) for k_ in CAST[:(12 if near < 4000 else 20)]]
+    C = Clips(); P = [Person(k_, near, 256 if near < 4000 else 512) for k_ in CAST[:(12 if near < 4000 else 20)]]
     ups = [None, ('clap', 6), ('clap', 14), ('cheer', 30), ('cheer', 45), ('sittalk', 300), ('sittalk', 640), ('look', 60), ('look', 110), ('happy', 20), ('pump', 40), ('drink', 90)]
     sit = [p.bake(C, ('sit', 15 + 9 * q), ups[(i * 3 + q * 5) % len(ups)]) for i, p in enumerate(P) for q in range(3)]; stc = [(('cheer', 30), None), (('happy', 20), None), (('pump', 40), None), (('idle', 20), ('clap', 8)), (('victory', 90), None), (('idle', 60), ('cheer', 50)), (('talk', 80), None)]; std = [p.bake(C, *stc[(i + 3 * q) % len(stc)]) for i, p in enumerate(P) for q in range(2)]
     seat = chair((.02, .02, .023), 'black', st); n = 0; ph = MB(); phm = emit('phone', (.75, .86, 1), 24, 'b', light=False); sg = MB(); sgm = [pic(f'sign{i}', im, .7, dirt=.03) for i, im in enumerate(signs())]
@@ -169,7 +169,9 @@ def build(fig=False, near=2600):
     area((0, -7.5, 8.4), (0, 1, 0), 240, (.62, .77, 1), 16, 1.2, 'tone').visible_glossy = False
     for s in (-1, 1): area((s * 6.4, 9.5, 7.2), (s * 5, -1, 1), 330, (.72, .85, 1), 3.5, .6, 'crowdrim').visible_glossy = False; lg(area((0, 4, 6), (0, -4, 0), 130, (.9, .95, 1), 10, 1, 'crowdlight'), 'b').visible_glossy = False
     for s in (-1, 1): (area((s * 4.5, 7, 3.4), (s * 5, -2, 1), 70, (1, .32, .28), 5, 1.5, 'spill'), area((s * 7.2, 12.6, 6.2), (s * 11.5, 6.5, 1.5), 150, (.8, .88, 1), 1.6, 1.6, 'standkey'), area((s * 15, 4, 6.5), (s * 11, 7, 1.5), 90, (1, .12, .1), 5, .8, 'standrim'))
-    P0 = Vector((0, OCHE - .05, SH)); rig(P0, Vector((0, -1, 0)), -45, kelvin(5000), (1, .05, .05), (.72, .86, 1), bounce=(1, .06, .06))
+    P0 = Vector((0, OCHE - .05, SH))
+    if fig == 'walk': rig(Vector((0, -2.6, .024)), Vector((0, 1, 0)), -40, kelvin(3900), (1, .05, .05), (.72, .86, 1), E=16, el=12, bounce=(1, .06, .06))
+    else: rig(P0, Vector((0, -1, 0)), -45, kelvin(4800), (1, .05, .05), (.72, .86, 1), bounce=(1, .06, .06))
     if fig: hero(C, P0 if fig != 'walk' else Vector((0, -2.6, .024)), PZ if fig != 'walk' else 0, white=fig == 'white')
     return dict(P0=P0, P={p.key: p for p in P}, C=C)
 
@@ -187,7 +189,7 @@ _P = Vector((0, OCHE - .05, SH))
 SHOTS = {
     'walk': dict(size=(1290, 2293), cam=dict(loc=(-.35, -6.6, .98), rot=(math.pi / 2 + math.radians(4), 0, math.radians(-1.5)), lens_v=58.7, shift=(0, 0), focus=14, fstop=2.0), kb=420, haze=.005),
     'oche': dict(size=(1290, 2293), cam=dict(loc=(-3.6, YW - 1.6, SH + 1.6), rot=(math.pi / 2, 0, math.radians(-90 + 5)), lens_v=74, shift=(0, -.08), focus=3.9, fstop=2.0), kb=420, haze=.005, remove=['scoreL']),
-    'pane': dict(size=(1290, 1130), cam=dict(loc=_P + Vector((.3, 2.9, 1.08)), tgt=_P + Vector((-.02, 0, 1.38)), lens_v=28, focus=2.9, fstop=1.7), kb=420, hide=['set', 'board', 'score', 'ringled'], haze=.003, dark=(.5, .42, .2, .34, .3)),
+    'pane': dict(size=(1290, 1130), cam=dict(loc=_P + Vector((.3, 2.9, 1.08)), tgt=_P + Vector((-.02, 0, 1.38)), lens_v=28, focus=2.9, fstop=1.05), kb=420, dim=dict(tone=.55, crowdrim=.5, standkey=.6, crowdlight=.8), hide=['set', 'board', 'score', 'ringled'], haze=.003, dark=(.5, .42, .2, .34, .3)),
     'card': dict(size=(1290, 726), cam=dict(loc=(-5.4, -2.6, 3.25), tgt=(.45, 10.8, 3.55), lens_v=46, focus=13, fstop=2.8), kb=160, haze=.005)}
 ENVROT = math.pi
 META = dict(exposure=1.0, haze_col=(0, 0, 0), black=(.0035, .003, .003), sat=1.05)
@@ -198,4 +200,4 @@ def fg(put):
     put(tv_camera('fgcam'), .335, -1.30, .95, .74, math.pi + .5)
 
 def fgwalk(put, P, C):
-    put(P['tscott' if 'tscott' in P else 'tpita'].bake(C, ('idle', 60), ('cheer', 45), name='fgw1'), .47, -1.36, 1.1, 1.72, math.pi + .1); put(P['tshazza' if 'tshazza' in P else 'taroha'].bake(C, ('idle', 20), ('clap', 6), name='fgw2'), -.52, -1.5, 1.35, 1.66, math.pi - .2)
+    put(P['tpita'].bake(C, ('idle', 60), ('clap', 6), name='fgw1'), .50, -1.42, .95, 1.72, math.pi + .35); put(P['tshazza' if 'tshazza' in P else 'taroha'].bake(C, ('idle', 20), ('clap', 6), name='fgw2'), -.66, -1.52, 1.3, 1.66, math.pi - .35)
