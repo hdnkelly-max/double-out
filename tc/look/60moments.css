@@ -318,3 +318,5 @@ html.look:not(#_) #rbApp.s4rs .s4rs-scr.mo-lost .rbw-hero{height:49vh;max-height
 html.look:not(#_) #rbApp .mo-won.mo-open .mo-fig{left:48%}html.look:not(#_) #rbApp .mo-won.mo-open .mo-fig.cast .in{height:136%;bottom:-26%}
 /* no fans of light anywhere: a rare card gets one soft glow */
 html.look:not(#_) .tcpk__rays{background:radial-gradient(closest-side,rgba(255,232,190,.42),rgba(255,226,170,.12) 52%,transparent)!important;animation:none!important;transform:translate(-50%,-50%)}
+/* the cards he did not pick lie dark behind the one he did; no word on top of the New chip */
+html.look:not(#_) .tcpk__row .tc.is-missed .tc__tag,html.look:not(#_) .tcpk__row .tc.is-behind .tc__tag{display:none!important}
