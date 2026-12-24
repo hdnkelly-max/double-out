@@ -20,7 +20,7 @@
   let pend = 0;
 
   function rowHtml(cur) {
-    return keys().map(k => `<button type="button" class="s4c2-p" data-k="${k}" aria-pressed="${k === cur}" aria-label="${esc(NAMES[k] || k)}"><i><img alt="" src="${asset('s3/assets/ui/pl_' + k + '.webp')}"></i><span>${esc(NAMES[k] || k)}</span></button>`).join('');
+    return keys().map(k => `<button type="button" class="s4c2-p" data-k="${k}" aria-pressed="${k === cur}" aria-label="${esc(NAMES[k] || k)}"><i><img alt="" src="${window.TOPS_CASTART && TOPS_CASTART.url(k, 'face') || asset('s3/assets/ui/pl_' + k + '.webp')}"></i><span>${esc(NAMES[k] || k)}</span></button>`).join('');
   }
   function mark(cur) { document.querySelectorAll('#s4c2 .s4c2-p').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === cur)); }
 

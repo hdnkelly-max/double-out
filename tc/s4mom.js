@@ -21,7 +21,7 @@
   function medium(d) {
     const el = document.createElement('div'); el.className = 's4m-med'; el.dataset.tier = 'medium'; el.setAttribute('role', 'status');
     const v5 = document.documentElement.classList.contains('s4scene'); if (v5) el.classList.add('v5');
-    el.innerHTML = `<div class="pl">${v5 ? '<img class="fg" alt="" src="s3/town/art/home/s4char/C_pump.webp">' : `<img alt="" src="${DIR}medium_plate_blank@2x.png">`}<div class="tx"><small>${esc(d.kicker || '')}</small><b>${esc(d.big)}</b>${d.line ? `<span>${esc(d.line)}</span>` : ''}</div></div>`;
+    el.innerHTML = `<div class="pl">${v5 ? (window.TOPS_MEART ? TOPS_MEART('win', 'fg') : '') : `<img alt="" src="${DIR}medium_plate_blank@2x.png">`}<div class="tx"><small>${esc(d.kicker || '')}</small><b>${esc(d.big)}</b>${d.line ? `<span>${esc(d.line)}</span>` : ''}</div></div>`;
     host().appendChild(el); setTimeout(() => end(el), 2400); return el; }
   function major(d) {
     if (cur) end(cur, true);
