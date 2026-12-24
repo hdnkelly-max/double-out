@@ -32,23 +32,24 @@
 
   /* ---------- pure: the night's lines. o = { rec, bankPre, debtPre, debtPost, recovery, bankNow, sponsor, up } ---------- */
   function ledger(o) {
-    const rec = o.rec || {}, prize = rec.prize | 0, ret = rec.ret | 0;
+    const rec = o.rec || {}, prize = rec.prize | 0, ret = rec.ret | 0, bar = Math.max(0, rec.bar | 0);   /* bar: S5, your place's takings for the week (tc/club.js) */
     const entry = o.recovery ? 0 : (rec.cost | 0);
     const repaid = Math.max(0, (o.debtPre | 0) - (o.debtPost | 0));
     const prior = Math.max(0, o.sponsorPrior | 0), sponsor = Math.max(0, o.sponsor | 0) + prior;   /* the sponsor line is the whole night: earlier matches (kept per booking) plus this one */
     const exact = o.bank0 != null && isFinite(o.bank0);
     const before = exact ? (o.bank0 | 0) : (o.bankPre | 0) + entry - prior;   /* exact: the bank read at booking. Without it (a recovery entry, a booking made before this page): worked back from the bank at the result call, so it is labelled an estimate */
     const bank = o.bankNow | 0, change = bank - before, grant = Math.max(0, o.grant | 0);
-    const lines = (-entry) + prize - repaid + ret + sponsor + grant, other = change - lines;   /* other = anything the game moved that is not itemised here (a shop buy between rounds, a level cash reward): shown as it is, never hidden */
+    const lines = (-entry) + prize - repaid + ret + bar + sponsor + grant, other = change - lines;   /* other = anything the game moved that is not itemised here (a shop buy between rounds, a level cash reward): shown as it is, never hidden */
     const rows = [];
     if (entry > 0) rows.push({ k: 'entry', amt: -entry });
     if (prize > 0) rows.push({ k: 'prize', amt: prize, pace: rec.pace | 0, fin: rec.fin, level: rec.level | 0 });
     if (ret > 0) rows.push({ k: 'retainer', amt: ret, by: rec.retBy || '' });
+    if (bar > 0) rows.push({ k: 'bar', amt: bar });
     if (sponsor > 0) rows.push({ k: 'sponsor', amt: sponsor });
     if (grant > 0) rows.push({ k: 'promo', amt: grant });
     if (repaid > 0) rows.push({ k: 'debt', amt: -repaid });
     if (other) rows.push({ k: 'other', amt: other });
-    return { rows, before, bank, change, exact, sum: rows.reduce((s, r) => s + r.amt, 0), entry, prize, ret, repaid, sponsor, grant, other };
+    return { rows, before, bank, change, exact, sum: rows.reduce((s, r) => s + r.amt, 0), entry, prize, ret, bar, repaid, sponsor, grant, other };
   }
 
   /* ---------- per-booking notes in our own key (never the save): the bank at booking and sponsor pay from earlier matches (a page reload sits between matches).
@@ -106,19 +107,21 @@
     entry: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2.4"/></svg>',
     prize: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>',
     sponsor: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
+    bar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h10l-1 15H7zM16 8h3v7h-3.4M7 9h8.6"/></svg>',
     debt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     other: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>',
     bank: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>'
   };
   const brandOf = id => { try { const s = root.TOPS_SPONSORS && TOPS_SPONSORS.BY && TOPS_SPONSORS.BY[id]; return s ? s.brand : ''; } catch (e) { return ''; } };
   const finName = f => { try { return (root.TOPS_CIRCUIT && TOPS_CIRCUIT.FIN_NAME && TOPS_CIRCUIT.FIN_NAME[f]) || ''; } catch (e) { return ''; } };
-  const LAB = { entry: 'Entry fee', prize: 'Prize', retainer: 'Sponsor retainer', sponsor: 'Sponsor pay', promo: 'Promotion grant', debt: 'Debt repaid', other: 'Other change' };
+  const LAB = { entry: 'Entry fee', prize: 'Prize', retainer: 'Sponsor retainer', bar: 'Over your bar', sponsor: 'Sponsor pay', promo: 'Promotion grant', debt: 'Debt repaid', other: 'Other change' };
   function rowHtml(r) {
     const dir = r.amt < 0 ? 'out' : 'in', gold = r.k === 'prize' && r.fin === 'W' && r.level >= TOP_LEVEL;
     let sub = '';
     if (r.k === 'prize') sub = [finName(r.fin), r.pace ? 'incl. ' + money(r.pace) + ' catch-up' : ''].filter(Boolean).join(' · ');
     else if (r.k === 'retainer') sub = brandOf(r.by);
     else if (r.k === 'sponsor') { try { sub = brandOf((typeof save !== 'undefined' && save && save.sp && save.sp.id) || ''); } catch (e) { sub = ''; } }
+    else if (r.k === 'bar') { try { sub = (S && S.barTake && S.barTake.line) || ''; } catch (e) { sub = ''; } }
     else if (r.k === 'other') sub = 'Not itemised';
     const logo = (r.k === 'retainer' && r.by) ? `<img alt="" src="s3/sponsors/${String(r.by).replace(/[^a-z0-9_-]/gi, '')}.webp" onerror="this.remove()">` : '';
     const ic = r.k === 'retainer' ? I.sponsor : I[r.k];
@@ -138,7 +141,7 @@
     const R = raw(); if (!R) return null;
     let s3res = null; try { s3res = typeof S !== 'undefined' && S ? S.s3res : null; } catch (e) {} if (!s3res || !s3res.done) return null;
     const now = bankNow(), spThis = spDelta(R.spAt, takeSp());   /* this match's sponsor pay, from the sponsor module's own earned total; any other bank movement since the result call stays in Other change */
-    return ledger({ rec: R.rec, bankPre: R.bankPre, debtPre: R.debtPre, debtPost: R.debtPost, recovery: R.recovery, bank0: R.bank0, grant: R.grant, bankNow: now, sponsor: spThis, sponsorPrior: R.prior, up: R.up });
+    return ledger({ rec: (() => { try { const h = career().circuit.history, x = h[h.length - 1]; return x && x.id === R.id && x.week === R.week && x.bar ? Object.assign({}, R.rec, { bar: x.bar }) : R.rec; } catch (e) { return R.rec; } })(), bankPre: R.bankPre, debtPre: R.debtPre, debtPost: R.debtPost, recovery: R.recovery, bank0: R.bank0, grant: R.grant, bankNow: now, sponsor: spThis, sponsorPrior: R.prior, up: R.up });
   }
   function paintResult() {
     const app = document.getElementById('rbApp'); if (!app || app.hidden || !app.classList.contains('rb-resmode')) return;
@@ -191,7 +194,10 @@
     if (root.__hsUi) return; root.__hsUi = 1;
     document.body.classList.add('hubsettle');
     let q = 0; const go = () => { if (q) return; q = setTimeout(() => { q = 0; try { paintHub(); paintResult(); } catch (e) {} }, 60); };
-    new MutationObserver(go).observe(document.body, { childList: true, subtree: true }); go(); }
+    /* a hub that was just drawn (every portrait refresh draws it again) gets its stakes and preparation rows in the same step, before the screen shows it. Painted 60 ms later, the whole card
+       moved by 43 px each time: the hub jumped, and a tap on Play in that gap landed on the button under it. Anything else that changes still goes through the 60 ms pass. */
+    const now = () => { try { const tn = document.querySelector('#rbApp .s4hh .s4hh-tn'); if (tn && !tn.querySelector('.hs-prep')) paintHub(); } catch (e) {} };
+    new MutationObserver(() => { now(); go(); }).observe(document.body, { childList: true, subtree: true }); now(); go(); }
   function install(E, force) { ON = force == null ? readFlag() : !!force; if (!ON) return false; return wrap(E); }
   const API = { DEFAULT_ON, loaded: true, ledger, install, wrap, raw: RAW, nightGet, bookGet, bookSet, takeSp, spDelta, ownerNow, MAXB, MAXAGE, on: () => ON, current: currentLedger };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }

@@ -1,0 +1,87 @@
+{
+ "_note": "Limits for tools/look/perf.js. A number passed = the run fails. Baselines and reasons: docs/look/PERF.md",
+ "static": {
+  "page html, gzip KB": 70,
+  "first-load code, gzip KB": 1550,
+  "first-load css, gzip KB": 230,
+  "later code and data, KB": 780,
+  "files the page starts with": 26
+ },
+ "slow": {},
+ "fast": {},
+ "gpu": {},
+ "soak": {},
+ "art": {
+  "_note": "Per area under s4/look/<area>: kb = all its files on the site, file = the biggest one, mp = the biggest picture in megapixels. A phone only fetches the room, figures and screen it shows; the slow/fast/gpu lines hold that part.",
+  "default": {
+   "kb": 1500,
+   "file": 250,
+   "mp": 3.6
+  },
+  "venues": {
+   "kb": 20000,
+   "file": 430,
+   "mp": 1.7
+  },
+  "chars": {
+   "kb": 24000,
+   "file": 850,
+   "mp": 4.2
+  },
+  "board": {
+   "kb": 1600,
+   "file": 560,
+   "mp": 4.2
+  },
+  "home": {
+   "kb": 9000,
+   "file": 450,
+   "mp": 3.7
+  },
+  "title": {
+   "kb": 1200,
+   "file": 450,
+   "mp": 3.7
+  },
+  "moments": {
+   "kb": 4000,
+   "file": 350,
+   "mp": 3.7
+  },
+  "cards": {
+   "kb": 6000,
+   "file": 120,
+   "mp": 1.1
+  },
+  "props": {
+   "kb": 8000,
+   "file": 120,
+   "mp": 1.1
+  },
+  "cast": {
+   "kb": 4000,
+   "file": 130,
+   "mp": 1.8
+  },
+  "ui": {
+   "kb": 900,
+   "file": 160,
+   "mp": 1.1
+  },
+  "fonts": {
+   "kb": 250,
+   "file": 60,
+   "mp": 1
+  },
+  "snd": {
+   "kb": 7000,
+   "file": 450,
+   "mp": 1
+  },
+  "perf": {
+   "kb": 900,
+   "file": 850,
+   "mp": 1
+  }
+ }
+}

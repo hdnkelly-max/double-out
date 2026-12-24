@@ -14,8 +14,8 @@ const { chromium } = require('playwright'); const http = require('http'), fs = r
 const dir = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) || path.resolve(__dirname, '..'); const PERF_ONLY = process.argv.includes('--perf-only'), NO_PERF = process.argv.includes('--no-perf') || (!PERF_ONLY && !process.argv.includes('--all'));   /* Q&D 30 Nov: a plain run is A-E only so it fits CI's 10 minutes; the perf gate F is tests/s4-bigstage-perf2.js (--perf-only); --all runs both */
 (async () => {
   const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/javascript' : /\.css$/.test(u) ? 'text/css' : /\.webp$/.test(u) ? 'image/webp' : /\.json$/.test(u) ? 'application/json' : 'application/octet-stream';
-  const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': type(u) }); r.end(d); }); }).listen(0);
-  await new Promise(r => srv.on('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/index.html`;
+  const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/double-out.html'; fs.readFile(path.join(dir, u), (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': type(u) }); r.end(d); }); }).listen(0);
+  await new Promise(r => srv.on('listening', r)); const base = `http://127.0.0.1:${srv.address().port}/double-out.html`;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist'] }); const fail = [], out = {};
   const open = async (qs = '?s3=1&s4=1', o = {}) => { const ctx = await b.newContext({ viewport: { width: o.W || 390, height: o.H || 844 }, hasTouch: true, isMobile: true }); const p = await ctx.newPage(); p._pe = []; p.on('pageerror', e => p._pe.push(e.message));
     await p.addInitScript(o => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} window.TOPS_BS_TRACE = []; if (o.slow) window.TOPS_BS_SLOW = o.slow;
@@ -33,7 +33,7 @@ const dir = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) || path.r
         window.__bsInst = { pending: () => ({ to: P.to.size, iv: P.iv.size, raf: P.raf.size, mo: P.mo.size, total: P.to.size + P.iv.size + P.raf.size + P.mo.size, made: P.made }) }; } }, o);
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort());
     if (o.cpu) { const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: o.cpu }); }
-    await p.goto(base + qs, { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3, null, { timeout: 300000 }); await p.waitForTimeout(800); return { ctx, p }; };
+    await p.goto(base + qs + '&feel=0' /* look 30feel replaces these cuts with the follow camera and the player's own celebration; they stay for the switch-off path */, { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3, null, { timeout: 300000 }); await p.waitForTimeout(800); return { ctx, p }; };
   const start = (p, LV, ev) => p.evaluate(([LV, ev]) => { save.authSeen = true; save.lessonDone = true; save.totThrows = 500; save.name = 'Hayden Kelly'; newCareer(); save.tcWelSeen = 1; save.v3NewLook = Date.now();
     const c = career(), k = c.circuit; k.level = LV; c.tier = LV; k.week = 10; c.bank = 50000; k.grants = { [LV]: 1 }; k.card = LV >= 5; save.walkon = 'venue'; persist(); $('login').hidden = true;
     try { TOPS_TOWNVIEW.close('t'); } catch (e) {} try { delete TC_API.st().welPend } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Wel').forEach(e => e.remove());
@@ -135,7 +135,7 @@ const dir = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) || path.r
   //    auto-thrown, 30 s) with Big Stage on v off (?bs=0), 3 runs each, interleaved: median within 0.5 ms, p95 within 10% (or 1.5 ms).
   //    Software GL, so the absolute numbers mean nothing; the on/off difference is the gate. The real check stays on an iPhone.
   if (!NO_PERF) {
-    const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), lines = html.split('\n');
+    const html = fs.readFileSync(path.join(dir, 'double-out.html'), 'utf8'), lines = html.split('\n');
     const L0 = lines.findIndex(l => l.includes('TOPS S4 Big Stage (Experience builds')) + 1, L1 = lines.findIndex(l => l.includes('window.TOPS_BIGSTAGE =')) + 1;
     const runOne = async (bs) => { const { ctx, p } = await open('?s3=1&s4=1&bs=' + bs, { inst: [L0, L1] });
       await p.evaluate(() => {}); await start(p, 3);

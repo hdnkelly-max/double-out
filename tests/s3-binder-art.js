@@ -3,13 +3,14 @@
 // Chromium never calls for style.backgroundImage. This runs in Chromium and checks every card in the game: with Season 3 on, the 120 cards
 // with a Season 3 redo show the s3/ file (Director's 30 Nov redraws: Smoko + 7 placeholders; the pros may come from the v3 layer), the 1 person without a redo show the plain placeholder, the 23 object cards keep their own
 // image; the binder (the screen players saw it on) draws the same; and with Season 3 off every card keeps its original art.
+// Runs with ?look=0, the old card face; the new one is checked by tests/look-cards.js
 // usage: node tests/s3-binder-art.js [dir]
 const { chromium } = require('playwright'); const path = require('path'); const dir = process.argv[2] || path.resolve(__dirname, '..');
 (async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] }); const fail = [], out = {};
   const page = async s3 => { const p = await b.newPage({ viewport: { width: 390, height: 844 } }); const pe = []; p.on('pageerror', e => pe.push(e.message)); p.pe = pe;
     await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); } catch (e) {} });
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort());
-    await p.goto('file://' + dir + '/index.html?s3=' + s3, { timeout: 180000 }); await p.waitForFunction(() => window.TC_DATA && window.TopsCards && window.TC_API, null, { timeout: 180000 }); await p.waitForTimeout(1500); return p; };
+    await p.goto('file://' + dir + '/index.html?look=0&s3=' + s3, { timeout: 180000 }); await p.waitForFunction(() => window.TC_DATA && window.TopsCards && window.TC_API, null, { timeout: 180000 }); await p.waitForTimeout(1500); return p; };
   const faces = p => p.evaluate(() => { const art = u => (u.match(/url\("?([^")]+)"?\)/) || [])[1] || '';
     return TC_DATA.CARDS.map(d => { const c = TopsCards.card(d); const a = art(c.querySelector('.tc__art').style.backgroundImage); return { id: d.id, src: d.art, got: a }; }); });
   const kind = r => /^s3\//.test(r.got) ? 's3' : /^data:image\/svg/.test(r.got) ? 'ph' : r.got === r.src ? 'same' : 'other';

@@ -77,7 +77,7 @@
     avg: [[3, 5], [4, 6], [4, 6], [5, 7], [5, 7], [5, 7], [6, 8]] };
   const BIGCO = [50, 60, 80, 100, 100, 120, 120];                          // a 'big checkout' is this or more
   const AVGT = [48, 58, 66, 74, 82, 90, 96];                               // a 'good average' match is this or more
-  const MATCHES = 10, BOOST_MAX = 1.6, SMALL = .6;
+  const MATCHES = 10, BOOST_MAX = 2.2 /* S5: 1.6 from beating targets, the rest from the sponsor lounge (tc/club.js) */, SMALL = .6;
   const clampL = l => Math.max(0, Math.min(6, l | 0));
   const gkey = k => ({ wins: 'w', s180: 's180', co: 'co', avg: 'av' }[k]);
   function targetText(key, goal, lv) {
@@ -97,7 +97,7 @@
   function settle(c, misses, boost) {
     const r = result(c); let m = misses | 0, b = boost || 1;
     if (r === 'miss') { m++; return { r, gift: 0, picks: 0, boost: 1, misses: m, stay: m < 2, small: m >= 2 }; }
-    b = Math.min(BOOST_MAX, b + (r === 'beat' ? .2 : 0));
+    b = Math.min(Math.max(1.6, b), b + (r === 'beat' ? .2 : 0));
     return { r, gift: Math.round(CAP[c.lv] * (r === 'beat' ? .35 : .2) * (c.lean === 'gear' ? 1.5 : 1)), picks: (r === 'beat' ? 2 : 1), boost: b, misses: 0, stay: true, small: false };
   }
   /* ---------- SPONSOR LIFE (Career, Hayden's feature 5): one optional BONUS CLAUSE per new contract, and sponsor gear for your wall ----------
@@ -185,7 +185,8 @@
   function makeOffers(why, small) {
     const c = circ(), sp = state(); if (!c) return false; const lv = lvNow(); let ids = small ? offerIds(Math.max(0, lv - 1), sp.id).slice(0, 1) : offerIds(lv, sp.id);
     if (!ids.length) ids = offerIds(lv, null).slice(0, 2); if (!ids.length) return false;
-    sp.offers = { at: Date.now(), why, lv, list: ids.map(id => ({ id, boost: small ? 1 : Math.max(1, sp.boost || 1), small: !!small })) }; sp.offerMt = sp.mt; keep();
+    let lg = 1; try { const k = root.TOPS_CLUB && TOPS_CLUB.perks(); if (k && !small) { lg = k.sponsor || 1; if (k.offers) { const x = LIST.find(s => s.tier === Math.min(6, lv + 1) && s.id !== sp.id && !ids.includes(s.id)); if (x) ids = ids.concat(x.id); } } } catch (e) {}   // S5: what the lounge is for
+    sp.offers = { at: Date.now(), why, lv, list: ids.map(id => ({ id, boost: small ? 1 : Math.min(BOOST_MAX, Math.max(1, Math.min(1.6, sp.boost || 1)) * lg), small: !!small })) }; sp.offerMt = sp.mt; keep();
     note(small ? 'A smaller sponsor offer is on your phone' : ids.length + ' sponsor offers on your phone'); try { TOPS_RB.render(); } catch (e) {} return true; }
   function endContract() {
     const sp = state(), c = sp.c, s = BY[sp.id]; if (!c || !s) return; const r = settle(c, sp.misses, sp.boost);
@@ -245,7 +246,7 @@
       if (view === 'contract') { const of = o.list.find(x => x.id === id), s = of && BY[of.id]; if (!s) { openSheet('list'); return; } const k = newContract(s, lv, of.boost, of.small, sp.hist.length), left = sp.id && sp.id !== s.id && sp.c && sp.c.m < MATCHES ? BY[sp.id] : null;
         d.style.setProperty('--sp1', s.shirt); d.style.setProperty('--sp2', s.trim);
         h = `<div class="bx"><div class="hd"><button type="button" class="bk" data-sp="sheet-back">Back</button><small>Contract</small></div>
-          <div class="shirt" aria-hidden="true"><svg viewBox="0 0 120 100"><path d="M40 6l-30 14 10 24 12-5v55h56V39l12 5 10-24L80 6c-3 8-10 12-20 12S43 14 40 6z" fill="${s.shirt}" stroke="${s.trim}" stroke-width="3" stroke-linejoin="round"/></svg><span>${esc(s.label)}</span></div>
+          <div class="shirt" aria-hidden="true"><svg viewBox="0 0 120 100"><path d="M40 6l-30 14 10 24 12-5v55h56V39l12 5 10-24L80 6c-3 8-10 12-20 12S43 14 40 6z" fill="${s.shirt}" stroke="${s.trim}" stroke-width="3" stroke-linejoin="round"/></svg><span>${esc(s.label)}</span>${dt(s, '')}</div>
           <b class="nm">${esc(s.brand)}</b><div class="bdy"><dl><div><dt>Sponsor shirt</dt><dd>${esc(s.brand)} logo on your chest and flights</dd></div>
           <div><dt>Exclusive darts</dt><dd>${esc(s.darts)}. Yours to keep, never sold.</dd></div>
           <div><dt>${esc(LEANN[s.lean])}</dt><dd>${k.r.guar ? 'Guaranteed ' + money(Math.min(k.cap, k.r.guar * MATCHES)) + ' over ' + MATCHES + ' matches (' + money(k.r.guar) + ' a match). Wins and big scores add more, up to ' + money(k.cap) + ' in total.' : 'Nothing guaranteed. Each win pays ' + money(k.r.win) + ', and big scores pay extra, up to ' + money(k.cap) + ' over ' + MATCHES + ' matches.'}</dd></div>
@@ -255,7 +256,7 @@
           <div class="ft">${left ? `<p class="wr">Signing ends your ${esc(left.brand)} contract (match ${left.id ? Math.min(sp.c.m, MATCHES) : 0} of ${MATCHES}). You keep everything you earned.</p>` : ''}<button type="button" class="ok" data-sp="sign:${s.id}">Sign with ${esc(s.brand)}</button><button type="button" class="ln2" data-sp="sheet-back">Not this one</button></div></div>`; }
       else { h = `<div class="bx"><div class="hd"><small>${o.list.length} offers</small><button type="button" class="bk" data-sp="sheet-close">Close</button></div><b class="nm">Sponsor offers</b><p class="in">Pick one. You sign nothing until you read the contract.${sp.id ? ' Signing ends your current deal; you keep everything you earned.' : ''}</p>
           <div class="cmp">${o.list.map(x => { const s = BY[x.id]; if (!s) return ''; const k = newContract(s, lv, x.boost, x.small);
-            return `<div class="of" style="--sp1:${s.shirt};--sp2:${s.trim}"><i class="bd">${esc(s.label)}</i><div class="tx"><b>${esc(s.brand)}</b><small>${esc(LEANN[s.lean])}${x.small ? ' · smaller offer' : x.boost > 1 ? ' · better terms' : ''}</small><span>${esc(targetText(s.key, k.goal, lv))}</span><em>Up to ${money(k.cap)}</em></div><button type="button" data-sp="view:${s.id}">View Offer</button></div>`; }).join('')}</div>
+            return `<div class="of" style="--sp1:${s.shirt};--sp2:${s.trim}"><i class="bd${PIC(s) ? ' pic' : ''}">${dt(s, 't')}<span>${esc(s.label)}</span></i><div class="tx"><b>${esc(s.brand)}</b><small>${esc(LEANN[s.lean])}${x.small ? ' · smaller offer' : x.boost > 1 ? ' · better terms' : ''}</small><span>${esc(targetText(s.key, k.goal, lv))}</span><em>Up to ${money(k.cap)}</em></div><button type="button" data-sp="view:${s.id}">View Offer</button></div>`; }).join('')}</div>
           <button type="button" class="ln2" data-sp="later">Decline all offers</button></div>`; }
       d.innerHTML = h; d.tabIndex = -1; try { d.focus({ preventScroll: true }); } catch (e) {} } catch (e) { try { console.warn('s4spons sheet', e); } catch (x) {} } }
   // the reveal after Sign: the contract is committed on the tap, then the shirt and brand play for ~1.4 s (tap to skip) before the parcel opens
@@ -268,11 +269,12 @@
     r.innerHTML = `<div class="rv"><svg viewBox="0 0 120 100" aria-hidden="true"><path d="M40 6l-30 14 10 24 12-5v55h56V39l12 5 10-24L80 6c-3 8-10 12-20 12S43 14 40 6z" fill="${s.shirt}" stroke="${s.trim}" stroke-width="3" stroke-linejoin="round"/></svg><i>${esc(s.label)}</i></div><small>Signed</small><b>${esc(s.brand)}</b><p>${esc(s.o)}</p>`;
     document.body.appendChild(r); let fin = false; const end = () => { if (fin) return; fin = true; done(); }; r.addEventListener('click', end); setTimeout(end, 1500); }
   /* ---------- the phone card ---------- */
+  const PIC = (x, z) => { try { return window.TOPS_PROPS ? TOPS_PROPS.url('darts', x.barrel, z) : ''; } catch (e) { return ''; } }, dt = (x, z) => { const u = PIC(x, z); return u ? `<span class="dt" style="background-image:url(${u})" aria-hidden="true"></span>` : ''; };   // the sponsor's own darts, photographed (tc/look/12props.js)
   function card() {
     const c = circ(), sp = save && save.sp; if (!c || !sp) return ''; const lv = clampL(c.circuit.level);
-    const offerHtml = sp.offers ? `<button type="button" class="s4sp-row" data-sp="offers" aria-label="${sp.offers.list.length} sponsor offers, compare and pick one"><span class="chips" aria-hidden="true">${sp.offers.list.map(o => { const s = BY[o.id]; return s ? `<i style="background:${s.shirt};color:${s.trim}">${esc(s.brand.charAt(0))}</i>` : ''; }).join('')}</span><span class="tx"><b>${sp.offers.list.length} sponsor offer${sp.offers.list.length === 1 ? '' : 's'}</b><small>${sp.small ? 'A smaller offer' : 'Compare and pick one'}</small></span><span class="go" aria-hidden="true">View</span></button>` : '';
+    const offerHtml = sp.offers ? `<button type="button" class="s4sp-row" data-sp="offers" aria-label="${sp.offers.list.length} sponsor offers, compare and pick one"><span class="chips" aria-hidden="true">${sp.offers.list.map(o => { const s = BY[o.id]; return s ? `<i class="${PIC(s) ? 'pic' : ''}" style="background-color:${s.shirt};color:${s.trim}">${dt(s, 't') || esc(s.brand.charAt(0))}</i>` : ''; }).join('')}</span><span class="tx"><b>${sp.offers.list.length} sponsor offer${sp.offers.list.length === 1 ? '' : 's'}</b><small>${sp.small ? 'A smaller offer' : sp.offers.list.map(o => BY[o.id] ? esc(BY[o.id].brand) : '').filter(Boolean).join(', ')}</small></span><span class="go" aria-hidden="true">View</span></button>` : '';
     const s = sp.id ? BY[sp.id] : null, k = sp.c;
-    const mine = s && k ? `<div class="s4sp-h"><b>${esc(s.brand)}</b><small>${esc(LEANN[s.lean])} · match ${Math.min(k.m + 0, MATCHES)} of ${MATCHES}</small></div><div class="s4sp-me" style="--sp1:${s.shirt};--sp2:${s.trim}"><i class="bd">${esc(s.label)}</i><div class="tx"><span class="tg">${esc(targetText(k.key, k.goal, k.lv))}</span><div class="bar"><i style="width:${Math.min(100, Math.round(progress(k) / Math.max(1, k.beat) * 100))}%"></i><u style="left:${Math.round(k.goal / Math.max(1, k.beat) * 100)}%"></u></div><small>${progress(k)} so far · hit ${k.goal}, beat ${k.beat} · earned ${money(k.earned)} of ${money(k.cap)}</small></div></div>` : '';
+    const mine = s && k ? `<div class="s4sp-h"><b>${esc(s.brand)}</b><small>${esc(LEANN[s.lean])} · match ${Math.min(k.m + 0, MATCHES)} of ${MATCHES}</small></div><div class="s4sp-me" style="--sp1:${s.shirt};--sp2:${s.trim}"><i class="bd${PIC(s) ? ' pic' : ''}">${dt(s, 't')}<span>${esc(s.label)}</span></i><div class="tx"><span class="tg">${esc(targetText(k.key, k.goal, k.lv))}</span><div class="bar"><i style="width:${Math.min(100, Math.round(progress(k) / Math.max(1, k.beat) * 100))}%"></i><u style="left:${Math.round(k.goal / Math.max(1, k.beat) * 100)}%"></u></div><small>${progress(k)} so far · hit ${k.goal}, beat ${k.beat} · earned ${money(k.earned)} of ${money(k.cap)}</small></div></div>` : '';
     if (!offerHtml && !mine) return ''; return `<section class="s4sp" aria-label="Sponsor">${offerHtml}${mine}</section>`; }
   const UI = window.TOPS_S3UI;
   if (UI && typeof UI.view === 'function') { const _v = UI.view; UI.view = function (t) { const h = _v.apply(this, arguments); if (t !== 'circuit' || typeof h !== 'string') return h; try { const cd = card(); if (!cd) return h; if (/<article class="s4p-hero"[\s\S]*?<\/article>/.test(h)) return h.replace(/(<article class="s4p-hero"[\s\S]*?<\/article>)/, (m) => m + cd);   /* doc 133: the next event sits right under career progress; the sponsor row follows it */

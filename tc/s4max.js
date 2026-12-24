@@ -44,13 +44,14 @@
       const d = document.createElement('div'); d.className = 's4max' + (mine ? '' : ' mx-opp') + (big ? ' mx-big' : ''); d.setAttribute('aria-hidden', 'true');
       d.innerHTML = mine ? `<i class="mx-fl"></i><div class="mx-up"><i class="mx-ry"></i><i class="mx-rg"></i>${SPARKS.map(([x, y, lg]) => `<i class="mx-sp${lg ? ' mx-lg' : ''}" style="--dx:${x.toFixed(1)}vmin;--dy:${y.toFixed(1)}vmin"></i>`).join('')}</div>${g.pad ? '<i class="mx-pf"></i>' : ''}<div class="mx-nm"><b>180</b><small>MAXIMUM</small></div>`
         : `<div class="mx-bn"><b>180</b><small>${esc(String(who || '').split(' ')[0].toUpperCase())}</small></div>`;   /* the rival's: a slim banner under the header, nothing over the board's centre, the HR chip or the frame */
-      place(d, g); document.body.appendChild(d); document.body.classList.add('s4maxon'); live = d; hud(false); sup(2100);
-      if (mine) setTimeout(() => beat('180', mine, big, g), big ? 420 : 300);
+      const M = mine && window.TOPS_LOOK && window.TOPS_180; if (M) d.innerHTML = M.html();   /* S5 LOOK: the number in metal, lit by the room (tc/look/40hud.js), 1.85 s from the dart */
+      place(d, g); document.body.appendChild(d); document.body.classList.add('s4maxon'); live = d; hud(false); sup(2100); if (M) M.play(d);
+      if (mine) setTimeout(() => beat('180', mine, big, g), M ? 620 : big ? 420 : 300);
       // the slam lands ~170 ms in: the boom and the haptic go with it
       setTimeout(() => {
         try { if (typeof thump === 'function') { thump(62, .22, mine ? .5 : .25); thump(96, .12, mine ? .32 : .16, .02); } } catch (e) {}
         try { if (mine && !still() && navigator.vibrate) navigator.vibrate(big ? [40, 60, 40] : 40); } catch (e) {}
-      }, 170);
+      }, M ? 560 : 170);
       const done = () => { if (live === d && !window.__s4maxHold) { d.remove(); live = null; document.body.classList.remove('s4maxon'); afterMoment(); } };   /* __s4maxHold: QA freezes it for shots */
       (d.querySelector('.mx-nm') || d.querySelector('.mx-bn')).addEventListener('animationend', ev => { if (ev.target === ev.currentTarget) done(); }); setTimeout(done, 2400);
       try { window.LOG && LOG('s4_max', { mine: !!mine, big: !!big }); } catch (e) {}
@@ -92,7 +93,7 @@
       const g = geo(); clearInterval(nineT); document.querySelectorAll('.s4nine').forEach(e => e.remove()); NINE = true;
       const me = S.p[tc], start = me.score, leg = S.legSeq ? S.legSeq.length : 0;
       /* it follows the second 180's own moment (back-to-back = the full 1.6 s), never cuts it short */
-      const wait = live ? 1650 : 0;
+      const wait = live ? (window.TOPS_180 ? 1950 : 1650) : 0;   /* the look's 180 runs 1.85 s */
       if (mine) setTimeout(() => { if (live) { live.remove(); live = null; }
         const d = document.createElement('div'); d.className = 's4max s4n9 mx-big'; d.setAttribute('aria-hidden', 'true');
         d.innerHTML = `<i class="mx-fl"></i><div class="mx-up"><i class="mx-rg"></i></div><div class="mx-nm"><small class="mx-tg">PERFECT LEG</small><b>9-DARTER ON</b><small class="mx-lf">${start} in 3</small></div>`;

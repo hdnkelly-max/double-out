@@ -45,7 +45,7 @@
   const PATH = /(?:\.\/)?((?:assets|img)\/[\w\/.-]+?\.(?:jpe?g|png|webp))/g;
   /* the build's content hash per s3/ file (TOPS_S3V), so a repainted picture under the same name is a new URL for the HTTP cache and Cache Storage (Q&D 12:02) */
   const s3u = u => { const h = (window.TOPS_S3V || {})[u]; return h ? u + '?v=' + h : u; };
-  const one = p => (window.TOPS_V3FLAG === true && HAVE['v3/' + p]) ? s3u('s3/v3/' + p) : HAVE[p] ? s3u('s3/' + p) : (PEOPLE.test(p) && !/^assets\/cards\/art\//.test(p)) ? PH : null;   /* a card whose s3 art is missing keeps its root art (Lucky Shirt etc. showed a blank face) */   /* rel-v3-r8: a v3-only layer (s3/v3/<path>, e.g. the pro cards rendered from the v3 figures, doc 67) wins under ?v3=1; without v3 nothing changes */
+  const one = p => (window.TOPS_CARD_URL && window.TOPS_CARD_URL(p)) || ((window.TOPS_V3FLAG === true && HAVE['v3/' + p]) ? s3u('s3/v3/' + p) : HAVE[p] ? s3u('s3/' + p) : (PEOPLE.test(p) && !/^assets\/cards\/art\//.test(p)) ? PH : null);   /* a card whose s3 art is missing keeps its root art (Lucky Shirt etc. showed a blank face) */   /* rel-v3-r8: a v3-only layer (s3/v3/<path>, e.g. the pro cards rendered from the v3 figures, doc 67) wins under ?v3=1; without v3 nothing changes */
   const swap = s => (typeof s !== 'string') ? s :   /* no length cap: the Locker's recoloured hero is a long data: URL with the venue image after it */ s.replace(PATH, (m, p, off, str) => ((off >= 3 && str.slice(off - 3, off) === 's3/') || (off >= 6 && str.slice(off - 6, off) === 's3/v3/')) ? m : (one(p) || m));   /* an s3/ (or s3/v3/) path is left alone */
   window.TOPS_S3_IMG = swap;
   {
@@ -364,10 +364,10 @@
   }
   function promo(c, up) {
     const C = CI(), to = C.LEVELS[up.to], down = up.to < up.from;
-    const g = (c.grants && c.grants[up.to] && !down) ? [0, 60, 450, 900, 850, 0, 3000][up.to] : 0;
+    const g = (c.grants && c.grants[up.to] && !down) ? [0, 60, 450, 900, 850, C.GRANT_CARD || 0, 3000][up.to] : 0, SP = window.TOPS_SPINE, rm = SP && SP.pure.ROOMS[up.to], nu = SP && !down ? SP.unlocks().find(u => u.lvl === up.to) : null, pts = (c.pts && c.pts.dpnz) || 0;
     const html = `<div class="s3-pmart" style="background:url(${lvArt(up.to)}) 50% 40%/cover no-repeat,${GRAD[up.to]}"></div>
       <span class="rb-kick">${up.from >= 5 && down ? 'Back on tour' : down ? 'New season' : 'Promoted'}</span><span class="s3-pmn">${down ? esc(to.n) : 'Up to ' + esc(to.n)}</span>
-      <span class="rb-sub">${up.from >= 5 && down ? `${up.from === 6 ? 'Out of the Worlds' : 'No Tour Card this time'}. A new season starts now with ${(c.pts && c.pts.dpnz) || 0} points carried (40%, up to 300).` : esc(to.s)}</span>${g ? `<span class="s3-grant">Travel grant +${money(g)}</span>` : ''}<span class="rb-sub">${esc(to.up)}</span>`;
+      <span class="rb-sub">${down ? (up.to === 5 ? `You keep your Tour Card. Win ${money(C.CARD_CUT)} on the Pro Tour and you’re back at the Palace.` : `${up.from === 4 ? 'Out in Brisbane' : up.from === 6 ? 'Out of the Worlds' : 'No Tour Card this time'}. A new season starts with ${pts} points carried.${c.qsOffer ? ' Your Q-School place is paid for, and it’s on now.' : ''}`) : esc(rm ? rm.rules : to.s)}</span>${g ? `<span class="s3-grant">Travel grant +${money(g)}</span>` : ''}${nu && nu.lvl ? `<span class="s3-grant s5-open">Opens: ${esc(nu.n)}</span>` : ''}<span class="rb-sub">${esc(to.up)}</span>`;
     sheet(html, 'See what\'s on', () => { seenSet(snap(c)); sub = 'week'; render(); }, 's3-promo');
   }
   // new best leg: Career fires window 'tops:bestleg' {detail:{darts, prev}}; kept on the device so it still shows after the reset reload

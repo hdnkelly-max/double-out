@@ -43,19 +43,29 @@
   /* ---------- what this match did: the level and XP when it started, the rewards gainLevels granted ---------- */
   const M = { start: null, shown: null };
   if (typeof beginMatch === 'function') { const _bm = beginMatch; window.beginMatch = beginMatch = function () { try { const v = V3(); M.start = v ? { lv: v.lv, xp: v.xp, need: need(v.lv) } : null; M.shown = null; } catch (e) {} return _bm.apply(this, arguments); }; }
-  function ups(v, from) { const n = v.lv - from; if (n <= 0) return []; const got = (v.unl || []).slice(-n).filter(r => r && r.lv > from); return got.length ? got : Array.from({ length: n }, (_, i) => ({ lv: from + 1 + i, k: 'lv', n: 'Level up' })); }
+  /* S5 look: a level's record carries every part it paid (tc/levelrewards.js). The tiles used the record's joined name ('Racing green shirt + 2 card picks + $200 bonus' on a shirt tile, cut off,
+     and with a bonus Season 4 never pays), and slice(-n) could drop a level's title when a shirt was copied in after it. Now: one reward per part, its own name, nothing that was not given */
+  function parts(r) { const out = []; (r.parts || []).forEach((p, i) => { if (!p) return; const base = { lv: r.lv, k: p.k, v: i === 0 && r.k === p.k ? r.v : p.v, n: p.n, big: r.big, why: p.why || (i === 0 ? r.why : '') };
+      if (p.k === 'cash') { const c = +p.paid || (i === 0 && +r.v) || 0; if (c > 0) out.push(Object.assign(base, { v: c })); return; }
+      if (p.k === 'pick') { const n = p.got == null ? p.v : p.got; if (n > 0) out.push(Object.assign(base, { v: n, n: n === 1 ? '1 card pick' : n + ' card picks' })); return; }
+      if (p.k === 'voucher') { if (!p.no) out.push(Object.assign(base, { n: 'Working bee' })); return; }
+      if (p.k === 'flight' && p.options) { const o = p.options.find(x => x.v === base.v); if (o) base.n = o.n; }
+      out.push(base); }); return out; }
+  function ups(v, from) { const n = v.lv - from; if (n <= 0) return []; const all = (v.unl || []).filter(r => r && r.lv > from && r.lv <= v.lv), full = new Set(all.filter(r => r.parts).map(r => r.lv));
+    const got = all.reduce((a, r) => a.concat(r.parts ? parts(r) : full.has(r.lv) ? [] : [r]), []); return got.length || full.size ? got : Array.from({ length: n }, (_, i) => ({ lv: from + 1 + i, k: 'lv', n: 'Level up' })); }
   const ICON = { cash: 'cash', flight: 'flights', shirt: 'shirt', title: 'title', pack: 'star', cel: 'star', item: 'star', job: 'star', pick: 'star', voucher: 'star', cos: 'star' };
   function tileFb(h) { try { const m = /class="sw" style="background:([^";]+)/.exec(h); return m ? String(h).replace('<span class="ri"', `<span class="ri" style="background:${m[1]}"`) : h; } catch (e) { return h; } }   /* a flat colour behind the picture: a tile is never blank */
   function tileArt(r) { return tileFb(tileArt0(r)); }
-  function tileArt0(r) { try { if (C3x() && C3x().rIco) { const h = C3x().rIco(r); if (h) return String(h).replace(/<img /g, '<img onerror="this.style.visibility=\'hidden\'" '); } } catch (e) {} return `<span class="ri"><img src="assets/ui/ic_${ICON[r.k] || 'star'}.webp" alt="" onerror="this.style.visibility='hidden'"></span>`; }
+  function tileArt0(r) { try { const a = window.TOPS_MO && TOPS_MO.art ? TOPS_MO.art(r) : ''; if (a) return a; } catch (e) {} try { if (C3x() && C3x().rIco) { const h = C3x().rIco(r); if (h) return String(h).replace(/<img /g, '<img onerror="this.style.visibility=\'hidden\'" '); } } catch (e) {} return `<span class="ri"><img src="assets/ui/ic_${ICON[r.k] || 'star'}.webp" alt="" onerror="this.style.visibility='hidden'"></span>`; }
   // the tiles: one per reward the game granted (cash only when it paid), then the stat point(s); a pack/stat tile can act
   function tiles(list, pts) {
     const t = [];
     list = list.map(r => r && r.k === 'cash' ? Object.assign({}, r) : r); { const cs = list.filter(r => r.k === 'cash' && r.v > 0); if (cs.length > 1) { const tot = cs.reduce((a, r) => a + r.v, 0); let first = true; list = list.filter(r => { if (r.k !== 'cash' || !(r.v > 0)) return true; if (first) { first = false; r.v = tot; return true; } return false; }); } }
     list.forEach(r => { if (r.k === 'lv') return; if (r.k === 'cash' && !(r.v > 0)) return;
       const lab = { cash: 'Cash', flight: 'Flights', shirt: 'Shirt', title: 'New title', pack: 'Card pack', cel: 'Celebration', item: 'Unlocked', job: 'House job', pick: 'Card pick', voucher: 'Working bee', cos: 'Level-only' }[r.k] || 'Unlocked';
-      t.push({ k: r.k, lab, n: r.k === 'cash' ? money(r.v) : String(r.n || '').replace(/^Title: /, ''), art: r.k === 'cash' ? '<span class="ri cash"><b>$</b></span>' : tileArt(r), why: r.why ? String(r.why) : '', big: !!r.big, cash: r.k === 'cash' ? r.v : 0, pack: r.k === 'pack' ? r.v : null }); });
-    if (pts > 0) t.push({ k: 'point', lab: 'Stat point', n: pts > 1 ? `+${pts} to spend` : '+1 to spend', art: `<span class="ri pt"><b>+${pts}</b></span>` });
+      t.push({ k: r.k, lab, n: r.k === 'cash' ? money(r.v) : String(r.n || '').replace(/^Title: /, ''), art: r.k === 'cash' && !window.TOPS_MO ? '<span class="ri cash"><b>$</b></span>' : tileArt(r), why: r.why ? String(r.why) : '', big: !!r.big, cash: r.k === 'cash' ? r.v : 0, pack: r.k === 'pack' ? r.v : null }); });
+    if (pts > 0) t.push({ k: 'point', lab: 'Stat point', n: window.TOPS_MO ? `${pts} stat point${pts > 1 ? 's' : ''}` : pts > 1 ? `+${pts} to spend` : '+1 to spend', art: (window.TOPS_MO && TOPS_MO.art({ k: 'point' })) || `<span class="ri pt"><b>+${pts}</b></span>` });
+    if (window.TOPS_MO) { const pk = t.filter(x => x.k === 'pick'); if (pk.length > 1) { const n = list.filter(r => r.k === 'pick').reduce((a, r) => a + (+r.v || 1), 0); pk[0].n = n + ' card picks'; pk.slice(1).forEach(x => t.splice(t.indexOf(x), 1)); } }   /* several levels at once: one pack of picks, not one tile a level */
     const rank = x => ({ cos: 0, pack: 0, pick: 1, shirt: 1, title: 2, cel: 3, item: 4, job: 5, voucher: 5, flight: 6, cash: 8, point: 9 }[x.k] != null ? { cos: 0, pack: 0, pick: 1, shirt: 1, title: 2, cel: 3, item: 4, job: 5, voucher: 5, flight: 6, cash: 8, point: 9 }[x.k] : 7);
     t.sort((a, b) => rank(a) - rank(b)); if (t.length && t[0].k !== 'cash' && t[0].k !== 'point') t[0].hero = true;   /* the best reward leads, twice the size (ChatGPT P1) */
     { const rest = t.filter(x => !x.hero); if (rest.length % 2) rest[rest.length - 1].wide = true; }   /* an odd one out spans the row, no gap beside it */
@@ -114,11 +124,11 @@
     } else
     if ((_try || 0) < 40 && _busy()) { setTimeout(() => show(from, v, (_try || 0) + 1), 400); return; } _lastMajor = Date.now();
     const list = ups(v, from.lv).concat((() => { try { return window.TOPS_LVREW && TOPS_LVREW.extras ? TOPS_LVREW.extras(from.lv, v.lv) : []; } catch (e) { return []; } })()), lv = v.lv, n = lv - from.lv, mile = list.some(r => r.lv % 5 === 0) || lv % 5 === 0, pts = (() => { try { return window.TOPS_ST2 && TOPS_ST2() ? n : 0; } catch (e) { return 0; } })();
-    const T = tiles(list, pts), nx = teaser(lv); let hero = ''; try { hero = V.heroShot ? V.heroShot(save.look, save.name || 'You', career().tier | 0, save.flight) || '' : ''; } catch (e) {}
+    const T = tiles(list, pts), nx = teaser(lv); let hero = ''; if (!window.TOPS_MO) try { hero = V.heroShot ? V.heroShot(save.look, save.name || 'You', career().tier | 0, save.flight) || '' : ''; } catch (e) {}
     const p0 = Math.max(0, Math.min(.95, from.xp / (from.need || need(from.lv))));
     const el = document.createElement('div'); el.id = 's4Lvl'; el.className = 'v2' + (mile ? ' mile' : '') + (hero ? ' has-hero' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Level ${lv}`);
     const card = (t, i) => `<button type="button" class="lv-tile k-${t.k}${t.hero ? ' hero' : ''}${t.wide ? ' wide' : ''}" data-i="${i}" data-k="${t.k}"${t.pack ? ` data-pack="${esc(t.pack)}"` : ''} aria-label="${esc(t.lab + ': ' + t.n)}">
-        <span class="lv-in"><span class="lv-back"><i class="lv-q">?</i><small>Tap to claim</small></span><span class="lv-face">${t.art}<span class="lv-tx"><small>${esc(t.lab)}</small><b>${esc(t.n)}</b>${t.why ? `<em class="lv-why">${esc(t.why)}</em>` : ''}</span><i class="lv-ok" aria-hidden="true">Claimed</i></span></span></button>`;
+        <span class="lv-in"><span class="lv-back"><i class="lv-q">?</i><small>${window.TOPS_MO ? 'Tap to open' : 'Tap to claim'}</small></span><span class="lv-face">${t.art}<span class="lv-tx"><small>${esc(t.lab)}</small><b>${esc(t.n)}</b>${t.why ? `<em class="lv-why">${esc(t.why)}</em>` : ''}</span><i class="lv-ok" aria-hidden="true">Claimed</i></span></span></button>`;
     el.innerHTML = `<div class="bgv"></div><div class="lv-rays" aria-hidden="true"></div>${mile ? '<div class="lv-frame" aria-hidden="true"></div>' : ''}
       <div class="lv-top">
         <div class="lv-bar" aria-hidden="true"><i style="width:${(p0 * 100).toFixed(1)}%"></i></div>
@@ -129,13 +139,13 @@
       <div class="lv-stage">${hero ? `<img class="lv-hero" src="${hero}" alt="">` : ''}</div>
       <div class="lv-tiles n${T.length}">${T.map(card).join('')}</div>
       ${nx ? `<div class="lv-next"><span class="lv-nk">Next${nx.away > 1 ? ` · in ${nx.away} levels` : ''}<b>Level ${nx.lv}</b></span>${nx.art}<b class="lv-nn">${esc(nx.n)}</b></div>` : ''}
-      <button type="button" class="lv-go">${T.length ? 'Claim all' : 'Continue'}</button>`;
-    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
+      <button type="button" class="lv-go">${T.length ? (window.TOPS_MO ? (T.length > 1 ? 'Open them' : 'Open it') : 'Claim all') : 'Continue'}</button>`;
+    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); try { window.TOPS_MO && TOPS_MO.level(el, { lv, mile }); } catch (e) { console.warn('look level', e); }
     const num = el.querySelector('.lv-num'), bar = el.querySelector('.lv-bar i'), go = el.querySelector('.lv-go'), timers = [];
     const at = (ms, f) => timers.push(setTimeout(() => { if (el.isConnected && !el.classList.contains('skip')) f(); }, RM() ? Math.min(ms, 150) : ms));
     LOG('s4_lvup', { from: from.lv, to: lv, mile, tiles: T.map(t => t.k), v: 2 });
     // 1 build-up: the XP bar runs out past full with a riser, the old number sits there
-    const BUILD = RM() ? 0 : 900; SFX.rise(BUILD / 1000 || .3);
+    const BUILD = RM() ? 0 : window.TOPS_MO ? 620 : 900; SFX.rise(BUILD / 1000 || .3);
     if (bar) { bar.style.transition = `width ${BUILD}ms cubic-bezier(.55,0,.9,.4)`; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = '100%'; })); }
     el.style.setProperty('--glow', '0'); at(BUILD * .6, () => el.style.setProperty('--glow', '.5'));
     // 2 the count-up from the old level, a hit-stop, then the slam
@@ -144,9 +154,10 @@
       tick(); });
     function slam() { if (el.classList.contains('skip')) return; num.textContent = String(lv); el.classList.add('slam'); el.style.setProperty('--glow', '1'); SFX.slam(); buzz(mile ? [50, 60, 110, 60, 50] : [35, 45, 70]);
       if (!RM()) { el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), mile ? 620 : 440); }
-      confetti(el, mile ? 360 : 200, mile); if (mile) { confetti(el, 300, true, .65); SFX.chord(); SFX.crowd(); }
+      if (window.TOPS_MO) TOPS_MO.burst(el, mile); else { confetti(el, mile ? 360 : 200, mile); if (mile) confetti(el, 300, true, .65); }
+      if (mile) { SFX.chord(); SFX.crowd(); }
       el.classList.add('burst', 'p' + ((Math.random() * 3) | 0));
-      const r0 = mile ? 1100 : 750; T.forEach((t, i) => at(r0 + i * 170, () => deal(i)));
+      const r0 = window.TOPS_MO ? (mile ? 800 : 520) : mile ? 1100 : 750; T.forEach((t, i) => at(r0 + i * 170, () => deal(i)));
       at(r0 + T.length * 170 + 250, () => el.classList.add('chase')); }
     function deal(i) { const b = el.querySelector(`.lv-tile[data-i="${i}"]`); if (!b || b.classList.contains('in')) return; b.classList.add('in'); SFX.pop(i); buzz(8); }
     // 3 claim: a tap flips a card; Claim all flips the rest one after another
@@ -155,7 +166,8 @@
       if (!quiet) { if (t && t.hero) { SFX.reveal(); buzz([18, 30, 18]); } else { SFX.pop(i + 2); buzz(12); } }
       if (t && t.cash) { const nb = b.querySelector('.lv-tx b'); if (!quiet) SFX.cash(); const s0 = performance.now(), d = quiet ? 0 : t.cash >= 500 ? 450 : 260; const cnt = now => { const kk = d ? Math.min(1, (now - s0) / d) : 1; nb.textContent = money(t.cash * kk); if (kk < 1 && b.isConnected) requestAnimationFrame(cnt); }; requestAnimationFrame(cnt); }
       if (claimed() >= T.length) { go.textContent = 'Continue'; el.classList.add('all'); } }
-    const claimAll = () => { const left = T.map((_, i) => i).filter(i => !el.querySelector(`.lv-tile[data-i="${i}"]`).classList.contains('flip')); left.forEach((i, j) => setTimeout(() => claim(i), RM() ? 0 : j * 160)); };
+    /* the button changes at the first tap: it said 'Claim all' over tiles already marked Claimed for up to 5 s on a big run */
+    const claimAll = () => { go.textContent = 'Continue'; const left = T.map((_, i) => i).filter(i => !el.querySelector(`.lv-tile[data-i="${i}"]`).classList.contains('flip')); left.forEach((i, j) => setTimeout(() => claim(i, j > 4), RM() ? 0 : j * Math.min(160, 900 / left.length))); };
     // tap before the cards are dealt: jump to the end (dealt, face down, ready to claim)
     const end = () => { if (el.classList.contains('skip')) return; el.classList.add('skip', 'full', 'slam', 'burst', 'chase'); timers.forEach(clearTimeout); num.textContent = String(lv); if (bar) { bar.style.transition = 'none'; bar.style.width = '100%'; } el.style.setProperty('--glow', '1'); el.querySelectorAll('.lv-tile').forEach(b => b.classList.add('in')); LOG('s4_lvup_skip', {}); };
     const close = why => { timers.forEach(clearTimeout); try { if (_rq) { _rq.end(why === 'skip'); _rq = null; _rqOn = false; } } catch (e) {} el.classList.add('out'); setTimeout(() => el.remove(), 260); LOG('s4_lvup_close', { why, claimed: claimed() }); };
@@ -169,15 +181,17 @@
     return el;
   }
   // when the result screen shows (after Big Stage lets it), and this match levelled you up
-  function check() { try { const app = document.getElementById('rbApp'); if (!app || !app.classList.contains('rb-resmode') || app.hidden || document.documentElement.classList.contains('bs-hold')) return;
+  function check() { try { const app = document.getElementById('rbApp'); if (!app || !app.classList.contains('rb-resmode') || app.hidden || document.documentElement.classList.contains('bs-hold')) { try { window.TOPS_FEEL && TOPS_FEEL.wonHold(0); } catch (e) {} return; }
+      const wh = window.TOPS_FEEL && TOPS_FEEL.wonHold(1);   /* look 30feel: WON stands on its own for 2.5 s first */
       if (!M.start || M.shown || document.getElementById('s4Lvl')) return;
       /* money first, then the level (TOPS_S4CASH counts the prize into the bank; it fires s4cash:done) */
       if (window.TOPS_S4CASH) { try { TOPS_S4CASH.check(); } catch (e) {} if (TOPS_S4CASH.active()) return; }
+      if (wh) return;
       if (window.TOPS_S4BEST) { try { TOPS_S4BEST.check(); } catch (e) {} if (TOPS_S4BEST.active()) return; }   /* then NEW BEST, then the level */
       if (window.TOPS_S4RIVAL) { try { TOPS_S4RIVAL.check(); } catch (e) {} if (TOPS_S4RIVAL.active()) return; }   /* then RIVAL BEATEN */
       const v = V3(); if (!v || !(v.lv > M.start.lv)) return; M.shown = { pending: true }; show(M.start, v); } catch (e) { console.warn('s4 lvup', e); } }
   const watch = () => { const app = document.getElementById('rbApp'); if (!app) return setTimeout(watch, 500); new MutationObserver(check).observe(app, { attributes: true, attributeFilter: ['class', 'hidden'] });
     new MutationObserver(check).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); };
-  watch(); window.addEventListener('s4cash:done', () => setTimeout(check, 0)); window.addEventListener('s4best:done', () => setTimeout(check, 0)); window.addEventListener('s4rival:done', () => setTimeout(check, 0));
+  watch(); window.addEventListener('s4cash:done', () => setTimeout(check, 0)); window.addEventListener('feel:won', () => setTimeout(check, 0)); window.addEventListener('s4best:done', () => setTimeout(check, 0)); window.addEventListener('s4rival:done', () => setTimeout(check, 0));
   window.TOPS_S4LVUP = { show: (from, v) => show(from, v || V3(), 0), check, M, tiles, teaser };
 })();

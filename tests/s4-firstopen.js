@@ -17,7 +17,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort()); return { ctx, p }; };
   const state = p => p.evaluate(() => { const vis = id => { const e = document.getElementById(id); if (!e || e.hidden) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05; };
     const ld = document.getElementById('loading'); return { s4: document.documentElement.classList.contains('s4'), login: vis('login'), loginS4: !!document.querySelector('#login.s4r'), wel: vis('s3Wel'), welS4: !!document.querySelector('#s3Wel.s4w'), title: vis('title'), titleS4: !!document.querySelector('#title.s4r'),
-      loader: !!ld && !ld.classList.contains('gone'), mark: !!ld && /url\(/.test(getComputedStyle(ld.querySelector('.ld-mid'), '::before').backgroundImage || ''), tag: !!ld && getComputedStyle(ld.querySelector('.ld-mid'), '::after').content }; }).catch(() => null);
+      loader: !!ld && !ld.classList.contains('gone'), mark: !!ld && (() => { const m = ld.querySelector('.ld-logo'); return !!m && /^data:image\//.test(m.getAttribute('src') || '') && getComputedStyle(m).display !== 'none'; })()/* the one TOPS mark, inline (branch look-title) */, tag: !!ld && getComputedStyle(ld.querySelector('.ld-mid'), '::after').content }; }).catch(() => null);
 
   // A: slow phone, fresh device, every 250 ms
   for (const v of [{ k: 'A', o: {} }, { k: 'A_nostorage', o: { noStorage: true } }]) { const { ctx, p } = await ctxP(v.o); const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 8 });
@@ -26,14 +26,14 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
       if (s.login && !s.loginS4) { fail.push(v.k + ': the old sign-in painted ' + JSON.stringify(s)); break; } if (s.wel && !s.welS4) { fail.push(v.k + ': the old Season 3 welcome painted ' + JSON.stringify(s)); break; } if (s.title && !s.titleS4) { fail.push(v.k + ': the old title painted ' + JSON.stringify(s)); break; }
       if (s.welS4 && s.wel) break; }
     const any = seen.find(s => s.s4 && s.loader); out[v.k] = { frames: seen.length, last: seen[seen.length - 1], loader: any || null };
-    if (!any || !any.mark || !/Season 4/.test(any.tag || '')) fail.push(v.k + ': the loader is not in the Season 4 look ' + JSON.stringify(any));
+    if (!any || !any.mark || !/Season 5/.test(any.tag || '')) fail.push(v.k + ': the loader is not in the Season 4 look ' + JSON.stringify(any));
     if (!seen.some(s => s.welS4 && s.wel)) fail.push(v.k + ': the Season 4 welcome never showed ' + JSON.stringify(out[v.k].last));
     await ctx.close(); }
 
   // B: sign-in, welcome seen
   { const { ctx, p } = await ctxP({ welSeen: true }); await p.goto(base + '?s4=1', { timeout: 180000 }); for (let i = 0; i < 60 && !(await p.evaluate(() => !!document.querySelector('#login.s4p-lgn')).catch(() => false)); i++) await p.waitForTimeout(250); await p.waitForTimeout(600);
-    out.B = await p.evaluate(() => { const l = document.getElementById('login'); return { tag: (l.querySelector('.s4p-tag') || {}).textContent, txt: l.innerText, google: !!document.getElementById('btnGoogle') && getComputedStyle(document.getElementById('btnGoogle')).display !== 'none', bg: document.getElementById('loginBg').getAttribute('src'), iab: !!l.querySelector('.s4p-iab') }; });
-    if (out.B.tag !== 'Season 4' || /Season 3|A darts career/.test(out.B.txt) || !out.B.google || out.B.iab || !/pub_walk/.test(out.B.bg || '')) fail.push('B: sign-in ' + JSON.stringify(out.B).slice(0, 400));
+    out.B = await p.evaluate(() => { const l = document.getElementById('login'); return { tag: (l.querySelector('.s4p-tag') || {}).textContent, txt: l.innerText, google: !!document.getElementById('btnGoogle') && getComputedStyle(document.getElementById('btnGoogle')).display !== 'none', bg: document.getElementById('loginBg').getAttribute('src'), stage: !!l.querySelector('.lkt-stage'), iab: !!l.querySelector('.s4p-iab') }; });
+    if (out.B.tag !== 'Season 5' || /Season 3|A darts career/.test(out.B.txt) || !out.B.google || out.B.iab || !(out.B.stage || /pub_walk/.test(out.B.bg || ''))) fail.push('B: sign-in ' + JSON.stringify(out.B).slice(0, 400));
     if (p._pe.length) fail.push('B: page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
 
   // C: an app's own browser (Instagram on iPhone)

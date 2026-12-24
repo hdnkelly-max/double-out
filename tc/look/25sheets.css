@@ -1,0 +1,136 @@
+/* TOPS LOOK · 25 sheets, panes and Play online: the older layers' markup on the new parts. No boxes in boxes, no shouting labels. */
+/* ---------- every bottom sheet: same ground, same corner, same close ---------- */
+html.look:not(#_) #rbApp :is(.s4oc,.xph-c,.trw-c,.s4hh-sh:not(.s4hs-sh)),html.look:not(#_) .s4sp-sheet{background:rgba(5,6,7,.7)!important;backdrop-filter:none;animation:lkFade var(--lk-t1) both}
+html.look:not(#_) :is(#rbApp .s4oc-box,#rbApp .xph-box,#rbApp .trw-box,#rbApp .s4hh-sh:not(.s4hs-sh) .bx,.s4sp-sheet .bx){box-sizing:border-box;width:100%;max-width:560px;max-height:calc(100dvh - 40px);padding:20px var(--lk-gut) calc(16px + env(safe-area-inset-bottom,0px));border:0;border-radius:16px 16px 0 0;background:var(--lk-surface);color:var(--lk-text);font-family:var(--lk-body);animation:lkUp var(--lk-t2) var(--lk-ease) both}
+html.look:not(#_) #rbApp :is(.s4oc h3,.xph-hd h3,.trw-box h3,.s4hh-sh:not(.s4hs-sh) h3),html.look:not(#_) .s4sp-sheet .nm{margin:0;font:400 44px/.9 var(--lk-disp);letter-spacing:.01em;color:var(--lk-text)}
+html.look:not(#_) #rbApp :is(.s4oc .k,.xph-k,.trw-k,.s4hh-sh:not(.s4hs-sh) .k){margin:0 0 4px;font:500 14px/1.2 var(--lk-body);letter-spacing:0;text-transform:none;color:var(--lk-muted)}
+html.look:not(#_) #rbApp :is(.s4oc-x,.xph-x,.trw-x){flex:0 0 44px;width:44px;height:44px;margin:-6px -8px 0 0;padding:11px;border:0;border-radius:var(--lk-r);background:none;color:var(--lk-text)}
+html.look:not(#_) #rbApp :is(.s4oc-done,.xph-done,.trw-done,.s4hh-sh:not(.s4hs-sh) .no){width:100%;min-height:48px;margin-top:20px;border:0;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-text);font:400 20px/1 var(--lk-disp);letter-spacing:.03em}
+html.look:not(#_) #rbApp .s4hh-sh:not(.s4hs-sh) .ok{min-height:56px;border-radius:var(--lk-r);background:var(--lk-red);font:400 24px/1 var(--lk-disp);letter-spacing:.03em;box-shadow:none}
+/* ---------- calendar: weeks down the side, a line through the season ---------- */
+html.look:not(#_) #rbApp .s4oc-goal{margin:0 0 20px;padding:0;border:0;background:none;gap:10px;color:var(--lk-muted)}
+html.look:not(#_) #rbApp .s4oc-goal .k{display:none}html.look:not(#_) #rbApp .s4oc-goal b{font:600 15px/1.3 var(--lk-body);letter-spacing:0;color:var(--lk-text)}
+html.look:not(#_) #rbApp .s4oc-sec{margin:0 0 22px}
+html.look:not(#_) #rbApp .s4oc-sec>.k{margin:0 0 8px;font:400 24px/1 var(--lk-disp);letter-spacing:.02em;color:var(--lk-text)}
+html.look:not(#_) #rbApp .s4oc-next{padding:16px;border:0;border-radius:var(--lk-r);background:var(--lk-raised)}
+html.look:not(#_) #rbApp .s4oc-next b{font:400 32px/.95 var(--lk-disp);letter-spacing:.01em}html.look:not(#_) #rbApp .s4oc-next small{font:500 14px/1.3 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #rbApp :is(.s4oc,.xph-c,.trw-c) ul{border:0;border-radius:0;background:none;overflow:visible}
+html.look:not(#_) #rbApp :is(.s4oc,.xph-c,.trw-c) li{min-height:56px;padding:8px 0;border:0;border-top:1px solid var(--lk-line)}
+html.look:not(#_) #rbApp :is(.s4oc,.xph-c,.trw-c) li:first-child{border-top:0}
+html.look:not(#_) #rbApp .s4oc li .nm b,html.look:not(#_) #rbApp :is(.xph-c,.trw-c) li .nm{font:600 16px/1.2 var(--lk-body);letter-spacing:0;color:var(--lk-text)}
+html.look:not(#_) #rbApp :is(.s4oc,.xph-c,.trw-c) li small{font:500 13px/1.3 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #rbApp :is(.s4oc,.xph-c,.trw-c) li .r{font:600 16px/1.2 var(--lk-body);color:var(--lk-text)}
+html.look:not(#_) #rbApp .s4oc li .r em{font:600 12px/1.2 var(--lk-body);letter-spacing:0;color:var(--lk-gold)}
+html.look:not(#_) #rbApp :is(.s4oc,.xph-c,.trw-c) li .wk{flex-basis:64px;font:400 20px/1 var(--lk-disp);color:var(--lk-muted)}
+html.look:not(#_) #rbApp .s4oc-last{padding:0;border:0;background:none;font:500 15px/1.4 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #rbApp .s4oc-more{margin:4px 0 0;font:500 13px/1.3 var(--lk-body);color:var(--lk-muted)}
+/* ---------- personal bests and one trophy ---------- */
+html.look:not(#_) #rbApp .xph-g{gap:20px 16px}html.look:not(#_) #rbApp .xph-t{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:0;border:0;background:none}
+html.look:not(#_) #rbApp .xph-t b{margin:0 0 2px;font:400 36px/.95 var(--lk-disp)}html.look:not(#_) #rbApp .xph-t :is(small,em){font:500 13px/1.3 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #rbApp .xph-c .xph-box .xph-k{margin:28px 0 8px;font:400 24px/1 var(--lk-disp);color:var(--lk-text)}
+html.look:not(#_) #rbApp .xph-f{height:84px;padding:0;border:0;background:none}html.look:not(#_) #rbApp .xph-p i{border:0;background:var(--lk-raised)}
+html.look:not(#_) #rbApp .trw-hd{flex-direction:column;align-items:center;gap:8px;text-align:center;margin:-20px -16px 16px;padding:28px 16px 0;background:radial-gradient(ellipse 60% 62% at 50% 44%,rgba(255,196,120,.24),transparent 74%)}
+html.look:not(#_) #rbApp .trw-im{width:200px!important;height:220px!important;flex:none!important;border:0!important;background-color:transparent!important;background-size:contain!important;background-position:50% 100%!important;filter:drop-shadow(0 14px 12px rgba(0,0,0,.6))}
+html.look:not(#_) #rbApp .trw-im.off{filter:brightness(.24) saturate(.3)}
+html.look:not(#_) #rbApp .trw-tt small{font:600 14px/1.2 var(--lk-body);letter-spacing:0;text-transform:none;color:var(--lk-gold)}
+html.look:not(#_) #rbApp .trw-x{position:absolute;right:8px;top:12px;margin:0}html.look:not(#_) #rbApp .trw-box{position:relative}
+html.look:not(#_) #rbApp .trw-sum{font:500 15px/1.4 var(--lk-body);color:var(--lk-text);text-align:center}
+/* ---------- match bets ---------- */
+html.look:not(#_) #rbApp .s4hh-tab p.disc{display:block;margin:4px 0 14px;padding:0;background:none;font:500 14px/1.3 var(--lk-body);letter-spacing:0;text-transform:none;color:var(--lk-muted)}
+html.look:not(#_) #rbApp .s4hh-tab .tb-m{gap:0;margin:0 0 16px}
+html.look:not(#_) #rbApp .s4hh-tab .tb-m button{min-height:54px;padding:0 12px;border:0;border-top:1px solid var(--lk-line);border-radius:0;background:none;box-shadow:none!important;color:var(--lk-text);font:600 16px/1.2 var(--lk-body)}
+html.look:not(#_) #rbApp .s4hh-tab .tb-m button:first-child{border-top:0}
+html.look:not(#_) #rbApp .s4hh-tab .tb-m button span{font:400 26px/1 var(--lk-disp);color:var(--lk-text)}
+html.look:not(#_) #rbApp .s4hh-tab .tb-m button.on{border-radius:var(--lk-r);background:var(--lk-text)!important;color:#15171B}html.look:not(#_) #rbApp .s4hh-tab .tb-m button.on :is(span,b){color:#15171B}
+html.look:not(#_) #rbApp .s4hh-tab .tb-m button.on+button{border-top-color:transparent}
+html.look:not(#_) #rbApp .s4hh-tab .tb-s button{min-height:48px;border:0;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-text);font:400 20px/1 var(--lk-disp)}html.look:not(#_) #rbApp .s4hh-tab .tb-s button.on{background:var(--lk-text);color:#15171B}
+html.look:not(#_) #rbApp .s4hh-sh:not(.s4hs-sh) dl{border:0;border-radius:0;background:none}html.look:not(#_) #rbApp .s4hh-sh:not(.s4hs-sh) dl div{padding:10px 0;font:500 15px/1.2 var(--lk-body)}
+html.look:not(#_) #rbApp .s4hh-sh:not(.s4hs-sh) p{font:500 14px/1.45 var(--lk-body);color:var(--lk-muted)}
+/* ---------- sponsors ---------- */
+html.look:not(#_) #rbApp :is(.s4sp-row,.s4sp-me){min-height:72px;padding:12px 0;gap:14px;border:0;border-top:1px solid var(--lk-line);border-bottom:1px solid var(--lk-line);border-radius:0;background:none}
+html.look:not(#_) #rbApp .s4sp-row .chips i{width:40px;height:40px;border:2px solid var(--lk-canvas);font:400 18px/1 var(--lk-disp)}
+html.look:not(#_) #rbApp .s4sp-row .tx b{font:600 16px/1.2 var(--lk-body)}html.look:not(#_) #rbApp .s4sp-row .tx small{font:500 13px/1.3 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #rbApp .s4sp-row .go{padding:14px 16px;border-radius:var(--lk-r);background:var(--lk-raised);font:400 20px/1 var(--lk-disp);letter-spacing:.03em}
+html.look:not(#_) #rbApp .s4sp-h{flex-direction:row;align-items:baseline;justify-content:space-between}html.look:not(#_) #rbApp .s4sp-h b{font:400 24px/1 var(--lk-disp)}html.look:not(#_) #rbApp .s4sp-h small{font:500 13px/1.3 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #rbApp .s4sp .bd{flex-basis:64px;border-radius:var(--lk-r-s);font:400 14px/1.05 var(--lk-disp)}
+html.look:not(#_) #rbApp .s4sp .bar{height:6px;background:rgba(255,255,255,.12)}html.look:not(#_) #rbApp .s4sp .bar i{background:var(--lk-text)}html.look:not(#_) #rbApp .s4sp .bar u{background:var(--lk-gold)}
+html.look:not(#_) #rbApp .s4sp .tg{font:600 15px/1.3 var(--lk-body)}html.look:not(#_) #rbApp .s4sp .tx small{font:500 13px/1.3 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) .s4sp-sheet .hd{order:-1;min-height:44px;margin:-8px 0 -4px}html.look:not(#_) .s4sp-sheet .hd small{font:500 14px/1 var(--lk-body);letter-spacing:0;text-transform:none;color:var(--lk-muted)}
+html.look:not(#_) .s4sp-sheet .bk{padding:0;font:600 15px/1 var(--lk-body);color:var(--lk-text)}
+html.look:not(#_) .s4sp-sheet .in{margin:0 0 4px;font:500 15px/1.4 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) .s4sp-sheet .cmp{gap:0}
+html.look:not(#_) .s4sp-sheet .of{gap:14px;padding:16px 0;border:0;border-top:1px solid var(--lk-line);border-radius:0;background:none}html.look:not(#_) .s4sp-sheet .of:first-child{border-top:0}
+html.look:not(#_) .s4sp-sheet .of .bd{flex-basis:84px;border-radius:var(--lk-r-s);font:400 18px/1 var(--lk-disp);letter-spacing:.02em}
+html.look:not(#_) .s4sp-sheet .of .tx b{font:400 26px/1 var(--lk-disp);letter-spacing:.01em}html.look:not(#_) .s4sp-sheet .of .tx small{order:3;font:500 13px/1.3 var(--lk-body);color:var(--lk-muted)}html.look:not(#_) .s4sp-sheet .of .tx span{font:500 14px/1.3 var(--lk-body)}html.look:not(#_) .s4sp-sheet .of .tx em{font:600 15px/1.3 var(--lk-body);color:var(--lk-green)}
+html.look:not(#_) .s4sp-sheet .of button{padding:0 16px;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-text);font:400 20px/1 var(--lk-disp);letter-spacing:.03em}
+html.look:not(#_) .s4sp-sheet .shirt{width:100%;height:172px;margin:-8px 0 0;background:radial-gradient(ellipse 50% 70% at 50% 50%,#343840,transparent 74%)}html.look:not(#_) .s4sp-sheet .shirt svg{height:172px;filter:drop-shadow(0 14px 12px rgba(0,0,0,.5))}html.look:not(#_) .s4sp-sheet .shirt span{top:72px;font:400 24px/1 var(--lk-disp)}
+html.look:not(#_) .s4sp-sheet dl{gap:0}html.look:not(#_) .s4sp-sheet dl>div{padding:12px 0;border-top:1px solid var(--lk-line);border-radius:0;background:none}
+html.look:not(#_) .s4sp-sheet dt{font:500 13px/1.2 var(--lk-body);letter-spacing:0;text-transform:none;color:var(--lk-muted)}html.look:not(#_) .s4sp-sheet dd{margin-top:3px;font:500 15px/1.4 var(--lk-body);color:var(--lk-text)}
+html.look:not(#_) :is(.s4sp-sheet,.s4sp-parcel) .ok{min-height:56px;border-radius:var(--lk-r);background:var(--lk-red);font:400 24px/1 var(--lk-disp);letter-spacing:.03em}
+html.look:not(#_) .s4sp-sheet .ln2{font:600 14px/1 var(--lk-body);text-decoration:none;color:var(--lk-muted)}
+html.look:not(#_) .s4sp-sheet .ft{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+html.look:not(#_) .s4sp-sheet .wr{padding:0 0 8px;border:0;background:none;font:500 14px/1.4 var(--lk-body);color:var(--lk-gold)}
+html.look:not(#_) .s4sp-parcel .bx{border:0;border-radius:16px;background:var(--lk-surface);font-family:var(--lk-body)}html.look:not(#_) .s4sp-parcel .bd{padding:28px 8px;border-radius:var(--lk-r);font:400 44px/1 var(--lk-disp)}html.look:not(#_) .s4sp-parcel li{background:none;border-top:1px solid var(--lk-line);border-radius:0;font:500 15px/1.3 var(--lk-body)}
+html.look:not(#_) .s4sp-note{border:0;border-radius:var(--lk-r);background:var(--lk-text);color:#15171B;font:600 14px/1.35 var(--lk-body)}
+/* ---------- play online ---------- */
+html.look:not(#_) #friends.s4r,html.look:not(#_) #friends.s4r :is(.panel,.mp-grid,.mp-col){background:var(--lk-canvas)!important;border:0}
+html.look:not(#_) #friends.s4r .mp-head{height:280px!important;border:0!important}
+html.look:not(#_) #friends.s4r .s4r-band{background-position:16% 40%!important}html.look:not(#_) #friends.s4r .s4r-band::after{background:linear-gradient(180deg,rgba(11,12,14,.35),rgba(11,12,14,0) 34%,rgba(11,12,14,.6) 66%,var(--lk-canvas))}
+html.look:not(#_) #friends.s4r .s4r-ttl{left:var(--lk-gut);right:var(--lk-gut);bottom:0}html.look:not(#_) #friends.s4r .s4r-k{font:600 14px/1.2 var(--lk-body);letter-spacing:0;text-transform:none;color:var(--lk-text)}
+html.look:not(#_) #friends.s4r .s4r-ttl h1{margin:2px 0 0;font:400 64px/.86 var(--lk-disp);letter-spacing:.005em}html.look:not(#_) #friends.s4r .s4r-ttl p{font:500 15px/1.4 var(--lk-body);color:var(--lk-text)}
+html.look:not(#_) #friends.s4r #btnFriendsBack{left:10px;width:44px!important;height:44px!important;border:0!important;border-radius:var(--lk-r)!important;background:rgba(11,12,14,.6)!important;color:var(--lk-text)}html.look:not(#_) #friends.s4r #btnFriendsBack svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75}
+html.look:not(#_) #friends.s4r .mp-col{padding:0 var(--lk-gut)!important}
+html.look:not(#_) #friends.s4r .on-box{padding:0!important;border:0!important;background:none!important}
+html.look:not(#_) #friends.s4r .s4p-name{min-height:60px;margin:4px 0 16px;padding:0;gap:12px;border:0;border-bottom:1px solid var(--lk-line);border-radius:0;background:none}html.look:not(#_) #friends.s4r .s4p-name .k{font:500 14px/1 var(--lk-body);letter-spacing:0;text-transform:none;color:var(--lk-muted)}html.look:not(#_) #friends.s4r .s4p-name b{font:400 28px/1 var(--lk-disp)!important;letter-spacing:.01em}html.look:not(#_) #friends.s4r .s4p-name .e{font:600 14px/1 var(--lk-body);color:var(--lk-text)}
+html.look:not(#_) #friends.s4r #btnOnHost.s4p-host{min-height:64px;border-radius:var(--lk-r)!important;background:var(--lk-red)!important;box-shadow:none!important}html.look:not(#_) #friends.s4r #btnOnHost.s4p-host b{font:400 28px/1 var(--lk-disp)!important;letter-spacing:.03em!important}html.look:not(#_) #friends.s4r #btnOnHost.s4p-host small{font:500 13px/1.2 var(--lk-body)!important;color:#fff!important}
+html.look:not(#_) #friends.s4r .s4p-or{display:none!important}
+html.look:not(#_) #friends.s4r .s4p-jh{margin:28px 0 10px;font:400 24px/1 var(--lk-disp)!important;letter-spacing:.02em}
+html.look:not(#_) #friends.s4r .on-join.s4p-join{gap:10px;padding:0;border:0;border-radius:0;background:none}
+html.look:not(#_) #friends.s4r .on-join.s4p-join input{height:56px!important;padding:0 8px 0 18px!important;border-radius:var(--lk-r)!important;background:var(--lk-surface)!important;font:400 32px/1 var(--lk-disp)!important;letter-spacing:.42em!important;color:var(--lk-text)!important}
+html.look:not(#_) #friends.s4r .on-join.s4p-join input::placeholder{font:500 16px/56px var(--lk-body);letter-spacing:0;color:var(--lk-muted)}
+html.look:not(#_) #friends.s4r .on-join.s4p-join #btnOnJoin{min-width:96px;min-height:56px;border:0!important;border-radius:var(--lk-r)!important;background:var(--lk-raised)!important;font:400 22px/1 var(--lk-disp)!important;letter-spacing:.03em!important}
+html.look:not(#_) #friends.s4r :is(.mp-h2,h2,h3){font:400 24px/1 var(--lk-disp)!important;letter-spacing:.02em;color:var(--lk-text)}
+html.look:not(#_) #friends.s4r .mp-col+.mp-col{margin-top:28px;border:0!important}
+html.look:not(#_) #friends.s4r .mp-empty{padding:0!important;border:0!important;background:none!important}html.look:not(#_) #friends.s4r .mp-empty b{font:600 16px/1.3 var(--lk-body)!important;letter-spacing:0;text-transform:none}html.look:not(#_) #friends.s4r .mp-empty :is(p,span,small){font:500 15px/1.45 var(--lk-body)!important;color:var(--lk-muted)!important}
+@media (min-width:1000px) and (min-height:560px){
+  html.look:not(#_) #rbApp :is(.s4oc,.xph-c,.trw-c,.s4hh-sh:not(.s4hs-sh)),html.look:not(#_) .s4sp-sheet{align-items:center}
+  html.look:not(#_) :is(#rbApp .s4oc-box,#rbApp .xph-box,#rbApp .trw-box,#rbApp .s4hh-sh:not(.s4hs-sh) .bx,.s4sp-sheet .bx){border-radius:16px;padding:24px}
+  html.look:not(#_) #friends.s4r{padding:0!important}html.look:not(#_) #friends.s4r .panel.mp{border:0!important;width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;border-radius:0!important;display:grid;grid-template-columns:minmax(0,1.200fr) minmax(0,1fr);overflow:auto}
+  html.look:not(#_) #friends.s4r .mp-head{height:100dvh!important;position:sticky!important;top:0;border-radius:0!important}html.look:not(#_) #friends.s4r .s4r-ttl{left:56px;right:56px;bottom:56px}html.look:not(#_) #friends.s4r .s4r-ttl h1{font-size:120px}
+  html.look:not(#_) #friends.s4r .mp-grid{display:flex!important;flex-direction:column;gap:32px;padding:56px 56px 56px 24px!important}html.look:not(#_) #friends.s4r .mp-col{width:100%!important;max-width:480px}
+}
+/* one win on the trophy page: a line of facts, not a gold box */
+html.look:not(#_) #rbApp .trw-pl{margin:0;padding:0;border:0;border-radius:0;background:none;text-align:center}
+html.look:not(#_) #rbApp .trw-pl>b{display:block;font:400 28px/1 var(--lk-disp);letter-spacing:.01em}html.look:not(#_) #rbApp .trw-pl .when{display:block;margin-top:2px;font:500 14px/1.3 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #rbApp .trw-g{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 32px;margin:16px 0 0}html.look:not(#_) #rbApp .trw-t{display:flex;flex-direction:column-reverse;align-items:center;padding:0;border:0;background:none}
+html.look:not(#_) #rbApp .trw-t b{font:400 32px/1 var(--lk-disp)}html.look:not(#_) #rbApp .trw-t small{font:500 13px/1.2 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #rbApp .trw-n{margin:12px 0 0;text-align:center;font:500 13px/1.4 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #rbApp .trw-k{display:none}html.look:not(#_) #rbApp .trw-box ul{margin-top:20px}
+html.look:not(#_) #rbApp .xph-t em{order:-1}html.look:not(#_) #rbApp .xph-t small{order:0}html.look:not(#_) #rbApp .xph-t b{order:1}
+/* the shirt you would wear: the real shirt photo in the sponsor's colour, his name across the chest */
+html.look:not(#_) .s4sp-sheet .shirt{height:220px;margin:-12px 0 0;background:linear-gradient(180deg,rgba(21,23,27,0) 62%,var(--lk-surface)),linear-gradient(var(--sp1,#333),var(--sp1,#333)),url(assets/rb/shirt.jpg) 50% 42%/cover no-repeat;background-blend-mode:normal,color,normal;border-radius:var(--lk-r)}
+html.look:not(#_) .s4sp-sheet .shirt svg{display:none}
+html.look:not(#_) .s4sp-sheet .shirt span{top:118px;font:400 34px/1 var(--lk-disp);letter-spacing:.02em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+/* the season line */
+html.look:not(#_) #rbApp .lk-weeks{list-style:none;margin:0;padding:0}
+html.look:not(#_) #rbApp .lk-weeks>li{position:relative;display:grid;grid-template-columns:32px 12px 1fr auto;align-items:center;gap:0 14px;min-height:56px;padding:8px 0;border:0}
+html.look:not(#_) #rbApp .lk-weeks>li::before{content:"";position:absolute;left:51px;top:0;bottom:0;width:2px;background:var(--lk-line2)}
+html.look:not(#_) #rbApp .lk-weeks>li:first-child::before{top:50%}html.look:not(#_) #rbApp .lk-weeks>li:last-child::before{bottom:50%}
+html.look:not(#_) #rbApp .lk-weeks .wk{flex:none;text-align:right;font:400 24px/1 var(--lk-disp);color:var(--lk-muted)}
+html.look:not(#_) #rbApp .lk-weeks i{position:relative;display:block;width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid #6c6f76;background:var(--lk-surface)}
+html.look:not(#_) #rbApp .lk-weeks .past i{border-color:#6c6f76;background:#6c6f76}html.look:not(#_) #rbApp .lk-weeks .won i{border-color:var(--lk-gold);background:var(--lk-gold)}html.look:not(#_) #rbApp .lk-weeks .won small{color:var(--lk-gold)}
+html.look:not(#_) #rbApp .lk-weeks .gold i{border-color:var(--lk-gold)}html.look:not(#_) #rbApp .lk-weeks .gold small{color:var(--lk-gold)}
+html.look:not(#_) #rbApp .lk-weeks .nm b{font:600 16px/1.2 var(--lk-body)}html.look:not(#_) #rbApp .lk-weeks .past :is(.nm b,.r){color:var(--lk-muted)}
+html.look:not(#_) #rbApp .lk-weeks .now{align-items:start;padding:20px 0}html.look:not(#_) #rbApp .lk-weeks .now .wk{font-size:44px;line-height:.9;color:var(--lk-text);margin-left:-8px}html.look:not(#_) #rbApp .lk-weeks .now i{margin-top:14px;border-color:var(--lk-red);background:var(--lk-red);box-shadow:0 0 0 5px rgba(226,35,42,.25)}
+html.look:not(#_) #rbApp .lk-weeks .now>div{grid-column:3/5;display:flex;flex-direction:column;align-items:flex-start;gap:4px}html.look:not(#_) #rbApp .lk-weeks .now b{font:400 40px/.9 var(--lk-disp);color:var(--lk-text)}html.look:not(#_) #rbApp .lk-weeks .now p{margin:0 0 10px;font:500 15px/1.4 var(--lk-body);color:var(--lk-muted)}
+html.look:not(#_) #friends.s4r .s4r-band.lk-new{background-size:auto 128%!important;background-position:92% 30%!important}
+/* ---------- sponsor pictures: the darts you get, on the brand's own cloth ---------- */
+html.look:not(#_) .dt{display:block;background:50% 50%/contain no-repeat;filter:drop-shadow(0 8px 6px rgba(0,0,0,.5))}
+html.look:not(#_) #rbApp .s4sp-row .chips i.pic{position:relative;width:84px;height:60px;border-radius:var(--lk-r-s);background-image:linear-gradient(200deg,rgba(255,255,255,.14),rgba(0,0,0,.45))}html.look:not(#_) #rbApp .s4sp-row .chips i.pic+i.pic{display:none}
+html.look:not(#_) #rbApp .s4sp-row .chips i.pic .dt{position:absolute;inset:3px 2px}
+html.look:not(#_) :is(#rbApp .s4sp,.s4sp-sheet .of) .bd.pic{position:relative;overflow:hidden;background-image:linear-gradient(200deg,rgba(255,255,255,.16),rgba(0,0,0,.5))}html.look:not(#_) :is(#rbApp .s4sp,.s4sp-sheet .of) .bd.pic>span:not(.dt){display:none}
+html.look:not(#_) :is(#rbApp .s4sp,.s4sp-sheet .of) .bd.pic .dt{position:absolute;inset:4px}
+html.look:not(#_) .s4sp-sheet .of .bd.pic{flex:0 0 112px;height:88px;align-self:center}
+html.look:not(#_) .s4sp-sheet .shirt:has(.dt){height:216px;flex:none}html.look:not(#_) .s4sp-sheet .shirt span.dt{position:absolute;top:auto;left:11%;right:11%;bottom:0;height:128px;transform:none}html.look:not(#_) .s4sp-sheet .shirt:has(.dt) span:not(.dt){top:44px}
+html.look:not(#_) #rbApp .trw-c li .wk:empty{display:none}
+html.look:not(#_) .s4sp-sheet .bdy{background:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent);padding-bottom:16px}

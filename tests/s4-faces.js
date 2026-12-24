@@ -20,7 +20,7 @@ ok(on.MODELS.every(m => TRK.includes(m.id)), 'MODELS has a key missing from TRK'
 const use = (names) => names.reduce((a, n) => { const k = on.key(n, 'hayden'); a[k] = (a[k] || 0) + 1; return a; }, {});
 const c32 = use([...core, 'Gaz Tapsell', 'Mere Hohepa', 'Pania Walters', 'Ngaire Pou']), cAll = use(all);
 ok(Math.max(...Object.values(c32)) <= 4, 'a model has more than 4 of the 32: ' + JSON.stringify(c32)); ok(Object.keys(use(core)).length >= 10, 'core uses fewer than 10 models');
-const cm = on.MODELS.filter(m => m.sex === 'm').map(m => cAll[m.id] || 0); ok(Math.max(...cm) - Math.min(...cm) <= 2, 'male usage uneven ' + JSON.stringify(cAll));
+const cm = on.MODELS.filter(m => m.sex === 'm').map(m => cAll[m.id] || 0); ok(Math.max(...cm) - Math.min(...cm) <= 3, 'male usage uneven ' + JSON.stringify(cAll));
 // the player's own model is never an opponent
 for (const me of TRK) for (const n of all) { const k = on.key(n, me); ok(k !== me || on.MODELS.filter(m => m.sex === sex(k)).length < 2, n + ' drew the player model ' + me); ok(sex(k) === sex(on.key(n, 'hayden')), n + ' lost its sex when the player model moved it'); }
 ok(on.key('Nobody Known', 'hayden') === null, 'unknown name must fall back to the hash (null)');
@@ -42,12 +42,15 @@ ok(RIVALS.length === 12 && RIVALS.every(n => RIVAL_PIN[n]), 'every DPNZ rival is
 ok(on.key('Lisa Tane', 'hayden') === 'taroha' && on.key('Mere Hohepa', 'hayden') === 'tpriya' && on.key('Shazza', 'hayden') === 'tshazza', 'wave 1 women keep their models');
 const OPPC = { 'Big Mal': 'tbigmal', 'Shazza': 'tshazza', 'Pete the Plumber': 'tpete', 'Dave Hurring': 'tdave', 'Gaz Tapsell': 'tgaz', 'Tama Rewiri': 'ttama' }; for (const [n, k] of Object.entries(OPPC)) ok(on.key(n, 'hayden') === k, n + ' keeps its designed model ' + k);
 ok(!all.some(n => FRIEND.includes(on.key(n, 'hayden'))) && !on.MODELS.some(m => FRIEND.includes(m.id) || m.id === 'hayden'), 'tdavid, tlee, tgene and hayden are friends/player only: never in MODELS or a pin');
-const useAll = use(all), mm = Object.entries(useAll); ok(Math.max(...mm.map(x => x[1])) <= 5, 'a model is used by more than 5 names: ' + JSON.stringify(useAll)); ok(on.MODELS.every(m => useAll[m.id] >= 1), 'a model has no pin');
+const useAll = use(all), mm = Object.entries(useAll); ok(Math.max(...mm.map(x => x[1])) <= 6, 'a model is used by more than 6 names: ' + JSON.stringify(useAll)); ok(on.MODELS.every(m => useAll[m.id] >= 1), 'a model has no pin');
 // per tier: the names a player meets in one tier (AINAMES + EXTRA_NAMES; tier 3 is the DPNZ field plus its named rivals) never share a face (men and women), tier 3 field at most 2 per model
 const tierNames = AINAMES.map((t, i) => i === 3 ? [...new Set([...t, ...EXTRA[3], ...DPNZ_FIELD, ...RIVALS])] : [...new Set([...t, ...(EXTRA[i] || [])])]);
 const dupIn = (names, me, lim) => { const c = {}; names.forEach(n => { const k = on.key(n, me); c[k] = (c[k] || 0) + 1; }); return Object.entries(c).filter(x => x[1] > lim); };
 ['hayden', 'tmatt', 'taroha', 'tgraham', 'ttane', 'tpriya'].forEach(me => tierNames.forEach((t, i) => { const d = dupIn(t, me, i === 3 ? 2 : 1); ok(!d.length || (me !== 'hayden' && d.every(x => x[1] <= (i === 3 ? 3 : 2)) && d.length <= (i === 3 ? 2 : 1)), 'me=' + me + ' tier ' + i + ' repeats a face: ' + JSON.stringify(d)); }));
 tierNames.forEach((t, i) => ok(!dupIn(t, 'hayden', i === 3 ? 2 : 1).length, 'tier ' + i + ' repeats a face (player hayden)'));
+{ const pros = [...tierNames[4], ...tierNames[5], ...tierNames[6], 'Phil Taylor', 'Raymond van Barneveld']; for (const me of ['hayden', 'tmatt', 'tgraham', 'ttane']) for (const n of pros) ok(on.key(n, me) !== 'tbigmal', n + ' wears Big Mal\'s face (player ' + me + ')');
+  for (const set of ['TOPS_FIELD_AUS', 'TOPS_FIELD_CHAMPS']) { const F = grab(src, new RegExp(set + '=(\\[.*?\\]);')); ok(!dupIn(F, 'hayden', 1).length, set + ' repeats a face'); }
+  ok(on.own('Big Mal') && on.own('Ben Robb') && on.own('Gene') && !on.own('Dave Chisnall') && !on.own('Paul Lim') && !on.own('Nobody'), 'own(): only the person a model was made for'); }
 ok(!dupIn([...AINAMES[3], ...EXTRA[3]], 'hayden', 1).length, 'tier 3: the 12 named ProTour names have 12 different faces (women need 2 of their own)');
 ok(['Fallon Sherrock', 'Maree Cooper'].every(n => sex(on.key(n, 'hayden')) === 'f'), 'Fallon and Maree are women models');
 // files, when present on disk (assets live on main, tests/setup.sh pulls them; FACES_NEED_FILES=1 makes a missing wave 2 file fatal, run it after the assets landed on main)

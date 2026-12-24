@@ -46,7 +46,9 @@
   const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
   /* ---------- card element ---------- */
-  function card(def) {
+  const LK = () => root.TOPS_CARD && root.TOPS_CARD.on ? root.TOPS_CARD : null;   /* the new cards (tc/look/30cards.js); off with ?look=0 */
+  function card(def, thumb) {
+    if (LK()) return LK().make(def, thumb);
     const c = el('div', 'tc'); c.dataset.r = def ? def.rarity : 'common';
     c.innerHTML = `<div class="tc__tag"></div><div class="tc__inner">
       <div class="tc__face tc__back"></div>
@@ -59,6 +61,7 @@
     return c;
   }
   function fill(c, def) {
+    if (LK() && c.classList.contains('tk')) return LK().fill(c, def);
     c.dataset.r = def.rarity; c.dataset.id = def.id;
     /* EXP-S3-BINDER (live since 4.00): the Season 3 picture switch (rb/s3.js, window.TOPS_S3_IMG) is applied here, where the URL is built.
        It used to rely on a setter patched onto CSSStyleDeclaration.prototype, which Chromium never calls for style.backgroundImage (the
@@ -265,7 +268,7 @@
       const rest = got.length - ['legendary', 'epic', 'rare'].reduce((a, k) => a + (cnt[k] || 0), 0); if (rest) brk.push(`${rest} other${rest > 1 ? 's' : ''}`);
       s.innerHTML = `<div class="tcpk__kicker">You kept</div><div class="tcpk__claimed">${got.length} card${got.length > 1 ? 's' : ''} claimed</div><div class="tcpk__brk">${brk.join(' · ')}</div><div class="tcpk__grid"></div><button class="tcpk__btn tcpk__btn--go tcpk__done">Done</button>`;
       const g = s.querySelector('.tcpk__grid'); if (sorted.length > 6) g.classList.add('is-many'); btnSkip.hidden = true;
-      sorted.forEach((x, k) => { const c = card(x.def); c.classList.add('is-flipped', 'is-mini'); if (k === 0 && (x.def.rarity === 'legendary' || x.def.rarity === 'epic')) c.classList.add('is-best'); if (x.dupe) tag(c, 'Dupe', 'dupe'); g.appendChild(c); });
+      sorted.forEach((x, k) => { const c = card(x.def, true); c.classList.add('is-flipped', 'is-mini'); if (k === 0 && (x.def.rarity === 'legendary' || x.def.rarity === 'epic')) c.classList.add('is-best'); if (x.dupe) tag(c, 'Dupe', 'dupe'); g.appendChild(c); });
       s.querySelector('.tcpk__done').onclick = () => { close(); opts.onDone && opts.onDone(got); };
     }
     deal();

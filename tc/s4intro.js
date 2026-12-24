@@ -38,6 +38,7 @@
     // the format: the match header's own words when a format board set them (sets, pairs), else from the match options
     const legs = opts.legs === 1 ? 'ONE LEG' : 'FIRST TO ' + Math.ceil((opts.legs || 3) / 2) + ' LEGS';
     o.fmt = [legs, String(opts.start || 501), opts.din ? 'DOUBLE IN' : '', opts.pairs ? 'PAIRS' : ''].filter(Boolean).join(' · ');
+    try { const z = S && S.s4 && S.s4.sets; if (z && z.toWin) o.fmt = 'FIRST TO ' + z.toWin + ' SETS · ' + (opts.start || 501); } catch (e) {}   // a sets match carries 99 legs inside, so the card said 'first to 50 legs'
     try { const h = (document.querySelector('.s4m-ev span') || {}).textContent || ''; const m = h.match(/first to [^·]+/i); if (m && /set/i.test(m[0])) o.fmt = m[0].trim().toUpperCase() + ' · ' + (opts.start || 501); } catch (e) {}
     // pairs (Gene, 9 Dec: a partner visit read as the game throwing for him): say the rule on the card, in plain words
     if (opts.pairs) { const mt = (opts.mateName || (p0 && p0.mate && p0.mate.name) || 'Your partner').split(' ')[0]; o.rule = 'You and ' + mt + ' take turns throwing. You share one score.'; }
@@ -69,7 +70,7 @@
       if (typeof S !== 'undefined' && S && S.pulling) return 'pull';   /* a pull is held: the card waits, so its window-level capture never swallows the release (Engine 11 Dec) */ } catch (e) {} return null; };
   function show(args) {
     const [p0, p1, opts, t] = args, S0 = S; const o = info(p0, p1, opts, t);
-    const el = I.el = document.createElement('div'); el.id = 's4Intro'; el.className = 'L' + TRIM[o.lv]; el.innerHTML = html(o, p0, p1, opts); document.body.appendChild(el);
+    const el = I.el = document.createElement('div'); el.id = 's4Intro'; el.className = 'L' + TRIM[o.lv]; const look = window.TOPS_LOOK && window.TOPS_FACEOFF; el.innerHTML = look ? TOPS_FACEOFF.html(o, p0, p1, opts, face) : html(o, p0, p1, opts); document.body.appendChild(el); if (look) try { TOPS_FACEOFF.mount(el, o, p0, p1, opts); } catch (e) {}   /* S5 LOOK: the full-screen face-off (tc/look/40hud.js); the wait, the hold, the tap and the event order are this file's, unchanged */
     I.on = true; I.t0 = performance.now(); try { if (S) S.noPullUntil = performance.now() + 60000; } catch (e) {}
     requestAnimationFrame(() => el.classList.add('on')); setTimeout(() => { if (I.el === el) el.classList.add('ready'); }, 1200);
     /* blank portrait while loading (ChatGPT review, 8 Dec): V.portrait() returns '' until the opponent art is ready, which left an empty square on the versus card. Re-ask every 250 ms until each side has its face (6 s cap). */

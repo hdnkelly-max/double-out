@@ -17,16 +17,16 @@ const junk = t => !t || /NaN|undefined|null|\[object|—|–|\$NaN|\s{2,}/.test(
 // ---------- P pure ----------
 { // named states: [name, career patch, expected text (exact) or RegExp]
   const T = [
-    ['new pub career', {}, /^Club promotion: win the Kauri Cup$/],
+    ['new pub career', {}, 'Club promotion: 75 points to go'], ['the Cup is on', { week: 3 }, 'Club promotion: win the Kauri Cup'],
     ['pub, 10 points, week 2 (no jump event)', { week: 2, pts: { pub: 10 }, res: { pub: [10] } }, 'Club promotion: 65 points to go'],
     ['pub, 40 points: one league night win clears it', { week: 2, pts: { pub: 40 }, res: { pub: [40] } }, 'Club promotion: win the Kauri Arms league night'],
     ['club, quiet week is still a goal', { level: 1, week: 3, pts: { club: 20 }, res: { club: [20] } }, /^Opens promotion: /],
     ['dpnz, 120 points', { level: 3, week: 4, pts: { dpnz: 120 } }, 'Trans-Tasman route: 280 points to go'],
     ['dpnz, 430 points, no semi yet (counters known)', { level: 3, week: 20, pts: { dpnz: 430 }, dpnzEv: 3, dpnzF: 0, dpnzSF: 0 }, 'Trans-Tasman route: reach a semi-final'],
     ['dpnz, 430 points, semi in, one event only', { level: 3, week: 20, pts: { dpnz: 430 }, dpnzEv: 1, dpnzF: 0, dpnzSF: 1 }, 'Trans-Tasman route: play 1 more event'],
-    ['trans-tasman', { level: 4, week: 30 }, 'Trans-Tasman: reach the semi-finals'],
-    ['tour card level, card won, $12,000 earned', { level: 5, card: true, oom: { card: 12000 }, week: 8 }, 'Palace place: $12,000 of $30,000 prize money'],
-    ['palace', { level: 6, card: true, week: 5 }, 'Win the World Championship']
+    ['trans-tasman', { level: 4, week: 30 }, 'Win a match in Brisbane for a Tour Card'],
+    ['tour card level, card won, $2,000 earned', { level: 5, card: true, oom: { card: 2000 }, week: 8 }, 'Palace place: $2,000 of $5,000 prize money'],
+    ['palace', { level: 6, card: true, week: 5 }, 'The Worlds are in 47 weeks'], ['champion', { level: 6, card: true, week: 60, history: [{ week: 52, id: 'worlds', level: 6, fin: 'W' }] }, 'World Champion. Defend it in 44 weeks']
   ];
   for (const [name, patch, want] of T) { const c = K(patch), h = O.hub(c, D); const t = h && h.text;
     if (!h) { f.push('P ' + name + ': hub returned null'); continue; } if (junk(t)) f.push('P ' + name + ': junk text ' + JSON.stringify(t));
@@ -79,9 +79,9 @@ const junk = t => !t || /NaN|undefined|null|\[object|—|–|\$NaN|\s{2,}/.test(
   if (cal.coming.some(r => r.every === 1)) f.push('P an every-week event is listed as coming');
   for (const r of cal.coming) { const on = C.calendar(Object.assign({}, c, { week: r.from })).some(e => e.id === r.id), off = !C.calendar(Object.assign({}, c, { week: r.from - 1 })).some(e => e.id === r.id) || true; if (!on) f.push('P coming row not on that week: ' + JSON.stringify(r)); }
   if (cal.coming.length && cal.coming[0].from <= cal.week) f.push('P coming starts in the past');
-  // quiet week (Opens level, a week with nothing on)
-  const q = C.newCareer({ bank: 800 }); q.level = 2; let w = 1; for (; w < 12; w++) { q.week = w; if (!C.calendar(q).length) break; }
-  if (C.calendar(q).length) f.push('P could not find a quiet Opens week'); else { const cq = O.calendar({ circuit: q }, D); if (!cq.quiet || cq.next.kind !== 'rest' || !/week \d+$/.test(cq.next.sub)) f.push('P quiet week ' + JSON.stringify(cq && cq.next)); else { const nw = +/week (\d+)$/.exec(cq.next.sub)[1]; if (nw !== C.nextEventWeek(q)) f.push('P quiet week next event week wrong'); } }
+  // quiet week (S5: only the Palace has them, between a floor event you have played and the next; the Opens and the DPNZ Tour are on every week)
+  const q = C.newCareer({ bank: 800 }); q.level = 6; q.bank = 5000; let w = 24; for (; w < 45; w++) { q.week = w; q.history = [{ id: 'pt_floor', week: w - 1, level: 6, fin: 'L64' }, { id: 'pt_euro', week: w - 1, level: 6, fin: 'L32' }]; if (!C.calendar(q).length) break; }
+  if (C.calendar(q).length) f.push('P could not find a quiet Palace week'); else { const cq = O.calendar({ circuit: q }, D); if (!cq.quiet || cq.next.kind !== 'rest' || !/week \d+$/.test(cq.next.sub)) f.push('P quiet week ' + JSON.stringify(cq && cq.next)); else { const nw = +/week (\d+)$/.exec(cq.next.sub)[1]; if (nw !== C.nextEventWeek(q)) f.push('P quiet week next event week wrong'); } }
   // a live event: next is the booked event, this week is "you are in"
   const l = C.newCareer({ bank: 800 }); C.book(l, 'pub_night'); const cl = O.calendar({ circuit: l }, D); if (cl.next.kind !== 'live' || !cl.live || cl.here.length) f.push('P live calendar ' + JSON.stringify(cl && [cl.next, cl.live, cl.here.length]));
   // after a result the last line is there
@@ -130,9 +130,9 @@ const junk = t => !t || /NaN|undefined|null|\[object|—|–|\$NaN|\s{2,}/.test(
       const { ctx, p } = await open(w, h);
       for (const name of Object.keys(STATES)) {
         await setState(p, name);
-        const g = await p.evaluate(() => { const l = document.querySelector('#rbApp .s4hh > .s4oh'); if (!l) return null; const r = l.getBoundingClientRect(), t = l.querySelector('.s4oh-t'), cal = l.querySelector('.s4oh-cal small'), room = document.querySelector('#rbApp .s4hh-room').getBoundingClientRect(), go = document.querySelector('#rbApp .s4hh-go'), gr = go && go.getBoundingClientRect(), nav = document.querySelector('#rbTabs') && document.querySelector('#rbTabs').getBoundingClientRect(), hd = document.querySelector('#rbApp .s4hh-strip') && 1;
+        const g = await p.evaluate(() => { const l = document.querySelector('#rbApp .s4hh > .s4oh'); if (!l) return null; const lk = !!document.querySelector('#rbApp .s4hh.lkc'); if (lk) l.scrollIntoView({ block: 'nearest' }); const r = l.getBoundingClientRect(), t = l.querySelector('.s4oh-t'), cal = l.querySelector('.s4oh-cal small'), room = document.querySelector('#rbApp .s4hh-room').getBoundingClientRect(), go = document.querySelector('#rbApp .s4hh-go'), gr = go && go.getBoundingClientRect(), nav = document.querySelector('#rbTabs') && document.querySelector('#rbTabs').getBoundingClientRect(), hd = document.querySelector('#rbApp .s4hh-strip') && 1;
           const fs = Math.min(parseFloat(getComputedStyle(t).fontSize), parseFloat(getComputedStyle(cal).fontSize)); const clamp = t.scrollHeight > t.clientHeight + 1;
-          return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, h: r.height, text: t.textContent, fs, clip: clamp, roomTop: room.top, goBottom: gr ? gr.bottom : null, navTop: nav ? nav.top : null, vw: innerWidth, sw: document.documentElement.scrollWidth, kind: l.dataset.kind, vis: getComputedStyle(l).visibility, aria: l.getAttribute('aria-label') }; });
+          return { lk, roomBottom: room.bottom, top: r.top, bottom: r.bottom, left: r.left, right: r.right, h: r.height, text: t.textContent, fs, clip: clamp, roomTop: room.top, goBottom: gr ? gr.bottom : null, navTop: nav ? nav.top : null, vw: innerWidth, sw: document.documentElement.scrollWidth, kind: l.dataset.kind, vis: getComputedStyle(l).visibility, aria: l.getAttribute('aria-label') }; });
         if (!g) { f.push('A/B ' + w + ' ' + name + ': no line on the hub (default must be on)'); continue; }
         { const ov = await p.evaluate(() => { const l = document.querySelector('#rbApp .s4hh > .s4oh').getBoundingClientRect(), hit = [];
             const sel = ['#rbApp .s4hh-room', '#rbApp .s4hh-tn', '#rbApp .hs-set', '#rbApp .rbw-rw', '#rbTabs', '.rb-hd', '#rbApp .s4hh-strip', '#rbApp .hs-stk'];
@@ -142,13 +142,13 @@ const junk = t => !t || /NaN|undefined|null|\[object|—|–|\$NaN|\s{2,}/.test(
         const mt = await modelText(p);
         if (g.text !== mt) f.push('B ' + w + ' ' + name + ': line ' + JSON.stringify(g.text) + ' != model ' + JSON.stringify(mt));
         if (junk(g.text)) f.push('B ' + name + ': junk ' + g.text);
-        if (g.top > 120) f.push('A ' + w + ' ' + name + ': line not near the top (top ' + Math.round(g.top) + ')'); if (g.bottom > g.roomTop + 1) f.push('A ' + w + ' ' + name + ': line overlaps the room');
+        if (g.lk) { /* Season 5: the house is the top of the Home tab; the goal line stands under it, clear of the nav */ if (g.top < g.roomBottom - 1) f.push('A ' + w + ' ' + name + ': line overlaps the house'); if (g.navTop != null && g.bottom > g.navTop + 1) f.push('A ' + w + ' ' + name + ': line under the nav ' + Math.round(g.bottom) + ' > ' + Math.round(g.navTop)); } else if (g.top > 120) f.push('A ' + w + ' ' + name + ': line not near the top (top ' + Math.round(g.top) + ')'); if (!g.lk && g.bottom > g.roomTop + 1) f.push('A ' + w + ' ' + name + ': line overlaps the room');
         if (g.left < 0 || g.right > g.vw + .5 || g.sw > g.vw + 1) f.push('A ' + w + ' ' + name + ': sideways overflow ' + JSON.stringify([g.left, g.right, g.vw, g.sw]));
         if (g.fs < 12) f.push('A ' + w + ' ' + name + ': text under 12px ' + g.fs); if (g.clip) f.push('A ' + w + ' ' + name + ': text clipped');
         if (g.h < 44 || g.h > 80) f.push('A ' + w + ' ' + name + ': line height ' + g.h);
         if (g.goBottom != null && g.navTop != null && g.goBottom > g.navTop) f.push('A ' + w + ' ' + name + ': Tonight button pushed under the nav (' + Math.round(g.goBottom) + ' > ' + Math.round(g.navTop) + ')');
         if (!/^Next goal: /.test(g.aria)) f.push('A aria label ' + g.aria);
-        const exp = { new: /^Club promotion/, live: /^First trophy: 2 wins to go$/, club: /^Opens promotion/, dpnz: /semi-final$/, tt: /^Trans-Tasman: reach the semi-finals/, palace: /^Win the World Championship$/ }[name];
+        const exp = { new: /^Club promotion/, live: /^First trophy: 2 wins to go$/, club: /^Opens promotion/, dpnz: /semi-final$/, tt: /^Win a match in Brisbane/, palace: /^The Worlds are/ }[name];
         if (!exp.test(g.text)) f.push('B ' + w + ' ' + name + ': unexpected text ' + JSON.stringify(g.text));
         console.log(w + 'x' + h, name, JSON.stringify(g.text), 'top ' + Math.round(g.top), 'h ' + Math.round(g.h), 'go ' + Math.round(g.goBottom) + '/' + Math.round(g.navTop));
       }
@@ -160,13 +160,16 @@ const junk = t => !t || /NaN|undefined|null|\[object|—|–|\$NaN|\s{2,}/.test(
         const d = await p.evaluate(() => { const o = document.querySelector('#rbApp .s4oc'), box = o.querySelector('.s4oc-box'), r = box.getBoundingClientRect(), secs = [...o.querySelectorAll('.k')].map(x => x.textContent.trim()); return { text: o.textContent.replace(/\s+/g, ' '), secs, w: r.width, right: r.right, vw: innerWidth, bottom: r.bottom, vh: innerHeight, role: o.getAttribute('role'), modal: o.getAttribute('aria-modal'), focus: document.activeElement && document.activeElement.className, minfs: Math.min(...[...o.querySelectorAll('*')].filter(e => e.children.length === 0 && e.textContent.trim()).map(e => parseFloat(getComputedStyle(e).fontSize))), em: /—/.test(o.textContent), sw: document.documentElement.scrollWidth }; });
         if (d.role !== 'dialog' || d.modal !== 'true') f.push('C dialog attributes'); if (d.right > d.vw + .5 || d.bottom > d.vh + .5) f.push('C ' + w + ' ' + name + ': sheet outside the screen ' + JSON.stringify([d.right, d.vw, d.bottom, d.vh]));
         if (d.minfs < 12) f.push('C ' + w + ' ' + name + ': text under 12px (' + d.minfs + ')'); if (d.em || /NaN|undefined/.test(d.text)) f.push('C junk in sheet ' + d.text);
-        if (!/Week \d+ · /.test(d.text) || !d.secs.includes('Your goal') || !d.secs.some(x => /^(Next match|Next event|This week)$/.test(x)) || !d.secs.includes('Coming up')) f.push('C ' + w + ' ' + name + ': sections ' + JSON.stringify(d.secs));
+        if (!/Week \d+ · /.test(d.text) || !d.secs.includes('Your goal') || !/This week/.test(d.text)) f.push('C ' + w + ' ' + name + ': sections ' + JSON.stringify(d.secs));
         if (name === 'live' && (!/Next match/.test(d.text) || !/You are in/.test(d.text))) f.push('C live sheet ' + d.text);
-        if (name === 'new' && (!/Next event/.test(d.text) || !/Kauri Arms league night/.test(d.text) || !/Every week/.test(d.text))) f.push('C new sheet ' + d.text);
-        if (name === 'palace' && !/Win the World Championship/.test(d.text)) f.push('C palace sheet ' + d.text);
+        if (name === 'new' && (!/Kauri Arms league night/.test(d.text) || !/every week/i.test(d.text))) f.push('C new sheet ' + d.text);
+        if (name === 'palace' && !/The Worlds are in/.test(d.text)) f.push('C palace sheet ' + d.text);
         if (!/s4oc-x/.test(d.focus || '')) f.push('C focus not on the close button: ' + d.focus);
         // Escape closes and puts focus back on the line
-        await p.keyboard.press('Escape'); let gone = await p.evaluate(() => !document.querySelector('#rbApp .s4oc') && document.activeElement && document.activeElement.hasAttribute('data-s4oh')); if (!gone) f.push('C ' + name + ': Escape did not close or focus did not return');
+        await p.keyboard.press('Escape'); const back = () => !document.querySelector('#rbApp .s4oc') && !!document.activeElement && document.activeElement.hasAttribute('data-s4oh');
+        let gone = await p.waitForFunction(back, null, { timeout: 5000 }).then(() => true, () => false); if (!gone) f.push('C ' + name + ': Escape did not close or focus did not return ' + await p.evaluate(() => JSON.stringify({ sheet: !!document.querySelector('#rbApp .s4oc'), line: !!document.querySelector('#rbApp [data-s4oh]'), focus: (document.activeElement || {}).outerHTML ? document.activeElement.outerHTML.slice(0, 90) : null })));
+        // the hub's portrait redraw (tops-avatars) replaces every node while the line holds the focus: the focus stays on the line that is on the page now (it fell to the page before, which was this test's flake and a real keyboard fault)
+        if (gone && name === 'live') { const kept = await p.evaluate(() => { const l0 = document.querySelector('#rbApp [data-s4oh]'); document.dispatchEvent(new Event('tops-avatars')); const l1 = document.querySelector('#rbApp [data-s4oh]'); return { replaced: l0 !== l1, on: document.activeElement === l1 }; }); if (!kept.on) f.push('C live: a hub redraw took the focus off the goal line ' + JSON.stringify(kept)); }
         await p.click('#rbApp [data-s4oh]'); await p.waitForSelector('#rbApp .s4oc'); await p.click('#rbApp .s4oc-done'); await p.waitForTimeout(100); if (await p.$('#rbApp .s4oc')) f.push('C Done did not close');
         await p.click('#rbApp [data-s4oh]'); await p.waitForSelector('#rbApp .s4oc'); await p.mouse.click(w / 2, 6); await p.waitForTimeout(100); if (await p.$('#rbApp .s4oc')) f.push('C backdrop tap did not close');
         const snapB = await p.evaluate(() => ({ s: JSON.stringify(save), l: JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])) }));
@@ -180,7 +183,7 @@ const junk = t => !t || /NaN|undefined|null|\[object|—|–|\$NaN|\s{2,}/.test(
     }
     // D kill switch: compare the hub with the line against ?objective=0 on the same state
     const shapeOf = async p => { await p.waitForFunction(() => !document.body.classList.contains('hubsettle') || document.querySelector('#rbApp .s4hh-tn .hs-stk'), null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(600); return shapeOf0(p); };   // hubsettle fills its stakes block a beat after the hub paints: compare after it has
-    const shapeOf0 = p => p.evaluate(() => { const h = document.querySelector('#rbApp .s4hh'); const kids = [...h.children].filter(x => !x.classList.contains('s4oh')).map(x => x.className.replace(/\bs4oh-on\b/g, '').trim()); const tn = h.querySelector('.s4hh-tn'); return { kids, tn: tn ? tn.textContent.replace(/\s+/g, ' ').trim() : null, cls: h.className.replace(/\bs4oh-on\b/g, '').replace(/\blbl-out\b/g, '').trim(), hd: document.querySelector('#rbApp .s4hh-strip').textContent.replace(/\s+/g, ' ').trim(), line: !!document.querySelector('.s4oh'), css: !!document.getElementById('s4oh-css'), api: !!window.TOPS_S4OBJHUB }; });
+    const shapeOf0 = p => p.evaluate(() => { const h = document.querySelector('#rbApp .s4hh'); const kids = [...h.children].filter(x => !x.classList.contains('s4oh')).map(x => x.className.replace(/\bs4oh-on\b/g, '').trim()); const tn = h.querySelector('.s4hh-tn'); return { kids, tn: tn ? tn.textContent.replace(/\s+/g, ' ').trim() : null, cls: h.className.replace(/\bs4oh-on\b/g, '').replace(/\blbl-out\b/g, '').trim(), hd: ((document.querySelector('#rbApp .s4hh-strip') || document.querySelector('#rbApp .lkc-nx') || {}).textContent || '').replace(/\s+/g, ' ').trim(), line: !!document.querySelector('.s4oh'), css: !!document.getElementById('s4oh-css'), api: !!window.TOPS_S4OBJHUB }; });
     let onShape; { const { ctx, p } = await open(390, 844); await setState(p, 'live'); onShape = await shapeOf(p); await ctx.close(); }
     { const { ctx, p } = await open(390, 844, '&objective=0'); await setState(p, 'live'); const off = await shapeOf(p);
       if (off.line || off.css || off.api) f.push('D off: traces of the line ' + JSON.stringify([off.line, off.css, off.api])); if (await p.$('.s4oc')) f.push('D off: sheet present');

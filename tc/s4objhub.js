@@ -27,7 +27,8 @@
   const snap = () => { try { const c = typeof career === 'function' ? career() : null; if (!c || c.run || !c.circuit) return null; return { circuit: Object.assign({}, c.circuit, { bank: +c.bank || 0 }) }; } catch (e) { return null; } };
   const model = () => { try { const o = O(), s = snap(); return o && s ? { s, goal: o.hub(s) } : null; } catch (e) { return null; } };
 
-  const CSS = '#rbApp .s4oh{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0;padding:6px 8px 6px 12px;box-sizing:border-box;border-radius:10px;border:1px solid var(--tk-divider,#34363C);background:var(--tk-surface,#1C1D21);color:var(--tk-text,#F1ECE2);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+  const CSS = '#rbApp .s4oh-d{display:block;margin-top:5px;font:500 13px/1.2 var(--tk-font-body,Barlow,sans-serif);color:var(--tk-muted,#A6A8AE)}#rbApp .s4oc-more3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}#rbApp .s4oc-more3 button{min-height:52px;border:0;border-radius:10px;background:var(--tk-raised,#1D2025);color:var(--tk-text,#F4F0E8);font:600 15px/1.2 var(--tk-font-body,Barlow,sans-serif);cursor:pointer}#rbApp .s4oc-more3 small{display:block;font-weight:500;font-size:12px;color:var(--tk-muted,#A6A8AE)}' +
+    '#rbApp .s4oh{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0;padding:6px 8px 6px 12px;box-sizing:border-box;border-radius:10px;border:1px solid var(--tk-divider,#34363C);background:var(--tk-surface,#1C1D21);color:var(--tk-text,#F1ECE2);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '#rbApp .s4oh:active{background:var(--tk-raised,#24262B)}#rbApp .s4oh:focus-visible,#rbApp .s4oc button:focus-visible{outline:2px solid var(--tk-text,#F1ECE2);outline-offset:2px}' +
     '#rbApp .s4oh-ic{flex:0 0 22px;width:22px;height:22px;color:var(--tk-text,#F1ECE2)}#rbApp .s4oh.gold .s4oh-ic{color:var(--tk-gold,#F2C14E)}' +
     '#rbApp .s4oh svg,#rbApp .s4oc svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}' +
@@ -65,22 +66,35 @@
   const wkLabel = r => r.on ? 'Wk ' + r.from + ' on' : r.to > r.from ? 'Wk ' + r.from + ' to ' + r.to : 'Week ' + r.from;
   function costCell(r) { return r.canAfford ? (r.cost ? money(r.cost) : 'Free') : 'Need ' + money(r.cost); }
 
+  // S5: what it is all for, always there under the next step (tc/spine.js)
+  const SP = () => window.TOPS_SPINE, dream = () => { try { const t = SP() && SP().trot(); if (t && t.n >= 4) return '<span class="s4oh-d">' + esc(t.tip) + '</span>'; const g = SP() && SP().goal(); return g ? '<span class="s4oh-d">' + esc(g.champ ? g.dream : g.line) + '</span>' : ''; } catch (e) { return ''; } };
+  // S5: the calendar's own page two: the road, the list, giving back; a losing run gets a straight answer; Brisbane gets its score
+  function more() { const P = SP(); if (!P) return ''; try { const L = P.list() || [], n = L.filter(g => g.done).length, t = P.trot(), tie = P.tie(), near = (P.nextList(1) || [])[0];
+    return (t ? '<section class="s4oc-sec"><span class="k">' + t.n + ' losses in a row</span><div class="s4oc-last"><b>' + esc(t.line) + '</b> ' + esc(t.tip) + '</div></section>' : '') + (tie && window.TOPS_S3 && TOPS_S3._circ().level === 4 ? '<section class="s4oc-sec"><span class="k">New Zealand v Australia</span><div class="s4oc-last">' + esc(tie.line) + '</div></section>' : '') +
+      (near ? '<section class="s4oc-sec"><span class="k">Next on the list</span><div class="s4oc-last"><b>' + esc(near.n) + '</b>. ' + esc(near.d) + (near.need > 1 ? ' (' + near.have + ' of ' + near.need + ')' : '') + '</div></section>' : '') +
+      '<div class="s4oc-more3"><button type="button" data-spopen="road">The road</button><button type="button" data-spopen="list">The list<small>' + n + ' of ' + L.length + '</small></button><button type="button" data-spopen="give">Give back</button></div>'; } catch (e) { return ''; } }
+
   function lineHtml(g, week) {
     const bar = g.pct != null ? '<span class="s4oh-b" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + g.pct + '"><i style="width:' + g.pct + '%"></i></span>' : '';
-    return '<span class="s4oh-ic">' + (IC[g.icon] || IC.dart) + '</span><span class="s4oh-tx"><span class="s4oh-t">' + esc(g.text) + '</span>' + bar + '</span>' +
+    return '<span class="s4oh-ic">' + (IC[g.icon] || IC.dart) + '</span><span class="s4oh-tx"><span class="s4oh-t">' + esc(g.text) + '</span>' + bar + dream() + '</span>' +
       '<span class="s4oh-cal"><i>' + IC.cal + '</i><small>Calendar</small></span>';
   }
 
+  let onLine = false;   /* the goal line held the focus when its node was taken away by a redraw */
+  document.addEventListener('focusin', ev => { onLine = !!(ev.target && ev.target.closest && ev.target.closest('#rbApp [data-s4oh]')); }, true);
+  document.addEventListener('pointerdown', () => { onLine = false; }, true);
   function paint() {
     try {
       const h = document.querySelector('#rbApp .s4hh'); if (!h) return;
-      const old = h.querySelector(':scope > .s4oh'); if (old) old.remove();
+      const old = h.querySelector(':scope > .s4oh'), had = !!old && old === document.activeElement; if (old) old.remove();
       const m = model(); if (!m || !m.goal) { h.classList.remove('s4oh-on'); return; }
       if (!document.getElementById('s4oh-css')) { const s = document.createElement('style'); s.id = 's4oh-css'; s.textContent = CSS; document.head.appendChild(s); }
       const b = document.createElement('button'); b.type = 'button'; b.className = 's4oh' + (m.goal.gold ? ' gold' : ''); b.dataset.kind = m.goal.kind; b.setAttribute('data-s4oh', '1');
       b.setAttribute('aria-label', 'Next goal: ' + m.goal.text + '. Open the calendar');
       b.innerHTML = lineHtml(m.goal, m.s.circuit.week);
       h.insertBefore(b, h.firstChild); h.classList.add('s4oh-on');
+      /* the hub's portrait redraw replaces every node, the focused line included: a keyboard or screen-reader user keeps their place (only when focus fell to the page, never taken from another control) */
+      if ((had || onLine) && (!document.activeElement || document.activeElement === document.body) && !document.querySelector('#rbApp .s4oc')) b.focus({ preventScroll: true });
     } catch (e) {}
   }
 
@@ -96,7 +110,7 @@
     const coming = '<section class="s4oc-sec"><span class="k">Coming up</span>' + (comingRows ? '<ul>' + comingRows + '</ul>' : '<div class="s4oc-last">Nothing new in the next few weeks. Events you can enter now stay open.</div>') + '</section>';
     const l = cal.last, last = l ? '<section class="s4oc-sec"><span class="k">Last result</span><div class="s4oc-last"><b>' + esc(l.name) + '</b> · ' + esc(l.finName) + ' · week ' + l.week + (l.prize ? ' · ' + money(l.prize) : '') + '</div></section>' : '';
     return '<div class="s4oc-box"><div class="s4oc-hd"><div><span class="k">Week ' + cal.week + ' · ' + esc(cal.levelName) + '</span><h3 id="s4ocH">Calendar</h3></div><button type="button" class="s4oc-x" aria-label="Close the calendar">' + IC.x + '</button></div>' +
-      goal + next + here + coming + last + '<button type="button" class="s4oc-done">Done</button></div>';
+      goal + next + here + coming + last + more() + '<button type="button" class="s4oc-done">Done</button></div>';
   }
 
   function openSheet(from) {
@@ -106,7 +120,7 @@
     const prev = from || document.activeElement, d = document.createElement('div'); d.className = 's4oc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 's4ocH');
     d.innerHTML = sheetHtml(cal);
     const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); } else if (ev.key === 'Tab') { const f = [...d.querySelectorAll('button')], i = f.indexOf(document.activeElement); ev.preventDefault(); f[(i + (ev.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } };
-    const close = () => { d.remove(); document.removeEventListener('keydown', key, true); try { const t = prev && prev.isConnected ? prev : document.querySelector('#rbApp [data-s4oh]'); t && t.focus && t.focus(); } catch (e) {} };   // the hub can redraw while the sheet is open: focus the line that is on the page now
+    const close = () => { d.remove(); document.removeEventListener('keydown', key, true); try { const t = prev && prev.isConnected ? prev : document.querySelector('#rbApp [data-s4oh]'); if (t && t.focus) t.focus(); else onLine = true;   /* closed in the middle of a redraw: paint() puts it back */ } catch (e) {} };   // the hub can redraw while the sheet is open: focus the line that is on the page now
     d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('.s4oc-x,.s4oc-done')) close(); });
     app.appendChild(d); document.addEventListener('keydown', key, true); const x = d.querySelector('.s4oc-x'); if (x) x.focus();
   }

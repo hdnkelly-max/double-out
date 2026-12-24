@@ -1,3 +1,4 @@
+// 24 Dec (look sound): run with the new sound engine (tc/look/40audio*.js) on; the checks are unchanged.
 // Music (Engine): the venue tracks on the menus. usage: node tests/music-venue.js [dir]. Served over http with byte ranges.
 //  H  on by default: after a tap the menu plays your venue's track (Pub at level 0), fades in, and Lee's old loop never plays;
 //     the playlist is your venue first then all six once; level 3 = DPNZ; a Club-level career switches to the Club track at the

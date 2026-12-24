@@ -13,12 +13,25 @@
   function circ(){const c=career();if(!c||c.run)return null;if(!c.circuit){c.circuit=C().newCareer({bank:c.bank||START_BANK});c.bank=c.circuit.bank;c.tier=0;}return c.circuit;}
   // the game's bank is the one bank: copy in before an engine call, back out after
   function sync(fn){const c=career(),k=circ();if(!k)return null;k.bank=c.bank||0;try{/* sponsor retainers (doc 153, ?spret=1): the engine reads who is signed from here; derived each call, never saved as truth */if(C().retOn&&C().retOn())k.ret=save&&save.sponsor?{id:String(save.sponsor)}:null;}catch(e){}const r=fn(k);c.bank=k.bank;c.tier=k.level;return r;}
-  const oppName=(k)=>{const lv=k.live;const F=window.TOPS_FIELD?TOPS_FIELD(k.level):null;
+  /* S5 FIELD BY EVENT: a floor or European Tour night at the Palace draws from the Pro Tour and the Palace (it was the same seven men 136 times in one career); Q-School is Pro Tour hopefuls;
+     the Invitational is world champions only; Brisbane is Australians until the semi-finals (you are playing for New Zealand). */
+  const uniq=a=>[...new Set(a)];
+  function fieldFor(k){const lv=k.live,TF=window.TOPS_FIELD;if(!lv||!TF)return TF?TF(k.level):null;const e=C().eventOf(lv.id)||{},w=window.TOPS_FIELD_CHAMPS||[];
+    if(e.needChamp&&w.length>=6)return w.slice();if(e.card)return TF(5);if(e.level===6&&e.tier===5)return uniq(TF(5).concat(TF(6)));
+    if(e.id==='tt_bne'){const A=window.TOPS_FIELD_AUS||[];if((lv.round|0)<2&&A.length>=4)return A.slice();return uniq(TF(4));}
+    return TF(k.level);}
+  const oppName=(k)=>{const lv=k.live;const F=fieldFor(k);
     if(!F||!F.length){const pool=(typeof AINAMES!=='undefined'&&AINAMES[Math.min(AINAMES.length-1,k.level)])||['Opponent'];const h=String(lv.id)+'|'+k.week+'|'+lv.round+'|'+(lv.results||[]).length;let x=0;for(let i=0;i<h.length;i++)x=(x*31+h.charCodeAt(i))>>>0;return pool[x%pool.length];}
     /* FIELD: one new face per round from a seeded shuffle of the level's field (same on a reload), never the player or the group stage's three, and a model not yet seen this event where there is one.
        OPPFIX (Hayden 11 Dec: "Kayden Milne has been my only opponent"): an event booked from now on (live.rot) also keeps out anyone met in the last four matches (newest first, shrinking by a round each round) from the head-to-head log before the event was booked, so the same face does not come back match after match. Nothing new is saved. */
     const me=(typeof save!=='undefined'&&save&&save.name)||'',grp=(lv.grp&&lv.grp.players)||[];
-    return fieldPick(k,F,String(lv.id),k.week,lv.round|0,[me].concat(grp),lv.rot?prevOpps(k):[]);};
+    const skip=[me].concat(grp),ex=lv.rot?prevOpps(k):[],nameAt=r=>fieldPick(k,F,String(lv.id),k.week,r,skip,ex),def=nameAt(lv.round|0);
+    /* S5 THE RIVAL IS IN THE DRAW (tc/s4rivalgrow.js nameFor was written, tested and never called: nobody ever met their rival except by luck). A name only; the Circuit has already set this round's average.
+       And whoever it was that mattered is on the other side of a Worlds final. */
+    try{const G=window.TOPS_S4RIVALG,P=window.TOPS_SPINE,rd=lv.rounds[lv.round|0];if(rd==='G'||/^pl_/.test(String(lv.id)))return def;
+      const fin=lv.id==='worlds'&&P&&P.finalist?P.finalist():null;if(fin){if(rd==='F')return fin;if(def===fin)return nameAt(lv.rounds.length-1);}
+      if(!fin&&G&&G.nameFor&&!G.off){const others=lv.rounds.map((x,i)=>i).filter(i=>i!==(lv.round|0)&&lv.rounds[i]!=='G').map(nameAt);return G.nameFor({id:String(lv.id),week:k.week,level:k.level,round:lv.round|0,rounds:lv.rounds,def,others:others.concat(grp)})||def;}}catch(e){}
+    return def;};
   const M=n=>{try{return typeof V!=='undefined'&&V.oppModel?V.oppModel(n):'';}catch(e){return '';}};
   function fieldPick(k,F,id,week,round,skip,ex){let pool=F.filter(n=>skip.indexOf(n)<0);if(!pool.length)pool=F.slice();
     const sd=id+'|'+week;let x=2166136261>>>0;for(let i=0;i<sd.length;i++)x=Math.imul(x^sd.charCodeAt(i),16777619)>>>0;const rnd=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
@@ -64,7 +77,7 @@
   // ---- the hub's old "Play" goes to the Circuit: the next round of your event, or (until the Circuit screen books for you) the first
   //      event on this week you can afford; broke = the hardship advance. Never the Season 2 league.
   if(typeof playNext==='function'){const _pn=playNext;playNext=function(){if(!on())return _pn.apply(this,arguments);const c=career();if(!c||c.run)return _pn.apply(this,arguments);
-    const k=circ();if(!k.live){let v=view();if(v.rest){restWeek();v=view();}/* CAR-DEADWK: a rest week jumps to the next event */let e=v.calendar.find(x=>x.canAfford&&!x.invite);if(!e){const a=advance();if(a&&a.ok)e=view().calendar.find(x=>x.canAfford&&!x.invite);}/* S4 (c): Play never books Q-School for you */
+    const k=circ();if(!k.live){let v=view();if(v.rest){restWeek();v=view();}/* CAR-DEADWK: a rest week jumps to the next event */const best=v=>{const c=v.calendar.filter(x=>x.canAfford),id=C().recommend?C().recommend(Object.assign({},k,{bank:career().bank||0})):null;return c.find(x=>x.id===id)||c.find(x=>!x.invite);};let e=best(v);if(!e){const a=advance();if(a&&a.ok)e=best(view());}/* S4 (c): Play never books Q-School for you */
       if(!e&&view().recover){const rr=recover();if(rr&&rr.ok){playNow();return;}}
       if(!e){try{showMsg({from:'Tour budget',lines:['Nothing on this week you can afford.','Money matches pay. Come back with the cash.'],replies:[['OK','ok']]},()=>showHub());}catch(x){}return;}book(e.id);}
     playNow();};}
@@ -120,7 +133,7 @@
   /* CAR-OPP: v11's save migration re-shifts a queued opponent while the page loads, before this engine (and its Season 3 FIELD_CEN) is
      on the page, so it used the Season 2 centre. Re-derive it once now from its raw rating, the same rule as v11 (never the player). */
   try{const c=typeof career==='function'?career():null,n=c&&c.next;if(on()&&c&&c.circuit&&!c.run&&n&&n.oppRaw!=null&&!n.intro&&window.TOPS_OPP_SHIFT){const a=TOPS_OPP_SHIFT(n.oppRaw,c.tier)+(n.routeAdj||0);if(a!==n.oppAvg){n.oppAvg=a;persist();}}}catch(e){}
-  window.TOPS_S3={on,view,plays,book,play,advance,rest:restWeek,recover,withdraw(){return {ok:false,why:'Not yet'};},_circ:circ,_playNow:playNow,_oppName:oppName};
+  window.TOPS_S3={on,view,plays,_field:fieldFor,book,play,advance,rest:restWeek,recover,withdraw(){return {ok:false,why:'Not yet'};},_circ:circ,_playNow:playNow,_oppName:oppName};
   // ---- CAR-TUNE (Overseer 19:45, Hayden): per-tier perfect-window scale and near-miss ramp width, the same for every player at a tier.
   // Read once at game load from tops_tune (players can read it, only the Overseer's service role can write it); the values below are
   // the baked fallback. beginMatch freezes the values for that match, so a late read or a change applies from the next match.

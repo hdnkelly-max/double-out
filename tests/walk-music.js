@@ -1,3 +1,4 @@
+// 24 Dec (look sound): run with the new sound engine (tc/look/40audio*.js) on; the checks are unchanged.
 // ENG-11 (Lee 06:56): the walk-on music must be heard with the walk-on, not from the first gameplay tap.
 // node tests/walk-music.js <dir>   (served over http so the mp3 tracks load; 390x844 iPhone UA; rebrand on; tier-1 career; real tap on Walk on)
 // The mp3s are served with a phone-like 600 ms delay (NET_MS). Cases: track rock (synth) / energy (mp3); audio context fresh (the Walk on tap
@@ -33,7 +34,7 @@ for(const c of [{track:'rock',ctx:'fresh'},{track:'rock',ctx:'suspended'},{track
   await p.evaluate(async cache=>{audioInit();if(cache&&window.TOPS_walk){TOPS_walk.playWalk(save.walkon);await new Promise(z=>setTimeout(z,2500));TOPS_walk.stopWalk();}await AU.ctx.suspend();},!!c.cache);}
  const n0=await p.evaluate(()=>__L.src.length);
  const tTap=await p.evaluate(()=>{window.__W=null;const f=()=>{if(V.walking&&V.walking()&&__W===null)__W=performance.now();if(__W===null)requestAnimationFrame(f);};requestAnimationFrame(f);return performance.now();});
- await p.locator('#rbGo').tap();
+ await p.locator('#rbGo, #rbApp .s4hh-go, #s3Go').first().tap();
  for(let i=0;i<40;i++){await p.waitForTimeout(250);const ok=await p.evaluate(()=>__W!==null);if(ok)break;}
  await p.waitForTimeout(4000);
  const r=await p.evaluate(n0=>{const src=__L.src.slice(n0).filter(s=>!s.looping);const st=__L.st;const running=t=>{let s=null;for(const x of st)if(x.t<=t)s=x.s;return s;};const firstRunAfter=t=>{const x=st.find(y=>y.t>=t&&y.s==='running');return x?x.t:null;};

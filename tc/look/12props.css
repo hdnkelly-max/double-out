@@ -1,0 +1,6 @@
+/* TOPS LOOK · 12 props: small fits for the studio pictures inside the frames other teams own. */
+html.look img.pp{object-fit:contain}
+html.look #rbApp .rb-im.pp{filter:none}
+html.look .rb-lk .rb-im.pp{filter:brightness(.62) saturate(.8)}
+html.look #rbApp .lk-pack .fan i,html.look #rbApp .s4c3-fan i,html.look #rbApp .s4c3-ta.s4c3-back,html.look .tc__back,html.look .tc-rwcards b,html.look .tc-lthumb,html.look .tc-othumb{background-image:url(s4/look/props/misc/card_back.webp)}
+html.look .s4sp-reveal .rv img.pp{display:block;width:min(62vw,260px);height:auto;margin:0 auto;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
