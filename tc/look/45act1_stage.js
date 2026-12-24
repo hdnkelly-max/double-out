@@ -1,4 +1,4 @@
-/* TOPS ACTING, part 1: the stage manager (24 Dec, look-acting). Takes a performance (tc/look/46act2_perf.js, written for the TOPS_MOTION solver of look-anim) and directs it: one clock for the
+/* TOPS ACTING, part 1: the stage manager (24 Dec, look-acting). Takes a performance (blender/perf/4*.js, written for the TOPS_MOTION solver of look-anim) and directs it: one clock for the
    body, the bobble, the face, the second person, the props, the camera and the cues for sound, light and hud. No DOM and no renderer in here: the game (47act3_play.js) and the offline playblasts
    (tools/act) run this same file.
    Stage frame: metres, floor at y 0, the performer stands at the origin and faces +z (the camera side), his left is +x. */
@@ -7,16 +7,14 @@
   const NODE = typeof module !== 'undefined' && module.exports; if (!NODE && !root.TOPS_LOOK) return;
   const D = Math.PI / 180, cl = (x, a, b) => x < a ? a : x > b ? b : x, sm = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); }, lerp = (a, b, k) => a + (b - a) * k;
   const EZ = { l: x => x, s: sm, o: x => 1 - Math.pow(1 - x, 3), i: x => x * x, oo: x => 1 - Math.pow(1 - x, 5) };
-  const SEQ = {}, PERF = {}, PROPS = {};
-  const FACE = ['blink', 'happy', 'shout', 'grit', 'gutted', 'browUp', 'browDown', 'eyeL', 'eyeR', 'eyeU', 'eyeD', 'grin', 'tongue', 'puff', 'smirk'];
+  const SEQ = {}, PROPS = {};
   const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
   /* one actor on the stage. act = { g: the figure as the solver knows it, M: TOPS_MOTION } */
   function Actor(M, g, perf, o) {
-    o = o || {}; const src = PERF[perf] || M.LIB[perf]; if (!src) throw new Error('no performance called ' + perf);
-    const own = src.face && !Array.isArray(src.face), s0 = own ? Object.assign({}, src, { face: [] }) : src, p = M.compile(perf, o.mir ? M.mirrorSrc(s0) : s0), st = M.state(); g.st = st; const R = rng((o.seed || 7) * 7919 + 11), blinks = []; let b = .6 + R() * 2; while (b < 20) { blinks.push(b); b += 3 + R() * 3; }
-    const X = { g, p, src, perf, x: o.x || 0, z: o.z || 0, yaw: o.yaw || 0, t0: o.t0 || 0, hd: new Float64Array(6), nk: null, face: {}, ext: { w: 0, p: 0, y: 0, r: 0, bp: 0, br: 0, by: 0 }, hit: [], u: 0, goal: null, soft: o.soft == null ? 1 : o.soft, look: o.look || null };
-    FACE.forEach(f => { X.face[f] = 0; });
+    o = o || {}; const src = M.LIB[perf]; if (!src) throw new Error('no performance called ' + perf);
+    p = M.compile(perf, o.mir ? M.mirrorSrc(src) : src), st = M.state(); g.st = st; const R = rng((o.seed || 7) * 7919 + 11), blinks = []; let b = .6 + R() * 2; while (b < 20) { blinks.push(b); b += 3 + R() * 3; }
+    const X = { g, p, src, perf, x: o.x || 0, z: o.z || 0, yaw: o.yaw || 0, t0: o.t0 || 0, hd: new Float64Array(6), nk: null, expr: {}, fx: {}, ext: { w: 0, p: 0, y: 0, r: 0, bp: 0, br: 0, by: 0 }, hit: [], u: 0, goal: null, soft: o.soft == null ? 1 : o.soft, look: o.look || null };
     X.step = (t, dt) => {
       const u = t - X.t0, tt = M.sample(p, u, st); X.u = tt; const c = st.c, CI = M.CI, ph = p.loop ? tt / p.dur * 2 * Math.PI : u * 1.55; // life under every hold: breath and a small drift, so nothing ever freezes
       c[CI.cp] += Math.sin(ph * (p.loop ? 1 : 1) + 1) * .7; c[CI.su] += Math.sin(ph) * .8; c[CI.ru] += Math.sin(ph) * .8; c[CI.hr] += Math.sin(ph * (p.loop ? 1 : .63) + 2) * .7; c[CI.py] += Math.sin(ph) * .003;
@@ -24,11 +22,12 @@
       const h = X.hd, n = 15; if (X.nk && dt > 1e-6) { const vx = (g.wp[n] - X.nk[0]) / dt, vy = (g.wp[n + 1] - X.nk[1]) / dt, vz = (g.wp[n + 2] - X.nk[2]) / dt; if (X.nv) { const k = 150 * X.soft * (src.bob == null ? 1 : src.bob); h[2] += cl(-(vz - X.nv[2]), -1.6, 1.6) * k + cl(vy - X.nv[1], -1.6, 1.6) * k * .75; h[3] += cl(-(vx - X.nv[0]), -1.6, 1.6) * k; X.nv[0] = vx; X.nv[1] = vy; X.nv[2] = vz; } else X.nv = [vx, vy, vz]; X.nk[0] = g.wp[n]; X.nk[1] = g.wp[n + 1]; X.nk[2] = g.wp[n + 2]; }
       const w = 2 * Math.PI * 2.7, z = .17; let q = dt; while (q > 1e-6) { const e = Math.min(q, 1 / 240); q -= e; for (let i = 0; i < 2; i++) { h[2 + i] += (-w * w * h[i] - 2 * z * w * h[2 + i]) * e; h[i] += h[2 + i] * e; if (Math.abs(h[i]) > 13) { h[i] = 13 * Math.sign(h[i]); h[2 + i] *= .5; } } }
       X.ext.bp = h[0]; X.ext.br = h[1]; st.goal = X.goal; M.solve(g, st, p, tt, X.ext); if (!X.nk) X.nk = [g.wp[n], g.wp[n + 1], g.wp[n + 2]];
-      // the face: keyed shapes, always reached a touch before the body, plus blinks
-      for (const f of FACE) { const tr = p.fc && p.fc[f], v = tr ? M.ev(tr, tt) : 0; X.face[f] = v; } for (const k of blinks) { const d = u - k; if (d >= 0 && d < .2) X.face.blink = Math.max(X.face.blink, d < .06 ? d / .06 : d < .1 ? 1 : 1 - (d - .1) / .1); }
+      // the face: one expression at a time (docs/look/ANIM.md), reached in .13 s, a touch before the body lands; extras (tongue, puffed cheeks, eyes) ride on top; blinks by themselves
+      const E = X.expr; for (const k in E) E[k] = 0; const L = src.face || []; let i = 0; while (i < L.length - 1 && L[i + 1][0] <= tt) i++; if (L.length) { const k = i ? sm((tt - L[i][0]) / .13) : 1; E[L[i][1]] = (L[i][2] == null ? 1 : L[i][2]) * k; if (i && k < 1) E[L[i - 1][1]] = Math.max(E[L[i - 1][1]] || 0, (L[i - 1][2] == null ? 1 : L[i - 1][2]) * (1 - k)); }
+      for (const f in X.fx) E[f] = M.ev(X.fx[f], tt); let bl = E.blink || 0; for (const k of blinks) { const d = u - k; if (d >= 0 && d < .2) bl = Math.max(bl, d < .06 ? d / .06 : d < .1 ? 1 : 1 - (d - .1) / .1); } E.blink = bl;
     };
     X.bump = (pp, r) => { X.hd[2] += pp * 17; X.hd[3] += (r || 0) * 17; };
-    p.fc = {}; const F = own ? src.face : {}; for (const f in F) { if (FACE.indexOf(f) < 0) throw new Error(perf + ': no face called ' + f); p.fc[f] = M.track(Array.isArray(F[f]) ? F[f] : [[0, F[f]]], p.dur, p.loop); }
+    for (const f in src.fx || {}) X.fx[f] = M.track(Array.isArray(src.fx[f]) ? src.fx[f] : [[0, src.fx[f]]], p.dur, p.loop);
     // a point of the figure in the stage frame
     X.out = (v, o) => { const a = X.yaw * D, s = Math.sin(a), c = Math.cos(a); o = o || [0, 0, 0]; const x = v[0], z = v[2]; o[0] = X.x + x * c + z * s; o[1] = v[1]; o[2] = X.z - x * s + z * c; return o; };
     X.at = (i, o) => X.out([g.wp[i * 3], g.wp[i * 3 + 1], g.wp[i * 3 + 2]], o); X.H = g.top || 1.78; return X;
@@ -74,6 +73,6 @@
     G.to = t => { let u = G.t; if (!G.on) { G.on = 1; run(0, 0); for (let k = 0; k < 12; k++) A.forEach(a => { a.nv = null; }); u = 0; } while (u < t - 1e-6) { const e = Math.min(t - u, 1 / 60); u += e; const keep = G.cues.slice(); run(u, e); if (keep.length) G.cues = keep.concat(G.cues); } return G; };
     G.flush = () => { const c = G.cues; G.cues = []; return c; }; return G;
   }
-  const API = { SEQ, PERF, PROPS, FACE, Actor, Camera, Stage, seq: (n, s) => { s.name = n; SEQ[n] = s; return s; }, perf: (n, s) => { PERF[n] = s; return s; }, util: { cl, sm, lerp, EZ, D, rng } };
+  const API = { SEQ, PROPS, Actor, Camera, Stage, seq: (n, s) => { s.name = n; SEQ[n] = s; return s; }, util: { cl, sm, lerp, EZ, D, rng } };
   root.TOPS_ACT = Object.assign(root.TOPS_ACT || {}, API); if (NODE) module.exports = root.TOPS_ACT;
 })(typeof window !== 'undefined' ? window : globalThis);
