@@ -168,7 +168,7 @@ def hero(C, at, rz, key='hayden', white=False):
     p.mat = mat('hero', (lambda g, q: {'Base Color': (.8, .8, .8), 'Roughness': .9}) if white else (lambda g, q: {'Base Color': g.img(im, g.uv())[0], 'Roughness': .5, 'Subsurface Weight': .08, 'Subsurface Radius': (.02, .008, .005)}))
     o = inst(p.bake(C, ('idle', 10)), at, (0, 0, rz), 1.74, 'hero'); figcol().objects.link(o); return o
 
-def rig(P0, fwd, key_az, key_col, rim_col, fill_col, E=16.5, bounce=None):
+def rig(P0, fwd, key_az, key_col, rim_col, fill_col, E=11.5, bounce=None):
     """the player's own light, linked to the figure only. key 1, fill .35, rim .65 (DIRECTION.md). fwd = pane camera heading; az in degrees from straight at the camera, + = frame right"""
     Z = P0 + Vector((0, 0, 1.4)); rt = Vector((fwd.y, -fwd.x, 0)); sg = 1 if key_az > 0 else -1
     def at(n, az, el, d, e, col, sz):

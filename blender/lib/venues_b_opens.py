@@ -180,7 +180,7 @@ def build(fig=False, near=2600):
     for s in (-1, 1):
         for q, y in enumerate((-8.3, -5.7, -3.1, -.5, 2.0)):
             if s < 0 and q == 4: y = 1.8
-            x = s * (2.75 if y > -4.5 else 3.45) + rr.uniform(-.06, .06); a = rr.uniform(-.05, .05) + math.pi / 2; inst(tb[(q + (s > 0)) % 3], (x, y, 0), (0, 0, a)); top = .752
+            x = s * (2.32 if y > -4.5 else 3.3) + rr.uniform(-.06, .06); a = rr.uniform(-.05, .05) + math.pi / 2; inst(tb[(q + (s > 0)) % 3], (x, y, 0), (0, 0, a)); top = .752
             for n in range(9): it = rr.choice(pp + pp + [wj, wj]); inst(it, (x + rr.uniform(-.27, .27), y + rr.uniform(-.8, .8), top), (0, 0, rr.random() * 6))
             inst(rr.choice(j), (x + rr.uniform(-.1, .1), y + rr.uniform(-.5, .5), top), (0, 0, rr.random() * 6)); inst(bo, (x + rr.uniform(-.1, .1), y + rr.choice((-1, 1)) * rr.uniform(.55, .7), top)); [inst(rr.choice(wl), (x + rr.uniform(-.2, .2), y + rr.uniform(-.75, .75), top), (0, 0, rr.random() * 6)) for _ in range(2)]
             for sd in (-1, 1):
@@ -237,8 +237,8 @@ JSON = dict(groups=dict(a=dict(name='lamps', rate=.35), b=dict(name='crowd', rat
 
 def fg(put):
     """the blurred things right in front of the lens: two half-finished pints on the scorer's table"""
-    t = MB(); t.box((0, 0, -.012), (.5, .34, .024), paper(), bev=.004); put(t.mesh('fgtable'), -.30, -.262, .84, 1, .25); put(pint(.62, 'fgp1'), -.225, -.25, .80, 1.25, 0); put(pint(.2, 'fgp2'), -.335, -.25, .92, 1.25, 0)
-    b = MB(); m = worn('dbar', (.5, .5, .52), .3, 1); b.cyl((-.05, 0, .008), (.04, .03, .008), .0035, m, 10); b.cyl((.04, .03, .008), (.09, .047, .008), .002, m, 8); put(b.mesh('fgd'), -.16, -.25, .74, 1.2, .5)
+    t = MB(); t.box((0, 0, -.012), (.42, .34, .024), paper(), bev=.004); put(t.mesh('fgtable'), -.27, -.232, .84, 1, .25); put(pint(.62, 'fgp1'), -.165, -.225, .80, 1.12, 0); put(pint(.3, 'fgp2'), -.24, -.225, .93, 1.12, 0)
+    b = MB(); m = worn('dbar', (.5, .5, .52), .3, 1); b.cyl((-.05, 0, .008), (.04, .03, .008), .0035, m, 10); b.cyl((.04, .03, .008), (.09, .047, .008), .002, m, 8); put(b.mesh('fgd'), -.13, -.2, .72, 1.1, .5)
 
 def fgwalk(put, P, C):
     put(P['tmatt'].bake(C, ('idle', 60), ('clap', 6), name='fgw1'), .42, -1.42, 1.05, 1.72, math.pi + .15)
