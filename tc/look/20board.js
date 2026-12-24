@@ -69,7 +69,7 @@
   const STEEL_F = LIGHT + `varying vec3 vP,vN;void main(){vec3 N=normalize(vN),V=normalize((cameraPosition-vec3(0.,1.73,.045))*1000.-vP),Q=reflect(-V,N);float num=step(176.,length(vP.xy));
     float br=grit(floor(vP.xy*2.5));vec3 c=uAmb*(.22+.5*smoothstep(-.4,.9,N.y-N.x*.6)+.2*Q.z);vec2 k0;
     for(int i=0;i<2;i++){vec3 L=uL[i].xyz-vP;float d2=dot(L,L);L/=sqrt(d2);float s=max(dot(Q,L),0.),e=uL[i].w/d2,sh=mix(.35,1.,dartSh(vP.xy,L.xy/L.z));float nl=dot(N,L);c+=uC[i]*e*sh*pool(vP.xy)*(.62*pow(max(nl,0.),2.2)+.5*pow(s,4.)+2.2*pow(s,26.));}
-    c+=ringE(vP,N)*.6*(.4+.6*max(N.y-N.x*.5,0.));c*=vec3(.80,.81,.83)*(.88+.24*br);c=mix(c,c*1.25+uAmb*.4,num);gl_FragColor=vec4(tone(c),1.);}`;
+    c+=ringE(vP,N)*.6*(.4+.6*max(N.y-N.x*.5,0.));c*=vec3(.80,.81,.83)*(.88+.24*br);c=mix(c,c*1.05+uAmb*.25,num);gl_FragColor=vec4(tone(c),1.);}`;
   const SUR_V = 'varying vec2 vUv;varying vec3 vP;uniform float uZ;void main(){vUv=uv;vP=vec3(position.xy*1000.,uZ);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
   const SUR_F = LIGHT + `uniform sampler2D tS,tD;uniform vec3 uTint;uniform float uCut;varying vec2 vUv;varying vec3 vP;
     void main(){float r=length(vP.xy);if(r>uCut)discard;vec3 a=lin(texture2D(tS,vUv).rgb)*uTint;float g=texture2D(tD,vP.xy/60.).g*2.;a*=mix(1.,g,.22);vec3 E=uAmb*1.5;for(int i=0;i<2;i++){vec3 L=uL[i].xyz-vP;float d2=dot(L,L);L/=sqrt(d2);E+=uC[i]*uL[i].w/d2*(.35+.65*L.z)*dartSh(vP.xy,L.xy/L.z);}
