@@ -1,0 +1,458 @@
+"""TOPS cast stills (look-cast, 24 Dec 2026): every player photographed in ONE studio, Cycles, transparent film.
+  python jobs/cast.py keys=hayden,tdavid [kinds=bust,hero,win,face] [samples=192] [w=0] [chars=<dir>] [shirts=auto|0|1] [exr=0]
+  chars= a folder with <key>.glb files that win over $SITE/assets/chars (relative to the repo root: chars=s4/look/chars re-runs the range on the improved models)
+  w=    longest side in px for a preview (0 = the shipped size)
+Out: $OUT/<key>_<kind>.webp, <key>_<kind>_shadow.webp (contact shadow, same frame, half size), <key>_<kind>_shirt.webp (player models: linear grey shirt + mask in alpha).
+The render is scene-linear; the grade (one filmic curve, CURVE below) is applied here in numpy so tc/look/10cast.js can recolour a shirt through the same curve."""
+import bpy, os, sys, math, time
+import numpy as np
+from mathutils import Vector, Quaternion, Matrix, Euler
+from PIL import Image
+
+A = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
+OUT = os.environ.get('OUT', '/tmp/cast/out'); SITE = os.environ.get('SITE', '/tmp/cast/site'); os.makedirs(OUT, exist_ok=True)
+SAMPLES = int(A.get('samples', 512)); PREV = int(A.get('w', 0)); KINDS = A.get('kinds', 'bust,hero,win,face').split(',')
+CH = A.get('chars', ''); CH = os.path.join(REPO, CH) if CH and not os.path.isabs(CH) else CH
+
+ALL = ['hayden', 'tdavid', 'tlee', 'tgene', 'tmatt', 'taroha', 'tgraham', 'ttane', 'tpriya', 'tshazza', 'tdave', 'tgaz', 'ttama', 'tbigmal', 'tpete', 'tbenrobb', 'thaupai', 'tkayden',
+       'tjonny', 'thone', 'tblair', 'tpita', 'tscott', 'trangi', 'tjosh', 'tcody', 'tkane', 'tfallon', 'tmaree']
+KEYS = ALL if A.get('keys', 'all') == 'all' else A['keys'].split(',')
+PLAYERS = {'hayden', 'tmatt', 'taroha', 'tgraham', 'ttane', 'tpriya', 'tdavid', 'tlee', 'tgene'}   # models a person can be: these get a shirt pass
+SIZE = dict(bust=(720, 720), hero=(900, 1350), win=(900, 1350), face=(256, 256)); QUAL = dict(bust=90, hero=90, win=90, face=90)
+HGT = dict(tbenrobb=1.8156, thaupai=1.7622, tjonny=1.7444, thone=1.8512, tblair=1.7088, tpita=1.7266, trangi=1.6554, tjosh=1.8868, tcody=1.7978, tkane=1.7088, tfallon=1.6910, tmaree=1.6376)   # TRH in game4.js
+HANDK = dict(tdavid=.92, tlee=.91, tgene=.93, tmatt=.91, taroha=.97, tgraham=.91, ttane=.91, tpriya=.96, tshazza=.91, tdave=.91, tgaz=.91, ttama=.91, tbigmal=.92, tpete=.91, tbenrobb=.92, thaupai=.91,
+             tkayden=.91, tjonny=.91, thone=.91, tpita=.91, tscott=.93, tjosh=.91, tcody=.91, tkane=.91, tblair=.99, trangi=.91, tfallon=.91, tmaree=.92)   # tc/s4charcons.js
+HEADK = dict(tdavid=.94)   # tc/s4davidfix.js
+# shirt colour multipliers on the generated grey polo (sRGB, as castgTint): CASTG in game4.js with tc/s4charcons.js merged over it
+SHIRT = dict(tmatt=(.36, .44, .62), taroha=(.28, .52, .52), tgraham=(.62, .3, .34), ttane=(.85, .42, .2), tpriya=(.4, .34, .62), tshazza=(1, .62, .8), tbigmal=(.35, .35, .4), tpete=(.7, 1, .95),
+             tbenrobb=(.3, .38, .6), thaupai=(.38, .78, .78), tkayden=(.28, .28, .3), tjonny=(1, .84, .36), thone=(.86, .66, .46), tpita=(1, .4, .4), tscott=(.4, .46, .55), tjosh=(.36, .56, 1),
+             tcody=(.72, .74, .42), tkane=(.42, .55, .7), tblair=(1, .55, .5), trangi=(.9, .45, .75), tfallon=(.62, .8, 1), tmaree=(.55, .85, .6))
+HEM = dict(hayden=.362, tdavid=.352, tgene=.385, tlee=.312)   # lowest height of the shirt (fraction of the figure), default below
+# pupils in the front ortho plate (960 px, camera centre .80 H, width .42 H): measured by eye, 24 Dec
+EYES = dict(hayden=(378, 452, 588, 452), taroha=(342, 358, 513, 358), tbenrobb=(382, 405, 580, 403), tbigmal=(378, 352, 592, 350), tblair=(383, 446, 575, 448), tcody=(388, 412, 583, 410), tdave=(378, 412, 580, 412),
+            tdavid=(362, 455, 592, 437), tfallon=(385, 368, 577, 367), tgaz=(370, 328, 595, 328), tgene=(375, 435, 580, 428), tgraham=(390, 317, 580, 317), thaupai=(387, 373, 583, 373), thone=(380, 402, 590, 402),
+            tjonny=(385, 367, 580, 367), tjosh=(390, 387, 575, 385), tkane=(397, 345, 583, 340), tkayden=(398, 395, 578, 393), tlee=(315, 481, 518, 484), tmaree=(390, 360, 575, 355), tmatt=(374, 421, 575, 421),
+            tpete=(382, 358, 585, 357), tpita=(382, 337, 578, 335), tpriya=(382, 360, 577, 359), trangi=(387, 353, 578, 353), tscott=(380, 352, 590, 351), tshazza=(370, 432, 575, 430), ttama=(375, 410, 590, 412), ttane=(372, 388, 582, 388))
+# skin correction: (target sRGB mid tone, how far the chroma moves to it, gain). Only for exports whose skin came out blown or orange; everyone else is left as made
+SKIN = dict(tmatt=((222, 166, 138), .85, .80), taroha=((196, 134, 98), .7, .80), tgraham=((218, 160, 132), .75, .80), tpriya=((198, 140, 106), .7, .84), tdave=((190, 122, 88), .75, 1.12), ttama=((128, 80, 58), .7, 1.10),
+            tgaz=((222, 150, 118), .35, .95), hayden=((214, 160, 132), .35, 1.04), tdavid=((212, 160, 134), .55, 1.04), tgene=((214, 164, 142), .7, 1.05))
+WINPOSE = dict(tdavid='both', tgene='pump', tlee='pump', hayden='pump', tgaz='both', tbigmal='both', tshazza='pump', tmatt='both', taroha='both', tpita='both', tpete='both', tkayden='pump', thone='pump', tfallon='both', tmaree='both', tgraham='pump')
+
+
+def lin(c): c = np.asarray(c, float) / 255.; return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
+
+
+# ---------- grade: one filmic curve per channel on scene-linear (Hable-type shoulder, near-black toe); tc/look/10cast.js carries the same numbers
+CURVE = dict(ex=1.0, A=.22, B=.30, C=.10, D=.20, E=.012, F=.30, W=5.0)
+
+
+def curve(x):
+    c = CURVE; f = lambda v: ((v * (c['A'] * v + c['C'] * c['B']) + c['D'] * c['E']) / (v * (c['A'] * v + c['B']) + c['D'] * c['F'])) - c['E'] / c['F']
+    y = np.clip(f(np.maximum(x, 0) * c['ex'] * 2.0) / f(c['W'] * 2.0), 0, 1)
+    return np.where(y <= .0031308, y * 12.92, 1.055 * y ** (1 / 2.4) - .055)
+
+
+# ---------- figure ----------
+class Fig: pass
+
+
+def upscale(img):
+    """basecolour at twice the size with a light unsharp: the 512 px cast holds up at bust size"""
+    w, h = img.size
+    a = np.empty(w * h * 4, np.float32); img.pixels.foreach_get(a); a = (np.clip(a.reshape(h, w, 4)[:, :, :3], 0, 1) * 255).astype(np.uint8)
+    from PIL import ImageFilter
+    p = Image.fromarray(a)
+    if w <= 1024: p = p.resize((w * 2, h * 2), Image.LANCZOS)
+    r = 2.2 if w <= 512 else 1.8
+    p = p.filter(ImageFilter.UnsharpMask(radius=r, percent=85 if w <= 512 else 60, threshold=1))
+    b = np.asarray(p).astype(np.float32) / 255.; H, W = b.shape[:2]; out = np.ones((H, W, 4), np.float32); out[:, :, :3] = b
+    n = bpy.data.images.new(img.name + '_x2', W, H, alpha=False); n.colorspace_settings.name = 'sRGB'; n.pixels.foreach_set(out.ravel()); n.update(); n.pack(); return n
+
+
+def load(key):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    f = next(p for p in ([os.path.join(CH, key + '.glb')] if CH else []) + [os.path.join(SITE, 'assets/chars', key + '.glb')] if os.path.exists(p))
+    bpy.ops.import_scene.gltf(filepath=f, bone_heuristic='BLENDER'); print('CAST', key, f, flush=True)
+    for o in list(bpy.data.objects):
+        if o.name.startswith('Icosphere'): bpy.data.objects.remove(o)
+    F = Fig(); F.key = key; F.arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]; F.meshes = [o for o in bpy.data.objects if o.type == 'MESH']
+    F.arm.animation_data_clear()
+    for pb in F.arm.pose.bones: pb.rotation_mode = 'QUATERNION'; pb.matrix_basis = Matrix()
+    F.B = {b.name.split(':')[-1]: b for b in F.arm.pose.bones}
+    bpy.context.view_layer.update()
+    P = [(o.matrix_world @ v.co) for o in F.meshes for v in o.data.vertices]; z0 = min(p.z for p in P); H = max(p.z for p in P) - z0; cx = (min(p.x for p in P) + max(p.x for p in P)) / 2
+    F.H = H; F.z0 = z0; F.cx = cx
+    F.S = 1.78 / H * (1 + (HGT.get(key, 1.78) / 1.78 - 1) * .5)      # the casting heights, halved: one range on one shelf
+    root = bpy.data.objects.new('root', None); bpy.context.scene.collection.objects.link(root)
+    tops = [o for o in bpy.data.objects if o.parent is None and o is not root]
+    for o in tops: o.parent = root
+    root.scale = (F.S,) * 3; F.root = root
+    # per-vertex data for the shader
+    for o in F.meshes:
+        me = o.data; n = len(me.vertices); rest = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', rest); M = np.array(o.matrix_world)   # still the rest matrix (before root scale updates)
+        r = rest.reshape(n, 3) @ M[:3, :3].T + M[:3, 3]; r = (r - np.array([cx, 0, z0])) / H
+        at = me.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); at.data.foreach_set('vector', r.astype(np.float32).ravel())
+        names = {g.index: g.name.split(':')[-1] for g in o.vertex_groups}; wh = np.zeros(n, np.float32); ws = np.zeros(n, np.float32)
+        for i, v in enumerate(me.vertices):
+            for g in v.groups:
+                nm = names.get(g.group, '')
+                if nm.startswith('Head'): wh[i] += g.weight
+                elif nm.startswith(('Spine', 'LeftShoulder', 'RightShoulder', 'Hips', 'Neck')) or nm in ('LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm'): ws[i] += g.weight
+        for nm, w in (('whead', wh), ('wshirt', ws)): a = me.attributes.new(nm, 'FLOAT', 'POINT'); a.data.foreach_set('value', w)
+        for p in me.polygons: p.use_smooth = True
+        sd = o.modifiers.new('round', 'SUBSURF'); sd.levels = 0; sd.render_levels = 1; sd.show_viewport = False      # rounder silhouettes in the render only
+    # eyes: the front plate pixel back to a surface point (rest), kept as polygon + barycentric so it follows the pose
+    F.eyes = []; dg = bpy.context.evaluated_depsgraph_get(); bpy.context.view_layer.update(); dg.update()
+    e = EYES.get(key)
+    if e:
+        for px, py in ((e[0], e[1]), (e[2], e[3])):
+            x, z = (cx + (px - 480) / 960 * .42 * H) * F.S, (z0 + H * (.80 - (py - 480) / 960 * .42)) * F.S
+            for o in F.meshes:
+                Mi = o.matrix_world.inverted(); hit, loc, nor, fi = o.ray_cast(Mi @ Vector((x, -5, z)), (Mi.to_3x3() @ Vector((0, 1, 0))).normalized(), depsgraph=dg)
+                if hit: F.eyes.append((o, fi, loc.copy())); break
+    F.rest_eval = {o.name: [v.co.copy() for v in o.evaluated_get(dg).data.vertices] for o in {e[0] for e in F.eyes}}
+    F.headrest = (F.arm.matrix_world @ F.B['Head'].matrix).to_quaternion()
+    F.restrot = {n: (F.arm.matrix_world @ F.B[n].matrix).to_quaternion() for n in ('LeftFoot', 'RightFoot')}
+    for s in ('LeftHand', 'RightHand'): F.B[s].scale = (HANDK.get(key, 1),) * 3
+    F.B['Head'].scale = (HEADK.get(key, 1),) * 3
+    material(F); return F
+
+
+def material(F):
+    key = F.key; F.mats = []
+    cache = {}
+    for o in F.meshes:
+        for m in o.data.materials:
+            if m in F.mats: continue
+            nt = m.node_tree; pr = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+            src = pr.inputs['Base Color'].links[0].from_node
+            while src.type != 'TEX_IMAGE': src = src.inputs[0].links[0].from_node if src.inputs[0].links else src.inputs[1].links[0].from_node
+            im = src.image; nim = None
+            for n in nt.nodes:
+                if n.type == 'NORMAL_MAP' and n.inputs['Color'].links: nim = n.inputs['Color'].links[0].from_node.image
+            if im.name not in cache: cache[im.name] = upscale(im)
+            build(nt, cache[im.name], nim, key); m['cast'] = 1; F.mats.append(m)
+
+
+def build(nt, img, nimg, key):
+    N, K = nt.nodes, nt.links; N.clear()
+    def new(t, **kw):
+        n = N.new('ShaderNode' + t)
+        for k, v in kw.items(): setattr(n, k, v)
+        return n
+    def sock(n, i): return n.inputs[i]
+    def put(s, v):
+        if hasattr(v, 'is_output'): K.new(v, s)
+        else: s.default_value = v
+    def M(op, a, b=0., c=None, clamp=False):
+        n = new('Math', operation=op, use_clamp=clamp); put(n.inputs[0], a); put(n.inputs[1], b)
+        if c is not None: put(n.inputs[2], c)
+        return n.outputs[0]
+    def ramp(v, a, b):   # smooth step a..b (a > b inverts)
+        n = new('MapRange', interpolation_type='SMOOTHSTEP'); put(n.inputs['Value'], v); lo, hi = (a, b) if a < b else (b, a); n.inputs['From Min'].default_value = lo; n.inputs['From Max'].default_value = hi
+        n.inputs['To Min'].default_value = 0. if a < b else 1.; n.inputs['To Max'].default_value = 1. if a < b else 0.; return n.outputs['Result']
+    def mix(f, a, b, bt='MIX'):
+        n = new('Mix', data_type='RGBA', blend_type=bt, clamp_factor=True); cs = [s for s in n.inputs if s.type == 'RGBA']; put(n.inputs[0], f); put(cs[0], a); put(cs[1], b); return next(s for s in n.outputs if s.type == 'RGBA')
+    def attr(n_): a = new('Attribute', attribute_name=n_); return a
+    tex = new('TexImage', image=img, interpolation='Cubic'); col = tex.outputs['Color']
+    g = new('Gamma'); put(g.inputs[0], col); g.inputs[1].default_value = 1 / 2.2; hsv = new('SeparateColor', mode='HSV'); K.new(g.outputs[0], hsv.inputs[0]); hu, sa, va = hsv.outputs[0], hsv.outputs[1], hsv.outputs[2]
+    rest = attr('rest'); sx = new('SeparateXYZ'); K.new(rest.outputs['Vector'], sx.inputs[0]); rz = sx.outputs['Z']; wh = attr('whead').outputs['Fac']; ws = attr('wshirt').outputs['Fac']
+    # masks
+    warm = M('MULTIPLY', ramp(M('ABSOLUTE', M('SUBTRACT', M('FRACT', M('ADD', hu, .5)), .56)), .085, .05), 1.)    # hue around .06
+    skin = M('MULTIPLY', M('MULTIPLY', warm, ramp(sa, .16, .27)), ramp(va, .20, .36), clamp=True)
+    hem = HEM.get(key, .345 if key in ('taroha', 'tgraham', 'tpriya', 'tmatt', 'ttane') else .355)
+    grey = ramp(sa, .34, .22) if key not in ('tgaz', 'ttama') else M('SUBTRACT', 1., skin, clamp=True)
+    body = M('MULTIPLY', M('MULTIPLY', ramp(ws, .35, .55), ramp(wh, .55, .35)), ramp(rz, hem - .002, hem + .002))
+    shirt = M('MULTIPLY', M('MULTIPLY', body, grey), M('SUBTRACT', 1., M('MULTIPLY', skin, .999), clamp=True), clamp=True)
+    # colour
+    c = col
+    if key in SKIN:   # move the chroma toward the target at the pixel's own brightness, so blown patches and orange film go but wrinkles stay
+        (t, k, gain) = SKIN[key]; T = lin(t); lum = new('RGBToBW'); K.new(col, lum.inputs[0]); Tl = float(T @ np.array([.2126, .7152, .0722])); rel = M('DIVIDE', lum.outputs[0], Tl)
+        rel = M('MULTIPLY', M('POWER', rel, .86), gain); sc = new('VectorMath', operation='SCALE'); sc.inputs[0].default_value = tuple(T); put(sc.inputs['Scale'], rel)
+        own = new('VectorMath', operation='SCALE'); K.new(col, own.inputs[0]); own.inputs['Scale'].default_value = gain
+        c = mix(M('MULTIPLY', skin, k), c, mix(skin, col, sc.outputs[0])); c = mix(M('MULTIPLY', skin, 1 - k), c, own.outputs[0])
+    if key in SHIRT:
+        t = [x ** 2.2 for x in SHIRT[key]]; tn = mix(1., c, (*t, 1), 'MULTIPLY'); c = mix(shirt, c, tn)
+    c = mix(M('MULTIPLY', shirt, 0.), c, c)
+    # neutral shirt pass: switched on by the value node 'GREY'
+    gv = new('Value'); gv.name = 'GREY'; gv.outputs[0].default_value = 0.
+    c = mix(M('MULTIPLY', shirt, gv.outputs[0]), c, (.40, .40, .40, 1))
+    # eyes: brighter whites and a wet look (centres written after posing)
+    geo = new('NewGeometry'); em = None; eyem = None
+    for i in (0, 1):
+        for nm, rad, soft in (('EYE%d' % i, .034, .5), ('CAT%d' % i, .0042, .55)):
+            v = new('CombineXYZ'); v.name = nm; v.inputs[2].default_value = -9; d = new('VectorMath', operation='DISTANCE'); K.new(geo.outputs['Position'], d.inputs[0]); K.new(v.outputs[0], d.inputs[1])
+            s = ramp(d.outputs['Value'], rad, rad * soft)
+            if nm[0] == 'E': eyem = s if eyem is None else M('MAXIMUM', eyem, s)
+            else: em = s if em is None else M('MAXIMUM', em, s)
+    notskin = ramp(sa, .52, .30); eyeball = M('MULTIPLY', eyem, notskin)
+    c = mix(eyeball, c, mix(1., c, (1.35, 1.35, 1.38, 1), 'MULTIPLY'))
+    # surface
+    p = new('BsdfPrincipled'); K.new(c, p.inputs['Base Color'])
+    hair = M('MULTIPLY', wh, M('SUBTRACT', 1., skin, clamp=True), clamp=True)
+    rough = M('ADD', M('MULTIPLY', skin, .46), M('MULTIPLY', M('SUBTRACT', 1., skin, clamp=True), .74)); rough = M('SUBTRACT', rough, M('MULTIPLY', hair, .22)); rough = M('SUBTRACT', rough, M('MULTIPLY', eyeball, .35), clamp=True)
+    put(p.inputs['Roughness'], rough); put(p.inputs['Specular IOR Level'], M('ADD', M('MULTIPLY', skin, .14), .34))
+    p.subsurface_method = 'RANDOM_WALK'; put(p.inputs['Subsurface Weight'], M('MULTIPLY', skin, .55)); p.inputs['Subsurface Radius'].default_value = (1., .36, .2); p.inputs['Subsurface Scale'].default_value = .011
+    cloth = M('MULTIPLY', M('SUBTRACT', 1., skin, clamp=True), M('SUBTRACT', 1., wh, clamp=True), clamp=True)
+    put(p.inputs['Sheen Weight'], M('MULTIPLY', cloth, .13)); p.inputs['Sheen Roughness'].default_value = .42; p.inputs['Sheen Tint'].default_value = (.92, .95, 1, 1)
+    put(p.inputs['Coat Weight'], M('MULTIPLY', eyeball, .9)); p.inputs['Coat Roughness'].default_value = .06
+    # relief: the baked normal map, then a pique knit on the shirt and pores on skin
+    nrm = None
+    if nimg:
+        ti = new('TexImage', image=nimg); nimg.colorspace_settings.name = 'Non-Color'; nm = new('NormalMap'); nm.inputs['Strength'].default_value = 1.15; K.new(ti.outputs['Color'], nm.inputs['Color']); nrm = nm.outputs[0]
+    def wave(ax, f): s = sx.outputs[ax]; return M('SINE', M('MULTIPLY', s, f))
+    knit = M('MULTIPLY', M('ADD', wave('X', 1500.), wave('Y', 1500.)), wave('Z', 1500.)); h1 = M('MULTIPLY', M('MULTIPLY', knit, shirt), .5)
+    no = new('TexNoise'); no.inputs['Scale'].default_value = 420; no.inputs['Detail'].default_value = 3; K.new(rest.outputs['Vector'], no.inputs['Vector']); h2 = M('MULTIPLY', M('MULTIPLY', M('SUBTRACT', no.outputs[0], .5), skin), 1.1)
+    bp = new('Bump'); bp.inputs['Strength'].default_value = .22; bp.inputs['Distance'].default_value = .0016; put(bp.inputs['Height'], M('ADD', h1, h2))
+    if nrm is not None: K.new(nrm, bp.inputs['Normal'])
+    K.new(bp.outputs[0], p.inputs['Normal'])
+    # catchlight, on the dark of the eye only
+    put(p.inputs['Emission Color'], (1, .97, .92, 1)); put(p.inputs['Emission Strength'], M('MULTIPLY', em, 1.5))
+    # shirt mask output: switched on by 'MASK'
+    ms = new('Emission'); put(ms.inputs[0], (1, 1, 1, 1)); put(ms.inputs[1], shirt); mv = new('Value'); mv.name = 'MASK'; mv.outputs[0].default_value = 0.
+    mx = new('MixShader'); K.new(mv.outputs[0], mx.inputs[0]); K.new(p.outputs[0], mx.inputs[1]); K.new(ms.outputs[0], mx.inputs[2]); o = new('OutputMaterial'); K.new(mx.outputs[0], o.inputs[0])
+
+
+def val(F, name, v):
+    for m in F.mats: m.node_tree.nodes[name].outputs[0].default_value = v
+
+
+# ---------- posing ----------
+def up(): bpy.context.view_layer.update()
+def wpos(F, b, tail=False): return F.arm.matrix_world @ (F.B[b].tail if tail else F.B[b].head)
+def D(l, u, f): return Vector((l, -f, u)).normalized()      # l = the figure's left, u up, f forward (the figure faces -Y)
+
+
+def turn(F, b, q):
+    """rotate bone b by the world quaternion q about its head"""
+    pb = F.B[b]; W = F.arm.matrix_world; h = W @ pb.head; m = Matrix.Translation(h) @ q.to_matrix().to_4x4() @ Matrix.Translation(-h) @ (W @ pb.matrix); s = pb.scale.copy(); pb.matrix = W.inverted() @ m; pb.scale = s; pb.location = (0, 0, 0) if b != 'Hips' else pb.location; up()
+
+
+def aim(F, b, child, d): turn(F, b, (wpos(F, child) - wpos(F, b)).rotation_difference(d))
+
+
+def twist(q): s = -1 if q.w < 0 else 1; return 2 * math.atan2(s * q.x, s * q.w)
+
+
+def curl(F, side, deg, thumb=(0, 0, 0), spread=1.):
+    """fingers to an absolute curl about the bone's own X (the rule in tc/s4tripopose.js), so every hand closes the same way"""
+    for f, ds in deg.items():
+        for i, a in enumerate(ds):
+            pb = F.B.get('%sHand%s%d' % (side, f, i + 1))
+            if not pb: continue
+            r = (pb.parent.bone.matrix_local.inverted() @ pb.bone.matrix_local).to_quaternion(); pb.rotation_quaternion = Quaternion((1, 0, 0), math.radians(a) - twist(r))
+    for i, e in enumerate(thumb if isinstance(thumb[0], tuple) else [thumb]):
+        pb = F.B.get('%sHandThumb%d' % (side, i + 1))
+        if pb: pb.rotation_quaternion = Euler([math.radians(x) for x in e]).to_quaternion()
+    up()
+
+
+def roll_hand(F, side, target, share=.5):
+    """turn the hand about the forearm line until index -> little finger lies along -target; part of it in the forearm so the wrist does not wring"""
+    for b, k in ((side + 'ForeArm', share), (side + 'Hand', 1.)):
+        ax = (wpos(F, side + 'HandMiddle1') - wpos(F, side + 'Hand')).normalized() if k == 1. else (wpos(F, side + 'Hand') - wpos(F, side + 'ForeArm')).normalized()
+        v = wpos(F, side + 'HandIndex1') - wpos(F, side + 'HandPinky1'); v = (v - ax * v.dot(ax)).normalized(); t = (target - ax * target.dot(ax)).normalized()
+        a = math.atan2(ax.dot(v.cross(t)), v.dot(t)); turn(F, b, Quaternion(ax, a * k))
+
+
+def thumb_over(F, side, k=1.):
+    """lay the thumb across the outside of the curled index and middle fingers"""
+    b = side + 'Hand'; mid = lambda f: (wpos(F, b + f + '2') + wpos(F, b + f + '3')) / 2; I, M2 = mid('Index'), mid('Middle'); wid = (wpos(F, b + 'Index1') - wpos(F, b + 'Middle1')).length
+    fo = (wpos(F, b + 'Index3') - wpos(F, b + 'Index2')).cross(I - M2).normalized(); pc = (wpos(F, b) + wpos(F, b + 'Middle1')) / 2; fo = fo if fo.dot(I - pc) > 0 else -fo; r = wid * 1.05 * k
+    t1, t2 = I + fo * r, M2 + fo * r
+    d0 = (wpos(F, b + 'Thumb2') - wpos(F, b + 'Thumb1')); q = d0.rotation_difference(t1 - wpos(F, b + 'Thumb1')); turn(F, b + 'Thumb1', Quaternion().slerp(q, .55))
+    aim(F, b + 'Thumb2', b + 'Thumb3', t1 - wpos(F, b + 'Thumb2')); aim_tail(F, b + 'Thumb3', t2 - wpos(F, b + 'Thumb3'))
+
+
+def aim_tail(F, b, d):
+    ch = b[:-1] + '4'
+    if ch in F.B: aim(F, b, ch, d); return
+    y = (F.arm.matrix_world @ F.B[b].matrix).to_quaternion() @ Vector((0, 1, 0)); turn(F, b, y.rotation_difference(d))
+
+
+def hand(F, side, d): aim(F, side + 'Hand', side + 'HandMiddle1', d)
+
+
+FIST = dict(Index=(82, 98, 62), Middle=(84, 100, 64), Ring=(86, 100, 64), Pinky=(88, 98, 62))
+SOFT = dict(Index=(20, 30, 18), Middle=(28, 36, 22), Ring=(34, 40, 24), Pinky=(38, 42, 26))
+GRIP = dict(Index=(62, 88, 50), Middle=(68, 92, 54), Ring=(72, 94, 56), Pinky=(76, 94, 56))
+
+
+def legs(F, r, l, ro=9, lo=-13):
+    aim(F, 'RightUpLeg', 'RightLeg', D(*r[0])); aim(F, 'RightLeg', 'RightFoot', D(*r[1])); aim(F, 'LeftUpLeg', 'LeftLeg', D(*l[0])); aim(F, 'LeftLeg', 'LeftFoot', D(*l[1]))
+    for s, a in (('RightFoot', -ro), ('LeftFoot', -lo)):
+        q = (F.arm.matrix_world @ F.B[s].matrix).to_quaternion(); turn(F, s, Quaternion((0, 0, 1), math.radians(a)) @ F.restrot[s] @ q.inverted())
+
+
+def rz(d): return Quaternion((0, 0, 1), math.radians(d))
+def rx(d): return Quaternion((1, 0, 0), math.radians(-d))     # + = lean back / look up
+def ry(d): return Quaternion((0, 1, 0), math.radians(d))
+
+
+def pose(F, kind):
+    for pb in F.arm.pose.bones: s = pb.scale.copy(); pb.matrix_basis = Matrix(); pb.scale = s
+    F.root.rotation_euler = (0, 0, 0); F.root.location = (0, 0, 0); up(); F.darts = []
+    wide = .06 if F.key in ('tbigmal', 'tpita', 'tpete', 'tgaz', 'taroha', 'thaupai') else 0.
+    if kind in ('bust', 'face'):
+        for s, k in (('Right', -1), ('Left', 1)):
+            aim(F, s + 'Arm', s + 'ForeArm', D(k * (.34 + wide * 2), -.95, .02)); aim(F, s + 'ForeArm', s + 'Hand', D(k * .10, -.95, .28)); hand(F, s, D(-k * .05, -.95, .3)); curl(F, s, SOFT)
+        turn(F, 'Spine1', rx(1.5)); yaw = -23 if kind == 'bust' else -7
+        turn(F, 'Neck', rz(11 if kind == 'bust' else 3)); turn(F, 'Head', rx(1.0) @ ry(-2.2 if kind == 'bust' else 0))
+        F.root.rotation_euler = (0, 0, math.radians(yaw)); up()
+    elif kind == 'hero':
+        legs(F, ((-.10, -1, .03), (-.03, -1, -.04)), ((.17, -1, .08), (.09, -1, -.05)))
+        turn(F, 'Hips', ry(0)); turn(F, 'Spine', ry(1.5)); turn(F, 'Spine2', rx(2.5) @ rz(-5))
+        # throwing hand: three darts in a closed fist, held up at the chest, flights at the top
+        aim(F, 'RightArm', 'RightForeArm', D(-.42 - wide * 3, -.88, .22)); aim(F, 'RightForeArm', 'RightHand', D(.16, .52, .84)); hand(F, 'Right', D(.30, .42, .84)); roll_hand(F, 'Right', D(.22, 1., -.30)); curl(F, 'Right', GRIP); thumb_over(F, 'Right', 1.25)
+        aim(F, 'LeftArm', 'LeftForeArm', D(.36 + wide * 3, -.94, -.04)); aim(F, 'LeftForeArm', 'LeftHand', D(.06, -.95, .30)); hand(F, 'Left', D(-.06, -.95, .30)); roll_hand(F, 'Left', D(-.20, .2, 1.), .4); curl(F, 'Left', SOFT)
+        turn(F, 'Neck', rz(8)); turn(F, 'Head', rz(8) @ rx(1.5) @ ry(-2)); F.root.rotation_euler = (0, 0, math.radians(-17)); up(); darts(F, 'Right')
+    elif kind == 'win':
+        both = WINPOSE.get(F.key, 'pump' if (sum(map(ord, F.key)) % 2) else 'both') == 'both'
+        legs(F, ((-.19, -1, .08), (-.09, -1, -.08)), ((.20, -1, .05), (.10, -1, -.07)), 13, -15); turn(F, 'Spine', rx(3)); turn(F, 'Spine2', rx(4))
+        if both:
+            for s, k in (('Right', -1), ('Left', 1)):
+                aim(F, s + 'Arm', s + 'ForeArm', D(k * 1., .34, .16)); aim(F, s + 'ForeArm', s + 'Hand', D(k * .34, 1., .20)); hand(F, s, D(k * .22, 1., .16)); roll_hand(F, s, D(-k * 1., .2, .25)); curl(F, s, FIST); thumb_over(F, s)
+        else:
+            aim(F, 'RightArm', 'RightForeArm', D(-1., .26, .30)); aim(F, 'RightForeArm', 'RightHand', D(-.06, 1., .30)); hand(F, 'Right', D(-.02, 1., .22)); roll_hand(F, 'Right', D(1., .1, -.1)); curl(F, 'Right', FIST); thumb_over(F, 'Right')
+            aim(F, 'LeftArm', 'LeftForeArm', D(.60 + wide, -.80, -.12)); aim(F, 'LeftForeArm', 'LeftHand', D(-.16, .26, 1.)); hand(F, 'Left', D(-.2, .3, 1.)); roll_hand(F, 'Left', D(-.5, 1., 0)); curl(F, 'Left', FIST); thumb_over(F, 'Left')
+        turn(F, 'Neck', rx(2)); turn(F, 'Head', rx(3) @ rz(5) @ ry(-3)); F.root.rotation_euler = (0, 0, math.radians(-13)); up()
+    dg = bpy.context.evaluated_depsgraph_get(); dg.update()
+    z = min((o.matrix_world @ v.co).z for o in F.meshes for v in o.evaluated_get(dg).data.vertices); F.root.location.z -= z; up()
+    for d in F.darts: d.location.z -= z
+    up(); dg.update(); eyes(F, dg)
+
+
+def eyes(F, dg):
+    q = (F.arm.matrix_world @ F.B['Head'].matrix).to_quaternion() @ F.headrest.inverted(); fwd = q @ Vector((0, -1, 0)); u = q @ Vector((0, 0, 1)); l = q @ Vector((1, 0, 0)); F.eyew = []; print('HEAD yaw', round(math.degrees(math.atan2(fwd.x, -fwd.y)), 1), 'pitch', round(math.degrees(math.asin(fwd.z)), 1), flush=True)
+    for i, (o, fi, loc) in enumerate(F.eyes):
+        ev = o.evaluated_get(dg).data; vs = list(ev.polygons[fi].vertices)[:3]; a, b, c = (F.rest_eval[o.name][v] for v in vs); n = (b - a).cross(c - a); A2 = n.length_squared or 1
+        w = [(b - loc).cross(c - loc).dot(n) / A2, (c - loc).cross(a - loc).dot(n) / A2]; w.append(1 - sum(w)); p = o.matrix_world @ sum((ev.vertices[v].co * k for v, k in zip(vs, w)), Vector())
+        F.eyew.append(p); ct = p + u * .0055 - Vector((1, 0, 0)) * .0055      # the key light sits up and to camera left
+        for m in F.mats:
+            for nm, pt in (('EYE%d' % i, p), ('CAT%d' % i, ct)):
+                nd = m.node_tree.nodes[nm]
+                for j in range(3): nd.inputs[j].default_value = pt[j]
+
+
+# ---------- darts ----------
+def mat(name, col, rough, metal=0., **kw):
+    m = bpy.data.materials.new(name); m.use_nodes = True; p = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); p.inputs['Base Color'].default_value = (*lin(col), 1); p.inputs['Roughness'].default_value = rough; p.inputs['Metallic'].default_value = metal
+    for k, v in kw.items(): p.inputs[k].default_value = v
+    return m
+
+
+def dart_mesh():
+    if 'dartM' in bpy.data.meshes: return bpy.data.meshes['dartM']
+    prof = [(0, .0001, 0), (.006, .0008, 0), (.030, .0011, 0), (.031, .0022, 1)]; z = .031      # z, r, material: 0 steel, 1 tungsten, 2 shaft
+    for i in range(16): prof += [(z + .0008, .0034, 1), (z + .0022, .0034, 1), (z + .0025, .0029, 1), (z + .0030, .0029, 1)]; z += .0030
+    prof += [(z, .0026, 1), (z + .001, .0026, 2), (z + .012, .0023, 2), (z + .014, .0029, 2), (z + .016, .0029, 2), (z + .034, .0020, 2), (z + .050, .0016, 2), (z + .0505, .0001, 2)]
+    n = 20; V, Fc, Mi = [], [], []
+    for (zz, r, m) in prof: V += [(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n), zz) for k in range(n)]
+    for i in range(len(prof) - 1):
+        for k in range(n): a, b = i * n + k, i * n + (k + 1) % n; Fc.append((a, b, b + n, a + n)); Mi.append(prof[i + 1][2])
+    f0 = z + .012; out = [(0, 0), (.0195, .012), (.0215, .020), (.0215, .034), (.0185, .042), (0, .042)]
+    for q in range(4):
+        c, s = math.cos(math.pi / 2 * q + .4), math.sin(math.pi / 2 * q + .4); b = len(V)
+        for t in (-.00022, .00022): V += [(x * c - t * s, x * s + t * c, f0 + y) for x, y in out]
+        m = len(out); Fc += [tuple(b + i for i in range(m)), tuple(b + m + i for i in reversed(range(m)))]; Mi += [3, 3]
+        for i in range(m): j = (i + 1) % m; Fc.append((b + i, b + m + i, b + m + j, b + j)); Mi.append(4)
+    me = bpy.data.meshes.new('dartM'); me.from_pydata(V, [], Fc)
+    for m in (mat('steel', (200, 202, 205), .22, 1.), mat('tungsten', (150, 150, 154), .30, 1.), mat('shaft', (16, 16, 18), .35), mat('flight', (214, 28, 34), .42, 0., **{'Coat Weight': .4}), mat('edge', (244, 240, 232), .5)): me.materials.append(m)
+    for p, i in zip(me.polygons, Mi): p.material_index = i; p.use_smooth = i < 3
+    return me
+
+
+def darts(F, side, k=1.95):
+    """three darts through the closed fist, flights on the thumb side, fanned"""
+    I, P, M2, W = (wpos(F, side + 'Hand' + n) for n in ('Index1', 'Pinky1', 'Middle2', '')) ; ax = (I - P).normalized(); along = (wpos(F, side + 'HandMiddle1') - W).normalized()
+    K = [wpos(F, side + 'Hand' + f + j) for f in ('Index', 'Middle', 'Ring', 'Pinky') for j in ('1', '2', '3')]; c = sum(K, Vector()) / len(K); F.gripc = c
+    nrm = ax.cross(along).normalized()
+    for i in (-1, 0, 1):
+        o = bpy.data.objects.new('dart%d' % i, dart_mesh()); bpy.context.scene.collection.objects.link(o); d = (ax + along * (.17 * i) + nrm * (.05 * abs(i))).normalized()
+        q = Vector((0, 0, 1)).rotation_difference(d); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = q @ Quaternion((0, 0, 1), .5 * i); o.scale = (k,) * 3; o.location = c - d * (.054 * k) + along * (.0055 * i * k); F.darts.append(o)
+
+
+# ---------- studio ----------
+def area(name, loc, target, size, power, col, sizey=None, spread=180):
+    d = bpy.data.lights.new(name, 'AREA'); d.energy = power; d.color = col; d.size = size; d.spread = math.radians(spread)
+    if sizey: d.shape = 'RECTANGLE'; d.size_y = sizey
+    o = bpy.data.objects.new(name, d); bpy.context.scene.collection.objects.link(o); o.location = loc; o.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return o
+
+
+def studio(F):
+    sc = bpy.context.scene; w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (.62, .68, .80, 1); bg.inputs[1].default_value = .10
+    area('key', (-1.75, -2.35, 2.75), (0, 0, 1.25), 1.5, 150, (1., .87, .73))
+    area('fill', (.5, -3.4, .7), (0, 0, 1.0), 2.4, 16, (.90, .94, 1.))
+    for nm, x, y0, y1 in (('cardR', .95, -1.5, .35),):      # negative fill: a black card just out of frame on the shadow side gives the face its shape
+        m = bpy.data.meshes.new(nm); m.from_pydata([(x, y0, .3), (x + .25, y1, .3), (x + .25, y1, 2.6), (x, y0, 2.6)], [], [(0, 1, 2, 3)]); m.materials.append(mat('card', (4, 4, 4), 1.)); c = bpy.data.objects.new(nm, m); sc.collection.objects.link(c); c.visible_camera = False; c.visible_shadow = False
+    area('rimL', (-1.9, 1.55, 2.1), (0, 0, 1.15), .5, 95, (.66, .80, 1.), 1.9); area('rimR', (1.75, 1.35, 2.2), (0, 0, 1.2), .5, 130, (.70, .83, 1.), 1.9)
+    area('hair', (.2, .9, 3.2), (0, 0, 1.5), .9, 30, (1., .95, .88))
+    cd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.lens = 85; cd.sensor_width = 36; F.cam = cam
+    fl = bpy.data.meshes.new('floor'); fl.from_pydata([(-6, -6, 0), (6, -6, 0), (6, 6, 0), (-6, 6, 0)], [], [(0, 1, 2, 3)]); F.floor = bpy.data.objects.new('floor', fl); sc.collection.objects.link(F.floor)
+    fl.materials.append(mat('floor', (92, 90, 88), .6)); F.floor.is_shadow_catcher = True; F.floor.hide_render = True
+    r = sc.render; r.engine = 'CYCLES'; r.film_transparent = True; r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_mode = 'RGBA'; r.image_settings.color_depth = '16'; r.resolution_percentage = 100
+    c = sc.cycles; c.device = 'CPU'; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'; c.max_bounces = 6; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 2; c.sample_clamp_indirect = 8; c.use_adaptive_sampling = True; c.adaptive_threshold = .01
+
+
+def frame(F, kind, zoom=None):
+    """camera from the posed figure: the head (skull + hair, not hands) sets bust and face, the whole body and a margin set hero and win"""
+    dg = bpy.context.evaluated_depsgraph_get(); P, W = [], []
+    for o in F.meshes:
+        ev = o.evaluated_get(dg).data; n = len(ev.vertices); a = np.empty(n * 3, np.float32); ev.vertices.foreach_get('co', a); M = np.array(o.matrix_world); P.append(a.reshape(n, 3) @ M[:3, :3].T + M[:3, 3])
+        w = np.empty(n, np.float32); o.data.attributes['whead'].data.foreach_get('value', w); W.append(w)
+    P = np.concatenate(P); W = np.concatenate(W); hd = P[W > .6]; hlo, hhi = hd.min(0), hd.max(0); lo, hi = P.min(0), P.max(0); cam = F.cam; el = 0.
+    if kind == 'bust':  h = 1.02; cz = hhi[2] + .055 * h - h / 2; cx = (hlo[0] + hhi[0]) / 2 * .55 + (lo[0] + hi[0]) / 2 * .45
+    elif kind == 'face': hh = hhi[2] - hlo[2]; h = max(hh * 1.10, (hhi[0] - hlo[0]) * 1.12); h = min(h, .80); cz = hhi[2] + .045 * h - h / 2; cx = (hlo[0] + hhi[0]) / 2
+    elif kind == 'hero': h = 2.02; cz = -.075 + h / 2; cx = (lo[0] + hi[0]) / 2 * .5 + (hlo[0] + hhi[0]) / 2 * .5
+    else:
+        h = max(2.10, (hi[2] + .10) * 1.04, (hi[0] - lo[0]) * 1.5 * 1.06); cz = -.08 + h / 2; cx = (lo[0] + hi[0]) / 2
+    aspect = SIZE[kind][0] / SIZE[kind][1]; dist = h * 85 / 36; tilt = {'bust': .02, 'face': .0, 'hero': .16, 'win': -.10}[kind]
+    cam.location = (cx, -dist, cz + tilt); cam.rotation_euler = (Vector((cx, 0, cz)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam.data.sensor_fit = 'AUTO'
+    F.frame = dict(h=h, cx=cx, cz=cz); up()
+    if zoom:      # preview only: look closely at one hand (zoom=Right,Left)
+        c = wpos(F, zoom + 'HandMiddle1'); cam.location = c + Vector((0, -dist, .1)); cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = 85 * h / .40
+
+
+def shoot(name, w, h, samples, denoise=True):
+    sc = bpy.context.scene; sc.render.resolution_x = w; sc.render.resolution_y = h; sc.cycles.samples = samples; sc.cycles.use_denoising = denoise; f = os.path.join(OUT, '_' + name + '.exr'); sc.render.filepath = f; t = time.time(); bpy.ops.render.render(write_still=True)
+    im = bpy.data.images.load(f); im.colorspace_settings.name = 'Non-Color'; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); a = a.reshape(h, w, 4)[::-1].copy(); print('SHOT', name, w, h, samples, round(time.time() - t), 's', flush=True)
+    if A.get('exr') != '1': os.remove(f)
+    return a
+
+
+def srgb8(x): return (np.clip(x, 0, 1) * 255 + .5).astype(np.uint8)
+
+
+def save(a, name, q):
+    """EXR premultiplied linear -> graded straight-alpha webp"""
+    al = np.clip(a[:, :, 3:4], 0, 1); c = a[:, :, :3] / np.maximum(al, 1e-4); c = np.where(al > .002, c, 0); out = np.concatenate([curve(c), al], 2); Image.fromarray(srgb8(out), 'RGBA').save(os.path.join(OUT, name + '.webp'), quality=q, method=6, alpha_quality=92)
+    print('OUT', name, os.path.getsize(os.path.join(OUT, name + '.webp')) // 1024, 'KB', flush=True)
+
+
+def run(key):
+    F = load(key); studio(F); figs = lambda v: [setattr(o, 'visible_camera', v) for o in F.meshes + F.darts]
+    for kind in KINDS:
+        for o in [o for o in bpy.data.objects if o.name.startswith('dart')]: bpy.data.objects.remove(o)
+        pose(F, kind); frame(F, kind); w, h = SIZE[kind]; ss = 2 if kind == 'face' else 1; w, h = w * ss, h * ss
+        if PREV: k = PREV / max(w, h); w, h = round(w * k), round(h * k); ss = 1
+        a = shoot(key + '_' + kind, w, h, SAMPLES)
+        if ss == 2: a = a.reshape(h // 2, 2, w // 2, 2, 4).mean((1, 3))
+        save(a, key + '_' + kind, QUAL[kind])
+        for z in [z for z in A.get('zoom', '').split(',') if z] if kind in ('hero', 'win') else []:
+            ln = F.cam.data.lens; frame(F, kind, z); save(shoot(key + '_' + kind + '_z' + z, 320, 320, SAMPLES), key + '_' + kind + '_z' + z, 85); F.cam.data.lens = ln; frame(F, kind)
+        if kind in ('hero', 'win'):      # contact shadow: the figure only casts
+            F.floor.hide_render = False; figs(False); s = shoot(key + '_' + kind + '_sh', w // 2, h // 2, max(24, SAMPLES // 3)); figs(True); F.floor.hide_render = True
+            al = np.clip(s[:, :, 3] * 1.15, 0, 1); z = np.zeros((*al.shape, 4), np.uint8); z[:, :, 3] = srgb8(al); Image.fromarray(z, 'RGBA').save(os.path.join(OUT, key + '_' + kind + '_shadow.webp'), quality=60, method=6, alpha_quality=70)
+        sh = A.get('shirts', 'auto')
+        if (sh == '1' or (sh == 'auto' and key in PLAYERS)):
+            val(F, 'GREY', 1.); g = shoot(key + '_' + kind + '_g', w, h, max(24, SAMPLES // 2)); val(F, 'GREY', 0.)
+            for o in F.darts: o.is_holdout = True
+            val(F, 'MASK', 1.); b = bpy.context.scene.view_settings; m = shoot(key + '_' + kind + '_m', w, h, 24, False); val(F, 'MASK', 0.)
+            for o in F.darts: o.is_holdout = False
+            mk = np.clip(m[:, :, 0], 0, 1); c = np.where(mk[:, :, None] > .004, g[:, :, :3] / np.maximum(g[:, :, 3:4], 1e-4), 0).mean(2); c = np.clip(c / 1.6, 0, 1) ** (1 / 2.2)      # stored: (light on a 40% grey shirt / 1.6) ^ 1/2.2
+            Image.fromarray(np.dstack([srgb8(c)] * 3 + [srgb8(mk)]), 'RGBA').save(os.path.join(OUT, key + '_' + kind + '_shirt.webp'), quality=80, method=6, alpha_quality=80)
+
+
+for k in KEYS: run(k)
+print('CAST DONE', flush=True)

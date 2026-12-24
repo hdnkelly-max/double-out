@@ -1,0 +1,8 @@
+cast.py keys=hayden samples=64 zoom=Right,Left
+cast.py keys=tdavid samples=64 zoom=Right,Left
+cast.py keys=tlee samples=64 zoom=Right,Left
+cast.py keys=tgene samples=64 zoom=Right,Left
+cast.py keys=tbigmal samples=64 zoom=Right,Left
+cast.py keys=tfallon samples=64 zoom=Right,Left
+cast.py keys=tmatt samples=64 zoom=Right,Left
+cast.py keys=tdave,ttama samples=64
