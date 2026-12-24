@@ -1,0 +1,2 @@
+console A bad HTTP response code (404) was received when fetching the script.
+LIT {"frames":115,"calls":0,"tris":0,"sh":123,"last":{"calls":16,"tris":51536,"dpr":2,"px":[780,598],"bloom":true,"sh":1024},"err":[],"ven":{"n":3,"own":true,"env":true,"done":true},"tier":2,"room":{"tier":2,"a":0,"b":0,"layers":["oche:abd","walk:adfb"]}}
