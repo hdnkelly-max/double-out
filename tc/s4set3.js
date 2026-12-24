@@ -68,7 +68,7 @@
       const kick = g ? `Won${g.wins.length > 1 ? ' ×' + g.wins.length : ''}${last && last.season ? ' · ' + esc(last.season) : ''}` : cur ? 'To win · this season' : i < now ? 'Not won' : 'Locked';
       const sub = last && last.opp ? `<small class="s4t3-sub">Final v ${esc(last.opp)}${last.score ? ' · ' + esc(last.score) : ''}</small>` : '';
       const b = document.createElement('button'); b.type = 'button'; b.className = 's4t3-row' + (g ? ' won' : cur ? ' cur' : ' off');
-      b.innerHTML = `<i class="s4t3-tr" style="background-image:url(assets/cards/${esc(x.img)}.webp)"></i><span class="s4t3-x"><small>${kick}</small><b>${esc(x.n)}</b>${sub}</span><span class="s4t3-lv">${esc(LV[i] || '')}</span><span class="s4t3-ch" aria-hidden="true">›</span>`;
+      b.innerHTML = `<i class="s4t3-tr" style="background-image:url(${esc((window.TOPS_PROPS && TOPS_PROPS.url('trophies', x.img, 't')) || 'assets/cards/' + x.img + '.webp')})"></i><span class="s4t3-x"><small>${kick}</small><b>${esc(x.n)}</b>${sub}</span><span class="s4t3-lv">${esc(LV[i] || '')}</span><span class="s4t3-ch" aria-hidden="true">›</span>`;
       b.setAttribute('aria-label', `${x.n}, ${kick}. Open the cabinet`); b.onclick = () => cab.click(); r.replaceWith(b); });
   }
 
@@ -94,7 +94,7 @@
     const inn = sh.querySelector('.tc-sh-in');
     const tros = [...lay.querySelectorAll('.tc-tro')];   // the game's own trophy buttons (won ones), in Pub-to-Palace order
     const cell = (x, i) => { const g = t.troph.find(y => y.id === x.id), nx = i === next;
-      return `<button type="button" class="s4k3-t${g ? ' won' : nx ? ' next' : ''}" data-i="${i}"${g ? '' : ' tabindex="-1" aria-disabled="true"'} aria-label="${esc(x.n)}${g ? ', won' + (g.wins.length > 1 ? ' ' + g.wins.length + ' times' : '') : nx ? ', next title' : ', not won'}"><span class="s4k3-spot"></span><img src="assets/cards/${esc(x.img)}.webp" alt="">${nx ? '<em>Next title</em>' : ''}${g && g.wins.length > 1 ? `<em class="n">×${g.wins.length}</em>` : ''}<small>${esc(LV[i] || '')}</small></button>`; };
+      return `<button type="button" class="s4k3-t${g ? ' won' : nx ? ' next' : ''}" data-i="${i}"${g ? '' : ' tabindex="-1" aria-disabled="true"'} aria-label="${esc(x.n)}${g ? ', won' + (g.wins.length > 1 ? ' ' + g.wins.length + ' times' : '') : nx ? ', next title' : ', not won'}"><span class="s4k3-spot"></span><img src="${esc((window.TOPS_PROPS && TOPS_PROPS.url('trophies', x.img, 't')) || 'assets/cards/' + x.img + '.webp')}" alt="">${nx ? '<em>Next title</em>' : ''}${g && g.wins.length > 1 ? `<em class="n">×${g.wins.length}</em>` : ''}<small>${esc(LV[i] || '')}</small></button>`; };
     const rows = [[0, 1, 2], [3, 4, 5], [6]];
     const box = document.createElement('div'); box.className = 's4k3';
     box.innerHTML = `<div class="s4k3-hd"><div><span class="s4k3-k">Trophy cabinet</span><h2>Your titles</h2></div><b class="s4k3-n"><em>${won}</em>/${L.length}</b></div>`

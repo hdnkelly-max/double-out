@@ -78,10 +78,16 @@ def compose(*L):
     H = np.zeros((S, S), np.float32); G = np.zeros((S, S), np.float32)
     for h, g, *k in L: h = h * (k[0] if k else 1); up = h > np.maximum(H, .04); G = np.where(up, g if np.isscalar(g) else g, G); H = np.maximum(H, h)
     return H, gf(G, .8)
+def text_em(tx, s=150, f='Cinzel'): return compose((laurel(312), 1), (type_(tx, f, s, 345), 1))
+def koru():
+    i = cv(); t = np.linspace(0, 1, 120); r_ = 230 * (1 - t) ** .9 + 12; a = 1.6 + t * 11; ImageDraw.Draw(i).line([(350 + p_ * math.cos(b_), 350 + p_ * math.sin(b_)) for p_, b_ in zip(r_, a)], fill=255, width=46, joint='curve'); return pillow(i, 24)
+def tower(): return silhouette([(350, 60), (356, 200), (372, 215), (392, 236), (392, 258), (372, 272), (362, 300), (366, 620), (334, 620), (338, 300), (328, 272), (308, 258), (308, 236), (328, 215), (344, 200)], 12)
+def up():
+    i = cv(); d = ImageDraw.Draw(i); [d.polygon([(350, 170 + k), (520, 340 + k), (520, 400 + k), (350, 235 + k), (180, 400 + k), (180, 340 + k)], fill=255) for k in (0, 130)]; return pillow(i, 26)
 def emblem(n):
     b, bg = board(150, 350, 330)
     return dict(board=lambda: compose((laurel(300), 1), (place(b, 1.), bg)), darts=lambda: compose((laurel(312), 1), (crossed(350, 338, .98), 1)), boardarts=lambda: compose((laurel(318), 1), (place(b, 1.18, 0, 18), bg), (place(stars(1, 0, 46), 1, 0, -268), 1)), fern=lambda: compose((fern(), 1)), kiwi=lambda: compose((laurel(320), 1), (place(kiwi(), .72), 1)),
-        tree=lambda: compose((laurel(315), 0), (place(tree(), .82, 0, -10), 1)), ferns=lambda: compose((place(np.fliplr(fern()), .74, 178, 0), 1), (place(fern(), .74, -178, 0), 1), (place(b, .74, 0, -20), bg)), waves=lambda: compose((waves(), 0), (darts3(350, 230, .9), 1)), stars=lambda: compose((stars(12, 285, 34), 1), (place(b, .95, 0, 20), bg)), one=lambda: compose((laurel(300), 1), (type_('1', 'Cinzel', 330, 345), 1)),
+        tree=lambda: compose((laurel(315), 0), (place(tree(), .82, 0, -10), 1)), ferns2=lambda: compose((place(np.fliplr(fern()), .74, 178, 0), 1), (place(fern(), .74, -178, 0), 1), (stars(1, 0, 70, 320), 1)), river=lambda: compose((waves(300, 5), 1)), koru=lambda: compose((laurel(318), 1), (koru(), 1)), up=lambda: compose((laurel(318), 1), (up(), 1)), stars12=lambda: compose((stars(12, 270, 40), 1), (type_('1', 'Cinzel', 260, 345), 1)), rsa=lambda: text_em('RSA', 170), aa=lambda: text_em('A', 300), ferns=lambda: compose((place(np.fliplr(fern()), .74, 178, 0), 1), (place(fern(), .74, -178, 0), 1), (place(b, .74, 0, -20), bg)), waves=lambda: compose((waves(), 0), (darts3(350, 230, .9), 1)), stars=lambda: compose((stars(12, 285, 34), 1), (place(b, .95, 0, 20), bg)), one=lambda: compose((laurel(300), 1), (type_('1', 'Cinzel', 330, 345), 1)),
         n180=lambda: compose((laurel(300), 1), (type_('180', 'Anton', 190, 340), 1)), text=lambda: compose((laurel(300), 1)))[n]()
 
 # ---------------------------------------------------------------- materials
@@ -108,7 +114,7 @@ def stone(kind='black'):
     base, vein = dict(black=((.010, .010, .012), (.38, .35, .30)), green=((.012, .055, .035), (.45, .55, .42)), white=((.72, .71, .69), (.25, .25, .27)), red=((.16, .020, .016), (.60, .42, .32)))[kind]
     m = mat('stone', base, 0, .12, coat=.6, coatr=.03); nt = m.node_tree; N = nt.nodes; lk = nt.links.new; tc = N.new('ShaderNodeTexCoord'); n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = .30; n.inputs['Detail'].default_value = 9; n.inputs['Roughness'].default_value = .62; n.inputs['Distortion'].default_value = 1.1; r = N.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position = .47; e[0].color = (*base, 1); e[1].position = .53; e[1].color = (*base, 1); x = e.new(.50); x.color = (*vein, 1); x = e.new(.36); x.color = (*[c * 1.9 + .004 for c in base], 1); lk(tc.outputs['Object'], n.inputs['Vector']); lk(n.outputs[0], r.inputs[0]); lk(r.outputs[0], bs(m).inputs['Base Color']); return m
 def lacquer(c=(.008, .008, .009)): m = mat('lacq', c, 0, .22, coat=1, coatr=.03); rough_noise(m, .16, .30, 1.3); return m
-def crystal(tint=(1, 1, 1), rough=0): return mat('crystal', tint, 0, rough, trans=1, ior=1.52, **{'Transmission Dispersion Scale': .55, 'Specular IOR Level': .55})
+def crystal(tint=(1, 1, 1), rough=0): return mat('crystal', tint, 0, rough, trans=1, ior=1.52, **{'Transmission Dispersion Scale': .12, 'Specular IOR Level': .55})
 
 # ---------------------------------------------------------------- turned bodies
 def body(name, prof, m, relief=None, seg=0, gad=(), rib=None, attr=True, zscale=1):
@@ -139,7 +145,7 @@ def handle(r0, z0, r1, z1, out, m, th=.32, style='scroll', rise=0):
     elif style == 'loop': P = [(r0 - .1, z0), (r0 + out * .5, z0 + h * .02), (e, z0 + h * .36), (r1 + out * .98, z0 + h * .74), (r1 + out * .55, z1 + h * .06), (r1 - .1, z1)]
     elif style == 'swan': P = [(r0 - .1, z0), (r0 + out * .46, z0 - h * .03), (r0 + out * .96, z0 + h * .16), (r0 + out * 1.02, z0 + h * .44), (r1 + out * .72, z0 + h * .70), (r1 + out * .70, z1 - h * .02), (r1 + out * .52, z1 + h * .13), (r1 + out * .20, z1 + h * .10), (r1 - .12, z1 - h * .04)]
     elif style == 'ear': P = [(r0 - .1, z0), (r0 + out * .7, z0 + h * .12), (r0 + out * 1.0, z0 + h * .50), (r1 + out * .78, z1 - h * .10), (r1 + out * .40, z1 + h * .02), (r1 - .1, z1 - h * .05)]
-    Q = catmull([(x, 0, z) for x, z in P], 14 * D); n = len(Q); t = np.linspace(0, 1, n); rad = 1.28 * th * (.62 + .55 * np.sin(np.pi * np.clip(t * 1.06, 0, 1)) ** .8) * np.where(t > .9, 1 - (t - .9) * 4, 1); L = []
+    Q = catmull([(x, 0, z) for x, z in P], 14 * D); n = len(Q); t = np.linspace(0, 1, n); rad = th * 1.28 * (1.30 - .52 * t) * (.86 + .14 * np.sin(np.pi * t)) * np.where(t > .9, 1 - (t - .9) * 4, 1); L = []
     for s in (1, -1): L.append(setm(sweep('handle', Q * (s, 1, 1), rad, 24, .8), m))
     if style in ('scroll', 'swan'):       # a cast curl springs from the shoulder, a smaller one under the elbow
         def curl(i, dx, dz, R, turn=1, w=.8):
@@ -154,19 +160,24 @@ def handle(r0, z0, r1, z1, out, m, th=.32, style='scroll', rise=0):
 # ---------------------------------------------------------------- bases
 def plate(text, w, h, r, z, m=None, flat_y=None, col=BRASS, dark=True, f='Cinzel', cr=.12):
     """engraved plate, wrapped on radius r (or flat at y = flat_y), pinned at the corners. text lines split by |"""
-    pw, ph = 1200, int(1200 * h / w); im = Image.new('L', (pw, ph), 0); d = ImageDraw.Draw(im); L = text.split('|'); y = 0; sz = []
+    if 'WORLD' not in text: h = h * 1.15
+    if flat_y is None: w = min(w, 1.22 * r)
+    # the event in the top 58%, a hairline, then a clear strip where the game engraves the winner's own name (TOPS_PROPS.engraved)
+    pw, ph = 1200, int(1200 * h / w); im = Image.new('L', (pw, ph), 0); d = ImageDraw.Draw(im); L = [l for l in text.split('|') if l not in ('CHAMPION', 'WINNER', 'NIGHT WINNER', 'CHAMPIONS')] or [text]; lim_ = pw * (.84 if flat_y is not None else .72); box_ = ph * .50; sz = []
+    if text == 'WORLD|CHAMPION': L = ['WORLD', 'CHAMPION']
     for i, l in enumerate(L):
-        s = 20; mx = ph * (.40 if i == 0 and len(L) > 1 else .30 if len(L) > 1 else .5)
-        while d.textlength(l, font=font(f, s + 2)) < pw * .84 and s < mx: s += 2
+        s = 20; mx = box_ * (.86 if len(L) == 1 else .56 if i == 0 else .42)
+        while d.textlength(l, font=font(f, s + 2)) < lim_ and s < mx: s += 2
         sz.append(s)
-    if len(L) > 1: sz = [sz[0]] + [min(q, int(sz[0] * .72)) for q in sz[1:]]
-    tot = sum(sz) * 1.12; y = (ph - tot) / 2
-    for l, s in zip(L, sz): d.text((pw / 2, y + s * .56), l, font=font(f, s), fill=255, anchor='mm'); y += s * 1.12
+    tot = sum(sz) * 1.08; y = ph * .08 + (box_ - tot) / 2
+    for l, s in zip(L, sz): d.text((pw / 2, y + s * .54), l, font=font(f, s), fill=255, anchor='mm', stroke_width=max(1, s // 26) if f == 'Cinzel' else 0, stroke_fill=255); y += s * 1.08
+    d.line([(pw * .24, ph * .615), (pw * .76, ph * .615)], fill=190, width=4)
     d.rounded_rectangle([18, 18, pw - 18, ph - 18], 34, outline=170, width=5)
+    if flat_y is None: w = min(w, 1.22 * r)          # never further round than the lens can see
     n = 60; u = np.linspace(-.5, .5, n); v = np.linspace(-.5, .5, 24); U, V = np.meshgrid(u, v); c = cr * 1.0; X = U * w; Zp = V * h; lim = np.clip(np.abs(Zp) - (h / 2 - c), 0, c); ex = w / 2 - (c - np.sqrt(np.clip(c * c - lim * lim, 0, None))); X = U * 2 * ex
     if flat_y is None: A = X / r; P = np.stack([r * np.sin(A), -r * np.cos(A), z + Zp], -1); nrm = np.stack([np.sin(A), -np.cos(A), 0 * A], -1)
     else: P = np.stack([X, 0 * X + flat_y, z + Zp], -1); nrm = np.broadcast_to(np.array([0, -1., 0]), P.shape)
-    uv = np.stack([X / w + .5, V + .5], -1); th = .05; f_ = grid_mesh('plate', P + nrm * th, uv=uv); M = mat('plate', col, 1, .22, aniso=.4); bump(M, (.02, 1, 1), 50, .06, .004); nt = M.node_tree; N = nt.nodes; t = tex(M, im, None, True); mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs[6].default_value = (*col, 1); mx.inputs[7].default_value = (.012, .010, .008, 1); nt.links.new(t.outputs[0], mx.inputs[0]); nt.links.new(mx.outputs[2], bs(M).inputs['Base Color']); mr = N.new('ShaderNodeMapRange'); mr.inputs[3].default_value = .34; mr.inputs[4].default_value = .65; nt.links.new(t.outputs[0], mr.inputs[0]); nt.links.new(mr.outputs[0], bs(M).inputs['Roughness']); setm(f_, M)
+    uv = np.stack([X / w + .5, V + .5], -1); th = .05; f_ = grid_mesh('plate', P + nrm * th, uv=uv); M = mat('plate', col, 1, .22, aniso=.4); bump(M, (.02, 1, 1), 50, .06, .004); nt = M.node_tree; N = nt.nodes; t = tex(M, im, None, True); mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs[6].default_value = (*col, 1); mx.inputs[7].default_value = (.012, .010, .008, 1); nt.links.new(t.outputs[0], mx.inputs[0]); nt.links.new(mx.outputs[2], bs(M).inputs['Base Color']); iv = N.new('ShaderNodeMath'); iv.operation = 'SUBTRACT'; iv.inputs[0].default_value = 1; nt.links.new(t.outputs[0], iv.inputs[1]); nt.links.new(iv.outputs[0], bs(M).inputs['Metallic']); mr = N.new('ShaderNodeMapRange'); mr.inputs[3].default_value = .34; mr.inputs[4].default_value = .65; nt.links.new(t.outputs[0], mr.inputs[0]); nt.links.new(mr.outputs[0], bs(M).inputs['Roughness']); setm(f_, M)
     B = np.concatenate([P[0], P[1:, -1], P[-1, ::-1][1:], P[::-1, 0][1:]]); NN = np.concatenate([nrm[0], nrm[1:, -1], nrm[-1, ::-1][1:], nrm[::-1, 0][1:]]); setm(grid_mesh('pe', np.stack([B - NN * .02, B + NN * (th * .6), B + NN * th], 1)), mat('pe', col, 1, .2))
     for i, j in ((2, 2), (2, -3), (-3, 2), (-3, -3)): bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=8, radius=min(.1, h * .05), location=tuple(P[i, j] + nrm[i, j] * th)); setm(bpy.context.object, mat('pin', col, 1, .15))
 def round_base(R, H, m, z=0, top=None, steps=2, foot=True):
@@ -191,8 +202,13 @@ def trophy_studio(H, warm=(1, .87, .70), cool=(.52, .70, 1), k=1.0):
     pl = [o for o in bpy.context.scene.objects if o.name.startswith(('plate', 'ys', 'pe'))]
     if pl: only([softbox((34 * math.sin(a_) * q, -34 * math.cos(a_) * q, 1.5 * q), (0, 0, 1.5 * q), 40 * q, 22 * q, 1.25 * k, (1, .95, .87), edge=.35) for a_ in (-1.05, 0, 1.05)], pl, 'plates')
     gl = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name.startswith('crystal')]
-    if gl: bpy.context.scene.cycles.film_transparent_glass = False; [sb(p, w, h, P, col, edge=e) for p, w, h, P, col, e in (((-9, 24, 12), 16, 34, 1.5, (.80, .90, 1), .95), ((11, 26, 4), 10, 30, .55, (1, .84, .68), .95), ((0, 20, 34), 30, 14, 2.4, (1, 1, 1), .8))]
+    ld = [o for o in bpy.context.scene.objects if o.name.startswith('lid')]
+    if ld: only([softbox((-6 * q, 20 * q, H + 26 * q), (0, 0, H * .86), 40 * q, 7 * q, 7 * k, (1, .97, .92), edge=.6), softbox((16 * q, 8 * q, H + 24 * q), (0, 0, H * .86), 5 * q, 26 * q, 6 * k, (.72, .84, 1), edge=.6)], ld, 'lid')
+    if gl: only([softbox((s_ * 24 * q, 5 * q, H * .5), (0, 0, H * .5), 3.4 * q, 34 * q, 26 * k, c_, edge=.4) for s_, c_ in ((-1, (1, .96, .9)), (1, (.74, .86, 1)))], gl, 'edges')
+    if gl: bpy.context.scene.cycles.film_transparent_glass = False; [sb((-5, 34, 14), 70, 60, .42, (.80, .88, 1), edge=.98)]
     world((.030, .032, .038), (.018, .014, .011))
 def shoot(name, H, scale=1.0, tilt=7, k=1.0, spp=640, dist=5.0, exposure=.1, yaw=0):
     trophy_studio(H, k=k); obs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('sb')]; a = math.radians(tilt); d = H * dist; ya = math.radians(yaw); camera((math.sin(ya) * d * math.cos(a), -d * math.cos(a) * math.cos(ya), H * .5 + d * math.sin(a)), (0, 0, H * .5), 85); bpy.context.scene.view_settings.exposure = exposure
-    fit(obs, (.94, .965), (.5, 0), scale); render(f'{OUT}/trophies/{name}.webp', 90, thumb=240)
+    fit(obs, (.94, .965), (.5, 0), scale); pl = [o for o in obs if o.name.startswith('plate')]
+    if pl: import json; x0, y0, x1, y1 = bounds2d(pl); os.makedirs(f'{OUT}/trophies', exist_ok=True); json.dump([round(float(v_), 4) for v_ in (x0, 1 - y1, x1 - x0, y1 - y0)], open(f'{OUT}/trophies/{name}.json', 'w'))
+    render(f'{OUT}/trophies/{name}.webp', 90, thumb=240)
