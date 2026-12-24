@@ -277,3 +277,39 @@ html.look:not(#_) #s4Cer .s4-ttl small,html.look:not(#_) #s4Cer .s4-ttl em,html.
 html.look:not(#_) #s4Cer .s4-plq b{font:400 32px/1 var(--mo-d)}html.look:not(#_) #s4Cer .s4-skip{font:600 14px/1 var(--mo-b);letter-spacing:0;text-transform:none}
 
 @media (prefers-reduced-motion:reduce){html.look:not(#_) .mo-st *,html.look:not(#_) .mo-st *::before,html.look:not(#_) .s4rip *{animation:none!important;transition:none!important}html.look:not(#_) #rbApp .mo-in>*{animation:none!important}html.look:not(#_) .mo-fx{display:none}}
+
+/* ================= the big throws: one number each, each with its own light =================
+   180  white strobes, red from the sides · ton-plus out  green from below · big fish  deep blue, moving water light · nine on  blackout, one white spot. The number sits under the darts, not on them. */
+html.look:not(#_) .s4max .mx-ry,html.look:not(#_) .s4max .mx-rg,html.look:not(#_) .s4max .mx-sp{display:none}
+html.look:not(#_) .s4max .mx-up{height:100%}
+html.look:not(#_) .s4max .mx-up::before,html.look:not(#_) .s4max .mx-up::after{content:"";position:absolute;top:0;bottom:0;width:62%;opacity:0;mix-blend-mode:screen;animation:moSide 1.5s cubic-bezier(.2,.8,.3,1) both}
+html.look:not(#_) .s4max .mx-up::before{left:0;background:linear-gradient(90deg,var(--mx-c,rgba(226,35,42,.85)),transparent 72%)}html.look:not(#_) .s4max .mx-up::after{right:0;background:linear-gradient(270deg,var(--mx-c,rgba(226,35,42,.85)),transparent 72%)}
+@keyframes moSide{0%{opacity:0}9%{opacity:1}40%{opacity:.55}100%{opacity:0}}
+html.look:not(#_) .s4max .mx-fl{inset:0;background:radial-gradient(ellipse 74% 46% at 50% calc(var(--mx-mid,40%) - 12%),transparent 40%,rgba(4,5,7,.80) 100%),linear-gradient(#fff,#fff) 0 0/0 0 no-repeat;animation:moHush 1.6s both}
+html.look:not(#_) .s4max:not(.s4n9)::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:moStrobe .62s linear both}
+@keyframes moHush{0%{opacity:0}10%,72%{opacity:1}100%{opacity:0}}
+@keyframes moStrobe{0%{opacity:0}5%{opacity:.62}14%{opacity:0}26%{opacity:.34}36%{opacity:0}52%{opacity:.18}66%,100%{opacity:0}}
+html.look:not(#_) .s4max:not(.mx-big) .mx-fl{animation-duration:.85s}
+html.look:not(#_) .s4max .mx-nm,html.look:not(#_) .s4co .mx-nm{top:auto;bottom:calc(100% - var(--mx-bot,50%) + 10px);transform:none;line-height:.8;animation:moNum 1.6s cubic-bezier(.2,.9,.2,1) both}
+html.look:not(#_) .s4max:not(.mx-big) .mx-nm{animation-name:moNum;animation-duration:.85s}
+@keyframes moNum{0%{opacity:0;transform:scale(1.9)}14%{opacity:1;transform:scale(.95)}22%,78%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+html.look:not(#_) .s4max .mx-nm b,html.look:not(#_) .s4co .mx-nm b,html.look:not(#_) .s4co.mx-hi .mx-nm b{font:400 min(54vw,230px)/.78 var(--mo-d);font-style:normal;letter-spacing:-.01em;background:linear-gradient(180deg,#fff 12%,#e4dfd4 60%,#a8a299 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:0;filter:drop-shadow(0 10px 22px rgba(0,0,0,.8))}
+html.look:not(#_) .s4max .mx-nm small,html.look:not(#_) .s4co .mx-nm .mx-tg,html.look:not(#_) .s4n9 .mx-nm .mx-tg,html.look:not(#_) .s4n9 .mx-nm .mx-lf{font:400 26px/1 var(--mo-d);letter-spacing:.04em;text-indent:0;color:var(--mo-ink);text-shadow:0 2px 10px rgba(0,0,0,.9);text-transform:uppercase}
+html.look:not(#_) .s4max:not(.s4co):not(.s4n9) .mx-nm small{display:none}
+html.look:not(#_) .s4co .mx-nm b{font-size:min(44vw,190px)}html.look:not(#_) .s4co{--mx-c:rgba(63,191,127,.70)}html.look:not(#_) .s4co .mx-up::before,html.look:not(#_) .s4co .mx-up::after{left:0;right:0;width:auto;top:30%;background:linear-gradient(0deg,var(--mx-c),transparent 80%)}html.look:not(#_) .s4co .mx-up::after{display:none}
+html.look:not(#_) .s4co .mx-nm .mx-ch{gap:8px;margin-top:10px}html.look:not(#_) .s4co .mx-nm .mx-ch em{font:600 15px/1 var(--mo-b);letter-spacing:0;padding:7px 10px;border-radius:4px;background:rgba(11,12,14,.82);color:var(--mo-ink);box-shadow:none}
+html.look:not(#_) .s4co.mx-hi{--mx-c:rgba(40,120,226,.85)}
+html.look:not(#_) .s4co.mx-hi .mx-up::after{display:block;top:0;background:repeating-radial-gradient(ellipse 60% 14% at 30% 0,rgba(160,220,255,.22) 0 5px,transparent 7px 26px),repeating-radial-gradient(ellipse 52% 12% at 74% 6%,rgba(160,220,255,.18) 0 4px,transparent 7px 30px);-webkit-mask:linear-gradient(180deg,#000,transparent 60%);mask:linear-gradient(180deg,#000,transparent 60%)}
+html.look:not(#_) .s4max .mx-pf,html.look:not(#_) .s4co .mx-pf{box-shadow:inset 0 0 0 2px rgba(244,240,232,.75);background:none}
+html.look:not(#_) .s4max .mx-bn{border-radius:4px;border:0;border-left:3px solid var(--mo-ink);background:rgba(11,12,14,.9);box-shadow:none}html.look:not(#_) .s4max .mx-bn b{font:400 34px/1 var(--mo-d);background:none;-webkit-text-fill-color:var(--mo-ink);color:var(--mo-ink)}html.look:not(#_) .s4max .mx-bn small{font:600 14px/1 var(--mo-b);letter-spacing:0}
+html.look:not(#_) .s4n9 .mx-fl{background:radial-gradient(ellipse 60% 34% at 50% calc(var(--mx-mid,40%) - 10%),transparent 30%,rgba(3,4,6,.93) 100%)}html.look:not(#_) .s4n9 .mx-up::before,html.look:not(#_) .s4n9 .mx-up::after{display:none}
+html.look:not(#_) .s4n9 .mx-nm{top:auto;padding:0;background:none;border:0;box-shadow:none}html.look:not(#_) .s4n9 .mx-nm b{font:400 min(20vw,84px)/.9 var(--mo-d);-webkit-text-fill-color:var(--mo-ink);color:var(--mo-ink);text-shadow:0 6px 24px #000;letter-spacing:0;background:none}
+html.look:not(#_) .s4n9 .mx-nm .mx-tg{font:600 16px/1.2 var(--mo-b);letter-spacing:0;text-transform:none}
+html.look:not(#_) .s4nine{border-radius:4px;border:0;background:rgba(11,12,14,.92);box-shadow:none;animation:mxNin .3s both}html.look:not(#_) .s4nine b{font:600 14px/1 var(--mo-b);letter-spacing:0;color:var(--mo-ink);text-shadow:none}html.look:not(#_) .s4nine span{border-radius:3px;background:var(--mo-ink);color:#0B0C0E;font:400 22px/1 var(--mo-d);padding:4px 8px 2px}
+/* the caller's line after a 180, and the winning double: plates, not pills */
+html.look:not(#_) .s4py .py-edge{display:none}html.look:not(#_) .s4py .py-hit{background:radial-gradient(ellipse at 50% 45%,transparent 48%,rgba(255,255,255,.55) 100%)}
+html.look:not(#_) .s4py .py-rib,html.look:not(#_) .s4py .py-dbl{border-radius:4px;border:0;background:rgba(11,12,14,.92);box-shadow:0 10px 26px rgba(0,0,0,.5);backdrop-filter:none}
+html.look:not(#_) .s4py .py-rib{border-bottom:3px solid var(--mo-red);padding:9px 14px 7px}html.look:not(#_) .s4py .py-rib b,html.look:not(#_) .s4py .py-dbl b{font:400 24px/1 var(--mo-d);font-style:normal;letter-spacing:.03em;color:var(--mo-ink);text-shadow:none}html.look:not(#_) .s4py .py-dbl b{font-size:38px}
+html.look:not(#_) .s4py .py-dbl{border-bottom:3px solid var(--mo-grn);gap:4px;padding:9px 20px 7px}html.look:not(#_) .s4py .py-dbl small{font:600 13px/1 var(--mo-b);letter-spacing:0;text-indent:0;text-transform:none;color:#C9C8C6;text-shadow:none}
+html.look:not(#_) .s4py .py-eq i{background:var(--mo-red)}
+@media (prefers-reduced-motion:reduce){html.look:not(#_) .s4max::after,html.look:not(#_) .s4max .mx-up::before,html.look:not(#_) .s4max .mx-up::after{display:none}}
