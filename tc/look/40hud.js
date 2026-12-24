@@ -64,7 +64,7 @@
     const rest = () => { const from = on < 0 ? 0 : on + 1, a = sides.map((_, k) => sides[(from + k) % sides.length]).filter(q => !q.includes(act)); let nx = on >= 0;
       return `<div class="hp-rest n${a.length}">${a.map(q => { const i = q[0], p = S.p[i], w = wob(i), next = nx && !p.left; if (next) nx = false;
         return `<span class="hp-c${i === 0 ? ' me' : ''}${p.left ? ' left' : ''}"><small>${esc(d.first(p))}${next ? ' <em>next</em>' : ''}</small><b>${p.score}</b><i>${p.legs || 0}</i>${w ? `<u style="--w:${w.lv / 8}"></u>` : ''}</span>`; }).join('')}</div>`; };
-    const need = z ? `Set ${z.setNo || 1}, leg ${d.legNo}` : `${d.pair ? 'Pairs, leg ' : 'Leg '}${d.legNo}`, ft = z ? `first to ${z.toWin} sets` : d.need === 1 ? 'one leg' : `first to ${d.need}`;
+    const last = document.body.classList.contains('dcd-on'), need = last ? 'Deciding leg' : z ? `Set ${z.setNo || 1}, leg ${d.legNo}` : `${d.pair ? 'Pairs, leg ' : 'Leg '}${d.legNo}`, ft = z ? `first to ${z.toWin} sets` : d.need === 1 ? 'one leg' : `first to ${d.need}`;
     const st = bull ? '' : d.stake(S.cur), F = window.TOPS_FEEL; let strip, cls = '';
     if (bull) { cls = ' bl'; const mineUp = S.cur === 0; strip = `<span class="bt"><b>${mineUp && S.bull.me == null ? 'Throw one dart at the bull' : S.bull.op == null ? 'Your bull is in' : 'Bull up'}</b> Closest throws first</span>`; }
     else if (d.mine && d.opened && d.left && st && d.oneDart(d.s)) { cls = ' pr'; strip = `<span class="bt"><b>${st === 'set' ? 'Set dart' : 'Match dart'}</b></span><span class="bco"><b class="db">${d.dbl(d.s) === 'BULL' ? 'Bull' : d.dbl(d.s)}</b></span>`; }
@@ -75,7 +75,7 @@
     else if (d.over && act >= 0 && !S.done && S.p[act].score > 0) { cls = ' ov'; const nx = d.pair ? '' : (() => { for (let k = 1; k <= N; k++) { const q = (act + k) % N; if (!S.p[q].left) return q; } return act; })();   // the visit is in: say who is next, not that something is loading
       strip = `<span class="bt">${nx === '' ? 'Next to throw' : nx === 0 && !S.local ? '<b>You</b> to throw' : `<b>${esc(d.first(S.p[nx]))}</b> to throw`}</span>`; }
     else { const t = [S.p[0].t180 || 0, S.p[1].t180 || 0];
-      strip = `<span class="bt"><b>${need}</b> ${ft}</span>${!d.mine && F && F.oppHint ? '<span class="b18"><u>Tap to speed up</u></span>' : d.purse ? `<span class="bmm">$${d.purse.toLocaleString('en-NZ')} to the winner</span>` : d.pair || many ? '' : `<span class="b18">180s <u>${t[0]}</u><i></i><u>${t[1]}</u></span>`}`; }
+      strip = `<span class="bt${last ? ' dc' : ''}"><b>${need}</b> ${last ? 'winner takes it' : ft}</span>${!d.mine && F && F.oppHint ? '<span class="b18"><u>Tap to speed up</u></span>' : d.purse ? `<span class="bmm">$${d.purse.toLocaleString('en-NZ')} to the winner</span>` : d.pair || many ? '' : `<span class="b18">180s <u>${t[0]}</u><i></i><u>${t[1]}</u></span>`}`; }
     return `<div class="hp${bull ? ' bull' : ''}${z ? ' sets' : ''}${many ? ' many' : ''}">${many ? (bull ? rest() : row(sides[on]) + rest()) : row(sides[0]) + row(sides[1])}<div class="bft${cls}">${strip}</div></div>`;
   };
 
