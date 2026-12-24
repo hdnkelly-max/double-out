@@ -1,0 +1,50 @@
+== 01_choose
+ART s3/assets/ui/pl_tmatt.webp
+ART s3/assets/ui/pl_taroha.webp
+ART s3/assets/ui/pl_tgraham.webp
+ART s3/assets/ui/pl_ttane.webp
+ART s3/assets/ui/pl_tpriya.webp
+
+== 02_choose_b
+ART s3/assets/ui/pl_tmatt.webp
+ART s3/assets/ui/pl_taroha.webp
+ART s3/assets/ui/pl_tgraham.webp
+ART s3/assets/ui/pl_ttane.webp
+ART s3/assets/ui/pl_tpriya.webp
+
+== 03_choose_c
+ART s3/assets/ui/pl_tmatt.webp
+ART s3/assets/ui/pl_taroha.webp
+ART s3/assets/ui/pl_tgraham.webp
+ART s3/assets/ui/pl_ttane.webp
+ART s3/assets/ui/pl_tpriya.webp
+
+== 04_named
+ART s3/assets/ui/pl_tmatt.webp
+ART s3/assets/ui/pl_taroha.webp
+ART s3/assets/ui/pl_tgraham.webp
+ART s3/assets/ui/pl_ttane.webp
+ART s3/assets/ui/pl_tpriya.webp
+
+== 05_home
+ART s4/home/stages/home_int_shed_s1.webp
+FONT Inter SPAN#.tg "Card Room"
+FONT Inter SMALL#. "Bank after entry: $55"
+
+== 06_phone
+ART s3/assets/rb/venue_t1.jpg
+ART s3/assets/rb/venue_t2.jpg
+ART s3/assets/rb/venue_t3.jpg
+ART s3/assets/rb/venue_t4.jpg
+ART s3/assets/rb/venue_t5.jpg
+ART s3/assets/rb/venue_t6.jpg
+ART s3/plates/pub_walk.webp
+TAP 40x46 BUTTON#. "Table"
+
+== 07_jonno
+
+
+== 08_lesson
+FONT Inter SPAN#paLabel. "Drag board to aim · Hold"
+
+== 09_lesson_done

@@ -1,0 +1,57 @@
+== 01_rivals
+
+
+== 01_rivals_b
+
+
+== 02_rival
+
+
+== 02_rival_b
+
+
+== 02_rival_banker
+
+
+== 03_paper
+ART s3/assets/rb/venue_t3.jpg
+
+== 03_paper_b
+ART s3/assets/rb/venue_t3.jpg
+
+== 04_story
+ART s3/assets/rb/venue_t3.jpg
+
+== 04_story_b
+ART s3/assets/rb/venue_t3.jpg
+
+== 05_hof
+
+
+== 05_hof_b
+
+
+== 06_plaque
+
+
+== 07_drills
+
+
+== 07_drills_b
+TAP 41x44 BUTTON#. "D20"
+TAP 41x44 BUTTON#. "D16"
+TAP 41x44 BUTTON#. "D18"
+TAP 41x44 BUTTON#. "D12"
+TAP 41x44 BUTTON#. "D10"
+TAP 41x44 BUTTON#. "D8"
+TAP 41x44 BUTTON#. "D4"
+TAP 41x44 BUTTON#. "Bull"
+
+== 08_partner
+FONT Inter SPAN#.wd "Big swings"
+
+== 08_partner_b
+FONT Inter SPAN#.wd "Big swings"
+
+== 09_night_back
+ART s3/assets/rb/venue_t0.jpg

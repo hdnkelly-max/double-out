@@ -1,0 +1,1 @@
+living seed {"r":["nemesis","banker","emerging"],"g":2}
