@@ -12,14 +12,14 @@
   const D = root.TC_DATA; if (!D) return;
   const BASE = 's4/look/cards/', BY = {}, FILE = { power: 'taylor', nuke: 'littler', green: 'mvg', kev_s4: 'kev' };
   D.CARDS.forEach(c => { BY[c.id] = c; });
-  /* the build lists every file under s4/look (TOPS_LOOK_FILES). A card not re-shot yet keeps its old picture inside the new frame, so the binder is one set of cards either way */
+  /* the build lists every file under s4/look (TOPS_LOOK_FILES). A card with no new picture shows the card back in its frame, never the old toy art */
   const F = new Set((root.TOPS_LOOK_FILES || []).filter(f => /^cards\//.test(f))), at = (id, k) => 'cards/' + (k ? k + '/' : '') + id + '.webp';
   const has = id => !!BY[id] && F.has(at(id, 't'));
   /* pictures shot with the moulding and the brass plate already in them (epic and legendary finals); the others get a plate drawn over them */
   const BOXED = new Set([]), boxed = d => BOXED.has(d.id);
   const ver = f => { const h = (root.TOPS_LV || {})['s4/look/' + f]; return 's4/look/' + f + (h ? '?v=' + h : ''); };
   /* k: 't' thumb, '' full size (falls back to the thumb until the big one has landed), 'd' nearness mask or null */
-  const url = (id, k) => { if (!has(id)) return k === 'd' ? null : root.TOPS_S3_IMG ? root.TOPS_S3_IMG(BY[id].art) : BY[id].art; const f = at(id, k); return F.has(f) ? ver(f) : k === 'd' ? null : ver(at(id, 't')); };
+  const url = (id, k) => { if (!has(id)) return k === 'd' ? null : ver('props/misc/card_back.webp'); const f = at(id, k); return F.has(f) ? ver(f) : k === 'd' ? null : ver(at(id, 't')); };
   const RAR = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary' };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -52,7 +52,7 @@
   }
   function fill(c, d, thumb) {
     c.dataset.r = d.rarity; c.dataset.id = d.id; const f = c.querySelector('.tc__front'); f.innerHTML = front(d, thumb); const s = c.style; s.setProperty('--stock', (SET[d.set] || SET.kit)[0]); s.setProperty('--nk', nameK(d.name)); s.setProperty('--nks', nameK(short(d))); if (mask(d)) s.setProperty('--dm', `url(${mask(d)})`); else s.removeProperty('--dm'); c.classList.toggle('tk-boxed', boxed(d));
-    const im = f.querySelector('.tk-img'); if (im) im.addEventListener('error', () => { im.src = d.art; }, { once: true });
+    const im = f.querySelector('.tk-img'); if (im) im.addEventListener('error', () => { im.src = ver('props/misc/card_back.webp'); }, { once: true });
   }
   const html = (id, cls) => { const d = BY[id]; if (!d) return ''; return `<div class="tc tk is-flipped is-mini${boxed(d) ? ' tk-boxed' : ''} ${cls || ''}" data-r="${d.rarity}" data-id="${d.id}" style="${vars(d)}"><div class="tc__inner"><div class="tc__face tc__front">${front(d, true)}</div></div></div>`; };
 
@@ -126,7 +126,7 @@
   }
   /* every place that asks for a card picture by its old address gets the new one (small screens' wall frames, shelves, recaps) */
   const M = /^(?:s3\/(?:v3\/)?)?assets\/cards\/art\/([\w-]+)\.webp(?:\?.*)?$/;
-  root.TOPS_CARD_URL = p => { const m = M.exec(p); if (!m) return null; const id = FILE[m[1]] || m[1]; return has(id) ? url(id, 't') : null; };
+  root.TOPS_CARD_URL = p => { const m = M.exec(p); if (!m) return null; const id = FILE[m[1]] || m[1]; return BY[id] ? url(id, 't') : null; };
   /* the reward under a card, as a thing you can see: worn pieces are ours (cards/r), flights and barrels come from the props range, a title is a brass plate with your new name on it */
   function reward(cos) {
     const o = D.COS && D.COS[cos]; if (!o) return ''; const f = 'cards/r/' + cos + '.webp', P = root.TOPS_PROPS, im = u => u ? `<span class="tk-rw"><img src="${esc(u)}" alt="" decoding="async"></span>` : '';
