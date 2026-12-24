@@ -1,0 +1,5 @@
+// node tools/anim/bake.js '<json: [{fig, clip, t0?, dur?, root?:[x,z,yaw]}...]>' fps out.bin [times json]  -> frames x figures x bones x 7 floats (turn from rest, position), canonical frame
+const L = require('./lib.js'), fs = require('fs'), M = L.M; const jobs = JSON.parse(process.argv[2]), fps = +process.argv[3], out = process.argv[4], times = process.argv[5] ? JSON.parse(process.argv[5]) : null;
+const dur = Math.max(...jobs.map(j => j.dur || L.clip(j.clip).dur)); const n = times ? times.length : Math.round(dur * fps); const buf = new Float32Array(n * jobs.length * M.N * 7); let o = 0;
+for (let f = 0; f < n; f++) for (const j of jobs) { const g = L.rig(j.fig), c = L.clip(j.clip), t = (j.t0 || 0) + (times ? times[f] : f / fps); M.poseAt(g, c, t); for (let i = 0; i < M.N; i++) { for (let k = 0; k < 4; k++) buf[o++] = g.dq[i * 4 + k]; for (let k = 0; k < 3; k++) buf[o++] = g.wp[i * 3 + k]; } }
+fs.writeFileSync(out, Buffer.from(buf.buffer)); console.log(JSON.stringify({ frames: n, names: M.NAMES, has: jobs.map(j => Array.from(L.rig(j.fig).has)), rest: jobs.map(j => Array.from(L.rig(j.fig).rp)) }));
