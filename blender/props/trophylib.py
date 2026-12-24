@@ -160,21 +160,24 @@ def handle(r0, z0, r1, z1, out, m, th=.32, style='scroll', rise=0):
 # ---------------------------------------------------------------- bases
 def plate(text, w, h, r, z, m=None, flat_y=None, col=BRASS, dark=True, f='Cinzel', cr=.12):
     """engraved plate, wrapped on radius r (or flat at y = flat_y), pinned at the corners. text lines split by |"""
+    if 'WORLD' not in text: h = h * 1.15
     if flat_y is None: w = min(w, 1.22 * r)
-    pw, ph = 1200, int(1200 * h / w); im = Image.new('L', (pw, ph), 0); d = ImageDraw.Draw(im); L = text.split('|'); y = 0; sz = []
+    # the event in the top 58%, a hairline, then a clear strip where the game engraves the winner's own name (TOPS_PROPS.engraved)
+    pw, ph = 1200, int(1200 * h / w); im = Image.new('L', (pw, ph), 0); d = ImageDraw.Draw(im); L = [l for l in text.split('|') if l not in ('CHAMPION', 'WINNER', 'NIGHT WINNER', 'CHAMPIONS')] or [text]; lim_ = pw * (.84 if flat_y is not None else .72); box_ = ph * .50; sz = []
+    if text == 'WORLD|CHAMPION': L = ['WORLD', 'CHAMPION']
     for i, l in enumerate(L):
-        s = 20; mx = ph * (.40 if i == 0 and len(L) > 1 else .30 if len(L) > 1 else .5)
-        while d.textlength(l, font=font(f, s + 2)) < pw * (.84 if flat_y is not None else .70) and s < mx: s += 2
+        s = 20; mx = box_ * (.86 if len(L) == 1 else .56 if i == 0 else .42)
+        while d.textlength(l, font=font(f, s + 2)) < lim_ and s < mx: s += 2
         sz.append(s)
-    if len(L) > 1: sz = [sz[0]] + [min(q, int(sz[0] * .72)) for q in sz[1:]]
-    tot = sum(sz) * 1.12; y = (ph - tot) / 2
-    for l, s in zip(L, sz): d.text((pw / 2, y + s * .56), l, font=font(f, s), fill=255, anchor='mm', stroke_width=max(1, s // 26) if f == 'Cinzel' else 0, stroke_fill=255); y += s * 1.12
+    tot = sum(sz) * 1.08; y = ph * .08 + (box_ - tot) / 2
+    for l, s in zip(L, sz): d.text((pw / 2, y + s * .54), l, font=font(f, s), fill=255, anchor='mm', stroke_width=max(1, s // 26) if f == 'Cinzel' else 0, stroke_fill=255); y += s * 1.08
+    d.line([(pw * .24, ph * .615), (pw * .76, ph * .615)], fill=190, width=4)
     d.rounded_rectangle([18, 18, pw - 18, ph - 18], 34, outline=170, width=5)
     if flat_y is None: w = min(w, 1.22 * r)          # never further round than the lens can see
     n = 60; u = np.linspace(-.5, .5, n); v = np.linspace(-.5, .5, 24); U, V = np.meshgrid(u, v); c = cr * 1.0; X = U * w; Zp = V * h; lim = np.clip(np.abs(Zp) - (h / 2 - c), 0, c); ex = w / 2 - (c - np.sqrt(np.clip(c * c - lim * lim, 0, None))); X = U * 2 * ex
     if flat_y is None: A = X / r; P = np.stack([r * np.sin(A), -r * np.cos(A), z + Zp], -1); nrm = np.stack([np.sin(A), -np.cos(A), 0 * A], -1)
     else: P = np.stack([X, 0 * X + flat_y, z + Zp], -1); nrm = np.broadcast_to(np.array([0, -1., 0]), P.shape)
-    uv = np.stack([X / w + .5, V + .5], -1); th = .05; f_ = grid_mesh('plate', P + nrm * th, uv=uv); M = mat('plate', col, 1, .22, aniso=.4); bump(M, (.02, 1, 1), 50, .06, .004); nt = M.node_tree; N = nt.nodes; t = tex(M, im, None, True); mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs[6].default_value = (*col, 1); mx.inputs[7].default_value = (.012, .010, .008, 1); nt.links.new(t.outputs[0], mx.inputs[0]); nt.links.new(mx.outputs[2], bs(M).inputs['Base Color']); mr = N.new('ShaderNodeMapRange'); mr.inputs[3].default_value = .34; mr.inputs[4].default_value = .65; nt.links.new(t.outputs[0], mr.inputs[0]); nt.links.new(mr.outputs[0], bs(M).inputs['Roughness']); setm(f_, M)
+    uv = np.stack([X / w + .5, V + .5], -1); th = .05; f_ = grid_mesh('plate', P + nrm * th, uv=uv); M = mat('plate', col, 1, .22, aniso=.4); bump(M, (.02, 1, 1), 50, .06, .004); nt = M.node_tree; N = nt.nodes; t = tex(M, im, None, True); mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs[6].default_value = (*col, 1); mx.inputs[7].default_value = (.012, .010, .008, 1); nt.links.new(t.outputs[0], mx.inputs[0]); nt.links.new(mx.outputs[2], bs(M).inputs['Base Color']); iv = N.new('ShaderNodeMath'); iv.operation = 'SUBTRACT'; iv.inputs[0].default_value = 1; nt.links.new(t.outputs[0], iv.inputs[1]); nt.links.new(iv.outputs[0], bs(M).inputs['Metallic']); mr = N.new('ShaderNodeMapRange'); mr.inputs[3].default_value = .34; mr.inputs[4].default_value = .65; nt.links.new(t.outputs[0], mr.inputs[0]); nt.links.new(mr.outputs[0], bs(M).inputs['Roughness']); setm(f_, M)
     B = np.concatenate([P[0], P[1:, -1], P[-1, ::-1][1:], P[::-1, 0][1:]]); NN = np.concatenate([nrm[0], nrm[1:, -1], nrm[-1, ::-1][1:], nrm[::-1, 0][1:]]); setm(grid_mesh('pe', np.stack([B - NN * .02, B + NN * (th * .6), B + NN * th], 1)), mat('pe', col, 1, .2))
     for i, j in ((2, 2), (2, -3), (-3, 2), (-3, -3)): bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=8, radius=min(.1, h * .05), location=tuple(P[i, j] + nrm[i, j] * th)); setm(bpy.context.object, mat('pin', col, 1, .15))
 def round_base(R, H, m, z=0, top=None, steps=2, foot=True):
@@ -202,8 +205,10 @@ def trophy_studio(H, warm=(1, .87, .70), cool=(.52, .70, 1), k=1.0):
     ld = [o for o in bpy.context.scene.objects if o.name.startswith('lid')]
     if ld: only([softbox((-6 * q, 20 * q, H + 26 * q), (0, 0, H * .86), 40 * q, 7 * q, 7 * k, (1, .97, .92), edge=.6), softbox((16 * q, 8 * q, H + 24 * q), (0, 0, H * .86), 5 * q, 26 * q, 6 * k, (.72, .84, 1), edge=.6)], ld, 'lid')
     if gl: only([softbox((s_ * 24 * q, 5 * q, H * .5), (0, 0, H * .5), 3.4 * q, 34 * q, 26 * k, c_, edge=.4) for s_, c_ in ((-1, (1, .96, .9)), (1, (.74, .86, 1)))], gl, 'edges')
-    if gl: bpy.context.scene.cycles.film_transparent_glass = False; [sb(p, w, h, P, col, edge=e) for p, w, h, P, col, e in (((-9, 24, 12), 16, 34, 1.5, (.80, .90, 1), .95), ((11, 26, 4), 10, 30, .55, (1, .84, .68), .95), ((0, 20, 34), 30, 14, 2.4, (1, 1, 1), .8))]
+    if gl: bpy.context.scene.cycles.film_transparent_glass = False; [sb((-5, 34, 14), 70, 60, .42, (.80, .88, 1), edge=.98)]
     world((.030, .032, .038), (.018, .014, .011))
 def shoot(name, H, scale=1.0, tilt=7, k=1.0, spp=640, dist=5.0, exposure=.1, yaw=0):
     trophy_studio(H, k=k); obs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('sb')]; a = math.radians(tilt); d = H * dist; ya = math.radians(yaw); camera((math.sin(ya) * d * math.cos(a), -d * math.cos(a) * math.cos(ya), H * .5 + d * math.sin(a)), (0, 0, H * .5), 85); bpy.context.scene.view_settings.exposure = exposure
-    fit(obs, (.94, .965), (.5, 0), scale); render(f'{OUT}/trophies/{name}.webp', 90, thumb=240)
+    fit(obs, (.94, .965), (.5, 0), scale); pl = [o for o in obs if o.name.startswith('plate')]
+    if pl: import json; x0, y0, x1, y1 = bounds2d(pl); os.makedirs(f'{OUT}/trophies', exist_ok=True); json.dump([round(x0, 4), round(1 - y1, 4), round(x1 - x0, 4), round(y1 - y0, 4)], open(f'{OUT}/trophies/{name}.json', 'w'))
+    render(f'{OUT}/trophies/{name}.webp', 90, thumb=240)
