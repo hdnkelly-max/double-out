@@ -2,7 +2,7 @@
 put it on the maker's bench under a lamp and photograph it. Works on the finished Blender scene, so the venue kits (kit/a, b, c, h: copied by sync.sh, never edited) keep their own look.
 
 Set frame (what the game gets): origin = middle of the footprint at floor level, x right, y INTO the set, z up, front of the plinth faces -y. Everything here is built in that frame and moved by F."""
-import bpy, bmesh, math, os, sys, json, glob
+import bpy, bmesh, math, os, sys, json, glob, random
 import numpy as np
 from mathutils import Matrix, Vector, Euler, Quaternion
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, 'kit', 'a')]
@@ -20,7 +20,7 @@ def islands(n, E):
         while (p != l).any(): l = p; p = l[l]
     return l
 
-def cut(lo, hi, small=.42, keep=(), raw=None):
+def cut(lo, hi, small=.42, keep=(), raw=None, nocap=(), body=2.4, slack=.12, lights=()):
     """Keep what is inside the box lo..hi (world). Whole pieces outside go; long pieces that cross it (boards, beams, walls, the bar) are sawn off and capped with raw timber; small ones stay or go by their middle."""
     lo, hi = np.array(lo, float), np.array(hi, float); bpy.context.view_layer.update(); saw = 0
     for o in [o for o in bpy.data.objects if o.type == 'MESH']:
@@ -31,6 +31,9 @@ def cut(lo, hi, small=.42, keep=(), raw=None):
         v = np.empty(n*3, 'f'); me.vertices.foreach_get('co', v); M = np.array(o.matrix_world); w = v.reshape(-1, 3) @ M[:3, :3].T+M[:3, 3]; e = 2e-3
         if (w.min(0) >= lo-e).all() and (w.max(0) <= hi+e).all(): continue
         if (w.max(0) <= lo).any() or (w.min(0) >= hi).any(): bpy.data.objects.remove(o); continue
+        if np.ptp(w, axis=0).max() < body and len(o.name) and not o.name.startswith('V_'):      # a person, a chair, a barrier: all of it or none of it
+            if (w.min(0) < lo-slack).any() or (w.max(0) > hi+slack).any(): bpy.data.objects.remove(o)
+            continue
         E = np.empty(len(me.edges)*2, 'i'); me.edges.foreach_get('vertices', E); lab = islands(n, E.reshape(-1, 2)); u, inv = np.unique(lab, return_inverse=True); k = len(u); mn, mx = np.full((k, 3), 1e9), np.full((k, 3), -1e9)
         for a in range(3): np.minimum.at(mn[:, a], inv, w[:, a]); np.maximum.at(mx[:, a], inv, w[:, a])
         mid = (mn+mx)/2; inside = ((mn >= lo-e) & (mx <= hi+e)).all(1); out = ((mx <= lo+e) | (mn >= hi-e)).any(1); mc = ((mid > lo) & (mid < hi)).all(1); sm = (mx-mn).max(1) < small
@@ -45,7 +48,7 @@ def cut(lo, hi, small=.42, keep=(), raw=None):
                     nw = V3([s if q == a else 0 for q in range(3)]); pw = V3([lim if q == a else 0 for q in range(3)]); nl = (Matrix(M).to_3x3().transposed() @ nw).normalized(); pl = I @ pw
                     r = bmesh.ops.bisect_plane(b2, geom=b2.verts[:]+b2.edges[:]+b2.faces[:], dist=1e-5, plane_co=pl, plane_no=nl, clear_outer=True)
                     ed = [x for x in r['geom_cut'] if isinstance(x, bmesh.types.BMEdge) and x.is_boundary]
-                    if ed:
+                    if ed and not o.name.startswith(tuple(nocap) or ('~',)):
                         try:
                             for f in bmesh.ops.holes_fill(b2, edges=ed, sides=0)['faces']: f.material_index = slot; f.smooth = False
                         except Exception as x: print('cap', o.name, x)
@@ -57,7 +60,7 @@ def cut(lo, hi, small=.42, keep=(), raw=None):
         bmesh.ops.delete(bm, geom=[vs[i] for i in np.nonzero(bad)[0]], context='VERTS'); bm.to_mesh(me); bm.free()
     for o in [o for o in bpy.data.objects if o.type == 'LIGHT']:
         p = np.array(o.matrix_world.translation)
-        if ((p < lo-.6) | (p > hi+.6)).any(): bpy.data.objects.remove(o)
+        if ((p < lo-.6) | (p > hi+.6)).any() and not (lights and o.name.startswith(tuple(lights))): bpy.data.objects.remove(o)
     print('sawn', saw, 'objects left', len(bpy.data.objects), flush=True)
 
 # ------------------------------------------------------------------ the maker's materials. s = how much bigger than life the thing is in this scene (a bench plank next to a 1:24 room is 24 times a room's plank)
@@ -101,11 +104,28 @@ def plate_brass(m, s=22., axis=0):
 # ------------------------------------------------------------------ building in the set frame
 class Set:
     """box = (x0, y0, x1, y1) of the sawn room in the room's own coordinates, floor z, front = heading of the plate face ('+x', '-y' ...)"""
-    def __init__(s, box, z, front, U=1.):
-        x0, y0, x1, y1 = box; s.rz = {'-y': 0., '+x': pi/2, '+y': pi, '-x': -pi/2}[front]; s.F = Matrix.Translation(((x0+x1)/2, (y0+y1)/2, z)) @ Matrix.Rotation(s.rz, 4, 'Z'); s.I = s.F.inverted(); a, b = x1-x0, y1-y0; s.W, s.D = (a, b) if front[1] == 'y' else (b, a); s.U = U; s.occ = []
+    def __init__(s, box, z, front, U=None):
+        x0, y0, x1, y1 = box; s.rz = {'-y': 0., '+x': pi/2, '+y': pi, '-x': -pi/2}[front]; s.F = Matrix.Translation(((x0+x1)/2, (y0+y1)/2, z)) @ Matrix.Rotation(s.rz, 4, 'Z'); s.I = s.F.inverted(); a, b = x1-x0, y1-y0; s.W, s.D = (a, b) if front[1] == 'y' else (b, a); s.U = U or max(1., ((s.W+.79)*math.cos(math.radians(18))+(s.D+.79)*math.sin(math.radians(18)))/7.9); s.occ = []
     def world(s): W = World(77); W.st = [s.F.copy()]; return W
     def p(s, x, y, z): return s.F @ V3((x, y, z))
     def loc(s, p): return s.I @ V3(p)
+
+def tag_new(g='house'):
+    for o in bpy.data.objects:
+        if o.type in ('MESH', 'LIGHT') and o.lightgroup not in GR: o.lightgroup = g
+def drop(*names, boxes=()):
+    """take whole objects out by name start, or by their middle being inside a box"""
+    bpy.context.view_layer.update()
+    for o in list(bpy.data.objects):
+        c = o.matrix_world.translation
+        if o.name.startswith(tuple(names) or ('~',)) or any(all(b[i] < c[i] < b[i+3] for i in range(3)) for b in boxes): bpy.data.objects.remove(o)
+def wood_raw(): return MATS[K.wood('dio_raw', '#8a5f34', '#c39458', '#e0b981', rough=(.5, .7), coat=0., wear=0., dirt=.1)]
+def hero_light(p, front, key=60, kk=4500, rim=36, rc=(.6, .75, 1.), side=-1):
+    """key 45 round and 30 up, rim from behind on the other side; front = heading he faces"""
+    f = V3((math.cos(front), math.sin(front), 0)); r = V3((-f.y, f.x, 0))*side; t = V3(p)+V3((0, 0, 1.3)); K.light('AREA', t+f*1.7+r*1.5+V3((0, 0, 1.7)), key, kelvin(kk), .5, t, name='key', grp='house'); K.light('AREA', t-f*1.5-r*1.3+V3((0, 0, 1.4)), rim, rc, .5, t, name='rim', grp='house'); K.light('AREA', t+f*2.2-r*1.6+V3((0, 0, .3)), key*.22, kelvin(kk), 1.2, t, name='fill', grp='house')
+UP = dict(A=dict(L=(.75, .2, .55), R=(.75, .2, .55)), F=dict(L=(.1, .1, .98), R=(.1, .1, .98))); ONE = dict(A=dict(R=(.7, .25, .6)), F=dict(R=(.1, .15, .97)))
+def occ_box(S, a, b):
+    p, q = S.loc(a), S.loc(b); S.occ.append([min(p.x, q.x), min(p.y, q.y), min(p.z, q.z), max(p.x, q.x), max(p.y, q.y), max(p.z, q.z)])
 
 def tag_house():
     for o in bpy.data.objects:
@@ -133,6 +153,7 @@ def shell(S, walls, T=.15, zt=2.72, floor_t=.12):
         for c, z, q, h in hs:      # the light box behind a window: black card, taped, with its lead
             d = w.get('box', .95)
             if w['side'] == 'back': W.box('dio_blk', (q*2.1, .02, h*2.0), (c, Y+g+th+d, z), r=.004); [W.box('dio_blk', (.02, d, h*2.0), (c+sx*q*1.05, Y+g+th+d/2, z), r=.004) for sx in (-1, 1)]; [W.box('dio_blk', (q*2.1, d, .02), (c, Y+g+th+d/2, z+sz*h), r=.004) for sz in (-1, 1)]
+            else: sx = 1 if w['side'] == 'right' else -1; X0 = sx*(X+g+th); W.box('dio_blk', (.02, q*2.0, h*1.9), (X0+sx*d, c, z), r=.004); [W.box('dio_blk', (d, .02, h*1.9), (X0+sx*d/2, c+t*q, z), r=.004) for t in (-1, 1)]; [W.box('dio_blk', (d, q*2.0, .02), (X0+sx*d/2, c, z+t*h*.95), r=.004) for t in (-1, 1)]
         # the wall as something the live figure can stand behind
         S.occ.append([a, Y+g, -.05, b, Y+g+th, z1] if w['side'] == 'back' else ([-X-g-th, a, -.05, -X-g, b, z1] if w['side'] == 'left' else [X+g, a, -.05, X+g+th, b, z1]))
     return W
@@ -178,13 +199,26 @@ def studio(S, k=1., lampz=None):
     for i, c in enumerate(('#8f1a18', '#14233f', '#c79a3a', '#0d3b22', '#d8d2c2')):
         n = 'br'+c[1:]; K.simple(n, c, .25, coat=.8, var=.1); a = i*1.3; b = V3((bx+.45*U*math.cos(a), by+.45*U*math.sin(a), zb+.15*U)); d = V3((-.16*math.cos(a), -.16*math.sin(a), 1)).normalized(); q = [b+d*t*U for t in (0, 1.2, 2.4, 3.3, 3.5, 4.1)]
         W.tube(n, q[:4], [.05*U, .075*U, .09*U, .055*U], 14); W.tube('screw', q[3:5]+[q[4]+d*.3*U], [.062*U, .066*U, .07*U], 14); W.tube('dio_blk', [q[4]+d*.25*U, q[4]+d*.45*U, q[4]+d*.7*U], [.066*U, .075*U, .012*U], 12)
+    # his pint, and the wall of the workshop: boards, a shelf of finished sets' boxes, tins and jars, all thrown out of focus
+    with W.at(-H-4.6*U, E+7.*U, zb, .4, 0, 0, 23*U): K.pint(W, 0, 0, 0, .62, 'beer_ale')
+    K.paint('ws_wall', '#1d2a26', .7, .3, .6, .6, scale=1/(22.*U)); wy = 27*U; W.box('ws_wall', (110*U, .5*U, 60*U), (0, wy+.3*U, zb+28*U), r=.02)
+    for z in (4.4, 11.0): W.box('bench', (80*U, 3.6*U, .5*U), (0, wy-1.8*U, zb+z*U), r=.06*U)
+    r = W.rs; cs = ('#7a1d1a', '#c79a3a', '#1c3a5e', '#d9d2c0', '#123f2a', '#4a2a15', '#8f8a7c', '#a3521f')
+    for z in (4.65, 11.25):
+        x = -24.
+        while x < 24:
+            w = r.uniform(.9, 2.4); h = r.uniform(1.4, 4.2); c = r.choice(cs); n = 'ws'+c[1:]; K.simple(n, c, .4, coat=.2)
+            if r.random() < .5: W.lathe(n, [(0, 0), (w/2*U, 0), (w/2*U, h*.7*U), (w*.44*U, h*.74*U), (0, h*.74*U)], (x*U, wy-1.8*U, zb+z*U), seg=28)
+            elif r.random() < .85: W.box(n, (w*U, 1.8*U, h*U), (x*U, wy-1.7*U, zb+(z+h/2)*U), (0, 0, r.uniform(-.1, .1)), r=.04*U)
+            x += w+r.uniform(.1, 1.1)
+    for x, st in ((-7.5, 1.), (6.5, .7)): L('SPOT', S.p(x*U, wy-7*U, zb+15*U), 1500*st*k*U*U, kelvin(2700), .5*U, S.p(x*1.1*U, wy, zb+5.*U), spot=62, blend=1., name='st_shelf')
     # a real dart, put down by the maker: the scale gives the game away
     with W.at(-H*.25, -E-3.3*U, zb+.085*U*1.0, .33, 0, 0): dart_big(W, 23*U)
     W.build()
     # lamp: enamel shade in shot, its light a real disc inside it
-    lz = lampz or 9.0*U; lp = V3((-.2*U, .3*U, lz)); W = S.world(); K.enamel('lamp_sh', '#101512', .16, amt=.15); K.enamel('lamp_in', '#efe8d8', .3, amt=.0); r = 1.9*U
+    lz = lampz or 7.9*U; lp = V3((.1*U, 1.2*U, lz)); W = S.world(); K.enamel('lamp_sh', '#101512', .16, amt=.15); K.enamel('lamp_in', '#efe8d8', .3, amt=.0); r = 1.9*U
     prof = [(r, 0), (r*1.02, .03*U), (r*.96, .30*U), (r*.74, .95*U), (r*.40, 1.45*U), (r*.27, 1.6*U), (r*.27, 2.3*U), (.02, 2.45*U)]
-    with W.at(lp.x, lp.y, lp.z, 0, -.16, -.05): W.lathe('lamp_sh', prof, seg=96); W.lathe('lamp_in', [(q[0]-.03*U, q[1]+.01*U) for q in prof[:5]][::-1]+[(r, 0)], seg=96); W.lathe('screw', [(r*.275, 1.62*U), (r*.30, 1.66*U), (r*.30, 1.78*U), (r*.275, 1.82*U)], seg=48)
+    with W.at(lp.x, lp.y, lp.z, 0, -.30, -.04): W.lathe('lamp_sh', prof, seg=96); W.lathe('lamp_in', [(q[0]-.03*U, q[1]+.01*U) for q in prof[:5]][::-1]+[(r, 0)], seg=96); W.lathe('screw', [(r*.275, 1.62*U), (r*.30, 1.66*U), (r*.30, 1.78*U), (r*.275, 1.82*U)], seg=48)
     K.emit('lampbulb', kelvin(3400), 0., 9.*k); W.lathe('lampbulb', [(0, .28*U), (.3*U, .34*U), (.42*U, .62*U), (.3*U, .95*U), (.14*U, 1.3*U)], tuple(lp), seg=32); o = W.build(); [setattr(q, 'lightgroup', 'studio') for q in o.values()]; o['lampbulb'].visible_shadow = False
     # the rest of the workshop: a few warm bulbs and jars far behind, only ever seen as soft discs
     W = S.world(); r = W.rs
@@ -193,8 +227,8 @@ def studio(S, k=1., lampz=None):
     A = U*U; tgt = S.p(0, 0, 0)
     L('SPOT', S.p(lp.x, lp.y, lp.z+.35*U), 5200*k*A, kelvin(3500), .42*U, S.p(lp.x*.4, lp.y*.4, 0), spot=118, blend=.55, name='st_lamp')
     L('AREA', S.p(-11*U, 9*U, 8*U), 900*k*A, (.50, .68, 1.), 7*U, S.p(0, .5*U, .8*U), name='st_window')
-    L('AREA', S.p(9*U, -13*U, 9*U), 700*k*A, kelvin(4300), 9*U, S.p(0, 0, .3*U), name='st_fill')
-    card = L('AREA', S.p(1.5*U, -15*U, zb+1.7*U), 190*k*A, kelvin(3900), 9*U, S.p(0, -E, zb+.7*U), size_y=2.2*U, name='st_card')      # what the brass and the walnut see
+    L('AREA', S.p(-9*U, -13*U, 9*U), 620*k*A, kelvin(4000), 9*U, S.p(0, 0, .3*U), name='st_fill')
+    card = L('AREA', S.p(-6*U, -17*U, zb+3.2*U), 330*k*A, kelvin(3500), 19*U, S.p(0, -E, zb+.7*U), size_y=3.6*U, name='st_card')      # what the brass and the walnut see
     return lp
 
 def dart_big(W, sc):
