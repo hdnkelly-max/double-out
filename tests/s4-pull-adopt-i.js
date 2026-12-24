@@ -57,10 +57,11 @@ const mkSess = (id, name) => ({ user: { id, email: name + '@b.c', user_metadata:
     await p.waitForFunction(() => TOPS_S4SAVE.state().ready, null, { timeout: 60000 }).catch(() => {}); const rdy = await p.evaluate(() => TOPS_S4SAVE.state().ready);
     ok(rdy === true, 'setup: the sign-in finished (ready) with no adoption', rdy);
     const r1 = await p.evaluate(async () => { save.name = 'Edited'; save.career.bank = 4321; delete save.career.next; return TOPS_S4SAVE._keepOnce(JSON.parse(JSON.stringify(save)), 'test', 6); }); const n1 = (await copies(p)).length;
-    const r2 = await p.evaluate(async () => { save.career.next = { id: 'chosen after the window' }; return TOPS_S4SAVE._keepOnce(JSON.parse(JSON.stringify(save)), 'test', 6); }); const cs = await copies(p);
+    const r2 = await p.evaluate(async () => { save.career.next = { id: 'chosen after the window' }; window.__keep2 = JSON.stringify(save); return TOPS_S4SAVE._keepOnce(JSON.parse(window.__keep2), 'test', 6); }); const cs = await copies(p);
     ok(r1 === true && n1 === 1, 'the first keep stores a copy', { r1, n1 });
     ok(r2 === true && cs.length === 2 && cs.some(c => c && c.career && c.career.next && c.career.next.id === 'chosen after the window'), 'a change made after the window to a key the baseline lacked is kept in a NEW copy (not deduped away)', { r2, n: cs.length, nexts: cs.map(c => c && c.career && c.career.next && c.career.next.id) });
-    const r3 = await p.evaluate(async () => TOPS_S4SAVE._keepOnce(JSON.parse(JSON.stringify(save)), 'test', 6)); const n3 = (await copies(p)).length;
+    /* the very same state (the saved text of the second keep): the game may fill something in on the live save between two test steps, and that is a new state, rightly stored again */
+    const r3 = await p.evaluate(async () => TOPS_S4SAVE._keepOnce(JSON.parse(window.__keep2), 'test', 6)); const n3 = (await copies(p)).length;
     ok(r3 === true && n3 === 2, 'the identical state is still stored once (full comparison dedupe)', { r3, n3 }); await ctx.close(); }
 
   // 2. hub-free deterministic adoption: edits made in the window, player at the title when the reply lands: kept copy, then the cloud copy is adopted (ending A, exactly)
