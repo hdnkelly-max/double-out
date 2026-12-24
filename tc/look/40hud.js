@@ -153,6 +153,7 @@
       F.run(k, ''); const f = pl[i]; if (f) { f.classList.add('fxon'); setTimeout(() => f.classList.remove('fxon'), FXMS); } if (n === J.length - 1) setTimeout(home, FXMS); }, FXAT + n * (N === 2 ? wait : FXMS)));
   }
   window.TOPS_FACEOFF = {
+    fx: owned,
     html(o, p0, p1, opts, face) {
       const lv = (() => { try { return Math.max(0, Math.min(6, opts.tier != null ? opts.tier | 0 : tierNo())); } catch (e) { return 0; } })(); level(lv); o.look5 = lv;
       const cls = n => n.length > 15 ? ' xl' : n.length > 9 ? ' long' : '';
