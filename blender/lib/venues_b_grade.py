@@ -11,6 +11,13 @@ def finish(V, key, shot, L, out, tag, final=False):
     o = {}
     for g in G:
         a = L[g].astype('f') * e; a = grade(a, d, haze=s.get('haze', .012), haze_col=np.array(M['haze_col']) if g == 'rest' else (0, 0, 0), haze_mix=s.get('haze_mix', .5), bloom=s.get('bloom', M.get('bloom', .05)), thr=1.6, vig=s.get('vig', .14), dark=s.get('dark')); o[g] = roll(satur(a, M.get('sat', 1))) * np.array(M.get('gain', (1, 1, 1)), 'f')
+    H_, W_ = o['rest'].shape[:2]; yy, xx = np.mgrid[0:H_, 0:W_]; yy = 1 - yy / H_; xx = xx / W_
+    for cx, cy, rx, ry, k_ in s.get('lift', []):
+        m = np.clip(1.6 - np.maximum(np.abs(xx - cx) / rx, np.abs(yy - cy) / ry), 0, .6)[..., None] / .6; m = m * m * (3 - 2 * m)
+        for g in o: o[g] = o[g] * (1 + (k_ - 1) * m)
+    for w_, y0, y1 in s.get('heal', []):
+        n_ = int(w_ * W_); m = (np.clip((yy - y0) / .02, 0, 1) * np.clip((y1 - yy) / .02, 0, 1))[:, :n_, None] * np.clip((n_ - np.arange(n_)) / (n_ * .25), 0, 1)[None, :, None]
+        for g in o: o[g][:, :n_] = o[g][:, :n_] * (1 - m) + o[g][:, n_:2 * n_][:, ::-1] * m
     o['rest'] = np.maximum(o['rest'] - np.array(M.get('black', 0), 'f'), 0); full = sum(o.values()); base = pil(full, .006)
     if final and 'fig' not in tag and 'white' not in tag: base = base.filter(ImageFilter.UnsharpMask(1.1, 45, 1))
     a = np.asarray(base).astype('f'); print(tag, 'p5', np.percentile(a.reshape(-1, 3), 5, axis=0), 'mean', a.mean().round(1), 'under 25%', (a.mean(2) < 64).mean().round(2), flush=True)
@@ -34,4 +41,9 @@ if __name__ == '__main__':
     for f in glob.glob(f'{src}/**/{key}_{shot}_*s*.npz', recursive=True):
         if '_fig' in f or '_white' in f: continue
         for a, b in np.load(f).items(): S.setdefault(a, []).append(b.astype('f'))
-    print({a: len(b) for a, b in S.items()}); finish(V, key, shot, {a: sum(b) / len(b) for a, b in S.items()}, dst, f'{key}_{shot}', True)
+    print({a: len(b) for a, b in S.items()}); S = {a: [sum(b) / len(b)] for a, b in S.items()}
+    pf = f'{src}/{key}_{shot}_patch.npz'
+    if os.path.exists(pf):
+        z = np.load(pf); q = z['px'].astype('f'); x0, y0, x1, y1 = z['box']; H, W = q.shape[:2]; yy, xx = np.mgrid[0:H, 0:W]; yy = 1 - (yy + .5) / H; xx = (xx + .5) / W; fe = .012
+        m = np.clip(np.minimum(np.minimum(xx - x0, x1 - xx), np.minimum(yy - y0, y1 - yy)) / fe - .15, 0, 1)[..., None]; S['rest'][0] = S['rest'][0] * (1 - m) + q * m; print('patched', z['box'])
+    finish(V, key, shot, {a: sum(b) / len(b) for a, b in S.items()}, dst, f'{key}_{shot}', True)

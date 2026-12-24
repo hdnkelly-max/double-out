@@ -32,6 +32,13 @@ for o in sc.objects:
     q = next((v for n, v in s.get('dim', {}).items() if o.type == 'LIGHT' and o.name.startswith(n)), None) if shot not in ('env', 'f') else None
     if q: o.data.energy *= q
 setup(w, h, spp); sc.cycles.seed = seed; tag = f'{key}_{shot}' + ('_' + (fig if fig == 'white' else 'fig') if fig else ''); L = {}
+pt = next((x[6:] for x in X if x.startswith('patch=')), None)
+if pt:   # patch=x0,y0,x1,y1,name: only that part of the picture (fractions from the top left), 'rest' light only, without the named lamp; pasted over the big render by lib/venues_b_grade.py
+    x0, y0, x1, y1 = map(float, pt.split(',')[:4]); nm = pt.split(',')[4]; only(['rest'])
+    for o in sc.objects:
+        if o.name.startswith(nm): o.hide_render = True
+    sc.render.use_border = True; sc.render.use_crop_to_border = False; sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = x0, x1, 1 - y1, 1 - y0
+    px = shoot(TMP + '/p.exr'); np.savez_compressed(f'{OUT}/{key}_{shot}_patch.npz', px=px.astype('f2'), box=np.array([x0, y0, x1, y1])); print('patch done', round(time.time() - T), 's'); sys.exit()
 if 'groups' in X or grp:
     for g in (grp or 'rab').replace('r', 'R'):
         only(['rest'] if g == 'R' else [g]); sc.cycles.samples = spp if g == 'R' else max(12, int(spp * .6)); L['rest' if g == 'R' else g] = shoot(TMP + '/p.exr'); print('group', g, round(time.time() - T), 's', flush=True)
