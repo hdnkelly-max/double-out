@@ -2,7 +2,7 @@
 import json, struct, io, numpy as np, cv2, glb
 from PIL import Image
 def u8(a): return (np.clip(a, 0, 1) * 255 + .5).astype('u1')
-def size(a, n): return a if a.shape[0] == n else np.clip(cv2.resize(a.astype('f4'), (n, n), interpolation=cv2.INTER_AREA), 0, 1)
+def size(a, n): return a if a.shape[0] == n else np.clip(cv2.resize(a.astype('f4'), (a.shape[1] * n // a.shape[0], n), interpolation=cv2.INTER_AREA), 0, 1)
 def jpg(a, q): b = io.BytesIO(); Image.fromarray(u8(a)).save(b, 'JPEG', quality=q, subsampling=0, optimize=True, progressive=False); return b.getvalue(), 'image/jpeg'
 def webp(a, q): b = io.BytesIO(); Image.fromarray(u8(a)).save(b, 'WEBP', quality=q, method=6); return b.getvalue(), 'image/webp'
 def renorm(n): v = n * 2 - 1; return v / (np.linalg.norm(v, axis=2, keepdims=True) + 1e-6) * .5 + .5
