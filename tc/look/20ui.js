@@ -12,7 +12,7 @@
   const VK = [['pub', 'kauri', 'kauri-arms', '0', 't0'], ['club', 'rsa', '1', 't1'], ['opens', 'regional', 'hall', '2', 't2'], ['dpnz', '3', 't3'], ['tt', 'tasman', 'transtasman', 'trans-tasman', '4', 't4'], ['tour', 'tc', 'protour', 'floor', '5', 't5'], ['palace', 'allypally', 'ally', '6', 't6']];
   const venue = i => { i = Math.max(0, Math.min(6, i | 0)); for (const k of VK[i]) if (ART.has('venues/' + k + '_card.webp')) return ART('venues/' + k + '_card.webp'); return `s3/assets/rb/venue_t${i}.jpg`; };
   const LV = ['Pub', 'Club', 'Opens', 'DPNZ', 'Tasman', 'Tour', 'Palace'];
-  const face = (name, avg, lv) => { try { const C = window.TOPS_CASTART; if (C) { const u = typeof C === 'function' ? C(name) : typeof C.portrait === 'function' ? C.portrait(name) : typeof C.get === 'function' ? C.get(name) : C[name]; if (u && typeof u === 'string') return u; } } catch (e) {}
+  const face = (name, avg, lv) => { try { const C = window.TOPS_CASTART, k = C && C.keyFor && C.keyFor(name), u = k && C.url(k, 'face'); if (u) return u; } catch (e) {}
     try { const L = typeof oppLookFor === 'function' ? oppLookFor({ oppName: name, oppKey: name, oppAvg: avg }) : null; return L ? V.portrait(L, name, lv | 0, 0) || '' : ''; } catch (e) { return ''; } };
   const initials = n => String(n || '?').split(/\s+/).filter(w => !/^the$/i.test(w)).map(w => w[0]).join('').slice(0, 2).toUpperCase();
   const head = (name, avg, lv, cls) => { const u = face(name, avg, lv); return `<span class="lk-face ${cls || ''}"${u ? ` style="background-image:url(${u})"` : ''}>${u ? '' : esc(initials(name))}</span>`; };
