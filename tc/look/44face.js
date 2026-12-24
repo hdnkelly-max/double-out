@@ -25,6 +25,7 @@
       fb = f0; I = T; pr = Q; }
     // the lips: the lower side gets its own copy of every point on the line
     const D = new Map(); for (const i of B.cut) { D.set(i, n0 + add.length); add.push(mixOf(i).map(x => x.slice())); } let q = 0; const cutTo = n0 + add.length; for (let t = 0; t < pr.length; t++) if (D.has(I[t * 3]) || D.has(I[t * 3 + 1]) || D.has(I[t * 3 + 2])) { if (B.low[q >> 3] >> (q & 7) & 1) for (let j = 0; j < 3; j++) { const d = D.get(I[t * 3 + j]); if (d != null) I[t * 3 + j] = d; } q++; }
+    if (B.drop && B.drop.length) { const X = new Set(B.drop), I2 = [], p2 = []; for (let t = 0; t < pr.length; t++) if (!X.has(t)) { I2.push(I[t * 3], I[t * 3 + 1], I[t * 3 + 2]); p2.push(pr[t]); } I = I2; pr = p2; }
     const lid = n0 + add.length, nl = B.lm.length / H.lw; for (let i = 0; i < nl; i++) { const m = []; let s = 0; for (let j = 0; j < H.lw; j++) { const w = B.lw[i * H.lw + j]; if (w) { m.push([B.lm[i * H.lw + j], w]); s += w; } } m.forEach(x => { x[1] /= s; }); add.push(m); } for (let t = 0; t < B.lt.length; t += 3) { I.push(B.lt[t], B.lt[t + 1], B.lt[t + 2]); pr.push(H.lprim); }
     return { n0, off, own, add, I, pr, lid, cutTo, n: n0 + add.length, cut: B.cut };
   }
