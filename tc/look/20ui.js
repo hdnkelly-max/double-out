@@ -33,6 +33,8 @@
   const toast = (m, ms) => { const o = document.querySelector('.lk-toast'); if (o) o.remove(); const d = document.createElement('div'); d.className = 'lk-toast'; d.setAttribute('role', 'status'); d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2800); };
   const dName = b => b.n.replace(/ \d+g$/, '').replace(new RegExp('^' + String(b.brand).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' '), ''), dWt = b => (b.n.match(/(\d+)g$/) || [])[1];
   const X = window.TOPS_LOOK_UI = { esc, money, s3, IC, ART, venue, LV, face, head, facts, h, seg, bar, dart, darts, render, toast, dName, dWt, wire: {} };
+  /* Play online opens on the pub itself: the new room picture when it is in the build */
+  try { if (typeof openMultiplayer === 'function') { const _o = openMultiplayer; openMultiplayer = function () { const r = _o.apply(this, arguments); try { const b = document.querySelector('#friends .s4r-band'), u = venue(0); if (b && /look\/venues/.test(u)) { b.style.backgroundImage = `url(${u})`; b.classList.add('lk-new'); } } catch (e) {} return r; }; } } catch (e) {}
   window.TOPS_LOOK_VIEWS = window.TOPS_LOOK_VIEWS || {};
   window.TOPS_LOOK_WIRE = (tab, M, api) => { const r = document.getElementById('rbMain'); if (X.wire[tab]) X.wire[tab](r, M, api); darts(r); };
 })();
