@@ -4,7 +4,7 @@
 
      goal(k)       { dream, step, done, of, pct, line, champ }       the long goal, always answerable. dream = 'Win the World Championship' until you have, then the next thing to chase
      road(k)       [{ i, id, n, state, wk, stake, rules, room }]     the seven rooms, when you got to each, and what makes each one different
-     unlocks(k)    [{ id, n, line, lvl, on, how }], has(k, id)       what each rung of the career opens (the walk-on studio, the flight studio, television ...)
+     unlocks(k)    [{ id, n, line, lvl, on, how }], has(k, id)       what each rung of the career opens. opened(k, id) = earned AND, for the walk-on studio and flight studio, the room is built
      list(k, c)    [{ id, n, d, have, need, done, wk, grp }]         THE LIST: 26 career goals; check(k, c) stamps new ones in k.list and returns them
      champ(k)      the champion's year: the title, the run, who you are chasing, every major, and when they come for it
      year(k, y)    the season wrap: a Circuit year (52 weeks) in numbers, with its awards and a verdict
@@ -45,7 +45,10 @@
     { id: 'pyro', lvl: 6, n: 'The full entrance', line: 'Pyro, beams and ten thousand people singing about something else.', how: 'Reach the Palace' },
     { id: 'gold', lvl: 7, n: 'The champion’s entrance', line: 'Last out, gold everything. They stand up now.', how: 'Win the World Championship', alt: k => C().champs(k) > 0 }];
   const has = (k, id) => { const u = UNLOCK.find(x => x.id === id); return !!(u && k && (u.lvl <= peak(k) || (u.alt && u.alt(k)))); };
-  const unlocks = k => UNLOCK.map(u => ({ id: u.id, n: u.n, line: u.line, lvl: u.lvl, on: has(k, u.id), how: u.how + (u.or ? ' ' + u.or : '') }));
+  // the walk-on stage and the workshop are rooms: earned by the career, opened when you build them (tc/club.js). Everything else opens by itself
+  const ROOM = { walkon: ['stage', 1], flights: ['workshop', 2] }, roomFor = id => ROOM[id] ? { room: ROOM[id][0], level: ROOM[id][1] } : null;
+  const opened = (k, id) => has(k, id) && (!ROOM[id] || !!(k.club && k.club.lv && (k.club.lv[ROOM[id][0]] | 0) >= ROOM[id][1]));
+  const unlocks = k => UNLOCK.map(u => ({ id: u.id, n: u.n, line: u.line, lvl: u.lvl, on: has(k, u.id), open: opened(k, u.id), room: roomFor(u.id), how: u.how + (u.or ? ' ' + u.or : '') }));
   const nextUnlock = k => unlocks(k).find(u => !u.on) || null;
 
   /* ---------- the long goal ---------- */
@@ -183,13 +186,13 @@
   function summary(k, c) { const E = C(), s = stats(M(k)), t = H(k).filter(h => h.fin === 'W'), w = H(k).filter(h => h.id === 'worlds').map(h => h.fin).sort((a, b) => (F[b] || 0) - (F[a] || 0))[0] || null, p = peak(k);
     return { level: p, levelName: E.LEVELS[Math.min(6, p)].n, champion: E.champs(k), run: E.champOf(k) ? E.champOf(k).run : 0, worlds: w, titles: t.length, majors: MAJORS.filter(m => wins(k, m[0])).length, list: list(k).filter(g => g.done).length, listOf: LIST.length, matches: Math.max(s.played, c ? (c.wins | 0) + (c.losses | 0) : 0), won: Math.max(s.won, c ? c.wins | 0 : 0), avg: s.avg, bestAvg: s.best ? s.best.ma : null, bestLeg: s.bl || null, hiCheckout: s.hc || null, n180: Math.max(s.t180, c ? c.t180 | 0 : 0), prize: H(k).reduce((a, h) => a + (h.prize || 0), 0), given: given(k), rival: (rivalry(k) || {}).id || null, week: k.week | 0 }; }
 
-  const API = { summary, goal, road, unlocks, has, nextUnlock, list, check, nextList, LIST, champ, MAJORS, CHASE, year, recap, rivalry, finalist, tie, AUS, trot, gifts, give, given, GIFTS, due, saw, ROOMS, yearOf: yr };
+  const API = { summary, goal, road, unlocks, has, opened, roomFor, nextUnlock, list, check, nextList, LIST, champ, MAJORS, CHASE, year, recap, rivalry, finalist, tie, AUS, trot, gifts, give, given, GIFTS, due, saw, ROOMS, yearOf: yr };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
 
   /* ---------- the page: the same functions over the live save, and one hook after a match ---------- */
   const k0 = () => { try { const c = career(); return c && !c.run && c.circuit ? c.circuit : null; } catch (e) { return null; } }, bank = () => { try { return career().bank || 0; } catch (e) { return 0; } }, wrap = f => (...a) => { const k = k0(); return k ? f(k, ...a) : null; };
   const keep = () => { try { persist(); } catch (e) {} };
-  root.TOPS_SPINE = { pure: API, LIST, GIFTS, MAJORS, AUS, goal: wrap(goal), road: wrap(road), unlocks: k => (k0() ? unlocks(k0()) : unlocks({})), has: id => { const k = k0(); return !!k && has(k, id); }, nextUnlock: wrap(nextUnlock), list: wrap(list), nextList: wrap(nextList), champ: wrap(champ), year: wrap(year), rivalry: wrap(rivalry), finalist: wrap(finalist), tie: wrap(tie), trot: wrap(trot),
+  root.TOPS_SPINE = { pure: API, LIST, GIFTS, MAJORS, AUS, goal: wrap(goal), road: wrap(road), unlocks: k => (k0() ? unlocks(k0()) : unlocks({})), has: id => { const k = k0(); return !!k && has(k, id); }, opened: id => { const k = k0(); return !!k && opened(k, id); }, nextUnlock: wrap(nextUnlock), list: wrap(list), nextList: wrap(nextList), champ: wrap(champ), year: wrap(year), rivalry: wrap(rivalry), finalist: wrap(finalist), tie: wrap(tie), trot: wrap(trot),
     summary: () => { const k = k0(); return k ? summary(k, career()) : null; }, recap: () => { const k = k0(); return k ? recap(k, career(), (typeof save !== 'undefined' && save.name) || 'You') : null; }, gifts: () => { const k = k0(); return k ? gifts(k, bank()) : []; }, given: wrap(given),
     give(id) { const k = k0(); if (!k) return { ok: false, why: 'No career' }; const r = give(k, id, bank()); if (r.ok) { career().bank = r.bank; k.bank = r.bank; keep(); try { TOPS_LOG.log('s5_give', { id, cost: r.cost }); } catch (e) {} } return r; },
     due: () => { const k = k0(); return k ? due(k) : []; }, saw(it) { const k = k0(); if (k && saw(k, it)) keep(); } };

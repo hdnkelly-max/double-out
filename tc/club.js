@@ -18,7 +18,7 @@
   const PRICE = [30, 70, 240, 540, 1150, 2300, 3600], ROOMX = { oche: 1, bar: 1.15, cards: .8, trophy: .95, workshop: 1, stage: 1.1, lounge: 1.3, up: 1.2, yard: 1.35 };
   const REACH = ['', 'Get out of the pub', 'Reach the Regional Opens', 'Reach the DPNZ Tour', 'Qualify for the Trans-Tasman', 'Win a Tour Card', 'Reach the Palace'];
   const at = l => ({ ok: k => peak(k) >= l, t: REACH[l] }), dpnz = l => ({ ok: k => peak(k) >= l && !!(k.club && k.club.style), t: l === 3 ? 'After the big build' : REACH[l] + ', after the big build' });
-  const PLAYED = { ok: k => H(k).length + (k.live && (k.live.results || []).length ? 1 : 0) > 0, t: 'Play a night at the Kauri Arms' }, WON = { ok: k => wins(k) > 0 || peak(k) >= 1, t: 'Win a night, or get out of the pub' };
+  const PLAYED = { ok: k => peak(k) > 0 || H(k).length + (k.live && (k.live.results || []).length ? 1 : 0) > 0, t: 'Play a night at the Kauri Arms' }, WON = { ok: k => wins(k) > 0 || peak(k) >= 1, t: 'Win a night, or get out of the pub' };
   const OP = /^(northland|waikato|bop|manawatu|hb|akl_open)$/, TOWNS = { ok: k => peak(k) >= 3 || new Set(H(k).filter(h => OP.test(h.id)).map(h => h.id)).size >= 4, t: 'Play four different Opens' }, LAST8 = { ok: k => peak(k) >= 3 || H(k).some(h => OP.test(h.id) && /^(W|F|SF|QF)$/.test(h.fin)), t: 'Reach the last 8 of a Regional Open' };
   /* id, name, what it is for, then a level each: [stage, gate, name, what you see, what it does] */
   const ROOMS = [
