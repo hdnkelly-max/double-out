@@ -28,7 +28,7 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8');
 (async () => {
   // the staging page: today's build plus the game4 launch edit and the staging switch (exactly what TOPS_GAME4_LAUNCH=1 builds), written next
   // to index.html so its assets resolve; a build that already has them is used as it is
-  const G = require(path.join(dir, 'tools/launch/game4_launch.js')); let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  const G = require(path.join(dir, 'tools/launch/game4_launch.js')); let html = fs.readFileSync(path.join(dir, 'double-out.html'), 'utf8');
   if (G.status(html) === 'none') html = G.apply(html); html = html.replace('const STAGING = false;', 'const STAGING = true;').replace('const LAUNCH_ON = true;', 'const LAUNCH_ON = false;'); /* launch is live (LAUNCH_ON true) since 6.2x: the staging page starts with it off so case 0 means what it says; the prod page below switches it back on */
   if (G.status(html) !== 'applied' || !html.includes('const STAGING = true;')) { console.log('FAIL: could not make the staging page'); process.exit(1); }
   const PAGE = 'index_s4launch_test_' + PART + process.pid + '.html'; fs.writeFileSync(path.join(dir, PAGE), html); process.on('exit', () => { try { fs.unlinkSync(path.join(dir, PAGE)); } catch (e) {} });

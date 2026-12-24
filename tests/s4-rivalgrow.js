@@ -68,7 +68,7 @@ const M = (k, opp, won, o) => { const b = Object.assign({ wk: W, ev: 'pub_night'
     if (!eq(picks, again)) bad++;
     picks.forEach((p, i) => { if (typeof p !== 'string' || (p !== 'Hone Rata' && p !== 'D' + i)) bad++; }); }
   if (bad) f.push('4 placement broke a rule ' + bad + ' times');
-  const pct = on / n * 100; if (pct < 40 || pct > 60) f.push('4 he stands in ' + pct.toFixed(1) + '% of events (want about 50)');
+  const pct = on / n * 100; if (pct < 60 || pct > 80) f.push('4 he stands in ' + pct.toFixed(1) + '% of events (want about 70, S5)');
   if (G.nameFor(k, { id: 'e', week: 5, level: 3, round: 2, rounds, def: 'Hone Rata', others: [] }) !== 'Hone Rata') f.push('4 already the default: unchanged');
   if (G.nameFor(k, { id: 'e', week: 5, level: 3, round: 2, rounds, def: 'D', others: ['Hone Rata'] }) !== 'D') f.push('4 already elsewhere in the event: unchanged');
   if (G.nameFor(k, { id: 'e', week: 5, level: 3, round: 0, rounds: ['G', 'G', 'G'], def: 'D', others: [] }) !== 'D') f.push('4 an all-group event never gets him');

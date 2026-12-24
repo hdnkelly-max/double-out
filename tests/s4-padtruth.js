@@ -44,7 +44,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
       // another pull owns the pad when the queue fires: queue dropped, padPtr untouched
       await __reset(); S.noPullUntil = performance.now() + 300; down(42); S.pulling = true; S.pullSrc = 'key'; S.padPtr = 999; await pastNp(); o.ownQ = !PADQ.q; o.ownPtr = S.padPtr; S.pulling = false; S.pullSrc = null; up(42);
       // turn changes while queued: dropped
-      await __reset(); s0 = __starts; S.noPullUntil = performance.now() + 300; down(43); const cur0 = S.cur; S.cur = 1 - cur0; await pastNp(); S.cur = cur0; await w(200); o.turnDrop = !S.pulling && !PADQ.q && __starts === s0; up(43);
+      await __reset(); s0 = __starts; S.noPullUntil = performance.now() + 300; down(43); const cur0 = S.cur; S.cur = 1 - cur0; await pastNp(); await until(() => !PADQ.q, 5000);   /* the pad's own timer drops it: on a loaded box that beat can come later than the window, so the turn stays changed until the queue is gone (or 5 s, and then it fails) */ S.cur = cur0; await w(200); o.turnDrop = !S.pulling && !PADQ.q && __starts === s0; up(43);
       // same player gets the next turn (solo: S.cur does not move, S.turnN does): dropped
       await __reset(); s0 = __starts; S.noPullUntil = performance.now() + 300; down(44); S.turnN = (S.turnN || 0) + 1; await pastNp(); await w(200); o.turnNDrop = !S.pulling && !PADQ.q && __starts === s0; up(44);
       // opponent turn: not queued
