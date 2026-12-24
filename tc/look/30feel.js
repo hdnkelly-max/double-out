@@ -28,8 +28,10 @@
   const HOLD = g => g >= 180 ? [1900, 1300] : g >= 140 ? [1050, 850] : g >= 100 ? [800, 650] : g >= 60 ? [520, 460] : [420, 420];
 
   /* ---------- 2. pacing ---------- */
-  window.TOPS_FEEL_PUMP = 1;   // your own figure celebrates a 180 and a win, the way the opponent's does
   let hurry = 1;      // > 1 while the player has tapped to speed the opponent's visit up
+  /* what just happened, for the layers that act on it (body and head motion, room light, sound): window event 'tops:feel' with detail
+     { kind: 'throw' | 'hit' | 'visit' | 'bust' | 'leg' | 'match' | 'pull' , who: 0 you, 1 them, score, big, at: ms until the moment shows, hold: ms it is held }. Nothing waits for a reply */
+  const tell = (kind, d) => safe(() => window.dispatchEvent(new CustomEvent('tops:feel', { detail: Object.assign({ kind, at: 0 }, d) })));
   const slowPace = () => { try { return LOOK.quick() ? 1 : 1.5; } catch (e) { return 1; } };   // the player's own Pace setting still counts
   const _pause = LOOK.pause;
   LOOK.pause = (kind, gained) => { const s = cur(), q = slowPace(); if (!s || s.online) return _pause(kind, gained); const ai = !!(s.p[s.cur] && (s.p[s.cur].ai || s.mateTurn)); let ms;
@@ -69,7 +71,7 @@
     for (let i = 1; i <= N; i++) a.push(a[i - 1] + v((i - .5) / N)); const tot = a[N]; return k => { if (k >= 1) return 1; if (k <= 0) return 0; const f = k * N, i = Math.floor(f); return (a[i] + (a[i + 1] - a[i]) * (f - i)) / tot; }; };
   const SLOW = warpOf([[0, 2.6], [.22, 1.5], [.42, .42], [.84, .42], [1, 1.5]]), LEAN = warpOf([[0, 1.8], [.35, 1.1], [.6, .62], [1, .9]]);
   let style = '';
-  F.throwing = (s, i) => { style = s.cine ? 'cine' : i.wins ? 'slow' : ''; mark(s); };
+  F.throwing = (s, i) => { style = s.cine ? 'cine' : i.wins ? 'slow' : ''; mark(s); tell('throw', { who: 0, big: !!s.cine, at: F.REL }); };
   F.oppThrowing = (s, i) => { style = i.big ? 'cine' : ''; };
   F.flyMs = (s, who, big) => { if (who === 1) return big ? 1500 : hurry > 1 ? 200 : F.OPPFLY; return s.cine ? 1500 : style === 'slow' ? 640 : F.FLY; };
   F.flight = f => { f.warp = f.dur > 1000 ? SLOW : f.dur > 500 ? LEAN : null; if (f.who === 0 || !cur() || !cur().online) snd(() => { if (f.dur > 1000) riser(); else noiseBurst({ dur: .13, freq: 1500, q: .7, gain: f.who === 0 ? .07 : .03, delay: Math.max(0, f.dur / 1000 - .2) }); }); };
@@ -88,8 +90,8 @@
   const FIB = { cream: 0xe6dcc2, black: 0x2b2a28, red: 0xc63a2e, green: 0x2f8a55 };
   const bedCol = h => { if (!h || !h.n) return h && h.label === 'BULL' ? FIB.red : h && h.label === '25' ? FIB.green : FIB.black; const i = ORDER.indexOf(h.n), dark = i % 2 === 0; return h.m > 1 ? (dark ? FIB.red : FIB.green) : (dark ? FIB.black : FIB.cream); };
   const bits = [], leaving = []; let bitG = null, dustG = null;
-  function fibres(p, h, k) { if (RM || !X.dartsG) return; bitG = bitG || new T.PlaneGeometry(.0042, .00055); const col = bedCol(h);
-    const n = h && h.v ? 9 : 5; for (let i = 0; i < n; i++) { const m = new T.Mesh(bitG, new T.MeshBasicMaterial({ color: i % 3 === 2 ? FIB.cream : col, transparent: true, opacity: .95, side: T.DoubleSide, depthWrite: false })); const a = Math.random() * 6.283, v = (.05 + Math.random() * .11) * k;
+  function fibres(p, h, k) { if (RM || !X.dartsG) return; bitG = bitG || new T.PlaneGeometry(.0062, .00085); const col = bedCol(h);
+    const n = h && h.v ? 9 : 5; for (let i = 0; i < n; i++) { const m = new T.Mesh(bitG, new T.MeshBasicMaterial({ color: i % 2 ? (col === FIB.cream ? 0xb9a988 : FIB.cream) : col, transparent: true, opacity: .95, side: T.DoubleSide, depthWrite: false })); const a = Math.random() * 6.283, v = (.09 + Math.random() * .16) * k;
         m.position.copy(p); m.position.z += .003; m.rotation.set(Math.random() * 3, Math.random() * 3, a); const s = .55 + Math.random() * .8; m.scale.set(s, s, s); m.renderOrder = 5; m.userData = { t0: now() + F.FREEZE, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .8 + .05, vz: .05 + Math.random() * .08, w: (Math.random() - .5) * 18, life: 300 + Math.random() * 200, p0: m.position.clone() }; X.dartsG.add(m); bits.push(m); }
     const g = X.glow && X.glow(); if (g) for (let i = 0; i < 2; i++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: g, color: 0xd8cdb4, transparent: true, opacity: 0, depthWrite: false })); sp.position.copy(p); sp.position.z += .004; sp.userData = { t0: now() + F.FREEZE, dust: 1, vx: (Math.random() - .5) * .03, vy: .012, vz: .03, life: 420, p0: sp.position.clone(), k }; X.dartsG.add(sp); bits.push(sp); } }
   /* the wire round the bed lights for two frames: the hit reads on the board, not in a word over it */
@@ -104,31 +106,31 @@
   function killWire() { if (wire) { X.dartsG.remove(wire); wire.children.forEach(m => m.geometry.dispose()); wire.userData.M.dispose(); wire = null; } }
   function stepWire(t) { if (!wire) return; const e = t - wire.userData.t0; if (e > 150) return killWire(); wire.userData.M.opacity = e < 50 ? .95 : .95 * (1 - (e - 50) / 100); }
   function stepBits(t) { stepWire(t); stepBounce(t); for (let i = bits.length - 1; i >= 0; i--) { const m = bits[i], u = m.userData, s = (t - u.t0) / 1000, k = (t - u.t0) / u.life; if (k >= 1) { X.dartsG.remove(m); m.material.dispose(); bits.splice(i, 1); continue; } if (s <= 0) continue;
-      const drag = (1 - Math.exp(-s * 6)) / 6; m.position.set(u.p0.x + u.vx * drag * 2.2, u.p0.y + u.vy * drag * 2.2 - (u.dust ? 0 : .9 * s * s), u.p0.z + u.vz * drag); if (u.dust) { m.scale.setScalar(.008 + .026 * out3(k) * u.k); m.material.opacity = .2 * (1 - k); } else { m.rotation.z += u.w * .016; m.material.opacity = .95 * (1 - k * k); } } }
+      const drag = (1 - Math.exp(-s * 6)) / 6; m.position.set(u.p0.x + u.vx * drag * 2.2, u.p0.y + u.vy * drag * 2.2 - (u.dust ? 0 : .9 * s * s), u.p0.z + u.vz * drag); if (u.dust) { m.scale.setScalar(.008 + .026 * out3(k) * u.k); m.material.opacity = .34 * (1 - k); } else { m.rotation.z += u.w * .016; m.material.opacity = .95 * (1 - k * k); } } }
   F.impact = (piv, p, h, who) => { const t = now(), s = cur(), mine = who === 0, hit = h && h.v, big = mine && style === 'cine', slow = mine && style === 'slow'; const a = (big ? 2.6 : slow ? 2 : !hit ? .55 : h.m === 3 || h.label === 'BULL' ? 1.5 : h.m === 2 ? 1.3 : 1) * (mine ? 1 : .6);
     const fz = big ? 100 : slow ? 60 : F.FREEZE; F.fz = fz; const u = piv.userData; u.t0 = t + fz; u.amp = (.055 + Math.random() * .03) * (mine ? 1.15 : .9); u.hz = 13 + Math.random() * 3; u.dk = 8.5;
     if (!RM) { kick.t0 = t + fz; kick.a = a; kick.x = p.x; kick.y = p.y; kick.r = (Math.random() < .5 ? -1 : 1) * .0032 * a; }
     if (s && !RM && !s.bull && (mine ? s.boNext : s.aiBo)) { u.t0 = 0; bounce = { d: piv, t0: t + 40, x: piv.position.x, y: piv.position.y, z: piv.position.z, s: Math.random() < .5 ? -1 : 1 }; snd(() => { LOOK.tone(2900, 2500, .09, .1, 'triangle', .01); noiseBurst({ dur: .03, freq: 5600, q: 4, gain: .3 }); noiseBurst({ dur: .05, freq: 1900, q: 2, gain: .12, delay: .55 }); }); }
-    fibres(p, h, big ? 1.7 : slow ? 1.4 : 1); wireFlash((p.x - X.board.x) * 1000, -(p.y - X.board.y) * 1000, h); ringLand(t); if (mine && !(s && s.practice && s.drill && false)) safe(() => LOOK.vib(big ? [30, 40, 30] : slow ? 25 : hit ? 8 : 5)); };
+    tell('hit', { who: mine ? 0 : 1, label: h && h.label, score: h ? h.v : 0, big, at: fz }); fibres(p, h, big ? 1.7 : slow ? 1.4 : 1); wireFlash((p.x - X.board.x) * 1000, -(p.y - X.board.y) * 1000, h); ringLand(t); if (mine && !(s && s.practice && s.drill && false)) safe(() => LOOK.vib(big ? [30, 40, 30] : slow ? 25 : hit ? 8 : 5)); };
   /* the sound of the hit: the game's own thunk stays; a point tick goes in front of it, the cabinet under it, and the room behind it (small pub, big hall) */
   if (typeof sfxDartHit === 'function') { const _h = sfxDartHit; sfxDartHit = function (kind, far) { const r = _h.apply(this, arguments); snd(() => { const v = far ? .4 : 1, tr = LOOK.tier(); if (kind !== 'miss') { noiseBurst({ dur: .02, freq: 5200, q: 2.2, gain: .15 * v }); thump(70, .12, .3 * v, .004); } else noiseBurst({ dur: .05, freq: 700, q: 1.6, gain: .22 * v, delay: .012 });
       noiseBurst({ dur: [.12, .12, .22, .3, .5, .4, .5][tr] || .12, freq: 620, q: .6, gain: (.035 + tr * .006) * v, delay: .03 }); }); return r; }; }
 
   /* ---------- 6. the ring you earned ---------- */
-  safe(() => { X.cream.set(0xf4f0e8); X.lime.set(0x3fbf7f); X.relMk.children.forEach(m => m.material.color.set(0x3fbf7f)); });   // one off-white, one green (the brief), not lime
-  /* at the release the ring stays on the board at the size it was: the dart lands in it. A perfect one closes on the aim point with a green pulse */
+  safe(() => { X.cream.set(0xf4f0e8); X.lime.set(0x3fbf7f); V.showRelMark = () => {}; });   // one off-white, one green (the brief), not lime
+  /* at the release the ring stays on the board at the size it was: the dart lands in it. A perfect one flashes green as you let go. It is gone as the dart lands, so the bed stays clear */
   let ring = null, pend = null;
-  function mark(s) { if (RM || !s) return; const g = pend; pend = null; if (!g) return; safe(() => { killRing(); const perf = !!s.perfect, w = X.mm(g.x, g.y), r = Math.max(4, Math.min(70, g.r)), th = clamp(1.1 / r, .02, .12);
+  function mark(s) { if (RM || !s) return; const g = pend; pend = null; if (!g) return; safe(() => { killRing(); const perf = !!s.perfect, w = X.mm(g.x, g.y), r = Math.max(4, Math.min(70, g.r)), th = clamp(.8 / r, .014, .1);
       const m = new T.Mesh(new T.RingGeometry(1 - th, 1, 72), new T.MeshBasicMaterial({ color: perf ? 0x3fbf7f : g.over ? 0xe8382c : 0xf4f0e8, transparent: true, opacity: .9, depthTest: false, depthWrite: false })); m.position.set(w.x, w.y, X.BOARD_Z + .0024); m.scale.setScalar(r / 1000); m.renderOrder = 5; m.userData = { t0: now(), r: r / 1000, perf, land: 0 }; X.dartsG.add(m); ring = m; }); }
   function killRing() { if (ring) { X.dartsG.remove(ring); ring.geometry.dispose(); ring.material.dispose(); ring = null; } }
   function ringLand(t) { if (ring) ring.userData.land = t; }
-  function stepRing(t) { if (!ring) return; const u = ring.userData, k = (t - u.t0); if (u.land) { const j = (t - u.land) / (u.perf ? 320 : 200); if (j >= 1) return killRing(); ring.material.opacity = (u.perf ? .85 : .4) * (1 - j); ring.scale.setScalar(u.r * (u.perf ? 1 + .55 * out3(j) : 1)); return; } if (k > 4000) return killRing();
-    ring.material.opacity = u.perf ? .95 : .9 - .5 * clamp(k / 160, 0, 1); }
+  function stepRing(t) { if (!ring) return; const u = ring.userData, k = (t - u.t0); if (u.land) { const j = (t - u.land) / 90; if (j >= 1) return killRing(); ring.material.opacity = .34 * (1 - j); return; } if (k > 4000) return killRing();
+    const q = clamp((k - 40) / 170, 0, 1); ring.material.opacity = .95 - .61 * q; if (u.perf) ring.material.color.setRGB(.247 + (.957 - .247) * q, .749 + (.941 - .749) * q, .498 + (.91 - .498) * q); }
   if (typeof release === 'function') { const _r = release; release = function (ev, src) { safe(() => { const s = cur(); pend = null; if (s && s.pulling && s.lock && !(s.bull && false)) { const r0 = typeof ringR === 'function' && s.lockTp; if (r0) { const rel = pullAt(typeof feelStamp === 'function' ? feelStamp(ev) - (save.inputOffsetMs != null ? save.inputOffsetMs : ((window.matchMedia && matchMedia('(pointer:coarse)').matches) ? 35 : 0)) : now()); pend = { x: s.lock.x, y: s.lock.y, r: ringR(relErrMs(rel) + (s.relAdd || 0) - (s.markerShift || 0), s.lockTp), over: rel >= 1 }; } } }); return _r.apply(this, arguments); }; }
 
   /* ---------- 7. the darts come out ---------- */
   /* between turns the darts are pulled, one after another, instead of vanishing */
-  F.pullOut = (list, drop) => { const s = cur(); if (RM || !s || s.done || !document.body.classList.contains('lk-match')) { list.forEach(drop); return; } const t = now(); leaving.splice(0).forEach(l => drop(l.d)); list.forEach((d, i) => { d.userData.t0 = 0; leaving.push({ d, drop, t0: t + i * 45, z: d.position.z, y: d.position.y, r: d.rotation.x }); }); snd(() => { for (let i = 0; i < list.length; i++) noiseBurst({ dur: .025, freq: 2300 + i * 260, q: 3, gain: .06, delay: i * .045 }); }); };
+  F.pullOut = (list, drop) => { const s = cur(); if (RM || !s || s.done || !document.body.classList.contains('lk-match')) { list.forEach(drop); return; } const t = now(); leaving.splice(0).forEach(l => drop(l.d)); tell('pull', { n: list.length }); list.forEach((d, i) => { d.userData.t0 = 0; leaving.push({ d, drop, t0: t + i * 45, z: d.position.z, y: d.position.y, r: d.rotation.x }); }); snd(() => { for (let i = 0; i < list.length; i++) noiseBurst({ dur: .025, freq: 2300 + i * 260, q: 3, gain: .06, delay: i * .045 }); }); };
   function stepLeaving(t) { for (let i = leaving.length - 1; i >= 0; i--) { const l = leaving[i], k = (t - l.t0) / 190; if (k >= 1) { l.drop(l.d); leaving.splice(i, 1); continue; } if (k <= 0) continue; const e = k * k; l.d.position.z = l.z + .55 * e; l.d.position.y = l.y - .07 * e; l.d.rotation.x = l.r + .5 * e; } }
 
   /* ---------- 8. the board camera ---------- */
@@ -137,7 +139,7 @@
   function release_hold() { hold.to = 0; document.body.classList.remove('feel-hold'); }
   F.holdPan = () => false;
   const centre = () => { const l = X.stuck; if (!l.length) return null; let x = 0, y = 0; l.forEach(d => { x += d.position.x; y += d.position.y; }); return { x: x / l.length, y: y / l.length }; };
-  F.visit = (g, o) => { document.body.classList.add('feel-hold'); const c = centre(); if (!c || RM) return; hold.x = c.x; hold.y = c.y; hold.z = o === 'won' ? .34 : o === 'bust' ? -.06 : g >= 180 ? .42 : g >= 140 ? .3 : g >= 100 ? .2 : g >= 60 ? .07 : 0; hold.to = 1; hold.t = now(); };
+  F.visit = (g, o, me) => { const s0 = cur(); if (s0) tell(o === 'won' ? (me && me.legs >= Math.ceil(s0.bestOf / 2) ? 'match' : 'leg') : o === 'bust' ? 'bust' : 'visit', { who: s0.cur === 0 && !s0.mateTurn ? 0 : 1, score: g, big: style === 'cine', at: style === 'cine' ? F.T.cineHold : 0 }); document.body.classList.add('feel-hold'); const c = centre(); if (!c || RM) return; hold.x = c.x; hold.y = c.y; hold.z = o === 'won' ? .34 : o === 'bust' ? -.06 : g >= 180 ? .42 : g >= 140 ? .3 : g >= 100 ? .2 : g >= 60 ? .07 : 0; hold.to = 1; hold.t = now(); };
   F.board = (t, st, cx, cy, fov) => { const dt = Math.min(.05, Math.max(.001, (t - (pT || t)) / 1000)); pT = t; const me = st.p[st.cur], pulling = st.pulling || st.anim || st.flyingOwn || st.aiFlying; let r = 0;
     let want = 0; if (!st.bull && !st.practice && me && !st.done && !(st.busy && !st.aiFlying && st.view !== 1) && typeof oneDart === 'function' && me.score <= 50 && oneDart(me.score)) { const need = Math.ceil(st.bestOf / 2); want = me.legs + 1 >= need ? 1 : .55; }
     if (!pulling && !RM) push += (want - push) * Math.min(1, dt * (want > push ? 2.2 : 5)); if (push > .002) fov /= 1 + .16 * push;
@@ -151,7 +153,7 @@
   { const _vf = V.frame; V.frame = function (t, st) { safe(() => { stepBits(t); stepRing(t); stepLeaving(t); }); return _vf.apply(this, arguments); }; }
   /* what the visit was worth, once the game has scored it */
   if (typeof land === 'function') { const _l = land; land = function (x, y, far) { const s = cur(), me = s && !s.bull ? s.p[s.cur] : null, L0 = me ? me.legs : 0, d0 = s ? s.dart : 0, vs = s ? s.visitStart : 0; const r = _l.apply(this, arguments);
-    safe(() => { if (!me || cur() !== s) return; const v = s.visit[s.visit.length - 1]; if (me.legs > L0) { F.visit(0, 'won'); if (!me.ai && s.cur === 0 && style === 'cine') setTimeout(() => { if (cur() === s && !s.done) myCelebrate(); }, F.T.cineHold); const need = Math.ceil(s.bestOf / 2); if (typeof persHold === 'function') persHold(me, me.legs >= need ? 'sig' : 'celebrate', me.legs >= need ? 4000 : 1500); } else if (v && v.bust) F.visit(0, 'bust'); else if (d0 === 3) { const g = vs - me.score; F.visit(g); if (g >= 100 && g < 140 && !me.ai) LOOK.vib([12, 40, 12]); } }); return r; }; }
+    safe(() => { if (!me || cur() !== s) return; const v = s.visit[s.visit.length - 1]; if (me.legs > L0) { F.visit(0, 'won', me); if (!me.ai && s.cur === 0 && style === 'cine') setTimeout(() => { if (cur() === s && !s.done) myCelebrate(); }, F.T.cineHold); const need = Math.ceil(s.bestOf / 2); if (typeof persHold === 'function') persHold(me, me.legs >= need ? 'sig' : 'celebrate', me.legs >= need ? 4000 : 1500); } else if (v && v.bust) F.visit(0, 'bust', me); else if (d0 === 3) { const g = vs - me.score; F.visit(g); if (g >= 100 && g < 140 && !me.ai) LOOK.vib([12, 40, 12]); } }); return r; }; }
 
   /* ---------- 9. aiming ---------- */
   /* tap a bed to aim at it. A drag moves the aim by as much as the finger moves, from where the aim is, so the thumb never has to sit on top of the target. (Before, every move
