@@ -2,7 +2,7 @@
 from proplib import *
 from scipy.ndimage import gaussian_filter as gf, map_coordinates, distance_transform_edt as edt
 D = 1 if PREV else 2                                   # mesh density
-SIL = (.86, .855, .84); GOLD = (.93, .62, .21); BRASS = (.80, .52, .19); PEW = (.40, .39, .375); BRZ = (.45, .22, .08); COP = (.86, .43, .25); BLK = (.012, .012, .014)
+SIL = (.86, .855, .84); GOLD = (1.0, .74, .31); BRASS = (.80, .52, .19); PEW = (.40, .39, .375); BRZ = (.45, .22, .08); COP = (.86, .43, .25); BLK = (.012, .012, .014)
 # ---------------------------------------------------------------- relief artwork: (height 0..1, gilt mask 0..1), 60 px per unit square side
 S = 700
 def cv(): return Image.new('L', (S, S), 0)

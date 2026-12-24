@@ -1,5 +1,5 @@
 """Trophies. usage: props_trophies.py [n/m | id,id]. Writes trophies/<id>.webp (700x900, transparent, stands on the bottom edge). Level titles keep the game's ids, event trophies are ev_<event id>."""
-import sys, os
+import sys, os; os.system(sys.executable + ' -m pip install -q scipy') if os.environ.get('GITHUB_ACTIONS') else 0
 if 'prev' in sys.argv: os.environ['PREV'] = '1'; sys.argv.remove('prev')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'props'))
 from trophylib import *
