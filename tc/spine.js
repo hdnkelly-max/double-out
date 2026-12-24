@@ -12,6 +12,7 @@
      rivalry(k)    the rival as a story with a stage (met, needle, grudge, settled) and what is at stake next time
      tie(k)        the Trans-Tasman as New Zealand v Australia: the running score of the eight ties
      trot(k)       a losing run and what to say about it; gifts(k, bank) / give(k, id, bank) = the money sink: things you do for the place you came from
+     summary(k, c) the season in one plain object, for the archive and the Hall of Fame
      due(k)        [{ kind: 'recap'|'year'|'worlds', ... }] the screens owed to the player, oldest first; saw(k, item) marks one shown
    Save fields, all on k: road [{to, wk, why}] and peak (written by circuit.js promote), list {id: wk}, gifts {id: {n, wk}}, saw {key: 1}. */
 (function (root) {
@@ -178,21 +179,27 @@
     return out.sort((a, b) => (a.kind === 'rival') - (b.kind === 'rival') || a.wk - b.wk); }
   const saw = (k, it) => { if (!k || !it || !it.key) return false; (k.saw = k.saw || {})[it.key] = 1; return true; };
 
-  const API = { goal, road, unlocks, has, nextUnlock, list, check, nextList, LIST, champ, MAJORS, CHASE, year, recap, rivalry, finalist, tie, AUS, trot, gifts, give, given, GIFTS, due, saw, ROOMS, yearOf: yr };
+  /* what a finished season is worth remembering (Season archive, Hall of Fame): read once at the rollover, plain numbers */
+  function summary(k, c) { const E = C(), s = stats(M(k)), t = H(k).filter(h => h.fin === 'W'), w = H(k).filter(h => h.id === 'worlds').map(h => h.fin).sort((a, b) => (F[b] || 0) - (F[a] || 0))[0] || null, p = peak(k);
+    return { level: p, levelName: E.LEVELS[Math.min(6, p)].n, champion: E.champs(k), run: E.champOf(k) ? E.champOf(k).run : 0, worlds: w, titles: t.length, majors: MAJORS.filter(m => wins(k, m[0])).length, list: list(k).filter(g => g.done).length, listOf: LIST.length, matches: Math.max(s.played, c ? (c.wins | 0) + (c.losses | 0) : 0), won: Math.max(s.won, c ? c.wins | 0 : 0), avg: s.avg, bestAvg: s.best ? s.best.ma : null, bestLeg: s.bl || null, hiCheckout: s.hc || null, n180: Math.max(s.t180, c ? c.t180 | 0 : 0), prize: H(k).reduce((a, h) => a + (h.prize || 0), 0), given: given(k), rival: (rivalry(k) || {}).id || null, week: k.week | 0 }; }
+
+  const API = { summary, goal, road, unlocks, has, nextUnlock, list, check, nextList, LIST, champ, MAJORS, CHASE, year, recap, rivalry, finalist, tie, AUS, trot, gifts, give, given, GIFTS, due, saw, ROOMS, yearOf: yr };
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
 
   /* ---------- the page: the same functions over the live save, and one hook after a match ---------- */
   const k0 = () => { try { const c = career(); return c && !c.run && c.circuit ? c.circuit : null; } catch (e) { return null; } }, bank = () => { try { return career().bank || 0; } catch (e) { return 0; } }, wrap = f => (...a) => { const k = k0(); return k ? f(k, ...a) : null; };
   const keep = () => { try { persist(); } catch (e) {} };
   root.TOPS_SPINE = { pure: API, LIST, GIFTS, MAJORS, AUS, goal: wrap(goal), road: wrap(road), unlocks: k => (k0() ? unlocks(k0()) : unlocks({})), has: id => { const k = k0(); return !!k && has(k, id); }, nextUnlock: wrap(nextUnlock), list: wrap(list), nextList: wrap(nextList), champ: wrap(champ), year: wrap(year), rivalry: wrap(rivalry), finalist: wrap(finalist), tie: wrap(tie), trot: wrap(trot),
-    recap: () => { const k = k0(); return k ? recap(k, career(), (typeof save !== 'undefined' && save.name) || 'You') : null; }, gifts: () => { const k = k0(); return k ? gifts(k, bank()) : []; }, given: wrap(given),
+    summary: () => { const k = k0(); return k ? summary(k, career()) : null; }, recap: () => { const k = k0(); return k ? recap(k, career(), (typeof save !== 'undefined' && save.name) || 'You') : null; }, gifts: () => { const k = k0(); return k ? gifts(k, bank()) : []; }, given: wrap(given),
     give(id) { const k = k0(); if (!k) return { ok: false, why: 'No career' }; const r = give(k, id, bank()); if (r.ok) { career().bank = r.bank; k.bank = r.bank; keep(); try { TOPS_LOG.log('s5_give', { id, cost: r.cost }); } catch (e) {} } return r; },
     due: () => { const k = k0(); return k ? due(k) : []; }, saw(it) { const k = k0(); if (k && saw(k, it)) keep(); } };
   // a walk-on overlay never outlives the match it belongs to
   try { if (typeof showHub === 'function') { const _sh = showHub; window.showHub = showHub = function () { ['tcWalk', 's4Ent'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); }); document.body && document.body.classList.remove('tc-walking'); return _sh.apply(this, arguments); }; } } catch (e) {}
   // THE LIST uses the achievements the game already has: the same toast, the same card pick, the same grid in the Locker
   try { if (typeof ACH !== 'undefined') LIST.forEach(g => { if (!ACH.find(a => a.id === 'l_' + g.id)) ACH.push({ id: 'l_' + g.id, n: g.n, d: g.d, t: g.gold ? 'L' : g.grp === 'Climb' ? 'R' : 'E', ic: '🎯', list: 1 }); }); } catch (e) {}
-  if (typeof careerAfterMatch === 'function') { const _cam = careerAfterMatch; careerAfterMatch = function () { const r = _cam.apply(this, arguments);
+  if (typeof careerAfterMatch === 'function') { const _cam = careerAfterMatch; careerAfterMatch = function () {
+    try { const s0 = typeof S !== 'undefined' ? S : null, k = k0(), R = k && k.rival && k.rival.cur, o = s0 && s0.p && s0.p[1]; if (s0 && s0.s3 && R && o && R.id === (o.disp || o.name)) { s0.s5rival = R.id; if (s0.won) { const c = career(); c.rivalW = (c.rivalW || 0) + 1; achUnlock('deano'); } } } catch (e) {}
+    const r = _cam.apply(this, arguments);
     try { const s0 = typeof S !== 'undefined' ? S : null, k = k0(); if (k && s0 && s0.s3 && !s0.practice) { const u0 = s0._spineU || null; s0._spineU = 1; const got = check(k); if (got.length) { keep(); got.forEach(g => { try { achUnlock('l_' + g.id); } catch (e) {} try { window.TOPS_EVENTS && TOPS_EVENTS._emit && TOPS_EVENTS._emit('tops-goal', { id: g.id, n: g.n, d: g.d, gold: g.gold }); } catch (e) {} }); }
         const res = s0.s3res; if (!u0 && res && res.up && res.up.to > s0.s3.level) { const nw = UNLOCK.filter(u => u.lvl === res.up.to); if (nw.length) try { window.TOPS_EVENTS && TOPS_EVENTS._emit && TOPS_EVENTS._emit('tops-unlock', { ids: nw.map(u => u.id), names: nw.map(u => u.n) }); } catch (e) {} } } } catch (e) { console.warn('spine', e); } return r; }; }
 })(typeof window !== 'undefined' ? window : globalThis);

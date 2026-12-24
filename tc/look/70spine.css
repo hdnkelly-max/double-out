@@ -65,3 +65,5 @@ html.look .lk-lad{cursor:pointer}
 @media (min-width:820px){html.look .sp-reel .sp-tx{left:8vw;right:auto;width:min(560px,60vw);bottom:9vh}html.look .sp-card .sp-pic{height:100%}html.look .sp-card .sp-body{width:min(620px,60vw);margin-left:8vw;padding-top:20vh}html.look .sp-card .sp-ft{width:min(620px,60vw);margin-left:8vw;background:none}}
 @media (max-height:700px){html.look .sp-tx>h2{font-size:clamp(36px,12vw,52px)}html.look .sp-road li{height:36px}html.look .sp-roll{height:40vh}}
 @media (prefers-reduced-motion:reduce){html.look .sp *{animation:none!important}html.look .sp-roll{overflow-y:auto}}
+/* The Run (three lives, draft a card, the old Season 2 ladder) leaves the front door in Season 5: one career, one way in. Its code stays for the archive. */
+html.look #btnRun{display:none!important}

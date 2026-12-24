@@ -233,12 +233,12 @@ const FEATS=[
  {id:'f_avg60',n:'Sixty',s:'Average 60+ in a match',c:m=>avg(m)>=60,p:c=>[c.best.avg/60,'best '+c.best.avg.toFixed(1)]},
  {id:'f_dec',n:'Closer',s:'Win a decider',c:(m,c,M)=>M.won&&M.decider,p:c=>[c.best.dec?1:0,c.best.dec?'done':'not yet']},
  {id:'f_white',n:'Whitewash',s:'Win a match without dropping a leg',c:(m,c,M)=>M.won&&M.p[1].legs===0&&!M.practice&&M.bestOf>=3,p:c=>[c.best.white?1:0,c.best.white?'done':'not yet']},
- {id:'f_rival',n:'Shut him up',s:'Beat Deano Marsh',c:(m,c,M)=>M.won&&M.rival,p:c=>[(c.rivalW||0)>0?1:0,(c.rivalW||0)>0?'done':(c.rivalL?'lost '+c.rivalL:'not yet')]},
+ {id:'f_rival',n:'Shut them up',s:'Beat your rival',c:(m,c,M)=>M.won&&(M.rival||M.s5rival),/* S5: Deano only exists in the old Season 2 league, so this and its perk pick could never be earned on the Circuit; it is whoever your own rival is */p:c=>{const r=c.circuit&&c.circuit.rival&&c.circuit.rival.cur;return [(c.rivalW||0)>0?1:0,(c.rivalW||0)>0?'done':r?r.id+', '+r.w+' to '+r.l:'nobody yet'];}},
  {id:'f_streak',n:'On a run',s:'Win five in a row',c:(m,c)=>(c.streak||0)>=5,p:c=>[(c.streak||0)/5,'streak '+(c.streak||0)]},
  {id:'f_leg18',n:'Eighteen',s:'Win a leg in 18 darts or fewer',c:m=>m.bestLeg<=18,p:c=>[c.best.leg<=18?1:0,'best leg '+(c.best.leg<99?c.best.leg+' darts':'–')+' · target 18']},
  {id:'f_tons5',n:'Heavy scoring',s:'Five tons in one match',c:m=>m.tons>=5,p:c=>[c.best.tons/5,'best '+c.best.tons+' in a match']},
  {id:'f_avg80',n:'Eighty',s:'Average 80+ in a match',c:m=>avg(m)>=80,p:c=>[c.best.avg/80,'best '+c.best.avg.toFixed(1)]},
- {id:'f_promo',n:'Moving up',s:'Win promotion from a tier',c:(m,c,M)=>M.after==='promo',p:c=>[c.tier>0?1:0,c.tier>0?'done':'not yet']},
+ {id:'f_promo',n:'Moving up',s:'Win promotion from a tier',c:(m,c,M)=>M.after==='promo'||!!(c.circuit&&c.circuit.level>0),/* S5: the Circuit decides promotion after this check runs, so it never fired */p:c=>[c.tier>0?1:0,c.tier>0?'done':'not yet']},
  {id:'f_2x180',n:'Two maximums',s:'Two 180s in one match',c:m=>m.t180>=2,p:c=>[c.best.t180/2,'best '+c.best.t180+' in a match']},
  {id:'f_leg15',n:'Fifteen',s:'A 15-dart leg or better',c:m=>m.bestLeg<=15,p:c=>[c.best.leg<=15?1:0,'best leg '+(c.best.leg<99?c.best.leg+' darts':'–')+' · target 15']},
  {id:'f_co120',n:'Big finish',s:'Check out 120 or more',c:m=>m.hf>=120,p:c=>[c.best.hf/120,'best finish '+(c.best.hf||'–')]},
@@ -5014,7 +5014,7 @@ const ACH=[
  {id:'downs3',n:'Bottoms Up',d:'Down it three times in one Pub rules match',t:'R',ic:'🍺'},
  {id:'bitch3',n:'Drink Bitch',d:'Throw three 26s in one match',t:'R',ic:'🤬'},
  {id:'king',n:'Last One Standing',d:'Win an online match with 4 or 5 players',t:'R',ic:'👑'},
- {id:'deano',n:'Deano Down',d:'Beat your rival Deano Marsh in career',t:'R',ic:'🥊'},
+ {id:'deano',n:'Shut Them Up',d:'Beat your rival in career',t:'R',ic:'🥊'},
  {id:'palace',n:'Palace Winner',d:'Win a match at the Palace',t:'L',ic:'🏰'},
  {id:'firstmax',n:'One Hundred and Eighty',d:'Throw your first 180',t:'R',ic:'🎉'}];
 const ACH_T={L:'Legendary',E:'Epic',R:'Rare'};

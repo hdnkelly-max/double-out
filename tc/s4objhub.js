@@ -67,7 +67,7 @@
   function costCell(r) { return r.canAfford ? (r.cost ? money(r.cost) : 'Free') : 'Need ' + money(r.cost); }
 
   // S5: what it is all for, always there under the next step (tc/spine.js)
-  const SP = () => window.TOPS_SPINE, dream = () => { try { const g = SP() && SP().goal(); return g ? '<span class="s4oh-d">' + esc(g.champ ? g.dream : g.line) + '</span>' : ''; } catch (e) { return ''; } };
+  const SP = () => window.TOPS_SPINE, dream = () => { try { const t = SP() && SP().trot(); if (t && t.n >= 4) return '<span class="s4oh-d">' + esc(t.tip) + '</span>'; const g = SP() && SP().goal(); return g ? '<span class="s4oh-d">' + esc(g.champ ? g.dream : g.line) + '</span>' : ''; } catch (e) { return ''; } };
   // S5: the calendar's own page two: the road, the list, giving back; a losing run gets a straight answer; Brisbane gets its score
   function more() { const P = SP(); if (!P) return ''; try { const L = P.list() || [], n = L.filter(g => g.done).length, t = P.trot(), tie = P.tie(), near = (P.nextList(1) || [])[0];
     return (t ? '<section class="s4oc-sec"><span class="k">' + t.n + ' losses in a row</span><div class="s4oc-last"><b>' + esc(t.line) + '</b> ' + esc(t.tip) + '</div></section>' : '') + (tie && window.TOPS_S3 && TOPS_S3._circ().level === 4 ? '<section class="s4oc-sec"><span class="k">New Zealand v Australia</span><div class="s4oc-last">' + esc(tie.line) + '</div></section>' : '') +
