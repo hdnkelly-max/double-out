@@ -1,0 +1,386 @@
+/* S5 LOOK · THE BROADCAST. Dock, split line, stamps, header, face-off (tc/look/40hud.js says what each part is). Tokens: tc/look/01tokens.css; the
+   fallbacks here are docs/look/BRIEF.md's own values. One shape runs through all of it: the slant of a dart flight, 14 px, on the score, the stamps
+   and the seam between two players. */
+html.look{--hu-red:var(--lk-red,#E2232A);--hu-gold:var(--lk-gold,#E8B84A);--hu-grn:var(--lk-green,#3FBF7F);--hu-ink:var(--lk-text,#F4F0E8);--hu-mut:var(--lk-muted,#A6A8AE);--hu-can:var(--lk-canvas,#0B0C0E);--hu-sur:var(--lk-surface,#15171B);--hu-rai:var(--lk-raised,#1D2025);
+  --hu-d:var(--lk-disp,'Bebas Neue',sans-serif);--hu-b:var(--lk-body,Barlow,sans-serif);--hu-slant:14px;--hu-strip:32px;
+  --hu-foil:linear-gradient(180deg,#FFF0BD 0,#F2CB6A 36%,#C98F2A 62%,#F3D58A 100%);--hu-acc:#5FA777;--hu-line:linear-gradient(90deg,#5FA777,#C9A05A)}
+/* the level: one accent each, nothing else changes. 0 Kauri Arms, 1 RSA, 2 regional hall, 3 DPNZ, 4 Trans-Tasman, 5 Pro Tour floor, 6 the Palace */
+html.look.hv1{--hu-acc:#D0955A;--hu-line:linear-gradient(90deg,#D0955A,#8C5A34)}
+html.look.hv2{--hu-acc:#D9D6CE;--hu-line:linear-gradient(90deg,#D9D6CE,#8F8D88)}
+html.look.hv3{--hu-acc:#FF5A60;--hu-line:linear-gradient(90deg,#E2232A,#E2232A 55%,#8FA3B8)}
+html.look.hv4{--hu-acc:#4CC98A;--hu-line:linear-gradient(90deg,#12A05C 0 50%,#F2C230 50% 100%)}
+html.look.hv5{--hu-acc:#9CCBEA;--hu-line:linear-gradient(90deg,#EAF4FB,#7DB6DE)}
+html.look.hv6{--hu-acc:#E8B84A;--hu-line:var(--hu-foil)}
+
+/* ================= header: laid over the board's dark surround, no bar ================= */
+html.look:not(#_) body.lk-match #hud .top{background:linear-gradient(180deg,rgba(8,9,11,.92) 0,rgba(8,9,11,.86) calc(100% - 82px),rgba(8,9,11,.5) calc(100% - 44px),rgba(8,9,11,0) 100%)!important;border:0!important;box-shadow:none!important;height:calc(var(--lk-hdr) + 74px);padding:var(--tops-sat,0px) max(6px,env(safe-area-inset-right,0px)) 74px max(16px,env(safe-area-inset-left,0px))!important;gap:8px;width:auto;right:auto;left:0;width:var(--lk-bw)}
+html.look:not(#_) body.lk-match #hud .top .wm{display:none!important}
+html.look:not(#_) body.s4m #hud .top .s4m-ev{border:0;padding:0;margin:0;flex:1 1 auto;min-width:0}
+html.look:not(#_) body.s4m #hud .top .s4m-ev b{font:400 20px/1 var(--hu-d);letter-spacing:.03em;color:var(--hu-ink);text-overflow:ellipsis}
+html.look:not(#_) body.s4m #hud .top .s4m-ev span{font:500 13px/1.2 var(--hu-b);letter-spacing:0;color:rgba(244,240,232,.82);margin-top:2px}
+html.look body.s4m #hud .top .s4m-ev span .ft{display:none}   /* the strip has the format; the words stay for the readers that ask the page */
+html.look:not(#_) body.lk-match #btnMenu{width:44px;height:44px;min-width:44px;min-height:44px;padding:0!important;border:0!important;border-radius:50%!important;background:none!important;backdrop-filter:none;box-shadow:none!important}
+html.look:not(#_) body.lk-match:not(.lk-phone) #hud .top{padding-right:6px!important}
+/* the menu: plain rows on one sheet; Quit is the last and the only red one */
+html.look:not(#_) body.lk-match .lk-menu{top:calc(100% + 4px);right:4px;gap:0;width:min(272px,78vw);padding:6px 0;border:0;border-radius:10px!important;background:var(--hu-rai);box-shadow:0 18px 50px rgba(0,0,0,.65)}
+html.look:not(#_) body.lk-match .lk-menu .ghost{width:100%!important;min-height:50px!important;padding:0 18px;margin:0;border:0;border-radius:0!important;background:none!important;box-shadow:none;backdrop-filter:none;color:var(--hu-ink)!important;font:500 16px/1 var(--hu-b);letter-spacing:0;text-transform:none}
+html.look:not(#_) body.lk-match .lk-menu .ghost+.ghost{border-top:1px solid rgba(255,255,255,.07)}html.look:not(#_) body.lk-match .lk-menu .ghost:active{background:rgba(255,255,255,.06)!important}
+html.look:not(#_) body.lk-match .lk-menu .ghost[aria-pressed]::after{font:600 14px/1 var(--hu-b);color:var(--hu-grn)}html.look:not(#_) body.lk-match .lk-menu .ghost[aria-pressed="false"]::after{color:var(--hu-mut)}
+html.look:not(#_) body.lk-match .lk-menu #btnQuit{color:#FF7A78!important;font-weight:600}
+/* the bed you are on, at the right of the header: big word, small consequence */
+html.look:not(#_) .s4ck{left:auto;right:calc(100vw - var(--lk-bw,100vw) + 54px + var(--hu-ic,0px));top:var(--hu-top,0px)!important;transform:none;height:44px;box-sizing:border-box;padding:0;border:0;border-radius:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;color:var(--hu-ink);letter-spacing:0;overflow:visible;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+html.look .s4ck b{font:400 20px/1 var(--hu-d);letter-spacing:.04em}
+html.look .s4ck i{display:none}
+html.look .s4ck small{font:600 13px/1.1 var(--hu-b);color:rgba(244,240,232,.82);text-transform:lowercase}html.look .s4ck small::first-letter{text-transform:uppercase}
+html.look:not(#_) .s4ck.ck-x b{color:var(--hu-mut)}
+html.look:not(#_) .s4ck.ck-w small{color:var(--hu-grn)}html.look:not(#_) .s4ck.ck-b small{color:#FF8A84}
+/* a long venue gives way to the bed while you aim at a finish on a narrow phone */
+html.look body.s4m .s4m-ev{margin-right:var(--hu-ic,0px)!important}html.look body.s4m:has(.s4ck.ck-on) .s4m-ev{margin-right:calc(92px + var(--hu-ic,0px))!important}
+
+/* ================= the split line: the player's half sits under the board, so the board drops a shadow on it. The Palace alone gets a gold rule ================= */
+html.look #huSplit{display:none}
+html.look body.s4m.lk-match #huSplit{display:block;position:fixed;left:0;top:var(--hu-sy,50vh);width:var(--lk-bw,100vw);height:0;z-index:28;pointer-events:none}
+html.look #huSplit i{position:absolute;left:0;right:0;top:-1px;height:22px;background:linear-gradient(180deg,rgba(0,0,0,.7) 0 1px,rgba(0,0,0,.42) 2px,rgba(0,0,0,0))}
+html.look.hv6 #huSplit i{border-top:2px solid var(--hu-gold);top:-2px}
+html.look body.lk-match:not(.lk-phone) #huSplit{left:var(--lk-bw);width:22px;top:0;height:var(--hu-sy)}html.look body.lk-match:not(.lk-phone) #huSplit i{top:0;bottom:0;height:auto;border:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,0))}
+html.look:not(#_) body.s4m .pa .pa-pad{border-color:transparent!important}
+/* the pad while it waits: .pt is also the game's class for a portrait box, so 'Getting ready' drew a slate rectangle over the player (live bug before this branch) */
+html.look .pa.pt{background:none!important;border:0!important}
+
+/* ================= the dock ================= */
+html.look:not(#_) body.s4m #s4bug#s4bug{--hu-pull:var(--lk-pull,env(safe-area-inset-bottom,0px));left:0!important;right:0!important;bottom:0!important;height:calc(var(--lk-sb,132px) + var(--hu-pull))!important;padding:0 0 var(--hu-pull)!important;box-sizing:border-box!important;border-radius:0!important;background:rgba(11,12,14,.996)!important;box-shadow:none!important;color:var(--hu-ink);font-family:var(--hu-b);overflow:hidden!important}
+html.look #s4bug .hp{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,64fr) minmax(0,35fr) var(--hu-strip);font-variant-numeric:tabular-nums}
+html.look #s4bug .hp:not(.many):has(.brow.op.on){grid-template-rows:minmax(0,35fr) minmax(0,64fr) var(--hu-strip)}
+html.look #s4bug .hp.bull{grid-template-rows:1fr 1fr var(--hu-strip)}
+html.look:not(#_) #s4bug .hp .brow{position:relative;display:flex;align-items:stretch;height:auto;min-height:0;border:0;background:none;padding-left:max(14px,env(safe-area-inset-left,0px));box-sizing:border-box}
+html.look:not(#_) #s4bug .hp .brow.on{background:linear-gradient(90deg,var(--hu-rai),var(--hu-sur) 70%)}
+html.look:not(#_) #s4bug .hp .bmk{position:absolute;left:0;top:0;bottom:0;width:4px;display:block}
+html.look:not(#_) #s4bug .hp .brow.on .bmk{background:var(--hu-red)}
+html.look:not(#_) #s4bug .hp .bnm{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 10px 0 0}
+html.look:not(#_) #s4bug .hp .bnl{display:flex;align-items:baseline;gap:9px;height:auto;min-width:0;overflow:visible}
+html.look:not(#_) #s4bug .hp .bnl>b{font:400 21px/1 var(--hu-d);letter-spacing:.03em;color:#C9C8C6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;flex:none;text-transform:uppercase}
+html.look:not(#_) #s4bug .hp .brow.on .bnl>b{font-size:27px;color:var(--hu-ink)}
+html.look:not(#_) #s4bug .hp .brow.on .bnl>b.lg{font-size:24px}html.look:not(#_) #s4bug .hp .brow.on .bnl>b.xl{font-size:20px}html.look:not(#_) #s4bug .hp .bnl>b.xl{font-size:18px}
+html.look:not(#_) #s4bug .hp .bnl>small{flex:0 1 auto;min-width:0;display:inline-flex;gap:9px;align-items:baseline;margin:0;font:500 13px/1 var(--hu-b);color:var(--hu-mut);white-space:nowrap;overflow:visible}
+html.look:not(#_) #s4bug .hp u{text-decoration:none;font-weight:600;color:var(--hu-ink)}
+html.look:not(#_) #s4bug .hp .bnl em{font:inherit;font-style:normal;color:inherit;border:0;padding:0;height:auto;display:inline;letter-spacing:0;background:none;margin:0}
+html.look:not(#_) #s4bug .hp .bnl>small{overflow:hidden}html.look:not(#_) #s4bug .hp .bnl{overflow:hidden}
+html.look:not(#_) #s4bug .hp .bhr,html.look:not(#_) #s4bug .hp .bhr u{color:var(--hu-mut)}html.look:not(#_) #s4bug .hp .bhr.hot,html.look:not(#_) #s4bug .hp .bhr.hot u{color:#FF6A64}
+html.look:not(#_) #s4bug .hp .blv.bust u{color:#FF8A84}
+/* the visit: three darts, each one drops into its slot as it lands */
+html.look:not(#_) #s4bug .hp .bsl{display:grid;grid-template-columns:repeat(3,minmax(0,64px));gap:4px}
+html.look:not(#_) #s4bug .hp .bsl i{position:relative;min-width:0;height:23px;padding:1px 0 0;border:0;border-radius:3px;background:rgba(255,255,255,.07);color:var(--hu-ink);font:400 18px/1 var(--hu-d);letter-spacing:.04em;font-style:normal;display:grid;place-items:center;opacity:1;overflow:hidden;text-transform:uppercase}
+html.look:not(#_) #s4bug .hp .bsl i.nx{border:0;box-shadow:inset 0 -2px 0 var(--hu-red)}html.look:not(#_) #s4bug .hp .bsl i.nx::after{display:none}
+html.look:not(#_) #s4bug .hp .bsl i.d{background:rgba(255,255,255,.17)}html.look:not(#_) #s4bug .hp .bsl i.tr{background:var(--hu-ink);color:#111316}
+html.look:not(#_) #s4bug .hp .bsl i.bu{background:var(--hu-red);color:#fff;font-size:18px}
+html.look:not(#_) #s4bug .hp .bsl i.nw{animation:huDrop .24s cubic-bezier(.2,1.1,.4,1) both}
+@keyframes huDrop{0%{opacity:0;transform:translateY(-14px)}100%{opacity:1;transform:none}}
+/* legs and sets: a big clean figure under its word */
+html.look:not(#_) #s4bug .hp .bn{flex:none;width:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;font:400 23px/1 var(--hu-d);color:#C9C8C6}
+html.look:not(#_) #s4bug .hp .bn small{display:none;font:500 12px/1 var(--hu-b);letter-spacing:0;text-transform:none;color:var(--hu-mut);margin:0}
+html.look:not(#_) #s4bug .hp .brow.on .bn{font-size:34px;color:var(--hu-ink)}html.look:not(#_) #s4bug .hp .brow.on .bn small,html.look:not(#_) #s4bug .hp.bull .bn small{display:block}
+html.look:not(#_) #s4bug .hp.sets .bn{width:36px}
+html.look.hv6:not(#_) #s4bug .hp .bn{color:var(--hu-gold)}
+/* what is left: the hero */
+html.look:not(#_) #s4bug .hp .bsc{flex:none;width:122px;box-sizing:border-box;padding:3px max(4px,env(safe-area-inset-right,0px)) 0 14px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:#C9C8C6;font:400 36px/1 var(--hu-d);letter-spacing:.01em;overflow:visible}
+html.look:not(#_) #s4bug .hp .brow.on .bsc{background:var(--hu-red);color:#fff;font-size:68px;clip-path:polygon(var(--hu-slant) 0,100% 0,100% 100%,0 100%)}
+/* the strip: one line, always the same place. The leg, or your way out, or what he needs, or the match dart */
+html.look:not(#_) #s4bug .hp .bft{height:var(--hu-strip);box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 max(12px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));border:0;border-top:1px solid rgba(255,255,255,.08);background:none;box-shadow:none;color:var(--hu-mut);font:500 13px/1 var(--hu-b)}
+html.look:not(#_) #s4bug .hp .bt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html.look:not(#_) #s4bug .hp .bt b{font:600 13px/1 var(--hu-b);color:var(--hu-ink)}
+html.look #s4bug .b18{margin-left:auto;white-space:nowrap}html.look #s4bug .b18 i{display:inline-block;width:1px;height:10px;margin:0 6px;background:rgba(255,255,255,.3);vertical-align:-1px}
+html.look:not(#_) #s4bug .hp .bmm{margin-left:auto;padding:0;background:none;font:600 13px/1 var(--hu-b);letter-spacing:0;text-transform:none;color:var(--hu-grn)}
+html.look:not(#_) #s4bug .hp .bhint{display:flex;flex-direction:row;align-items:center;gap:0;min-width:0}
+html.look:not(#_) #s4bug .hp .hl{display:flex;align-items:center;gap:3px;height:auto;margin:0;padding:0;border:0;background:none;font:inherit;color:var(--hu-mut);white-space:nowrap;flex-direction:row}
+html.look:not(#_) #s4bug .hp .hk{font:600 13px/1 var(--hu-b);font-style:normal;letter-spacing:0;color:var(--hu-grn);margin-right:5px;text-transform:none}
+html.look:not(#_) #s4bug .hp .bhint.op .hk,html.look:not(#_) #s4bug .hp .hlt .hk{color:var(--hu-mut)}
+html.look:not(#_) #s4bug .hp .hl b,html.look:not(#_) #s4bug .hp .bco b{min-width:22px;box-sizing:border-box;padding:3px 7px 1px;border-radius:3px;background:rgba(255,255,255,.12);color:var(--hu-ink);font:400 18px/1 var(--hu-d);letter-spacing:.03em;text-align:center;box-shadow:none;text-transform:uppercase}
+html.look:not(#_) #s4bug .hp .bhint:not(.op) .hl:not(.hlt) b.db{background:var(--hu-grn);color:#06180E}
+html.look:not(#_) #s4bug .hp .hl b.a,html.look:not(#_) #s4bug .hp .hl b.a.db{background:none;color:#C9C8C6;padding:3px 2px 1px;min-width:0}
+html.look:not(#_) #s4bug .hp .hlt{position:relative;pointer-events:auto;margin-left:6px;cursor:pointer}html.look:not(#_) #s4bug .hp .hlt::before{content:'';position:absolute;left:-6px;right:-4px;top:-26px;bottom:-10px}
+html.look:not(#_) #s4bug .hp .bmore{position:relative;margin:0 0 0 auto;height:22px;padding:0 9px;border:0;border-radius:3px;background:rgba(255,255,255,.12);color:var(--hu-ink);font:600 13px/22px var(--hu-b);letter-spacing:0;text-transform:none}
+html.look:not(#_) #s4bug .hp .bmore::before{left:-4px;right:-12px;top:-26px;bottom:-6px}html.look:not(#_) #s4bug .hp .bmore[aria-expanded="true"]{background:var(--hu-ink);color:#111316}
+html.look:not(#_) #s4bug .hp .bt.dc b{color:var(--hu-gold)}
+/* the match dart: the strip lights up */
+html.look:not(#_) #s4bug .hp .bft.pr{background:var(--hu-ink);border-top-color:transparent;color:#fff;justify-content:space-between}
+html.look:not(#_) #s4bug .hp .bft.pr .bt b{font:400 22px/1 var(--hu-d);letter-spacing:.05em;color:#111316;text-transform:uppercase}
+html.look:not(#_) #s4bug .hp .bft.pr .bco b{background:#111316;color:var(--hu-ink);font-size:21px;padding:4px 14px 2px}
+@media (max-width:370px){html.look:not(#_) #s4bug .hp .bsc{width:108px}html.look:not(#_) #s4bug .hp .bn{width:36px}html.look:not(#_) #s4bug .hp .brow.on .bsc{font-size:62px}html.look:not(#_) #s4bug .hp .bft{gap:5px}html.look:not(#_) #s4bug .hp .hl b,html.look:not(#_) #s4bug .hp .bco b{padding:3px 5px 1px}html.look:not(#_) #s4bug .hp .bnl,html.look:not(#_) #s4bug .hp .bnl>small{gap:7px}}
+/* wide: the two players face each other across the strip. Name, then figures, then darts; the average goes before the name does */
+html.look{--hu-mid:260px}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp.hp{grid-template-rows:none;grid-template-columns:minmax(0,1fr) var(--hu-mid) minmax(0,1fr)}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .brow{order:1;padding-left:max(24px,env(safe-area-inset-left,0px))}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bft{order:2}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp:not(.many) .brow.op{order:3;flex-direction:row-reverse;padding:0 max(24px,env(safe-area-inset-right,0px)) 0 0}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp-rest{order:3}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp:not(.many) .brow.op.on{background:linear-gradient(270deg,var(--hu-rai),var(--hu-sur) 70%)}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp:not(.many) .brow.op .bmk{left:auto;right:0}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bnm{min-width:150px;gap:7px}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp:not(.many) .brow.op .bnm{padding:0 0 0 12px;align-items:flex-end}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bnl{flex-direction:column;gap:6px;max-width:100%}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp:not(.many) .brow.op .bnl{align-items:flex-end}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bnl>b,html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .brow.on .bnl>b{font-size:34px;max-width:100%;padding-top:2px}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bnl>b.xl{font-size:26px}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bnl>small{font-size:14px;gap:12px}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bsl{grid-template-columns:repeat(3,72px)}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bsl i{height:27px;font-size:21px}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bn{width:52px;font-size:34px}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bn small{display:block}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .brow.on .bn{font-size:44px}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bsc{width:150px;font-size:54px;padding:4px 0 0}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .brow.on .bsc{width:180px;font-size:100px}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp:not(.many) .brow.op.on .bsc{clip-path:polygon(0 0,calc(100% - var(--hu-slant)) 0,100% 100%,0 100%)}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bft{height:auto;border:0;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px 14px;padding:0 10px;font-size:14px;text-align:center}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bt b{font-size:15px}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp :is(.b18,.bmm,.bmore,.hlt){margin-left:0}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .hl b{font-size:22px}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bft.pr .bt b{font-size:34px}
+@media (max-width:1000px){html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bnl .av1,html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .brow.on .bhr{display:none}html.look{--hu-mid:208px}}
+@media (max-height:500px){html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bnl>b,html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .brow.on .bnl>b{font-size:25px}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bnl>b.xl{font-size:19px}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bnm{min-width:104px;gap:5px;padding-right:6px}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bnl{gap:4px}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bnl>small{font-size:13px}
+  html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bsl{grid-template-columns:repeat(3,38px)}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp.sets .bsl{grid-template-columns:repeat(3,28px);gap:3px}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bsl i{height:24px;font-size:18px}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bsc{width:74px;font-size:38px}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .brow.on .bsc{width:108px;font-size:64px}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .bn{width:34px;font-size:24px}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .brow.on .bn{font-size:32px}html.look:not(#_) body.lk-match:not(.lk-phone) #s4bug .hp .hl b{font-size:19px}}
+/* three to five players: everyone else, side by side in throwing order */
+html.look #s4bug .hp.many{grid-template-rows:minmax(0,58fr) minmax(0,42fr) var(--hu-strip)}html.look #s4bug .hp.many.bull{grid-template-rows:1fr var(--hu-strip)}
+html.look #s4bug .hp-rest{display:flex;align-items:stretch;min-width:0;padding:0 max(6px,env(safe-area-inset-right,0px)) 0 max(6px,env(safe-area-inset-left,0px))}
+html.look #s4bug .hp-c{position:relative;flex:1 1 0;min-width:0;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-content:center;gap:2px 6px;padding:0 8px;border-left:1px solid rgba(255,255,255,.1)}html.look #s4bug .hp-c:first-child{border-left:0}
+html.look #s4bug .hp-c small{grid-column:1/3;font:500 12px/1.1 var(--hu-b);color:var(--hu-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.look #s4bug .hp-c.me small{color:var(--hu-ink);font-weight:600}html.look #s4bug .hp-c em{font-style:normal;color:var(--hu-acc);font-weight:600}
+html.look #s4bug .hp-c b{font:400 25px/.9 var(--hu-d);color:var(--hu-ink);padding-top:2px}html.look #s4bug .hp-c i{align-self:end;font:400 18px/1 var(--hu-d);font-style:normal;color:var(--hu-mut)}html.look #s4bug .hp .left{opacity:.4}
+html.look #s4bug .hp-c u{position:absolute;left:8px;right:8px;bottom:1px;height:2px;background:linear-gradient(90deg,#F2CB6A calc(var(--w)*100%),rgba(255,255,255,.14) 0)}
+
+/* ================= hints: one quiet line, on the strip, clear of the board and of people ================= */
+html.look:not(#_) body.s4m.lk-match .pa{z-index:31!important}
+html.look:not(#_) body.s4m.lk-match .pa #paLabel#paLabel,html.look:not(#_) body.s4m #s4Ft .pk,html.look:not(#_) body.s4m.lk-match .pa-ringhint{position:fixed!important;left:0!important;right:auto!important;top:auto!important;bottom:var(--lk-pull,0px)!important;transform:none!important;width:max-content!important;max-width:100vw!important;height:calc(var(--hu-strip) - 1px)!important;min-height:0!important;box-sizing:border-box;margin:0;padding:0 40px 0 14px!important;border:0!important;border-radius:0!important;background:linear-gradient(90deg,var(--hu-can) calc(100% - 34px),rgba(11,12,14,0))!important;box-shadow:none!important;color:var(--hu-ink)!important;font:600 14px/31px var(--hu-b)!important;letter-spacing:0!important;text-align:left!important;text-shadow:none!important;white-space:nowrap!important;text-transform:none!important;opacity:1!important}
+html.look:not(#_) body.s4m.lk-match .pa.opp #paLabel#paLabel{display:none!important}   /* the dock already says whose throw it is, in red */
+/* never two lines in one place: the bull, a finish and a match dart beat the resting hint; a live pull word beats everything */
+html.look:not(#_) body.s4m.lk-match:has(#s4bug .bft:is(.pr,.hh:not(.op),.bl)) .pa.ready #paLabel#paLabel{display:none!important}
+html.look:not(#_) body.s4m.lk-match:has(#s4bug .bft:is(.pr,.hh:not(.op))) #s4Ft .pk,html.look:not(#_) body.s4m.lk-match:has(#s4Ft.on):not(:has(#s4bug .bft:is(.pr,.hh:not(.op)))) #banter{display:none!important}
+html.look body.s4m.lk-match.lk-phone:not(.tips-off):has(.pa.ready):not(:has(#s4bug .bft:is(.pr,.hh,.bl))) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:has(.pa:is(.pulling,.late)) #s4bug .bft>*,html.look body.s4m.lk-match.lk-phone:has(#s4Ft.on) #s4bug .bft:not(.pr):not(.hh)>*,html.look body.s4m.lk-match.lk-phone:has(#banter.show) #s4bug .bft:not(.pr):not(.hh:not(.op))>*{visibility:hidden}
+html.look:not(#_) body.s4m.lk-match .pa.off #paLabel#paLabel{color:var(--hu-mut)!important}
+html.look:not(#_) body.s4m.lk-match .pa.off.ptim #paLabel#paLabel{color:var(--hu-ink)!important;font-style:normal}
+html.look:not(#_) body.s4m.lk-match .pa.pulling.inwin #paLabel#paLabel{color:var(--hu-grn)!important}
+html.look:not(#_) body.s4m:has(#s4bug .bft.ov) .pa.off.pt #paLabel#paLabel{display:none!important}
+html.look:not(#_) body.s4m.lk-match .pa.late #paLabel#paLabel{color:#FF8A84!important}
+html.look:not(#_) body.s4m.lk-match .pa-verdict{display:none!important}   /* the strip says the same word for longer */
+html.look:not(#_) body.s4m.lk-match .pa-ringhint{bottom:calc(var(--lk-pull,0px) + var(--hu-strip))!important;width:100vw!important;opacity:0!important}
+html.look:not(#_) body.s4m.lk-match.ring-hint .pa.pulling:not(.inwin) .pa-ringhint{opacity:1!important}
+html.look #s4Ft .pk .ic,html.look #s4Ft .pk small{display:none!important}
+html.look #s4Ft .pk b{font:600 14px/31px var(--hu-b)!important}
+html.look:not(#_) body.s4m #s4Ft{z-index:32}
+/* the pull lesson frames the pane you hold, corners only, instead of a ring drawn on the player's chest */
+html.look #s4Ft .rg{left:var(--lk-px,0)!important;top:var(--lk-py,50%)!important;width:var(--lk-pw,100vw);height:var(--lk-ph,40vh);box-sizing:border-box;margin:0;border:0;border-radius:0;box-shadow:none;background:linear-gradient(#fff,#fff) 14px 14px/26px 3px,linear-gradient(#fff,#fff) 14px 14px/3px 26px,linear-gradient(#fff,#fff) calc(100% - 14px) 14px/26px 3px,linear-gradient(#fff,#fff) calc(100% - 14px) 14px/3px 26px,linear-gradient(#fff,#fff) 14px calc(100% - 14px)/26px 3px,linear-gradient(#fff,#fff) 14px calc(100% - 14px)/3px 26px,linear-gradient(#fff,#fff) calc(100% - 14px) calc(100% - 14px)/26px 3px,linear-gradient(#fff,#fff) calc(100% - 14px) calc(100% - 14px)/3px 26px;background-repeat:no-repeat;animation:huCor 1.6s ease-in-out infinite}
+@keyframes huCor{0%,100%{opacity:.35}50%{opacity:.9}}
+html.look:not(#_) body.s4m.lk-match:not(.lk-phone) .pa #paLabel#paLabel,html.look:not(#_) body.s4m.lk-match:not(.lk-phone) #s4Ft .pk{left:50%!important;transform:translateX(-50%)!important;width:max(var(--hu-mid),200px)!important;height:var(--lk-sb,112px)!important;padding:0 8px!important;text-align:center!important;background:none!important;line-height:var(--lk-sb,112px)!important}
+html.look body.s4m.lk-match:not(.lk-phone):has(.pa:is(.pt,.ptim,.pulling,.late)) #s4bug .bft>*,html.look body.s4m.lk-match:not(.lk-phone):has(#s4Ft.on) #s4bug .bft>*,html.look body.s4m.lk-match:not(.lk-phone):has(#banter.show) #s4bug .bft>*{visibility:hidden}
+html.look:not(#_) body.lk-match:not(.lk-phone) #s4Ft .pk b{line-height:var(--lk-sb,112px)!important}
+html.look:not(#_) body.s4m #hud .bottom{position:static!important;z-index:auto!important;transform:none!important;opacity:1!important}
+html.look #s4pr{z-index:27!important}   /* the pressure vignette darkens the picture, never the dock */
+/* what he says between visits: the dock's last line, never over a face. It gives way to a finish and to a hint */
+html.look:not(#_) body.s4m #banter{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:var(--lk-pull,0px)!important;max-width:none!important;height:calc(var(--hu-strip) - 1px);box-sizing:border-box;padding:0 14px!important;align-items:center!important;gap:9px;border-radius:0!important;border:0!important;background:var(--hu-can)!important;font:500 14px/1 var(--hu-b)!important;color:var(--hu-ink)!important;z-index:31}
+html.look:not(#_) body.s4m #banter b{font:400 18px/1 var(--hu-d)!important;letter-spacing:.03em;color:var(--hu-acc)!important;padding-top:2px}
+html.look:not(#_) body.s4m:has(#banter.show) .pa.off.pt #paLabel#paLabel{display:none!important}
+html.look:not(#_) body.s4m:has(#s4bug .bft:is(.pr,.hh:not(.op))) #banter{display:none!important}
+html.look:not(#_) body.s4m.lk-match:not(.lk-phone) #banter{left:50%!important;right:auto!important;width:var(--hu-mid)!important;transform:translateX(-50%)!important;height:var(--lk-sb);flex-direction:column;justify-content:center;white-space:normal;text-align:center}
+
+/* ================= the other people's match: chat, rules, clock, cards ================= */
+html.look:not(#_) body.s4m #liveCam,html.look:not(#_) body.s4m #roomChip,html.look:not(#_) body.s4m #turnBan:not(.me),html.look:not(#_) body.s4m #mpBoard{display:none!important}   /* the dock says whose throw it is and what is left; the header has the room */
+/* chat and rules: two plain icons beside the menu, 44 px each; the bed you are on moves along for them */
+html.look:not(#_) body.lk-match :is(.chat-btn,.rules-btn){left:auto;right:calc(100vw - var(--lk-bw,100vw) + max(6px,env(safe-area-inset-right,0px)) + 44px);top:var(--hu-top,0px);width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--hu-ink);font-size:0;letter-spacing:0;display:grid;place-items:center}
+html.look:not(#_) body.lk-match :is(.chat-btn,.rules-btn)[hidden]{display:none}html.look:not(#_) body.lk-match :is(.chat-btn,.rules-btn):active{background:rgba(255,255,255,.12)}
+html.look:not(#_) body.lk-match :is(.chat-btn,.rules-btn) svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 4px rgba(0,0,0,.8))}
+html.look body.lk-match{--hu-ic:0px}html.look body.lk-match:has(.chat-btn:not([hidden])),html.look body.lk-match:has(.rules-btn:not([hidden])){--hu-ic:44px}
+html.look body.lk-match:has(.chat-btn:not([hidden])):has(.rules-btn:not([hidden])){--hu-ic:88px}html.look:not(#_) body.lk-match:has(.chat-btn:not([hidden])) .rules-btn{right:calc(100vw - var(--lk-bw,100vw) + max(6px,env(safe-area-inset-right,0px)) + 88px)}
+html.look:not(#_) body.lk-match .chat-feed{left:calc(var(--lk-px,0px) + 70px);right:auto;top:calc(var(--lk-py) + 6px);align-items:flex-start;width:min(230px,56vw)}
+/* ability cards: up to two small tiles standing on the dock's top edge, no glow, no tilt. The one you armed opens out and says what the next tap does */
+html.look:not(#_) body.lk-match #cardTray{left:var(--lk-px,0px);bottom:calc(var(--lk-sb) + var(--lk-pull,0px));gap:1px!important;align-items:flex-end}
+html.look:not(#_) body.lk-match #cardTray .ct-card{display:flex;flex-direction:row;align-items:center;gap:9px;min-width:0;width:auto;min-height:0;height:48px;padding:0 10px 0 0;transform:none!important;border:0!important;border-radius:0!important;background:var(--hu-can)!important;box-shadow:none!important;color:var(--hu-ink);animation:none!important;text-align:left}
+html.look:not(#_) body.lk-match #cardTray .ct-card::before,html.look:not(#_) body.lk-match #cardTray .ct-card::after{display:none!important}
+html.look:not(#_) body.lk-match #cardTray .ct-card span{display:grid;place-items:center;flex:none;width:48px;height:48px;overflow:hidden;filter:none;font-size:24px}html.look:not(#_) body.lk-match #cardTray .ct-card span :is(img,svg,i){width:48px;height:48px;object-fit:cover;border-radius:0;margin:0}
+html.look:not(#_) body.lk-match #cardTray .ct-card b{max-width:92px;font:400 18px/1 var(--hu-d);letter-spacing:.03em;color:var(--hu-ink);text-align:left;text-transform:uppercase;padding-top:2px}
+html.look:not(#_) body.lk-match #cardTray:has(.ct-card:nth-child(2)) .ct-card:not(.sel) b{display:none}html.look:not(#_) body.lk-match #cardTray:has(.ct-card:nth-child(2)) .ct-card:not(.sel){padding:0}
+html.look:not(#_) body.lk-match #cardTray .ct-card.sel{outline:0;box-shadow:inset 0 -3px 0 var(--hu-red)!important}html.look:not(#_) body.lk-match #cardTray .ct-card em{font:600 13px/1.1 var(--hu-b);font-style:normal;color:rgba(244,240,232,.82);max-width:96px}
+html.look:not(#_) #shotClk{left:0;top:auto;bottom:calc(100% - var(--hu-sy));transform:none;padding:7px 26px 3px 14px;border:0;border-radius:0;background:var(--hu-can);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 100%,0 100%);font:400 28px/1 var(--hu-d);letter-spacing:.02em;color:var(--hu-ink);z-index:44}html.look:not(#_) #shotClk.low{background:var(--hu-red);color:#fff;animation:none}
+html.look:not(#_) .pub-band,html.look:not(#_) #turnBan{left:0;right:auto;top:auto!important;bottom:calc(100% - var(--hu-sy));width:var(--lk-bw,100vw);box-sizing:border-box;min-height:0;text-align:left;padding:14px 16px 9px;gap:4px;border:0!important;border-radius:0;background:var(--hu-can)!important;box-shadow:none;z-index:45;animation:huRib0 .2s cubic-bezier(.2,.9,.2,1) both}
+html.look:not(#_) .pub-band .pb-t,html.look:not(#_) #turnBan b{display:block;padding:0;border:0;border-radius:0;background:none!important;font:400 44px/.92 var(--hu-d)!important;letter-spacing:.01em;color:var(--hu-ink)!important}html.look:not(#_) .pub-band.k-down{background:var(--hu-red)!important}html.look:not(#_) .pub-band.k-down :is(.pb-t,.pb-l,.pb-l em){color:#fff!important}
+html.look:not(#_) .pub-band .pb-l,html.look:not(#_) #turnBan small{margin:0;font:500 15px/1.25 var(--hu-b);color:var(--hu-mut)}
+html.look:not(#_) #turnBan{transform:none;opacity:1;clip-path:inset(100% 0 0 0);transition:clip-path .2s cubic-bezier(.2,.9,.2,1);animation:none}html.look:not(#_) #turnBan.on{clip-path:inset(0)}
+
+/* ================= the straps: everything that happens stands up from the split line ================= */
+html.look:not(#_) #vscore#vscore{left:0!important;right:auto!important;bottom:auto!important;top:var(--hu-sy)!important;width:var(--lk-bw,100vw);transform:translateY(-100%);display:flex;flex-direction:row;justify-content:flex-end;align-items:stretch;gap:0;overflow:hidden;z-index:46}
+html.look body.s4m .callout:is(.lk-t0,.lk-t100,.lk-t140,.lk-t180,.lk-chip){display:none!important}   /* the same number in a second style, top left; the dock's slots and the stamp say it once */
+html.look:not(#_) #vscore#vscore>*{animation:huUp 1.54s cubic-bezier(.2,.9,.2,1) both}
+@keyframes huUp{0%{transform:translateY(102%)}13%,88%{transform:none}100%{transform:translateY(102%)}}
+html.look #vscore .vs-w{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+html.look:not(#_) #vscore .vs-w small{margin:0;padding:7px 14px 7px 12px;border-radius:0;background:rgba(11,12,14,.88);color:var(--hu-ink);font:600 14px/1 var(--hu-b);letter-spacing:0;text-transform:none;animation:none;max-width:none;white-space:nowrap;order:0}
+html.look #vscore:not(.ton) .vs-w small{margin-right:-12px;padding-right:26px}
+html.look:not(#_) #vscore .vs-n{position:relative;margin:0;min-width:112px;box-sizing:border-box;padding:9px 18px 3px 28px;border-radius:0;background:var(--hu-can);box-shadow:none;clip-path:polygon(18px 0,100% 0,100% 100%,0 100%);font:400 66px/.9 var(--hu-d);letter-spacing:0;text-align:center}
+html.look:not(#_) #vscore .vs-n i{font-style:normal;color:#fff}
+html.look:not(#_) #vscore.silver .vs-n i{background:linear-gradient(180deg,#fff 0,#C6CDD4 46%,#8B959E 64%,#E9EDF0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:none}
+/* 100 to 139: the whole line lifts, the number in foil, the call in words */
+html.look:not(#_) #vscore.ton{justify-content:flex-start;background:none}
+html.look:not(#_) #vscore.ton .vs-n{order:0;min-width:152px;padding:11px 20px 3px 16px;font-size:88px;clip-path:none;background:var(--hu-can)}
+html.look:not(#_) #vscore.ton .vs-n i{background:var(--hu-foil);-webkit-background-clip:text;background-clip:text;color:transparent;filter:none}
+html.look:not(#_) #vscore.ton .vs-w{flex:1;justify-content:center;gap:5px;padding:0 16px 0 4px;background:linear-gradient(90deg,var(--hu-can),rgba(11,12,14,.86))}
+html.look #vscore.ton .vs-w b{font:400 30px/.95 var(--hu-d);letter-spacing:.02em;text-transform:uppercase;color:var(--hu-ink);text-wrap:balance}
+html.look:not(#_) #vscore.ton .vs-w small{padding:0;background:none;color:var(--hu-mut)}
+/* 140 and up: the same strap, taller, on a gold edge */
+html.look:not(#_) #vscore.ton.v140 .vs-n{padding:15px 20px 5px 16px;font-size:112px}html.look #vscore.ton.v140 .vs-w b{font-size:36px;color:#F7E2A8}
+html.look:not(#_) #vscore.ton.v140>*{border-top:3px solid var(--hu-gold)}
+html.look:not(#_) #vscore.opp.ton>*{border-top:0}html.look:not(#_) #vscore.opp.ton .vs-n{font-size:78px;padding:10px 20px 3px 16px}html.look:not(#_) #vscore.opp.ton .vs-n i{background:none;color:#fff;-webkit-text-fill-color:#fff}html.look #vscore.opp.ton .vs-w b{font-size:26px;color:var(--hu-ink)}
+/* the game's plain words (bull up, a skill level, a mate leaving) take the same strap */
+html.look:not(#_) body.s4m .mid.side,html.look:not(#_) body.s4m .mid{left:0!important;right:auto!important;top:auto!important;bottom:calc(100% - var(--hu-sy))!important;width:var(--lk-bw)!important;text-align:left!important}
+html.look:not(#_) body.s4m .mid .callout:not(.show){display:none}html.look:not(#_) body.s4m .mid .callout.show{display:block;box-sizing:border-box;padding:14px 16px 8px!important;transform:none!important;background:var(--hu-can);border:0;border-radius:0;font:400 44px/.92 var(--hu-d)!important;letter-spacing:.01em;color:var(--hu-ink);text-shadow:none;animation:huRib0 .2s cubic-bezier(.2,.9,.2,1) both}
+html.look:not(#_) body.s4m .mid .callout small{font:500 15px/1.25 var(--hu-b);letter-spacing:0;text-transform:none;color:var(--hu-mut);margin-top:4px}
+/* skill points are counted after the match, not over it; the lines that tell you something about this throw use the hint line */
+html.look:not(#_) body.s4m #xp .xpp:not(.tm){display:none}
+html.look:not(#_) body.s4m #xp{position:fixed;left:0;right:auto;top:auto;bottom:var(--lk-pull,0px);width:100vw;height:calc(var(--hu-strip) - 1px);z-index:32;transform:none}html.look:not(#_) body.s4m #xp .xpp{position:absolute;left:0;right:0;top:0;height:100%;margin:0;padding:0 14px;box-sizing:border-box;background:var(--hu-can);border:0;border-radius:0;font:600 14px/31px var(--hu-b);letter-spacing:0;text-transform:none;text-align:left;color:var(--hu-ink);transform:none;opacity:1;text-shadow:none}
+html.look:not(#_) body.s4m.lk-match:not(.lk-phone) #xp{display:none}
+html.look:not(#_) #vpop{left:0;top:auto;bottom:calc(100% - var(--hu-sy));transform:none;width:var(--lk-bw,100vw);align-items:stretch}html.look:not(#_) #vpop .vp{padding:14px 16px 8px;border:0;border-radius:0;background:var(--hu-can);box-shadow:none;font:400 34px/.95 var(--hu-d);letter-spacing:.01em;color:var(--hu-ink)}html.look:not(#_) #vpop .vp small{font:500 15px/1.25 var(--hu-b);color:var(--hu-mut);opacity:1}
+html.look:not(#_) #fxLayer .shield{top:auto!important;left:0;right:auto;transform:none;bottom:calc(100% - var(--hu-sy));width:var(--lk-bw,100vw);box-sizing:border-box;padding:14px 16px 8px;text-align:left;background:var(--hu-red);color:#fff!important;font:400 58px/.92 var(--hu-d)!important;letter-spacing:.01em;text-shadow:none!important;animation:huRib0 .2s cubic-bezier(.2,.9,.2,1) both}html.look:not(#_) #fxLayer .shield small{font:600 15px/1.25 var(--hu-b)!important;letter-spacing:0!important;color:#fff!important}
+html.look body.s4m #s4Toasts{display:none!important}   /* 'Ton visit 120' said the stamp's number again */
+/* 180: brass numerals in the room, not a banner. They stand on the split line, below treble 20, so the three darts stay in the picture above them */
+html.look .s4max :is(.mx-ry,.mx-rg,.mx-sp){display:none}
+html.look .s4max .mx-fl{inset:0 0 auto 0;height:var(--hu-sy,50vh);background:linear-gradient(0deg,rgba(255,214,120,.3),rgba(255,214,120,0) 60%)}
+html.look .s4max .mx-pf{border-radius:0;left:var(--lk-px)!important;top:var(--lk-py)!important;width:var(--lk-pw)!important;height:var(--lk-ph)!important;box-shadow:none;background:linear-gradient(180deg,rgba(255,226,160,.3),rgba(255,226,160,0) 60%)}
+html.look:not(#_) .s4max .m180{top:auto;bottom:calc(100% - var(--hu-sy));left:0;right:auto;width:var(--lk-bw,100vw);height:calc(var(--hu-sy)*.62);transform:none;opacity:1;overflow:visible;animation:m180Life 1.85s linear both}
+@keyframes m180Life{0%,100%{visibility:visible}}
+html.look:not(#_) .s4max .m180::after{display:none}html.look:not(#_) .s4max .m180>b,html.look:not(#_) .s4max .m180>small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html.look .m180 .m-sh{position:absolute;left:0;right:0;bottom:0;top:0;background:radial-gradient(ellipse 74% 64% at 50% 100%,rgba(6,7,9,.94) 0,rgba(6,7,9,.8) 46%,rgba(6,7,9,0) 100%);animation:m180Sh 1.85s linear both}
+@keyframes m180Sh{0%,6%{opacity:0}22%,83%{opacity:1}100%{opacity:0}}
+html.look .m180 .m-ty{position:absolute;left:50%;bottom:-3px;height:clamp(118px,calc(var(--hu-sy)*.41),300px);transform-origin:50% 100%;transform:translateX(-50%);animation:m180Ty 1.85s linear both;filter:drop-shadow(0 7px 9px rgba(0,0,0,.6))}
+html.look .m180 .m-ty img{display:block;height:100%;width:auto;max-width:none}html.look .m180 .m-ty img.k{position:absolute;left:0;top:0;opacity:0;mix-blend-mode:screen}html.look .m180 .m-in{height:100%;isolation:isolate;-webkit-mask-size:100% 100%;mask-size:100% 100%}   /* the light passes are plain pictures on black (a tenth of the weight of see-through ones), cut out by the metal's own shape */
+html.look .m180 .m-ty .rim{position:absolute;inset:0;background:var(--hu-acc);-webkit-mask-size:100% 100%;mask-size:100% 100%;opacity:0;animation:m180Rim 1.85s linear both}
+/* lands at 350: from above and too close, one hard stop, no bounce: it is heavy */
+@keyframes m180Ty{0%,18.9%{opacity:0;transform:translateX(-50%) translateY(-34%) scale(1.5);animation-timing-function:cubic-bezier(.5,0,.9,.5)}19%{opacity:1;transform:translateX(-50%) translateY(-34%) scale(1.5);animation-timing-function:cubic-bezier(.55,0,.9,.6)}30%{opacity:1;transform:translateX(-50%) scale(1);animation-timing-function:ease-out}32.4%{transform:translateX(-50%) scale(1.012,.985)}35.1%{transform:translateX(-50%) scale(1)}83.8%{opacity:1;transform:translateX(-50%) scale(1.02);animation-timing-function:ease-in}100%{opacity:0;transform:translateX(-50%) translateY(9%) scale(1.02)}}
+/* the lamp walks left to right across the bevels, then settles on the left */
+html.look .m180 .k0{animation:m180K0 1.85s linear both}html.look .m180 .k1{animation:m180K1 1.85s linear both}html.look .m180 .k2{animation:m180K2 1.85s linear both}html.look .m180 .k3{animation:m180K3 1.85s linear both}html.look .m180 .k4{animation:m180K4 1.85s linear both}
+@keyframes m180K0{0%,24%{opacity:0}32%{opacity:1}42%,64%{opacity:0}78%,100%{opacity:.75}}@keyframes m180K1{0%,33%{opacity:0}42%{opacity:1}51%,70%{opacity:0}84%,100%{opacity:.5}}@keyframes m180K2{0%,42%{opacity:0}51%{opacity:.8}60%,100%{opacity:0}}@keyframes m180K3{0%,51%{opacity:0}60%{opacity:1}69%,100%{opacity:0}}@keyframes m180K4{0%,60%{opacity:0}68%{opacity:.9}78%,100%{opacity:0}}
+/* phones and house lights from behind, in the level's colour: four flashes, then steady */
+@keyframes m180Rim{0%,34%{opacity:0}36%{opacity:1}40%{opacity:.35}43%{opacity:.95}48%{opacity:.4}52%{opacity:.85}58%,100%{opacity:.55}}
+/* and in the player's half: the crowd's light over the whole pane, edge to edge */
+html.look .s4max .m-room{position:absolute;left:var(--lk-px);top:var(--lk-py);width:var(--lk-pw);height:var(--lk-ph);background:radial-gradient(ellipse 90% 70% at 50% 0,rgba(255,236,196,.5),rgba(255,236,196,0) 100%);mix-blend-mode:screen;opacity:0;animation:m180Rm 1.85s linear both}
+@keyframes m180Rm{0%,34%{opacity:0}36%{opacity:1}41%{opacity:.25}44%{opacity:.8}49%{opacity:.2}53%{opacity:.6}66%,100%{opacity:0}}
+html.look #scene.hu-push{animation:huPush 1.85s linear both;transform-origin:50% calc(var(--hu-sy)*.5)}
+@keyframes huPush{0%,5.4%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.3,1)}18.9%,83.8%{transform:scale(1.04);animation-timing-function:ease-in-out}100%{transform:none}}
+@keyframes huSlam{0%{clip-path:inset(100% 0 0 0)}14%,86%{clip-path:inset(0)}100%{clip-path:inset(100% 0 0 0)}}
+/* the caller's line: the dock's last line, so the picture holds one number */
+html.look:not(#_) .s4py .py-rib{left:0;top:auto;bottom:var(--lk-pull,0px);width:100vw;height:calc(var(--hu-strip) - 1px);box-sizing:border-box;transform:none;justify-content:flex-start;gap:0;padding:2px 14px 0;border:0;border-radius:0;background:var(--hu-can);box-shadow:none;animation:huSay 2.2s .4s linear both}
+html.look:not(#_) body.lk-match:not(.lk-phone) .s4py .py-rib{left:50%;width:var(--hu-mid);margin-left:calc(var(--hu-mid)*-.5);height:var(--lk-sb);justify-content:center;white-space:normal;text-align:center}
+html.look:not(#_) .s4py .py-rib b{font:400 22px/1 var(--hu-d);font-style:normal;letter-spacing:.04em;color:var(--hu-gold);text-shadow:none}
+html.look .s4py .py-eq{display:none}html.look .s4py .py-edge{opacity:0!important;animation:none}
+@keyframes huSay{0%{opacity:0}6%,90%{opacity:1}100%{opacity:0}}
+@keyframes huRib{0%{opacity:1;clip-path:inset(100% 0 0 0)}10%,88%{opacity:1;clip-path:inset(0)}100%{opacity:1;clip-path:inset(100% 0 0 0)}}
+/* a rival's 180 or big out: dark, white, quieter than yours */
+html.look:not(#_) .s4max .mx-bn{left:0;top:auto;bottom:calc(100% - var(--hu-sy));width:var(--lk-bw,100vw);box-sizing:border-box;transform:none;padding:9px 16px 3px;gap:14px;border:0;border-radius:0;background:var(--hu-can);box-shadow:none;animation:huRib 1.5s cubic-bezier(.2,.9,.2,1) both}
+html.look:not(#_) .s4max .mx-bn b{font:400 74px/.9 var(--hu-d);font-style:normal;background:none;-webkit-text-fill-color:#fff;color:#fff}html.look:not(#_) .s4max .mx-bn small{font:400 28px/1 var(--hu-d);letter-spacing:.03em;color:var(--hu-ink)}
+/* the checkout: green line of darts, gold number */
+html.look .s4co .mx-nm::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.22) 50%,transparent 60%);transform:translateX(-100%);animation:huShine .7s .2s ease-out both}@keyframes huShine{to{transform:translateX(100%)}}
+html.look .s4co .mx-fl{background:linear-gradient(0deg,rgba(63,191,127,.45),rgba(63,191,127,0) 60%)}html.look .s4co .mx-pf{box-shadow:inset 0 0 60px rgba(63,191,127,.35)}
+html.look:not(#_) .s4co .mx-nm{top:auto;bottom:calc(100% - var(--hu-sy));left:0;right:auto;width:var(--lk-bw,100vw);box-sizing:border-box;overflow:hidden;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto auto 1fr;column-gap:18px;row-gap:9px;align-items:center;text-align:left;padding:12px 16px 6px;transform:none;background:var(--hu-can);animation:huSlam 1.6s cubic-bezier(.2,.9,.2,1) both}
+html.look:not(#_) .s4co .mx-nm b{grid-column:1;grid-row:1/5;font:400 116px/.86 var(--hu-d);letter-spacing:0;padding-top:.07em;background:var(--hu-foil);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:0;filter:none}
+html.look:not(#_) .s4co .mx-nm .mx-tg{grid-column:2;grid-row:2;margin:0;font:400 30px/.95 var(--hu-d);letter-spacing:.03em;text-indent:0;color:var(--hu-ink);text-shadow:none}
+html.look:not(#_) .s4co .mx-nm .mx-ch{grid-column:2;grid-row:3;justify-content:flex-start;gap:5px;margin:0}html.look:not(#_) .s4co .mx-nm .mx-ch em{font:400 24px/1 var(--hu-d);padding:5px 9px 2px;border-radius:3px;background:rgba(255,255,255,.14);color:var(--hu-ink);box-shadow:none}html.look:not(#_) .s4co .mx-nm .mx-ch em:last-child{background:var(--hu-grn);color:#06180E}
+/* game shot */
+html.look:not(#_) .s4py .py-dbl{left:0;transform:none;top:auto;bottom:calc(100% - var(--hu-sy));width:var(--lk-bw,100vw);box-sizing:border-box;display:grid;grid-template-columns:1fr auto;align-items:end;gap:2px 12px;padding:14px 16px 8px;border:0;border-radius:0;background:var(--hu-can);box-shadow:none;animation:huRib 1s cubic-bezier(.2,.9,.2,1) both}
+html.look:not(#_) .s4py .py-dbl small{grid-column:1/3;font:600 14px/1 var(--hu-b);letter-spacing:0;text-indent:0;color:var(--hu-grn);text-shadow:none;text-transform:none}html.look .s4py .py-dbl small{text-transform:lowercase!important}html.look .s4py .py-dbl small::first-letter{text-transform:uppercase}
+html.look:not(#_) .s4py .py-dbl b{font:400 54px/.9 var(--hu-d);font-style:normal;letter-spacing:.01em;color:var(--hu-ink);text-shadow:none}
+html.look:not(#_) .s4py .py-dbl.mt{border-top:3px solid var(--hu-gold)}html.look:not(#_) .s4py .py-dbl.mt b{background:var(--hu-foil);-webkit-background-clip:text;background-clip:text;color:transparent}html.look:not(#_) .s4py .py-dbl.mt small{color:var(--hu-gold)}   /* the match: in foil, on a gold edge */
+html.look .s4py .py-dbl em{font:400 26px/1 var(--hu-d);font-style:normal;color:var(--hu-gold);padding-bottom:3px;text-transform:uppercase}
+html.look .s4py .py-hit{background:linear-gradient(0deg,rgba(255,255,255,.0) 40%,rgba(255,255,255,.28))}
+html.look:not(#_) #coCard{left:0;top:var(--hu-sy);width:var(--lk-bw,100vw);box-sizing:border-box;transform:translateY(-100%);display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:16px;text-align:left;padding:10px 16px 4px;background:var(--hu-can);animation:none;z-index:45}
+html.look body.s4m:has(.py-dbl) #coCard{display:none}
+html.look:not(#_) #coCard small{grid-column:2;grid-row:1;margin:0;align-self:end;font:600 14px/1 var(--hu-b);letter-spacing:0;text-transform:none;color:var(--hu-mut);text-shadow:none}
+html.look:not(#_) #coCard b{grid-column:1;grid-row:1/3;font:400 74px/.9 var(--hu-d);font-style:normal;color:var(--hu-ink);background:none;-webkit-text-fill-color:currentColor;text-shadow:none;filter:none}
+html.look:not(#_) #coCard .dts{grid-column:2;grid-row:2;display:flex;gap:5px;justify-content:flex-start;margin:5px 0 0}html.look:not(#_) #coCard .dts i{font:400 22px/1 var(--hu-d);font-style:normal;padding:4px 8px 1px;border:0;border-radius:3px;background:rgba(255,255,255,.14);color:var(--hu-ink);box-shadow:none}
+/* the game's own band (leg cards, match win, respect) */
+html.look:not(#_) .lk-band{left:0;width:var(--lk-bw,100vw);box-sizing:border-box;top:var(--hu-sy);transform:translateY(-100%);padding:16px 16px 10px;text-align:left;border:0;background:var(--hu-can);clip-path:inset(100% 0 0 0);transition:clip-path .2s cubic-bezier(.2,.9,.2,1)}
+html.look:not(#_) .lk-band.show{opacity:1;transform:translateY(-100%);clip-path:inset(0)}
+html.look:not(#_) .lk-band b{font:400 58px/.92 var(--hu-d);letter-spacing:.01em;color:var(--hu-ink)}html.look:not(#_) .lk-band em{font:600 14px/1 var(--hu-b);letter-spacing:0;text-transform:none;color:var(--hu-acc)}html.look:not(#_) .lk-band small{font:500 14px/1.2 var(--hu-b);letter-spacing:0;text-transform:none;color:var(--hu-mut);margin-top:4px}
+/* bust: red, the cancelled darts struck out, the score you are back on */
+html.look:not(#_) #bustCue{top:var(--hu-sy)!important;transform:translateY(-100%);z-index:47}
+html.look:not(#_) #bustCue .bc{width:100%;max-width:none;box-sizing:border-box;display:block;padding:12px 16px 12px;border:0;border-top:4px solid var(--hu-red)!important;border-radius:0;background:var(--hu-sur);box-shadow:none;font-family:var(--hu-b);animation:huRib0 .2s cubic-bezier(.2,.9,.2,1) both}
+@keyframes huRib0{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+html.look:not(#_) #bustCue.bcx .bc{animation:huRib1 .16s ease-in both}@keyframes huRib1{from{clip-path:inset(0)}to{clip-path:inset(100% 0 0 0)}}
+html.look #bustCue .bi{display:none}html.look #bustCue .bt{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
+html.look:not(#_) #bustCue .bh{grid-column:1;grid-row:1/3;font:400 72px/.84 var(--hu-d);letter-spacing:.01em;color:#fff;padding-top:6px}
+html.look:not(#_) #bustCue .bl{grid-column:2;grid-row:1;margin:0;align-self:end;font:600 15px/1.2 var(--hu-b);color:#fff}
+html.look:not(#_) #bustCue .br,html.look:not(#_) #bustCue .bt>.bk{grid-column:2;grid-row:2;margin:6px 0 0;align-self:start;justify-self:start;gap:4px}
+html.look:not(#_) #bustCue .bd{padding:4px 6px 1px;border-radius:3px;background:rgba(255,255,255,.12);color:var(--hu-mut);font:400 17px/1 var(--hu-d)}html.look:not(#_) #bustCue .bd.bx{background:var(--hu-red);color:#fff}html.look:not(#_) #bustCue .br .bd+.bd{margin:0}
+html.look:not(#_) #bustCue .bar{color:#fff;font:600 14px/1 var(--hu-b)}
+html.look:not(#_) #bustCue .bk{padding:0;background:none;color:#fff;font:600 14px/1 var(--hu-b);letter-spacing:0;text-transform:lowercase}html.look #bustCue .bk::first-letter{text-transform:uppercase}html.look:not(#_) #bustCue .bk b{font:400 24px/1 var(--hu-d);vertical-align:-3px}
+html.look:not(#_) #bustCue .bw{grid-column:1/3;grid-row:3;margin:8px 0 0;max-width:none;font:500 14px/1.25 var(--hu-b);color:var(--hu-mut)}
+html.look:not(#_) #bustCue.miss{top:var(--hu-sy)!important}html.look:not(#_) #bustCue.miss .bc{border-top:0!important;background:var(--hu-can);padding:12px 16px 8px}html.look:not(#_) #bustCue.miss .bh{font-size:44px;color:var(--hu-ink)}html.look:not(#_) #bustCue.miss .bl{grid-row:1/3;align-self:center;color:var(--hu-mut)}
+/* the deciding leg */
+html.look:not(#_) .dcd-ban{left:0;top:auto;bottom:calc(100% - var(--hu-sy))!important;width:var(--lk-bw,100vw);max-width:none;box-sizing:border-box;transform:none;align-items:flex-start;gap:4px;padding:16px 16px 10px;border:0;border-radius:0;background:linear-gradient(90deg,var(--hu-can) 60%,rgba(11,12,14,.86));box-shadow:none;animation:huRib0 .24s cubic-bezier(.2,.9,.2,1) both}
+html.look:not(#_) .dcd-ban b{font:400 58px/.9 var(--hu-d);letter-spacing:.01em;background:var(--hu-foil);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.look:not(#_) .dcd-ban small{font:600 15px/1.2 var(--hu-b);letter-spacing:0;color:var(--hu-ink)}
+html.look:not(#_) .dcd-ban.dcd-out{animation:huRib1 .3s ease-in both}
+html.look #dcdAtm{background:none!important;box-shadow:inset 0 0 70px rgba(232,184,74,.22)!important}
+/* the 9-darter pill keeps its place on the line */
+html.look:not(#_) .s4nine{right:0;top:auto;bottom:calc(100% - var(--hu-sy));border:0;border-radius:0;padding:7px 10px 7px 16px;background:var(--hu-can);box-shadow:none}html.look:not(#_) .s4nine b{font:400 19px/1 var(--hu-d);letter-spacing:.04em;text-shadow:none;color:var(--hu-gold)}html.look:not(#_) .s4nine span{border-radius:3px;font:400 24px/1 var(--hu-d);padding:4px 9px 1px;background:var(--hu-gold)}
+html.look:not(#_) .s4n9 .mx-nm{top:auto;bottom:calc(100% - var(--hu-sy));transform:none;border:0;box-shadow:none;background:var(--hu-can);padding:16px 16px 10px;text-align:left;animation:huSlam 1.6s cubic-bezier(.2,.9,.2,1) both}html.look:not(#_) .s4n9 .mx-nm b{font:400 58px/.95 var(--hu-d);text-shadow:none;-webkit-text-fill-color:var(--hu-gold)}html.look:not(#_) .s4n9 .mx-nm small{font:600 14px/1.2 var(--hu-b);letter-spacing:0;text-indent:0;text-shadow:none;color:var(--hu-ink)}
+/* the routes list, a sheet on the dock */
+html.look:not(#_) body.s4m #routes .rt-bar{display:none!important}
+html.look:not(#_) body.s4m.hud-rt #routes{top:auto!important;left:0!important;right:0!important;bottom:calc(var(--lk-sb,132px) + var(--lk-pull,0px))!important;z-index:35!important}
+/* the caller's words over a camera cut */
+html.look:not(#_) #bsCut .vo{left:0;top:0;max-width:100%;border:0;border-radius:0;padding:9px 22px 8px 14px;gap:10px;background:linear-gradient(90deg,rgba(11,12,14,.92) 80%,rgba(11,12,14,0));box-shadow:none}
+html.look:not(#_) #bsCut .vo b{font:400 17px/1.1 var(--hu-d);letter-spacing:.04em;color:var(--hu-acc)}html.look:not(#_) #bsCut .vo span{font:500 15px/1.25 var(--hu-b);color:var(--hu-ink)}
+
+/* ================= the walk-on lower third ================= */
+html.look:not(#_) .tc-wk-ban{left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 40px);display:grid;justify-items:start;gap:0;padding:0;text-align:left;text-shadow:none;align-items:start}
+html.look:not(#_) .tc-wk-ban::before{content:"";position:absolute;left:0;right:0;top:-120px;bottom:calc(-40px - env(safe-area-inset-bottom,0px));z-index:-1;background:linear-gradient(0deg,rgba(8,9,11,.92),rgba(8,9,11,0))}
+html.look:not(#_) .tc-wk-ban small{margin:0 0 0 20px;font:600 15px/1 var(--hu-b);letter-spacing:0;text-transform:none;color:var(--hu-ink)}
+html.look:not(#_) .tc-wk-ban b{margin:8px 0 0;padding:10px 44px 3px 20px;border:0!important;background:var(--hu-can);clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,0 100%);font:400 clamp(56px,18vw,84px)/.9 var(--hu-d);letter-spacing:.01em;color:#fff;max-width:100%}
+html.look:not(#_) .tc-wk-ban b::after{content:"";position:absolute;left:0;height:3px;width:46%;margin-top:0;background:var(--hu-line);transform:translateY(calc(.9em - 2px));display:none}
+html.look:not(#_) .tc-wk-ban em{margin:10px 0 0 20px;font:400 24px/1 var(--hu-d);letter-spacing:.03em;color:var(--hu-gold)}html.look:not(#_) .tc-wk-ban span{margin:8px 20px 0;font:500 14px/1.2 var(--hu-b);color:var(--hu-mut)}
+html.look:not(#_) .tc-wk-skip{top:calc(env(safe-area-inset-top,0px) + 18px);right:18px;font:600 14px/1 var(--hu-b);color:var(--hu-ink);opacity:.8}
+
+/* ================= the face-off ================= */
+html.look:not(#_) #s4Intro{padding:0;background:var(--hu-can);display:block;font-family:var(--hu-b);color:var(--hu-ink);transition:opacity .18s linear}
+html.look:not(#_) #s4Intro .fo{position:absolute;inset:0;width:auto;border-radius:0;box-shadow:none;background:none;transform:none;overflow:hidden;display:flex;flex-direction:column;--px:20px;padding:calc(env(safe-area-inset-top,0px) + 20px) 0 calc(env(safe-area-inset-bottom,0px) + 16px);box-sizing:border-box}
+html.look #s4Intro .fo-bg{position:absolute;inset:0;background-size:cover;background-position:50% 30%}
+html.look #s4Intro .fo-sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,11,.86) 0,rgba(8,9,11,.42) 22%,rgba(8,9,11,.05) 40%,rgba(8,9,11,.1) 52%,rgba(8,9,11,.92) 74%,#0B0C0E 88%)}
+html.look:not(#_) #s4Intro .hdr{position:relative;z-index:2;display:block;height:auto;padding:0 var(--px);border:0}
+html.look:not(#_) #s4Intro .hdr .t{display:block;padding:0;background:none;clip-path:none;font:600 16px/1.2 var(--hu-b);letter-spacing:0;text-transform:none;color:var(--hu-acc)}
+html.look:not(#_) #s4Intro .evn{padding:4px 0 0;text-align:left;font:400 clamp(48px,14.4vw,64px)/.88 var(--hu-d);letter-spacing:.005em;color:var(--hu-ink);text-wrap:balance}html.look:not(#_) #s4Intro .evn.long{font-size:clamp(38px,11vw,50px)}
+html.look:not(#_) #s4Intro .hdr .ev{display:block;margin-top:6px;text-align:left!important;font:500 15px/1.2 var(--hu-b)!important;color:var(--hu-ink);opacity:.86;white-space:normal}
+html.look:not(#_) #s4Intro .vs{position:relative;z-index:1;flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;margin-top:-10px;align-items:stretch}
+html.look:not(#_) #s4Intro .vs.solo{grid-template-columns:1fr}
+/* the seam: a flight's slant between them, in the room's colour */
+html.look #s4Intro .vs:not(.solo)::before{content:"";position:absolute;left:50%;top:12%;bottom:0;width:3px;margin-left:-1px;background:var(--hu-line);transform:skewX(-9deg);-webkit-mask:linear-gradient(180deg,transparent,#000 40%);mask:linear-gradient(180deg,transparent,#000 40%);opacity:.9}
+html.look:not(#_) #s4Intro .pl{display:flex;flex-direction:column;align-items:stretch!important;padding:0!important;gap:0;min-width:0;min-height:0}
+html.look:not(#_) #s4Intro .ph{position:relative;flex:1 1 0;min-height:0;width:auto;height:auto;margin:0 -36% 0 -20%;border-radius:0;background:none;box-shadow:none;overflow:visible}
+html.look:not(#_) #s4Intro .pl.op .ph{margin:0 -20% 0 -36%}
+html.look:not(#_) #s4Intro .ph .pt{position:absolute;left:0;right:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5));-webkit-mask:linear-gradient(0deg,transparent 0,#000 16%);mask:linear-gradient(0deg,transparent 0,#000 16%);background:none;border:0;border-radius:0}
+html.look #s4Intro .pl.me .ph .pt{transform:scaleX(-1)}   /* every render looks to its own right: turn the left man so they face each other */
+/* the cast's full figure: shoulder to shoulder, eyes to camera, sinking into the dark the names stand on (nothing is faded out, so no floor shows through anybody) */
+html.look:not(#_) #s4Intro .ph:has(.cast){-webkit-mask:none;mask:none;overflow:visible}html.look #s4Intro .pl.me .ph{z-index:1}
+html.look:not(#_) #s4Intro .ph .cast,html.look:not(#_) #s4Intro .pl.me .ph .cast{left:50%;right:auto;top:-8%;bottom:auto;width:auto;height:205%;max-width:none;object-fit:fill;-webkit-mask:none;mask:none;filter:none;transform:translateX(-50%)}html.look:not(#_) #s4Intro .pl.me .ph .cast.flip{transform:translateX(-50%) scaleX(-1)}
+html.look #s4Intro .vs:has(.cast){clip-path:inset(-60px 0 0 0)}html.look #s4Intro .vs:has(.cast)::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(11,12,14,0) 50%,rgba(11,12,14,.34) 63%,rgba(11,12,14,.86) 77%,#0B0C0E 89%)}
+html.look:not(#_) #s4Intro .vs:has(.cast)::before{display:none}html.look:not(#_) #s4Intro .fo:has(.cast) .fo-sh{background:linear-gradient(180deg,rgba(8,9,11,.86) 0,rgba(8,9,11,.42) 22%,rgba(8,9,11,.05) 40%,rgba(8,9,11,.1) 52%,#0B0C0E 73%)}
+html.look:not(#_) #s4Intro .vs:has(.cast) .pt-n{z-index:3}
+html.look #s4Intro .ph .cut{opacity:0;transition:opacity .25s}html.look #s4Intro .ph.has-cut .cut{opacity:1}html.look #s4Intro .ph.has-cut .pt:not(.cut){opacity:0;transition:opacity .25s}
+html.look #s4Intro .pt-n{position:relative;z-index:1;padding:0 8px 0 var(--px);display:flex;flex-direction:column;gap:7px}
+html.look #s4Intro .pl.op .pt-n{padding:0 var(--px) 0 8px;align-items:flex-end;text-align:right}
+html.look:not(#_) #s4Intro .nm{display:block;font:400 clamp(46px,13.2vw,60px)/.86 var(--hu-d);letter-spacing:.005em;text-align:inherit;color:#fff;overflow:visible;overflow-wrap:normal;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+html.look:not(#_) #s4Intro .nm.long{font-size:clamp(38px,11vw,50px)}html.look:not(#_) #s4Intro .nm.xl{font-size:clamp(30px,8.4vw,40px)}
+html.look:not(#_) #s4Intro .av{display:inline-flex;align-items:baseline;gap:7px;padding:0;background:none;font:400 28px/1 var(--hu-d);letter-spacing:.01em;color:var(--hu-ink)}html.look:not(#_) #s4Intro .av{align-self:flex-start;flex-direction:row-reverse;justify-content:flex-end}html.look:not(#_) #s4Intro .pl.op .av{align-self:flex-end;flex-direction:row}
+html.look:not(#_) #s4Intro .av small{text-transform:none;font:500 14px/1 var(--hu-b);letter-spacing:0;color:var(--hu-mut)}
+/* three to five in the room: the same line-up, narrower, no seam */
+html.look:not(#_) #s4Intro .vs.many{display:flex}html.look:not(#_) #s4Intro .vs.many::before{display:none}html.look:not(#_) #s4Intro .vs.many .pl{flex:1 1 0}html.look:not(#_) #s4Intro .vs.many .ph{margin:0 -22%}html.look:not(#_) #s4Intro .vs.many .pt-n{padding:0 2px;align-items:center;text-align:center}html.look:not(#_) #s4Intro .vs.many .nm{font-size:clamp(20px,6.4vw,34px)}
+html.look:not(#_) #s4Intro .v{position:absolute;left:50%;bottom:34px;margin:0;transform:translateX(-50%);display:none}
+html.look #s4Intro .fo-ft{position:relative;z-index:2;padding:16px var(--px) 0;display:flex;flex-direction:column;gap:10px}
+html.look #s4Intro .fo-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16)}
+html.look:not(#_) #s4Intro .fm{margin:0;padding:0;text-align:left;font:400 24px/1 var(--hu-d);letter-spacing:.03em;color:var(--hu-ink)}html.look:not(#_) #s4Intro .fm.long{font-size:20px}
+html.look #s4Intro .stk{display:flex;align-items:baseline;gap:8px;white-space:nowrap}html.look #s4Intro .stk small{font:500 14px/1 var(--hu-b);color:var(--hu-mut)}html.look #s4Intro .stk b{font:400 24px/1 var(--hu-d);color:var(--hu-grn)}
+html.look:not(#_) #s4Intro .fact,html.look:not(#_) #s4Intro .rule{margin:0;text-align:left;font:500 15px/1.3 var(--hu-b);color:var(--hu-mut)}html.look:not(#_) #s4Intro .rule{color:var(--hu-ink)}
+html.look:not(#_) #s4Intro .go{display:block;padding:6px 0 0}
+html.look:not(#_) #s4Intro .go span{display:flex;align-items:center;justify-content:center;min-height:58px;padding:3px 20px 0;border-radius:10px;background:var(--hu-red);color:#fff;font:400 26px/1 var(--hu-d);letter-spacing:.04em;box-sizing:border-box;box-shadow:none;opacity:1;animation:none!important;transition:none}
+/* in: the room settles, the title drops, they step in from their own sides, the names and the button land. All done by 0.66 s */
+html.look #s4Intro .fo-bg{animation:foBg .66s cubic-bezier(.2,.7,.2,1) both}@keyframes foBg{from{transform:scale(1.07)}}
+html.look #s4Intro .hdr{animation:foT .36s .04s cubic-bezier(.2,.8,.2,1) both}@keyframes foT{from{opacity:0;transform:translateY(-14px)}}
+html.look #s4Intro .pl.me .ph{animation:foL .44s .08s cubic-bezier(.2,.9,.2,1) both}@keyframes foL{from{opacity:0;transform:translateX(-46%)}}
+html.look #s4Intro .pl.op .ph{animation:foR .44s .13s cubic-bezier(.2,.9,.2,1) both}@keyframes foR{from{opacity:0;transform:translateX(46%)}}
+html.look #s4Intro .pt-n{animation:foU .34s .24s cubic-bezier(.2,.9,.2,1) both}html.look #s4Intro .fo-ft{animation:foU .34s .32s cubic-bezier(.2,.9,.2,1) both}@keyframes foU{from{opacity:0;transform:translateY(18px)}}
+@media (max-width:370px),(max-height:700px){html.look:not(#_) #s4Intro .fo{--px:16px;padding-top:calc(env(safe-area-inset-top,0px) + 14px)}html.look:not(#_) #s4Intro .go span{min-height:52px}html.look #s4Intro .fo-ft{gap:8px;padding-top:12px}html.look #s4Intro .fo-row{padding-top:11px}}
+@media (min-width:800px),(orientation:landscape){html.look:not(#_) #s4Intro .fo{--px:32px;--mid:clamp(230px,27vw,380px)}html.look:not(#_) #s4Intro .fo-bg{background-position:50% 42%}
+  html.look:not(#_) #s4Intro .hdr{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 3vh);text-align:center;z-index:2}html.look:not(#_) #s4Intro .evn,html.look:not(#_) #s4Intro .evn.long{text-align:center;font-size:clamp(34px,5.4vw,76px)}html.look:not(#_) #s4Intro .hdr .ev{text-align:center!important}
+  html.look:not(#_) #s4Intro .vs{position:absolute;inset:0;margin:0 auto;width:min(100%,1360px);height:auto;grid-template-columns:1fr var(--mid) 1fr;padding:0 max(24px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));box-sizing:border-box}
+  html.look:not(#_) #s4Intro .pl.me{grid-column:1}html.look:not(#_) #s4Intro .pl.op{grid-column:3}html.look:not(#_) #s4Intro .vs.many .pl{grid-column:auto}
+  html.look:not(#_) #s4Intro .ph,html.look:not(#_) #s4Intro .pl.op .ph{margin:14vh -14% 0 0}html.look:not(#_) #s4Intro .pl.op .ph{margin:14vh 0 0 -14%}html.look #s4Intro .pt-n,html.look #s4Intro .pl.op .pt-n{padding:0}
+  html.look:not(#_) #s4Intro .nm{font-size:clamp(34px,6vw,84px)}html.look:not(#_) #s4Intro .nm.long{font-size:clamp(30px,5vw,68px)}html.look:not(#_) #s4Intro .nm.xl{font-size:clamp(22px,3.4vw,46px)}html.look #s4Intro .vs::before{display:none!important}
+  html.look #s4Intro .fo-ft{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom,0px));width:calc(var(--mid) - 24px);margin-left:calc(var(--mid)*-.5 + 12px);padding:0;text-align:center}html.look #s4Intro .fo-row{flex-direction:column;align-items:center;gap:8px;border:0;padding:0}html.look:not(#_) #s4Intro .fact,html.look:not(#_) #s4Intro .rule{text-align:center}
+  html.look #s4Intro .fo-sh{background:linear-gradient(180deg,rgba(8,9,11,.8) 0,rgba(8,9,11,.15) 34%,rgba(8,9,11,.2) 50%,rgba(8,9,11,.93) 88%)}}
+@media (orientation:landscape) and (max-height:500px){html.look #s4Intro .fo-ft{gap:5px}html.look:not(#_) #s4Intro .go span{min-height:46px;font-size:22px}html.look:not(#_) #s4Intro .fm{font-size:20px}html.look:not(#_) #s4Intro .av{font-size:22px}}
+@media (prefers-reduced-motion:reduce){html.look .m180 .m-ty{animation-name:m180Sh}html.look .m180 .m-ty img.k{animation:none}html.look .m180 .k0{opacity:.75}html.look .m180 .m-ty .rim{animation:none;opacity:.55}html.look .s4max .m-room{display:none}html.look:not(#_) .s4py :is(.py-rib,.py-dbl){animation-name:pyFd!important;transform:none!important}html.look:not(#_) :is(#bustCue .bc,.dcd-ban,.pub-band,#coCard){animation:none}html.look #s4Intro *,html.look #s4bug .bsl i.nw,html.look:not(#_) #vscore#vscore>*,html.look .s4max .mx-nm::after,html.look #s4Ft .rg{animation:none!important}html.look .s4max .mx-nm::after{display:none}}
+
+/* practice and drills keep their own board; same ground, same type, square to the screen */
+html.look:not(#_) body.lk-match:not(.s4m) .sb{background:var(--hu-can)!important;border:0!important;border-radius:0!important;box-shadow:none!important}

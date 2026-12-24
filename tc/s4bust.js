@@ -49,6 +49,8 @@ body.bustcue-on #s4Ft{opacity:0!important;transition:none!important}
   function vis(e) { try { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .05) return false; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; } catch (x) { return false; } }
   /* where the cue will sit (same box the game's .mid callout uses): only an overlay that actually reaches this box blocks it */
   function spot(kind, xh) {
+    /* S5 LOOK: the cue stands up from the split line (tc/look/40hud.css), full width of the board */
+    if (window.TOPS_LAYOUT) { const v = k => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(k)) || 0, sy = v('--hu-sy'); if (sy) return { l: 0, r: v('--lk-bw') || innerWidth, t: sy - (kind === 'miss' ? 66 : 84 + (xh | 0)), b: sy }; }
     const cs = getComputedStyle(document.documentElement), n = (v, d) => { const x = parseFloat(cs.getPropertyValue(v)); return isFinite(x) ? x : d; };
     const bw = n('--lk-bw', innerWidth), hdr = n('--lk-hdr', 40), bh = n('--lk-bh', innerHeight * .5), w = Math.min(bw * .92, 340), t = hdr + bh * .34 + (kind === 'miss' ? 70 : 0);
     return { l: (bw - w) / 2, r: (bw + w) / 2, t: t - 4, b: t + (kind === 'miss' ? 64 : 92) + (xh | 0) };
