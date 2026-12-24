@@ -116,7 +116,7 @@ def assemble(r, key, pics, tmp):
         for f in range(5):
             F = h.F[f]
             for q in range(3):
-                Y = nz(Fm @ F['X'][q]); Z = Fm @ F['P'][q]; Z = nz(Z - Y * (Z @ Y)); Rw = np.stack([np.cross(Y, Z), Y, Z], 1); rest[(f, q)] = Rw; setw(nidx[f'{sd}Hand{FN[f]}{q + 1}'], Rw, Hd + Fm @ F['J'][q] * L)      # x = the curl axis (+ closes a right finger, - a left one, as on the old rigs); y along; z toward the palm
+                Y = nz(Fm @ F['X'][q]); Z = Fm @ F['P'][q] * (1 if sd == 'Right' else -1); Z = nz(Z - Y * (Z @ Y)); Rw = np.stack([np.cross(Y, Z), Y, Z], 1); rest[(f, q)] = Rw; setw(nidx[f'{sd}Hand{FN[f]}{q + 1}'], Rw, Hd + Fm @ F['J'][q] * L)      # x = the curl axis (+ closes a right finger, - a left one, as on the old rigs); y along; z toward the palm on the right hand, out of the back on the left
             e = nidx.get(f'{sd}Hand{FN[f]}4') or next((i for i, n in enumerate(nodes) if glb.bname(n.get('name', '')) == f'{sd}Hand{FN[f]}4'), None)
             if e is not None: setw(e, rest[(f, 2)], Hd + Fm @ F['J'][3] * L)
         HW = C[:3, :3] @ W1[nidx[sd + 'Hand']][:3, :3]; HW = HW / np.linalg.norm(HW, axis=0); sh = {}
