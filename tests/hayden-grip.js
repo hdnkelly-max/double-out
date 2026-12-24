@@ -1,3 +1,4 @@
+// S5 look (24 Dec): this checks the pre-look pose / figures, which ?look=0 still loads; the new throw and figures are checked by tests/look-chars.js
 // HAYDEN v4 (Director d74033c1): the figure's right-hand fingers take hayden_grip_hold while the dart is held (aim / pull) and hayden_grip_release once it leaves (fly / follow / reset); materials are hayden_skin / hayden_hair / hayden_cloth with roughness in Director's bands.
 // usage: node tests/hayden-grip.js   (serves the build over http so the GLB loads)
 const {chromium}=require('playwright');const path=require('path'),http=require('http'),fs=require('fs');
@@ -6,7 +7,7 @@ const srv=http.createServer((q,s)=>{const f=path.join(root,decodeURIComponent(q.
 (async()=>{await new Promise(r=>srv.listen(0,r));const port=srv.address().port;const fail=[];
  const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.addInitScript(()=>{window.TOPS_DEBUGHOOKS=true;});await p.route(/jsdelivr|supabase\.co|googleapis|gstatic/,r=>r.abort());
- await p.goto(`http://localhost:${port}/index.html?s3=1&s4=1`);await p.waitForFunction(()=>typeof V!=='undefined'&&V._qa&&V._qa.rigReady&&V._qa.rigReady(),null,{timeout:240000});
+ await p.goto(`http://localhost:${port}/index.html?s3=1&s4=1&look=0`);await p.waitForFunction(()=>typeof V!=='undefined'&&V._qa&&V._qa.rigReady&&V._qa.rigReady(),null,{timeout:240000});
  await p.evaluate(()=>{save.authSeen=true;save.lessonDone=true;save.name='Hayden';persist();});await p.reload({timeout:180000});await p.waitForFunction(()=>typeof V!=='undefined'&&V._qa&&V._qa.rigReady&&V._qa.rigReady(),null,{timeout:240000});await p.waitForTimeout(6000);
  await p.evaluate(()=>{save.authSeen=true;save.name='Hayden';save.lessonDone=true;$('login').hidden=true;newCareer();save.tcIntro=1;save.tcWelcomed=1;beginMatch({mode:'career',tier:0,p0:'Hayden',oppName:'Pete the Plumber',oppAvg:45,legs:3,start:501});});
  await p.waitForFunction(()=>{const f=V._qa.fpFig&&V._qa.fpFig();return f&&f.userData&&f.userData.B&&f.userData.B.RightHandIndex1&&TOPS_RIGS().ids.includes('hayden');},null,{timeout:120000});

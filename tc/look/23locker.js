@@ -9,7 +9,7 @@
   const worn = k => { try { const L = save.look || {}; return (L.wear || {})[k] || (L.cel || {})[k] || (L.tkit || {})[k] || (k === 'title' ? L.title : null); } catch (e) { return null; } };
   /* your player: the still of your own model on this site, else the game's render of your look */
 const meStill = () => { try { const a = window.TOPS_CASTART, u = a && a.me && a.me('hero'); if (u) return u; } catch (e) {} let who = ''; try { who = window.TOPS_TRME ? TOPS_TRME() : ''; } catch (e) {} return who ? `s3/town/art/home/home_char_relaxed_${who}.webp` : ''; };
-  const room = () => X.ART('venues/locker.webp', X.s3('assets/rb/lk_plate.jpg'));
+  const room = () => X.ART('venues/locker.webp', X.s3("s3/assets/rb/lk_plate.jpg"));
 
   function loadout(M, api) {
     const { v, c, t } = M, b = barrel(), xp = (() => { try { return window.TOPS_XPHIST ? TOPS_XPHIST.model() : null; } catch (e) { return null; } })(), D = T() && T().D, cos = (D && D.COS) || {};

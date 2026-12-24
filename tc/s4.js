@@ -280,7 +280,7 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
     const dq = new T.Quaternion().setFromUnitVectors(cur, dir.clone().normalize()); const wq = bone.getWorldQuaternion(new T.Quaternion()), pq = bone.parent.getWorldQuaternion(new T.Quaternion()); const lq = pq.invert().multiply(dq.multiply(wq)); bone.quaternion.slerp(lq, w); bone.updateMatrixWorld(true); }
   // play a Mixamo clip, retargeting track names to the bones this figure has (as the walk-on's clipOn)
   function clip(me, name, once) {
-    try { const Q = q(); const r = Q.playClip(me, name, { fade: .25, once }); if (!r) return null; let hip = null; me.traverse(o => { if (!hip && o.isBone && /Hips$/.test(o.name)) hip = o.name; });
+    try { const Q = q(); const r = Q.playClip(me, name, { fade: .25, once }); if (!r) return null; if (r.tm) return r; let hip = null; me.traverse(o => { if (!hip && o.isBone && /Hips$/.test(o.name)) hip = o.name; });
       const want = hip ? hip.slice(0, -4) : '', have = (me.userData.ck || '') + '_'; if (!hip || want === have) return r;
       const src = r._clip; r.stop(); const key = name + '@' + want; me.userData.tcClips = me.userData.tcClips || {};
       const c = me.userData.tcClips[key] || (me.userData.tcClips[key] = new T.AnimationClip(key, src.duration, src.tracks.filter(t => !/Hips\.position$/.test(t.name)).map(t => { const x = t.clone(); x.name = x.name.replace(have, want); return x; })));
