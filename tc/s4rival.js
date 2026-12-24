@@ -22,16 +22,16 @@
   const L = () => { const x = window.TOPS_LIVING; return x && !x.off && typeof x.rivalFor === 'function' ? x : null; };
   const oppOf = s => { try { const o = s && s.p && s.p[1]; return o ? (o.disp || o.name || '') : ''; } catch (e) { return ''; } };
   const meName = () => { try { return String((typeof save !== 'undefined' && save.name) || 'You').split(' ')[0]; } catch (e) { return 'You'; } };
-  const KIND = { nemesis: 'Nemesis', banker: 'Bogey man', shadow: 'Shadow', emerging: 'Rivalry' };
-  const HEAD = { nemesis: (m, o) => `${m} slays the nemesis`, banker: (m, o) => `${m} breaks the ${o} hoodoo`, shadow: (m, o) => `${m} shakes off ${o}`, emerging: (m, o) => `${m} draws first blood on ${o}` };
+  const KIND = { rival: 'Your rival', nemesis: 'Nemesis', banker: 'Bogey man', shadow: 'Shadow', emerging: 'Rivalry' };
+  const HEAD = { rival: (m, o) => M.before && M.before.run === 2 ? `${m} settles it with ${o}` : `${m} gets the better of ${o}`, nemesis: (m, o) => `${m} slays the nemesis`, banker: (m, o) => `${m} breaks the ${o} hoodoo`, shadow: (m, o) => `${m} shakes off ${o}`, emerging: (m, o) => `${m} draws first blood on ${o}` };
 
   const M = { before: null, opp: '' };
   try { if (typeof beginMatch === 'function') { const _bm = beginMatch; window.beginMatch = beginMatch = function () { M.before = null; M.opp = '';
-      const r = _bm.apply(this, arguments); try { const o = oppOf(gS()), Lv = L(); if (o && Lv) { M.opp = o; const rv = Lv.rivalFor(o); M.before = rv ? { kind: rv.kind, h2h: Object.assign({}, rv.h2h) } : null; } } catch (e) {} return r; }; } } catch (e) {}
+      const r = _bm.apply(this, arguments); try { const o = oppOf(gS()), Lv = L(); if (o && Lv) { M.opp = o; const gr = window.TOPS_S4RIVALG && TOPS_S4RIVALG.get ? TOPS_S4RIVALG.get() : null, rv = gr && gr.id === o ? { kind: 'rival', h2h: { w: gr.w, l: gr.l }, run: gr.run } : (x => x && x.kind === 'nemesis' ? x : null)(Lv.rivalFor(o)); M.before = rv ? { kind: rv.kind, h2h: Object.assign({}, rv.h2h), run: rv.run | 0 } : null; } } catch (e) {} return r; }; } } catch (e) {}
 
   function what(s) { if (!s || !s.won || !M.before) return null; const o = M.opp || oppOf(s); if (!o) return null;
     let now = null; try { now = L() && L().rivalFor(o); } catch (e) {}
-    const h = now && now.h2h ? now.h2h : { w: (M.before.h2h.w || 0) + 1, l: M.before.h2h.l || 0 }, kind = M.before.kind;
+    const h = M.before.kind !== 'rival' && now && now.h2h ? now.h2h : { w: (M.before.h2h.w || 0) + 1, l: M.before.h2h.l || 0 }, kind = M.before.kind;
     return { opp: o, kind, lab: KIND[kind] || 'Rival', w: h.w, l: h.l, head: (HEAD[kind] || HEAD.emerging)(meName(), o) }; }
 
   const ST = { on: false, pend: 0, seen: null, end: null };

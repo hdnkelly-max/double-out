@@ -4,7 +4,8 @@ const fs = require('fs'), path = require('path'), cp = require('child_process');
 const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const f = [];
 const rd = p => fs.readFileSync(path.join(dir, p), 'utf8');
 if (!fs.existsSync(path.join(dir, 'index.html'))) cp.execSync('node build.js', { cwd: dir, stdio: 'ignore' });
-const page = rd('index.html'), count = (h, s) => h.split(s).length - 1;
+/* index.html is a shell plus hashed files since the page split (tools/split/split.js); double-out.html is the same page in one file */
+const page = rd(fs.existsSync(path.join(dir, 'double-out.html')) ? 'double-out.html' : 'index.html'), count = (h, s) => h.split(s).length - 1;
 // 1 each module exactly once in the built page
 const sigs = { 'tc/s4cast.js': 'root.TOPS_CASTPIN = API;', 'tc/s4tips.js': 'root.TOPS_TIPS = api;', 'tc/s4cheeky.js': 'window.TOPS_S4CHEEKY = {', 'tc/s4queue.js': 'root.TOPS_QUEUE = { on: true,', 'tc/s4ring.js': 'root.TOPS_RING = api;', 'tc/s4decider.js': 'TOPS_DECIDER', 'tc/s4bust.js': 'window.TOPS_BUST = {', 'tc/s4loopfix.js': 'window.TOPS_LOOPFIX = {', 'tc/s4throwanim.js': 'root.TOPS_TA = {', 'tc/walkfix.js': 'root.TOPS_WALKFIX = {' };
 for (const [file, sig] of Object.entries(sigs)) { const src = rd(file); if (!src.includes(sig)) { f.push(`1 signature not in ${file}`); continue; } const n = count(page, sig); if (file !== 'tc/s4decider.js' && n !== 1) f.push(`1 ${file}: ${n} copies of its API line in the page (want 1)`); if (file === 'tc/s4decider.js' && n < 1) f.push('1 decider missing'); }

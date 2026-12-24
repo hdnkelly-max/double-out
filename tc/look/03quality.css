@@ -1,0 +1,4 @@
+/* what the page itself gives up first when a phone is short of time (tc/look/03quality.js sets q1..q4 on <html>) */
+html.look.q1 #grain{display:none!important}
+html.look.q1 body.lk-match *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.look.q2 body.lk-match #grade,html.look.q2 body.lk-match #vig{display:none!important}
