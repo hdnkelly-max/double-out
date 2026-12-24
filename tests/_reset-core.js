@@ -110,14 +110,14 @@ const signedCase=async(mode)=>{const tag='iphone signed-in '+mode;const {p,ctx,s
  const adv=await advance(p,st,true,'hub');const last=adv==='reloaded'?null:await p.evaluate(()=>TOPS_RESET.last).catch(()=>null);out.push({tag,after:adv,last});
  if(mode==='ok'){if(adv!=='reloaded')F(tag,'no reset with the cloud save confirmed ('+adv+')');else{await afterReload(p,tag);
    /* ChatGPT P1: a cloud copy older than the confirmed save must not replace it on the new page; a newer one (another device) still does.
-      Season 4 keeps saves in tops_saves_s5 and meets the cloud through TOPS_S4SAVE (tc/rollover.js), not netAdopt (the old netSignedIn is replaced), so the
+      Season 4 keeps saves in tops_saves_s4 and meets the cloud through TOPS_S4SAVE (tc/rollover.js), not netAdopt (the old netSignedIn is replaced), so the
       same two checks run on that real path: an S4 sign-in against an in-memory server, then pull() against an older row and a newer row. */
-   const s4=await p.evaluate(()=>!!(window.TOPS_S4SAVE&&typeof netSignedIn==='function'&&typeof SEASON!=='undefined'&&/^doubleout_s5:/.test((window.TOPS_SAVE_NS&&TOPS_SAVE_NS.key)||'')));
+   const s4=await p.evaluate(()=>!!(window.TOPS_S4SAVE&&typeof netSignedIn==='function'&&typeof SEASON!=='undefined'&&/^doubleout_s4:/.test((window.TOPS_SAVE_NS&&TOPS_SAVE_NS.key)||'')));
    let g;
    if(s4){g=await p.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));let puts=0;const row={data:null,sv:0};const uid='11111111-1111-4111-8111-111111111111';
-     NET.sb={rpc:async(n,a)=>{if(n==='tops_s4_mine')return {data:{status:'found',identity:{name:'Test'}},error:null};/* 'found' skips the guest-career question (askGuest waits for a tap) */
-       if(n==='tops_init5'){row.data=Object.assign({},a.p_seed,{career:JSON.parse(JSON.stringify(save.career||{})),matches:save.matches||0});delete row.data.owner;row.sv=5;return {data:{ok:true,created:true,data:row.data,sv:5},error:null};}
-       if(n==='tops_save5_put'){puts++;row.sv+=1;row.data=JSON.parse(JSON.stringify(a.p_data));return {data:{ok:true,sv:row.sv},error:null};}
+     NET.sb={rpc:async(n,a)=>{if(n==='tops_s3_mine')return {data:{status:'found',identity:{name:'Test'}},error:null};/* 'found' skips the guest-career question (askGuest waits for a tap) */
+       if(n==='tops_init4'){row.data=Object.assign({},a.p_seed,{career:JSON.parse(JSON.stringify(save.career||{})),matches:save.matches||0});delete row.data.owner;row.sv=5;return {data:{ok:true,created:true,data:row.data,sv:5},error:null};}
+       if(n==='tops_save4_put'){puts++;row.sv+=1;row.data=JSON.parse(JSON.stringify(a.p_data));return {data:{ok:true,sv:row.sv},error:null};}
        return {data:{ok:true},error:null};},
        from:()=>({insert:async()=>({error:null}),upsert:async()=>({error:null}),select:()=>({eq:()=>({maybeSingle:async()=>({data:row.data?{data:JSON.parse(JSON.stringify(row.data)),sv:row.sv}:null,error:null})/* a real read is a fresh copy: the stub handed out its own object, so an adopted career and the 'server row' were one object and a local purchase changed the row too (6 Dec) */})})}),channel:()=>({on(){return this;},subscribe(){return this;}}),removeChannel(){},auth:{getSession:async()=>({data:{session:null}}),signOut:async()=>{}}};
      Promise.resolve(netSignedIn({id:uid,user_metadata:{full_name:'Test'}})).catch(()=>{});for(let i=0;i<100&&!TOPS_S4SAVE.active();i++)await wait(100);

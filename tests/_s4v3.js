@@ -6,9 +6,9 @@ module.exports = async function harness(dir, tag) {
   H.sv = uid => srv.rows[uid] && srv.rows[uid].sv; H.bankOf = uid => srv.rows[uid] && srv.rows[uid].data.career.bank;
   // the server row as it was at sv, with other career data
   H.rollBack = (uid, sv, bank) => { const r = J(srv.rows[uid]); r.sv = sv; r.data.sv = sv; r.data.career.bank = bank; srv.rows[uid] = r; return r; };
-  H.flag = (p, uid) => p.evaluate(uid => localStorage.getItem('tops_s5_behind:' + uid), uid);
-  H.confOf = (p, uid) => p.evaluate(uid => localStorage.getItem('tops_s5_conf:' + uid), uid);
-  H.bks = (p, uid) => p.evaluate(uid => Object.keys(localStorage).filter(k => k.startsWith('tops_s5_behind_bk:' + uid + ':')).length, uid);
+  H.flag = (p, uid) => p.evaluate(uid => localStorage.getItem('tops_s4_behind:' + uid), uid);
+  H.confOf = (p, uid) => p.evaluate(uid => localStorage.getItem('tops_s4_conf:' + uid), uid);
+  H.bks = (p, uid) => p.evaluate(uid => Object.keys(localStorage).filter(k => k.startsWith('tops_s4_behind_bk:' + uid + ':')).length, uid);
   H.pull = p => p.evaluate(() => TOPS_S4SAVE.pull());
   H.putsFor = uid => srv.puts.filter(x => x.uid === uid).length;
   H.state = p => p.evaluate(() => TOPS_S4SAVE.state());

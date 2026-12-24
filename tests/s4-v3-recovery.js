@@ -17,11 +17,11 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     const sleep = ms => p.waitForTimeout(ms);
 
     // ---- 1a a pull that is deciding blocks pushes (the claim: st.pulling already closes risk 1) ----
-    let L = await H.upTo(p, U.u1, 5); const B1 = L.base; srv.fail.tops_save5_put = 99; await H.play(p, 5555); srv.fail.tops_save5_put = 0; await H.quiet(p, 200);   // unsent 5555
+    let L = await H.upTo(p, U.u1, 5); const B1 = L.base; srv.fail.tops_save4_put = 99; await H.play(p, 5555); srv.fail.tops_save4_put = 0; await H.quiet(p, 200);   // unsent 5555
     const ahead = J(srv.rows[U.u1]); ahead.sv = B1 + 1; ahead.data.sv = B1 + 1; ahead.data.career.bank = 9999; srv.rows[U.u1] = ahead;   // another device went on
-    const put0 = (await H.local(p)).puts; srv.delay.tops_s5_conflict_put = 1400;   // the kept copy is slow: the pull sits in keepStable
+    const put0 = (await H.local(p)).puts; srv.delay.tops_s4_conflict_put = 1400;   // the kept copy is slow: the pull sits in keepStable
     await p.evaluate(() => { window.__pl = TOPS_S4SAVE.pull(); }); await sleep(400);
-    const mid = await p.evaluate(async () => { cloudPush(true); const a = await TOPS_S4SAVE.pushNow(); const b = await TOPS_S4SAVE.pushNow(); return { a, b, st: TOPS_S4SAVE.state(), puts: window.__calls.filter(x => x === 'tops_save5_put').length }; });
+    const mid = await p.evaluate(async () => { cloudPush(true); const a = await TOPS_S4SAVE.pushNow(); const b = await TOPS_S4SAVE.pushNow(); return { a, b, st: TOPS_S4SAVE.state(), puts: window.__calls.filter(x => x === 'tops_save4_put').length }; });
     ok(mid.puts === put0, '1a while the pull holds keepStable: cloudPush(true) and two pushNow sent no save', [mid.puts, put0]);
     ok(mid.a && mid.a.err === 'pulling' && mid.b && mid.b.err === 'pulling', '1a ...each was told the pull is deciding', [mid.a, mid.b]);
     await p.evaluate(() => window.__pl); await H.quiet(p, 600); L = await H.local(p);
@@ -32,12 +32,12 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     L = await H.upTo(p, U.u2, 5); const B2 = L.base, K2 = L.bank; const orig2 = J(srv.rows[U.u2]); H.rollBack(U.u2, 3, 300); await H.pull(p); await H.quiet(p, 200);
     ok((await H.state(p)).behind.kind === 'older', '1b setup: SERVER-BEHIND (older)');
     await H.play(p, 6001); const cf0 = srv.conflicts.length, pu0 = H.putsFor(U.u2);
-    const hi = J(orig2); hi.sv = B2 + 1; hi.data.sv = B2 + 1; hi.data.career.bank = 7777; srv.rows[U.u2] = hi; srv.delay.tops_s5_conflict_put = 1200;
+    const hi = J(orig2); hi.sv = B2 + 1; hi.data.sv = B2 + 1; hi.data.career.bank = 7777; srv.rows[U.u2] = hi; srv.delay.tops_s4_conflict_put = 1200;
     await p.evaluate(() => { window.__pl = TOPS_S4SAVE.pull(); }); await sleep(300);
     await p.evaluate(async () => { cloudPush(true); await TOPS_S4SAVE.pushNow(); }); await p.evaluate(() => window.__pl); await H.quiet(p, 500); L = await H.local(p);
     ok(srv.conflicts.length === cf0 && H.putsFor(U.u2) === pu0, '1b no conflict copy, no write: the pull never entered keepStable', [srv.conflicts.length - cf0, H.putsFor(U.u2) - pu0]);
     ok(L.st.behind && L.st.behind.kind === 'unverified' && L.st.behind.server === B2 + 1 && L.bank === 6001 && L.base === B2 && L.unsent, '1b still behind (unverified, sv ' + (B2 + 1) + '), local bank 6001 kept, base unchanged', [L.st.behind, L.bank, L.base]);
-    srv.delay.tops_s5_conflict_put = 0;
+    srv.delay.tops_s4_conflict_put = 0;
 
     // ---- 2 false recovery ----
     L = await H.upTo(p, U.u3, 10); const B3 = L.base; ok(B3 >= 10, '2 setup: base >= 10', B3); const K3 = L.bank; const good3 = J(srv.rows[U.u3]);
@@ -53,14 +53,14 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     // ---- 3 failed recovery: the conflict copy can't be kept ----
     L = await H.upTo(p, U.u4, 5); const B4 = L.base; H.rollBack(U.u4, 3, 300); await H.pull(p); await H.quiet(p, 200); await H.play(p, 4400);
     const up = J(srv.rows[U.u4]); up.sv = B4 + 2; up.data.sv = B4 + 2; up.data.career.bank = 99; srv.rows[U.u4] = up;
-    srv.fail.tops_s5_conflict_put = 99; await p.evaluate(() => { window.__lsFail = /tops_s5_conflict/; }); const pu4 = H.putsFor(U.u4);
+    srv.fail.tops_s4_conflict_put = 99; await p.evaluate(() => { window.__lsFail = /tops_s4_conflict/; }); const pu4 = H.putsFor(U.u4);
     await H.pull(p); await H.quiet(p, 400); await p.evaluate(async () => { cloudPush(true); await TOPS_S4SAVE.pushNow(); }); L = await H.local(p);
     ok(L.st.behind && L.bank === 4400 && L.base === B4 && !L.st.stopped && H.putsFor(U.u4) === pu4, '3 higher sv + no copy possible: local unchanged, writes blocked, saving not stopped', [L.st.behind, L.bank, L.base, L.st.stopped]);
-    srv.fail.tops_s5_conflict_put = 0; await p.evaluate(() => { window.__lsFail = null; });
+    srv.fail.tops_s4_conflict_put = 0; await p.evaluate(() => { window.__lsFail = null; });
 
     // ---- 4 an in-flight push when the state begins ----
     L = await H.upTo(p, U.u5, 5); const B5 = L.base; const conf5 = await H.confOf(p, U.u5); ok(!!conf5, '4 setup: a conf record is stored', conf5);
-    srv.delay.tops_save5_put = 900;
+    srv.delay.tops_save4_put = 900;
     await p.evaluate(() => { career().bank = 5150; persist(); window.__pp = TOPS_S4SAVE.pushNow(); }); await sleep(250);
     await p.evaluate(() => TOPS_S4SAVE._enterBehind('older', 3)); const flag5 = await H.flag(p, U.u5);
     const r5 = await p.evaluate(() => window.__pp); L = await H.local(p);
@@ -73,21 +73,21 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     srv.rows[U.u6] = J(orig6); const pu6 = H.putsFor(U.u6); await H.pull(p); await H.settle(p); L = await H.local(p);
     ok(!L.st.behind && H.putsFor(U.u6) > pu6 && H.bankOf(U.u6) === 6600, '5a the server row is what this device confirmed (conf record): the state ends, the unsent progress goes up', [L.st.behind, H.putsFor(U.u6) - pu6, H.bankOf(U.u6)]);
     // 5b: no conf record and unsent progress at entry (so no clean backup either): the row at the old sv can not be proven
-    L = await H.upTo(p, U.u7, 5); const orig7 = J(srv.rows[U.u7]); srv.fail.tops_save5_put = 99; await H.play(p, 7700); srv.fail.tops_save5_put = 0; await H.quiet(p, 200);
-    await p.evaluate(u => localStorage.removeItem('tops_s5_conf:' + u), U.u7); H.rollBack(U.u7, 3, 300); await H.reload2(p); await H.sign(p, U.u7); await H.quiet(p, 300); L = await H.local(p);
+    L = await H.upTo(p, U.u7, 5); const orig7 = J(srv.rows[U.u7]); srv.fail.tops_save4_put = 99; await H.play(p, 7700); srv.fail.tops_save4_put = 0; await H.quiet(p, 200);
+    await p.evaluate(u => localStorage.removeItem('tops_s4_conf:' + u), U.u7); H.rollBack(U.u7, 3, 300); await H.reload2(p); await H.sign(p, U.u7); await H.quiet(p, 300); L = await H.local(p);
     ok(L.st.behind && L.st.behind.kind === 'older' && L.bank === 7700 && L.unsent, '5b setup: unsent progress, no conf record, server older: SERVER-BEHIND', [L.st.behind, L.bank, L.unsent]);
     srv.rows[U.u7] = J(orig7); const pu7 = H.putsFor(U.u7); await H.pull(p); await H.quiet(p, 500); L = await H.local(p);
     ok(L.st.behind && L.bank === 7700 && H.putsFor(U.u7) === pu7, '5b the server is back at the old sv but nothing proves it is this device\'s history: stays behind, no write', [L.st.behind, L.bank, H.putsFor(U.u7) - pu7]);
 
     // ---- 6 legacy device: no conf record ----
-    L = await H.upTo(p, U.u8, 5); const B8 = L.base, same8 = J(srv.rows[U.u8]); await p.evaluate(u => localStorage.removeItem('tops_s5_conf:' + u), U.u8);
+    L = await H.upTo(p, U.u8, 5); const B8 = L.base, same8 = J(srv.rows[U.u8]); await p.evaluate(u => localStorage.removeItem('tops_s4_conf:' + u), U.u8);
     await H.pull(p); await H.quiet(p, 200); L = await H.local(p); ok(!L.st.behind && !L.unsent, '6a clean, same sv, same data, no conf record: not a conflict', [L.st.behind, L.unsent]);
     const chg = J(same8); chg.data.career.bank = 31337; srv.rows[U.u8] = chg; const pu8 = H.putsFor(U.u8); await H.pull(p); await H.quiet(p, 400); L = await H.local(p);
     ok(L.st.behind && L.st.behind.kind === 'diverged' && L.base === B8 && L.bank === same8.data.career.bank, '6b clean base ' + B8 + ', no conf record, server at the same sv with other data: SERVER-BEHIND (diverged), local kept', [L.st.behind, L.bank]);
     ok(H.putsFor(U.u8) === pu8 && H.bankOf(U.u8) === 31337 && H.sv(U.u8) === B8 && (await H.bks(p, U.u8)) >= 1, '6b no write, server row intact, this device\'s copy is in the backups', [H.putsFor(U.u8) - pu8, await H.bks(p, U.u8)]);
     // unsent progress, no record, same sv: it can't be compared, so the server's row is stored locally before the save goes up (both copies kept)
-    L = await H.upTo(p, U.u1, 5); const same1 = J(srv.rows[U.u1]); srv.fail.tops_save5_put = 99; await H.play(p, 1717); srv.fail.tops_save5_put = 0; await H.quiet(p, 200);
-    await p.evaluate(u => localStorage.removeItem('tops_s5_conf:' + u), U.u1); const bk1 = await H.bks(p, U.u1); await H.pull(p); await H.settle(p); L = await H.local(p);
+    L = await H.upTo(p, U.u1, 5); const same1 = J(srv.rows[U.u1]); srv.fail.tops_save4_put = 99; await H.play(p, 1717); srv.fail.tops_save4_put = 0; await H.quiet(p, 200);
+    await p.evaluate(u => localStorage.removeItem('tops_s4_conf:' + u), U.u1); const bk1 = await H.bks(p, U.u1); await H.pull(p); await H.settle(p); L = await H.local(p);
     ok(!L.st.behind && H.bankOf(U.u1) === 1717 && (await H.bks(p, U.u1)) === bk1 + 1, '6c unsent progress, no record, same sv: the server row was stored locally first, then the save went up', [L.st.behind, H.bankOf(U.u1), bk1, await H.bks(p, U.u1)]);
 
     // ---- 7 sv boundaries ----
@@ -127,7 +127,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     ok(H.putsFor(U.x0) === pu10 && srv.conflicts.length === cf10 && H.bankOf(U.x0) === 4243, '9b no write, no conflict copy, server row untouched', [H.putsFor(U.x0) - pu10]);
 
     // ---- 10 legacy compare: only bank, matches, Circuit level, week and history count are compared ----
-    const legacy = async (uid, change) => { L = await H.upTo(p, uid, 5); await p.evaluate(u => localStorage.removeItem('tops_s5_conf:' + u), uid);
+    const legacy = async (uid, change) => { L = await H.upTo(p, uid, 5); await p.evaluate(u => localStorage.removeItem('tops_s4_conf:' + u), uid);
       const r = J(srv.rows[uid]); change(r.data); srv.rows[uid] = r; await H.pull(p); await H.quiet(p, 300); return H.local(p); };
     L = await legacy(U.x1, d => { d.career.circuit.level = (d.career.circuit.level | 0) + 1; });
     ok(L.st.behind && L.st.behind.kind === 'diverged', '10a only the Circuit level differs (a compared field): diverged', L.st.behind);

@@ -24,17 +24,16 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     p.goto(base + '?s4=1', { timeout: 180000, waitUntil: 'commit' }).catch(() => {}); const seen = [];
     for (let i = 0; i < 90; i++) { await p.waitForTimeout(250); const s = await state(p); if (!s) continue; seen.push(s);
       if (s.login && !s.loginS4) { fail.push(v.k + ': the old sign-in painted ' + JSON.stringify(s)); break; } if (s.wel && !s.welS4) { fail.push(v.k + ': the old Season 3 welcome painted ' + JSON.stringify(s)); break; } if (s.title && !s.titleS4) { fail.push(v.k + ': the old title painted ' + JSON.stringify(s)); break; }
-      if ((s.login && s.loginS4) || (s.title && s.titleS4)) break; }
+      if (s.welS4 && s.wel) break; }
     const any = seen.find(s => s.s4 && s.loader); out[v.k] = { frames: seen.length, last: seen[seen.length - 1], loader: any || null };
-    if (!any || !any.mark || !/Season 5/.test(any.tag || '')) fail.push(v.k + ': the loader is not in the Season 4 look ' + JSON.stringify(any));
-    /* since 8 Dec a new player gets no welcome overlay: the first screen is the sign-in or the title, dressed */
-    if (!seen.some(s => (s.login && s.loginS4) || (s.title && s.titleS4))) fail.push(v.k + ': no dressed first screen ' + JSON.stringify(out[v.k].last));
+    if (!any || !any.mark || !/Season 4/.test(any.tag || '')) fail.push(v.k + ': the loader is not in the Season 4 look ' + JSON.stringify(any));
+    if (!seen.some(s => s.welS4 && s.wel)) fail.push(v.k + ': the Season 4 welcome never showed ' + JSON.stringify(out[v.k].last));
     await ctx.close(); }
 
   // B: sign-in, welcome seen
   { const { ctx, p } = await ctxP({ welSeen: true }); await p.goto(base + '?s4=1', { timeout: 180000 }); for (let i = 0; i < 60 && !(await p.evaluate(() => !!document.querySelector('#login.s4p-lgn')).catch(() => false)); i++) await p.waitForTimeout(250); await p.waitForTimeout(600);
     out.B = await p.evaluate(() => { const l = document.getElementById('login'); return { tag: (l.querySelector('.s4p-tag') || {}).textContent, txt: l.innerText, google: !!document.getElementById('btnGoogle') && getComputedStyle(document.getElementById('btnGoogle')).display !== 'none', bg: document.getElementById('loginBg').getAttribute('src'), iab: !!l.querySelector('.s4p-iab') }; });
-    if (out.B.tag !== 'Season 5' || /Season 3|A darts career/.test(out.B.txt) || !out.B.google || out.B.iab || !/pub_walk/.test(out.B.bg || '')) fail.push('B: sign-in ' + JSON.stringify(out.B).slice(0, 400));
+    if (out.B.tag !== 'Season 4' || /Season 3|A darts career/.test(out.B.txt) || !out.B.google || out.B.iab || !/pub_walk/.test(out.B.bg || '')) fail.push('B: sign-in ' + JSON.stringify(out.B).slice(0, 400));
     if (p._pe.length) fail.push('B: page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
 
   // C: an app's own browser (Instagram on iPhone)

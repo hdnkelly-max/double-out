@@ -14,25 +14,25 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     if (name === 'tc_state') { const t = this.tc[uid]; this.log.push('rpc:tc_state:' + uid); return { data: t ? { imported: true, own: t.own, unl: t.unl, picks: t.picks, since: 0 } : { imported: false, own: {}, unl: {}, picks: [], since: 0 }, error: null }; }
     if (name === 'tc_import') { this.log.push('rpc:tc_import:' + uid); if (!this.tc[uid]) this.tc[uid] = { own: Object.assign({}, a.p.own), unl: Object.fromEntries((a.p.unl || []).map(k => [k, 'import'])), picks: (a.p.picks || []).map((p, i) => ({ id: i + 1, reason: p.reason })) }; const t = this.tc[uid]; return { data: { imported: true, own: t.own, unl: t.unl, picks: t.picks, since: 0 }, error: null }; }
     return w0(uid, kind, name, a); };
-  const guest = n => ({ composure: 4, season: 1, name: 'Guesty', look: {}, matches: n, schema5: 1, born5: { from: 'local', at: 'x', v: 1 },
+  const guest = n => ({ composure: 4, season: 1, name: 'Guesty', look: {}, matches: n, schema4: 1, born4: { from: 'local', at: 'x', v: 1 },
     career: { tier: 0, wins: Math.ceil(n / 2), losses: Math.floor(n / 2), bank: 60 + 7 * n, circuit: { level: 0, week: 1 + n, bank: 60 + 7 * n, history: Array.from({ length: Math.min(n, 4) }, (_, i) => ({ id: 'pub_night', fin: i % 2 ? 'QF' : 'SF' })) },
       v3: { xp: 20 + n, lv: 1 + Math.floor(n / 2), fame: 5, con: [], unl: [{ lv: 2, k: 'pick', n: 'Card pick' }, { lv: 3, k: 'flight', v: '#f5f5dc', n: 'Ivory flights' }, { lv: 5, k: 'shirt', v: '#0b3d2e', n: 'Racing green shirt' }], rev: null, title: 'The Fill-in', conDone: 1, best: 0 },
       home: { tier: 0, alt: 'shed', style: 'classic', styles: ['classic'] } },
     ach: { first180: 1, firstWin: 1 }, trophies: [{ id: 'pub_night', at: 1 }],
     tc: { v: 1, own: { c1: 1, c2: 2 }, unl: { cos1: { at: 1, src: 'level:2' } }, paid: { 'lvl:2:0': 1 }, troph: [{ id: 'trA' }], picks: [{ id: 'k1_a', reason: 'Level 2', opts: ['c3', 'c4', 'c5'], at: 1 }], stats: {}, tiers: {}, exh: {}, since: 0, seq: 1, sets: {} } });
-  const seedGuest = async (n) => { const p = await H.open2('', { tops_s5_who: 'guest', ['doubleout_s5:guest']: JSON.stringify(guest(n)) }); return p; };
+  const seedGuest = async (n) => { const p = await H.open2('', { tops_s4_who: 'guest', ['doubleout_s4:guest']: JSON.stringify(guest(n)) }); return p; };
   const A = '99999999-9999-4999-8999-999999999999', g = guest(6);
-  const acct = () => ({ sv: 4, data: Object.assign(J(guest(2)), { name: 'Account', sv: 4, born5: { from: 'none', at: 'q', v: 1 }, career: Object.assign(J(guest(2).career), { bank: 500 }), tc: { v: 1, own: { a1: 1, a2: 3 }, unl: {}, paid: {}, troph: [], picks: [], stats: {}, tiers: {}, exh: {}, since: 0, seq: 1, sets: {} } }) });
+  const acct = () => ({ sv: 4, data: Object.assign(J(guest(2)), { name: 'Account', sv: 4, born4: { from: 'none', at: 'q', v: 1 }, career: Object.assign(J(guest(2).career), { bank: 500 }), tc: { v: 1, own: { a1: 1, a2: 3 }, unl: {}, paid: {}, troph: [], picks: [], stats: {}, tiers: {}, exh: {}, since: 0, seq: 1, sets: {} } }) });
   const mkAcct = () => { srv.rows[A] = acct(); srv.tc[A] = { own: { a1: 1, a2: 3 }, unl: {}, picks: [] }; };
   const live = p => p.evaluate(() => ({ name: save.name, bank: save.career && save.career.bank, own: (save.tc || {}).own, picks: ((save.tc || {}).picks || []).length, who: TOPS_S4SAVE.state().who }));
-  const slot = p => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('doubleout_s5:guest') || 'null') || {}; return { name: s.name, bank: s.career && s.career.bank, own: s.tc && s.tc.own, picks: (s.tc && s.tc.picks || []).length }; });
+  const slot = p => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('doubleout_s4:guest') || 'null') || {}; return { name: s.name, bank: s.career && s.career.bank, own: s.tc && s.tc.own, picks: (s.tc && s.tc.picks || []).length }; });
   const guestWhole = (x, tag, why) => ok(x && x.name === 'Guesty' && x.bank === g.career.bank && x.own && x.own.c1 === 1 && x.own.c2 === 2 && !x.own.a1 && x.picks >= 1, tag + ': ' + why, x);
   const signIn = async p => { await p.evaluate(uid => netSignedIn({ id: uid, user_metadata: {} }), A); await H.settle(p); await p.waitForTimeout(6000); };
   try {
     { // 8 server unreachable at sign-out
       const p = await seedGuest(6); mkAcct(); await signIn(p);
       const inn = await live(p); ok(inn.name === 'Account' && inn.bank === 500, '8: signed in, the account career is live', inn);
-      for (const k of ['tc_state', 'tc_import', 'tops_save5_put', 'tops_init5', 'tops_s4_mine']) srv.fail[k] = 99;
+      for (const k of ['tc_state', 'tc_import', 'tops_save4_put', 'tops_init4', 'tops_s3_mine']) srv.fail[k] = 99;
       await p.evaluate(() => netSignOut()); await p.waitForTimeout(800);
       guestWhole(await live(p), '8', 'signing out with the server down restores the guest career, cards and picks from the phone');
       const n0 = srv.log.filter(l => /tc_import/.test(l)).length; for (const k of Object.keys(srv.fail)) delete srv.fail[k];
@@ -41,7 +41,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
       ok(srv.log.filter(l => /tc_import/.test(l)).length === n0 && srv.tc[A].own.a1 === 1 && !srv.tc[A].own.c1 && srv.rows[A].data.career.bank === 500, '8: nothing imported, the account\'s cards and career untouched on the server', { n0, tc: srv.tc[A], bank: srv.rows[A].data.career.bank }); }
     { // 9 the session dies while signed in
       const p = await seedGuest(6); mkAcct(); await signIn(p);
-      for (const k of ['tc_state', 'tc_import', 'tops_save5_put', 'tops_init5', 'tops_s4_mine']) srv.fail[k] = 999;
+      for (const k of ['tc_state', 'tc_import', 'tops_save4_put', 'tops_init4', 'tops_s3_mine']) srv.fail[k] = 999;
       await p.evaluate(() => { save.career.bank = 4242; try { persist(); } catch (e) {} }); await p.waitForTimeout(1500);
       await p.evaluate(() => netSignOut()); await H.settle(p).catch(() => {}); await p.waitForTimeout(800);
       guestWhole(await live(p), '9', 'after the session died, signing out still restores the guest career whole');

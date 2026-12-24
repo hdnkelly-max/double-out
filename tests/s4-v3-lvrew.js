@@ -4,7 +4,7 @@
 // usage: node tests/s4-v3-lvrew.js [dir]
 const path = require('path'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
 (async () => {
-  const H = await require('./_s5launch.js')(dir, 'v3d'); const { ok } = H;
+  const H = await require('./_s4launch.js')(dir, 'v3d'); const { ok } = H;
   try {
     const p = await H.open('prod', '');
     const wrap = () => p.evaluate(() => { window.__ev = []; const l0 = TOPS_LOG.log; TOPS_LOG.log = function (k, d) { window.__ev.push([k, d]); return l0.apply(this, arguments); }; }); await wrap();

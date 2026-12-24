@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); } catch (e) {} });
     await p.route(/jsdelivr|googleapis|gstatic/, r => r.abort());
     await p.route(/supabase\.co/, r => { const u = r.request().url(); if (/tops_history/.test(u)) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(HIST) });
-      if (/tops_bestleg_s\d/.test(u)) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(BL) }); r.abort(); });
+      if (/tops_bestleg_s3/.test(u)) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(BL) }); r.abort(); });
     let loads = 0; p.on('load', () => loads++);
     const vis = sel => p.evaluate(sel => { const e = document.querySelector(sel); return !!(e && e.getClientRects().length && !e.disabled && getComputedStyle(e).visibility !== 'hidden'); }, sel).catch(() => false);
     const tap = async sel => { if (!(await vis(sel))) return false; try { await p.locator(sel).first().tap({ timeout: 8000 }); return true; } catch (e) { return false; } };
@@ -69,7 +69,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     if (r.empty) fail.push(w + ': empty state still showing with a title'); if (!r.cab) fail.push(w + ': no way to the Seasons 1 & 2 trophy cabinet');
     // best leg: the same number Career sends to the Best Leg board, with where it came from; the record line from Career's tops_bestleg_s3
     if (!(r.leg >= 9 && r.leg < 99) || !new RegExp('^' + r.leg + ' darts your best leg · season 3 kauri arms league night · week 1', 'i').test(r.bl || '') || !r.legAt || r.legAt.week !== 1) fail.push(w + ' best leg ' + JSON.stringify({ bl: r.bl, leg: r.leg, at: r.legAt }));
-    const rec = live.bl[0]; if (!rec || !new RegExp('season 5 record: ' + rec.darts + ' darts · ' + rec.name, 'i').test(r.bl || '')) fail.push(w + ' record line vs tops_bestleg_s3 ' + JSON.stringify({ bl: r.bl, rec }));
+    const rec = live.bl[0]; if (!rec || !new RegExp('season 3 record: ' + rec.darts + ' darts · ' + rec.name, 'i').test(r.bl || '')) fail.push(w + ' record line vs tops_bestleg_s3 ' + JSON.stringify({ bl: r.bl, rec }));
     const me = live.hist.find(x => x.you); const s2 = me && me.s2;
     if (!me || !new RegExp('season 1 ' + me.s1.furthest.n + ' ' + me.s1.bestAvg.toFixed(1) + ' avg ' + me.s1.bestLeg + ' darts season 2 ' + me.s2.furthest.n + ' ' + s2.bestAvg.toFixed(1) + ' avg ' + s2.bestLeg + ' darts', 'i').test(r.old || '')) fail.push(w + ' seasons vs tops_history ' + JSON.stringify({ old: r.old, me }));
     if (r.wide) fail.push(w + ': Trophies scrolls sideways');

@@ -39,9 +39,9 @@ const T00 = Date.now(); const log = (...a) => console.log(Math.round((Date.now()
     const full = normal ? name : name + ' Lovelock';
     const si = await p.evaluate(async full => {
       const wait = ms => new Promise(r => (window.__st0 || setTimeout)(r, ms)); const row = { data: null, sv: 0 }; window.__row = row; const uid = '22222222-2222-4222-8222-' + String(Math.abs([...full].reduce((a, c) => a * 31 + c.charCodeAt(0), 7))).padStart(12, '0').slice(0, 12);
-      NET.sb = { rpc: async (n, a) => { if (n === 'tops_s4_mine') return { data: { status: 'found', identity: { name: full.split(' ')[0] } }, error: null };
-          if (n === 'tops_init5') { row.data = Object.assign({}, a.p_seed); delete row.data.owner; row.sv = 5; return { data: { ok: true, created: true, data: row.data, sv: 5 }, error: null }; }
-          if (n === 'tops_save5_put') { row.sv += 1; row.data = JSON.parse(JSON.stringify(a.p_data)); return { data: { ok: true, sv: row.sv }, error: null }; } return { data: { ok: true }, error: null }; },
+      NET.sb = { rpc: async (n, a) => { if (n === 'tops_s3_mine') return { data: { status: 'found', identity: { name: full.split(' ')[0] } }, error: null };
+          if (n === 'tops_init4') { row.data = Object.assign({}, a.p_seed); delete row.data.owner; row.sv = 5; return { data: { ok: true, created: true, data: row.data, sv: 5 }, error: null }; }
+          if (n === 'tops_save4_put') { row.sv += 1; row.data = JSON.parse(JSON.stringify(a.p_data)); return { data: { ok: true, sv: row.sv }, error: null }; } return { data: { ok: true }, error: null }; },
         from: () => ({ insert: async () => ({ error: null }), upsert: async () => ({ error: null }), select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: row.data ? { data: JSON.parse(JSON.stringify(row.data)), sv: row.sv } : null, error: null }) }) }) }),
         channel: () => ({ on() { return this; }, subscribe() { return this; } }), removeChannel() {}, auth: { getSession: async () => ({ data: { session: null } }), signOut: async () => {} } };
       Promise.resolve(netSignedIn({ id: uid, user_metadata: { full_name: full } })).catch(() => {}); for (let i = 0; i < 100 && !(window.TOPS_S4SAVE && TOPS_S4SAVE.active()); i++) await wait(100);

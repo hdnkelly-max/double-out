@@ -37,7 +37,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     await H.reload2(p); ok(await H.stable(p), '5 setup: the page settled after the reload'); await H.sign(p, U.u1); const n1 = (await H.local(p)).bk.length;   // settled first: the game's own load-time changes to the save are not racing the backup
     await H.reload2(p); await H.stable(p); await H.sign(p, U.u1); L = await H.local(p); const banks = await H.bkBanks(p);
     ok(L.st.behind && L.st.behind.kind === 'older' && L.bank === 600 && L.base === B1 && L.puts === 0, '5 reloads: still SERVER-BEHIND, bank 600 kept, no writes', [L.st.behind, L.bank, L.puts]);
-    ok(await p.evaluate(() => !!localStorage.getItem('tops_s5_behind:' + TOPS_S4SAVE.state().uid)), '5 the state is stored for the account');
+    ok(await p.evaluate(() => !!localStorage.getItem('tops_s4_behind:' + TOPS_S4SAVE.state().uid)), '5 the state is stored for the account');
     ok(L.bk.length === n1 && n1 <= 3, '5 a reload with the same content stores no new backup', [n1, L.bk.length]);
     ok(banks.includes(K1) && banks.includes(600), '5 backups hold the saved career and the later play', banks);
     srv.rows[U.u1] = J(orig1);   // the server reads the sv the device confirmed, with what it confirmed
@@ -57,7 +57,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     ok(srv.conflicts.length === 0, '2 no conflict copy written to the server', srv.conflicts);
 
     // ---- 3 unsent local progress vs an older server at sign-in ----
-    L = await H.upTo(p, U.u3, 5); const B3 = L.base; srv.fail.tops_save5_put = 99; await H.play(p, 777); await H.quiet(p, 300); srv.fail.tops_save5_put = 0; L = await H.local(p);
+    L = await H.upTo(p, U.u3, 5); const B3 = L.base; srv.fail.tops_save4_put = 99; await H.play(p, 777); await H.quiet(p, 300); srv.fail.tops_save4_put = 0; L = await H.local(p);
     ok(L.unsent && L.bank === 777 && L.base === B3, '3 setup: unsent bank 777 (the push failed)', [L.unsent, L.bank, L.base]);
     rollBack(U.u3, 3, 300); await H.reload2(p); await H.sign(p, U.u3); L = await H.local(p);
     ok(L.st.behind && L.st.behind.kind === 'older', '3 unsent + older server at sign-in: SERVER-BEHIND', L.st.behind);
@@ -84,7 +84,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     ok(allKept && never, '6 each malformed sv: SERVER-BEHIND (malformed), local kept, base still a number, no writes');
     { const s = await H.local(p); ok(!s.st.behind, '6 a good sv again: SERVER-BEHIND ends', s.st.behind); }
     // a device with nothing to protect reads again instead of adopting a version it can't trust
-    srv.rows[U.u6] = { sv: 'abc', data: { name: 'Z', born5: { at: 'x', from: 'archive', v: 1 }, schema5: 1, season: 4, career: { bank: 9 } } };
+    srv.rows[U.u6] = { sv: 'abc', data: { name: 'Z', born4: { at: 'x', from: 'archive', v: 1 }, schema4: 1, season: 4, career: { bank: 9 } } };
     const s6 = await H.sign(p, U.u6); L = await H.local(p);
     ok(!s6.ready && s6.why === 'bad version' && !(L.base > 0), '6 empty device + malformed sv: not adopted, not ready, read again', [s6.ready, s6.why, L.base]);
 
@@ -97,7 +97,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     ok(bankOf(U.u7) === 4242 && sv(U.u7) === B7, '7 the server row was not overwritten', [bankOf(U.u7), sv(U.u7)]);
     const p7 = L.puts; await H.play(p, 530); L = await H.local(p); ok(L.puts === p7, '7 no write while diverged', [L.puts, p7]);
     // unsent progress that would "resume" on the same base: a conflict instead
-    L = await H.upTo(p, U.u1, 6); const B1b = L.base; srv.fail.tops_save5_put = 99; await H.play(p, 888); await H.quiet(p, 300); srv.fail.tops_save5_put = 0;
+    L = await H.upTo(p, U.u1, 6); const B1b = L.base; srv.fail.tops_save4_put = 99; await H.play(p, 888); await H.quiet(p, 300); srv.fail.tops_save4_put = 0;
     const cur1 = J(srv.rows[U.u1]); cur1.data.career.bank = 31337; srv.rows[U.u1] = cur1;
     await H.reload2(p); await H.sign(p, U.u1); await H.quiet(p, 600); L = await H.local(p);
     ok(L.st.behind && L.st.behind.kind === 'diverged' && L.bank === 888 && L.unsent && L.base === B1b, '7 unsent at the same sv with other server data: SERVER-BEHIND (diverged), not resumed', [L.st.behind, L.bank, L.unsent]);
