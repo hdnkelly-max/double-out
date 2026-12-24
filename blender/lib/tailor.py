@@ -29,7 +29,7 @@ def tailor(b, L, ao, hx):
     # bottom hem and cuffs: groove and twin needle
     ps = np.flatnonzero((s.pants > .7) & s.cov & (g[..., 6] < .3)); hq = np.flatnonzero((torso > .5) & s.cov & (Y < B['Hips'][1] + .10)); d = far(ps, hq, .05); arc = np.arctan2(X, Z) * .13; st = stitch(arc); H -= band(d, .0118, .0007) * 1.6 * torso; 
     for q in (.0098, .0138): w = band(d, q, .00055, .0004) * st * torso; H += w * 1.3; ink(np.array([base[0] + (12 if base[0] < 45 else -14), base[1] * .8, base[2] * .8]), w * .75, .3)
-    at = getattr(s, 'armt', np.full((S, S), 9.)); sk = np.flatnonzero((s.skin > .8) & (np.abs(at) < .5) & s.cov); cq = np.flatnonzero((cl > .5) & (at < .1) & (at > -.36) & s.cov); d = far(sk, cq, .04); La = np.linalg.norm(B['RightForeArm'] - B['RightArm']); d = np.where((b.occA > .5) & (at < .012), np.maximum(-at * La, 0) + .0003, d); b.cuffd = d; clear = np.maximum(ss(.24, .46, ao), b.occA)
+    at = getattr(s, 'armt', np.full((S, S), 9.)); sk = np.flatnonzero((s.skin > .8) & (np.abs(at) < .5) & s.cov); cq = np.flatnonzero((cl > .5) & (at < .1) & (at > -.36) & s.cov); d = far(sk, cq, .04); La = np.linalg.norm(B['RightForeArm'] - B['RightArm']); d = np.where((b.occA > .5) & (at < .012) & (g[..., 3] > .85), np.maximum(-at * La, 0) + .0003, np.where(b.occ > .5, 9., d)); b.cuffd = d; clear = np.maximum(ss(.24, .46, ao), b.occA)
     if c.get('trim'): w = ss(.0052, .0060, d) * (1 - ss(.0118, .0126, d)) * cl * clear; ink(trim, w); H += (band(d, .0056, .0006) + band(d, .0122, .0006)) * -1.2 * cl
     u = np.zeros((S, S)); 
     for sd in ('Right', 'Left'):
