@@ -25,7 +25,7 @@ def window(S):
     ring = lambda cc, rr, th, k=48: [rs.tube(cc+V3((rr*math.cos(a), 0, rr*math.sin(a))), cc+V3((rr*math.cos(a+2*pi/k), 0, rr*math.sin(a+2*pi/k))), th, 8, cap=False) for a in np.linspace(0, 2*pi, k, endpoint=False)]
     g._add([c+V3((r*math.cos(a), .012, r*math.sin(a))) for a in np.linspace(0, 2*pi, 64, endpoint=False)], [tuple(range(64))[::-1]]); ring(c, r, .07); ring(c, r+.13, .035); ring(c, r*.6, .03); ring(c, r*.24, .03)
     for k in range(16): a = 2*pi*k/16; u = V3((math.cos(a), 0, math.sin(a))); rs.tube(c+u*r*.24, c+u*r, .022, 6); ring(c+V3((math.cos(a+pi/16), 0, math.sin(a+pi/16)))*r*.81, .13, .016, 12)
-    rs.obj('drose', stone); g.obj('droseglass', P.stained('rosewin', 2.6, 9.)); pipe = m('pipe', (.80, .60, .27), .30, 1., .1, 4.); p = C.MB()
+    rs.obj('drose', stone); g.obj('droseglass', P.stained('rosewin', 3.2, 9.)); pipe = m('pipe', (.80, .60, .27), .30, 1., .1, 4.); p = C.MB()
     for sx in (-1, 1):
         for i in range(8): x = sx*(1.28+i*.235); h = 1.15+1.05*abs(i-3.5)/3.5; p.tube((x, y-.14, 7.45), (x, y-.14, 7.45+h*.85), .105, 16); p.tube((x, y-.14, 7.2), (x, y-.14, 7.45), .03, 10, .105)
     p.obj('dpipes', pipe); w = C.MB(); [w.box((sx*2.1, y-.14, 7.14), (2.0, .34, .16), .03) for sx in (-1, 1)]; w.obj('dcase', m('oak', (.13, .058, .022), .42, 0, .1, 4., coat=.3))
@@ -40,8 +40,8 @@ def sparks(xs, y=-.35, z=SZ, h=2.2, col=(1, .70, .34)):
             a, sp, t0 = r.uniform(0, 2*pi), r.uniform(0, 1)**1.4*.34, r.uniform(0, .8); v = r.uniform(.7, 1.)*h; f = lambda t: V3((x+math.cos(a)*sp*t*1.6, y+math.sin(a)*sp*t*1.0, z+.12+v*(1.9*t-1.0*t*t))); b.tube(f(t0), f(t0+r.uniform(.04, .16)), r.uniform(.004, .009), 4, cap=False)
     b.obj('dspark', C.emit('dspark', col, 26., False, 'pyro')); pot.obj('dpot', C.mat('blackmetal', (.02, .02, .022), .4, .6)); [C.area('pyrol', (x, y, z+1.3), (x, y-3, 0), col, 60, .5, 1.4, 'pyro') for x in xs]
 def lamps():
-    a = C.MB(); Z = 8.0; C.truss(a, (-XW+.02, -.75, Z), (XW-.02, -.75, Z), .30, .02, .34); [C.truss(a, (sx*(XW-.17), -.75, 0), (sx*(XW-.17), -.75, Z+.15), .30, .02, .34) for sx in (-1, 1)]; a.obj('dtruss', C.ALU())
-    for i in range(7): x = -2.55+.85*i; C.mover((x, -.8, Z-.42), (x*.35, 2.2, SZ+.6), (1, .97, .92) if i % 2 == 0 else P.TH['c1'], 1., 210, 1., 9, 34, .85, deg=22)
+    a = C.MB(); Z = 7.15; ty = 2.45; C.truss(a, (-XW+.02, ty, Z), (XW-.02, ty, Z), .30, .02, .34); [C.truss(a, (sx*(XW-.17), ty, SZ), (sx*(XW-.17), ty, Z+.15), .30, .02, .34) for sx in (-1, 1)]; a.obj('dtruss', C.ALU())
+    for i in range(7): x = -2.55+.85*i; C.mover((x, ty-.05, Z-.42), (x*.45, .6, SZ+.2), (1, .97, .92) if i % 2 == 0 else P.TH['c1'], 1., 210, 1., 9, 34, .85, deg=22)
 def base(S0):
     P.stage(True)
 def build(show=False, hall=window, pal='fans', hats=.45, rimc=(1, .16, .08), extra=None):
@@ -51,13 +51,13 @@ def build(show=False, hall=window, pal='fans', hats=.45, rimc=(1, .16, .08), ext
     # the runway: the kit's own picture of it, on real tiles
     im = P.g_walkway(512, 5120).crop((0, 5120-1500, 512, 5120)); q = C.MB(); y0, y1 = Y0-.2, -2.1; q.quad((-1.2, y0, .16), (1.2, y0, .16), (1.2, y1, .16), (-1.2, y1, .16)); q.obj('dwalk', C.led('dwalk', C.bimg('dwalk', im), 1.8, (6, 5))); fr = C.MB(); fr.box((0, (y0+y1)/2, .07), (2.56, y1-y0, .14), .01); ln = C.MB(); [ln.box((sx*1.24, (y0+y1)/2, .165), (.03, y1-y0, .02), .004) for sx in (-1, 1)]; fr.obj('dwf', C.mat('blackmetal', (.02, .02, .022), .4, .6)); ln.obj('dwl', C.emit('walkedge', P.TH['edge'], 6.))
     for m in bpy.data.materials:      # the wall behind him is a wall, not a lamp: his face has to win
-        k = .42 if m.name.startswith(('centre', 'finled')) else .30 if m.name.startswith('halo') else .5 if m.name.startswith('stepled') else 1.
+        k = .30 if m.name.startswith(('centre', 'finled')) else .30 if m.name.startswith('halo') else .5 if m.name.startswith('stepled') else 1.
         for n in (m.node_tree.nodes if m.use_nodes and k < 1 else ()):
             i = n.inputs.get('Emission Strength') if n.type == 'BSDF_PRINCIPLED' else n.inputs.get('Strength') if n.type == 'EMISSION' else (n.inputs[1] if n.name == 'Gain' else None)
             if i is not None and not i.is_linked: i.default_value *= k
     S = Set((-XW, Y0, XW, Y1), 0., '-y'); hall(S); C.drapes = None; crowd(pal, hats=hats); sparks((-2.15, 2.15), col=P.TH['pyro']); extra and extra(); C.set_group('full')
     cut((-XW, Y0, -.12), (XW, Y1, ZT+.05), raw=wood_raw(), nocap=('dtruss', 'truss', 'drape'), slack=.16); tag_house(); W = shell(S, [dict(side='back', a=-S.W/2, b=S.W/2, z1=ZT)], zt=ZT); plinth(S, W); W.build()
-    X = (-.12, 1.15, SZ); hero_light(X, -pi/2, 190, 4500, 120, rimc, side=1); K.light('AREA', (0, -1.6, 9.2), 420, kelvin(4800), 2.5, (0, 1.5, 1), name='room', grp='house', glossy=False); K.light('AREA', (0, 2.2, 5.6), 170, (1, .8, .6), 5, (0, -3.2, .8), size_y=.6, name='crowdback', grp='house', glossy=False); tag_new()
+    X = (-.12, .75, SZ); hero_light(X, -pi/2, 190, 4500, 170, rimc, side=1); K.light('AREA', (0, -1.6, 9.2), 420, kelvin(4800), 2.5, (0, 1.5, 1), name='room', grp='house', glossy=False); K.light('AREA', (0, 2.2, 5.6), 170, (1, .8, .6), 5, (0, -3.2, .8), size_y=.6, name='crowdback', grp='house', glossy=False); tag_new()
     S.figob = stand_in(S, X, .10, show=show); occ_box(S, (-XW, 0, 0), (XW, Y1, SZ-.01)); occ_box(S, (-2.95, 4.9, SZ), (2.95, Y1, SZ+5)); return S
 EV = .25
 START = dict(d=3.3, vfov=36., el=1.5, az=8.)

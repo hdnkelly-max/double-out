@@ -6,7 +6,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 from core import *
 import importlib; from PIL import Image
 key, what = sys.argv[1], sys.argv[2]; sc = float(sys.argv[3]) if len(sys.argv) > 3 else 1.; sm = int(sys.argv[4]) if len(sys.argv) > 4 else 96; fig = 'fig' in sys.argv; OUT = os.environ.get('OUT', '/tmp/dio/out'); os.makedirs(OUT, exist_ok=True)
-Q = importlib.import_module('venue_'+key); S = Q.build(show=fig); SET_ = set(bpy.data.objects); tag = getattr(Q, 'EV', .75); lamp = studio(S, getattr(Q, 'SK', 1.), getattr(Q, 'LAMPZ', None)); [setattr(o, 'lightgroup', 'studio') for o in bpy.data.objects if o.type in ('MESH', 'LIGHT') and o.lightgroup not in GR]
+Q = importlib.import_module('venue_'+key); S = Q.build(show=fig); tidy(S); SET_ = set(bpy.data.objects); tag = getattr(Q, 'EV', .75); lamp = studio(S, getattr(Q, 'SK', 1.), getattr(Q, 'LAMPZ', None)); [setattr(o, 'lightgroup', 'studio') for o in bpy.data.objects if o.type in ('MESH', 'LIGHT') and o.lightgroup not in GR]
 STUDIO = [o for o in bpy.data.objects if o not in SET_ and o.type == 'MESH']
 setup(sm, thr=.05 if sm < 80 else .02); print('built', round(time.time()-T0), 's', flush=True)
 U = S.U; f = V3(S.fig['pos']); E3 = lambda x: x*x*(3-2*x); mix = lambda a, b, t: a+(b-a)*t; mv = lambda a, b, t: [mix(p, q, t) for p, q in zip(a, b)]

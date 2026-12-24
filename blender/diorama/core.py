@@ -119,6 +119,10 @@ def drop(*names, boxes=()):
     for o in list(bpy.data.objects):
         c = o.matrix_world.translation
         if o.name.startswith(tuple(names) or ('~',)) or any(all(b[i] < c[i] < b[i+3] for i in range(3)) for b in boxes): bpy.data.objects.remove(o)
+def tidy(S):
+    """nothing loose outside the model: flakes the saw left, half a coaster on the bench"""
+    a, b = S.p(-S.W/2-.22, -S.D/2-.22, -3), S.p(S.W/2+1.5, S.D/2+1.5, 30); lo = [min(a[i], b[i]) for i in range(3)]; hi = [max(a[i], b[i]) for i in range(3)]; n = sum(len(o.data.vertices) for o in bpy.data.objects if o.type == 'MESH'); L = {o.name for o in bpy.data.objects if o.type == 'LIGHT'}
+    cut(lo, hi, small=99., body=0., lights=('',)); print('tidy took', n-sum(len(o.data.vertices) for o in bpy.data.objects if o.type == 'MESH'), 'points', 'lights', len(L), flush=True)
 def wood_raw(): return MATS[K.wood('dio_raw', '#8a5f34', '#c39458', '#e0b981', rough=(.5, .7), coat=0., wear=0., dirt=.1)]
 def hero_light(p, front, key=60, kk=4500, rim=36, rc=(.6, .75, 1.), side=-1):
     """key 45 round and 30 up, rim from behind on the other side; front = heading he faces"""
@@ -137,7 +141,7 @@ def shell(S, walls, T=.15, zt=2.72, floor_t=.12):
     """plywood carcass. walls: list of dict(side='back'|'left'|'right', a, b along the side in set coordinates, z1, holes=[(c, z, w, h)]) ; every wall gets its thickness, its sawn top edge and light boxes behind the windows"""
     U = S.U; W = S.world(); X, Y = S.W/2, S.D/2; ax = lambda q: 0 if (abs(math.sin(S.rz)) > .5) == (q == 'y') else 1
     pn = lambda side: ply('ply_%s' % side, axis=ax('y' if side == 'back' else 'x'), t=T, n=5); ply('ply_floor', axis=2, t=floor_t, n=5)
-    simple = K.simple; simple('dio_blk', '#0b0b0c', .5, bump=.2)
+    simple = K.simple; simple('dio_box', '#a98253', .7, var=.25, bump=.4); simple('dio_blk', '#0b0b0c', .5, bump=.2)
     W.box('ply_floor', (S.W+(T if any(w['side'] == 'left' for w in walls) else 0)+(T if any(w['side'] == 'right' for w in walls) else 0), S.D+T, floor_t), (((T if any(w['side'] == 'right' for w in walls) else 0)-(T if any(w['side'] == 'left' for w in walls) else 0))/2, T/2, -.05-floor_t/2), r=.006)
     for w in walls:
         m = pn(w['side']); a, b, z1 = w['a'], w['b'], w.get('z1', zt); g = w.get('gap', .004); th = w.get('T', T)
@@ -151,9 +155,9 @@ def shell(S, walls, T=.15, zt=2.72, floor_t=.12):
             if not H: slab(u, v, -.05, z1)
             else: slab(u, v, -.05, H[0][1]-H[0][3]/2); slab(u, v, H[0][1]+H[0][3]/2, z1)
         for c, z, q, h in hs:      # the light box behind a window: black card, taped, with its lead
-            d = w.get('box', .95)
-            if w['side'] == 'back': W.box('dio_blk', (q*2.1, .02, h*2.0), (c, Y+g+th+d, z), r=.004); [W.box('dio_blk', (.02, d, h*2.0), (c+sx*q*1.05, Y+g+th+d/2, z), r=.004) for sx in (-1, 1)]; [W.box('dio_blk', (q*2.1, d, .02), (c, Y+g+th+d/2, z+sz*h), r=.004) for sz in (-1, 1)]
-            else: sx = 1 if w['side'] == 'right' else -1; X0 = sx*(X+g+th); W.box('dio_blk', (.02, q*2.0, h*1.9), (X0+sx*d, c, z), r=.004); [W.box('dio_blk', (d, .02, h*1.9), (X0+sx*d/2, c+t*q, z), r=.004) for t in (-1, 1)]; [W.box('dio_blk', (d, q*2.0, .02), (X0+sx*d/2, c, z+t*h*.95), r=.004) for t in (-1, 1)]
+            d = w.get('box', .80)
+            if w['side'] == 'back': W.box('dio_box', (q*1.7, .02, h*1.7), (c, Y+g+th+d, z), r=.004); [W.box('dio_box', (.02, d, h*1.7), (c+sx*q*.85, Y+g+th+d/2, z), r=.004) for sx in (-1, 1)]; [W.box('dio_box', (q*1.7, d, .02), (c, Y+g+th+d/2, z+sz*h*.85), r=.004) for sz in (-1, 1)]
+            else: sx = 1 if w['side'] == 'right' else -1; X0 = sx*(X+g+th); W.box('dio_box', (.02, q*1.7, h*1.7), (X0+sx*d, c, z), r=.004); [W.box('dio_box', (d, .02, h*1.7), (X0+sx*d/2, c+t*q*.85, z), r=.004) for t in (-1, 1)]; [W.box('dio_box', (d, q*1.7, .02), (X0+sx*d/2, c, z+t*h*.85), r=.004) for t in (-1, 1)]
         # the wall as something the live figure can stand behind
         S.occ.append([a, Y+g, -.05, b, Y+g+th, z1] if w['side'] == 'back' else ([-X-g-th, a, -.05, -X-g, b, z1] if w['side'] == 'left' else [X+g, a, -.05, X+g+th, b, z1]))
     return W
@@ -171,14 +175,15 @@ def plinth(S, W, m=.32, h=.98, T=.15):
     """walnut plinth: felt, foot, body whose front leans back like a trophy base, lip; brass plate with four screws and an engraved border. Records the plate's text area in the set frame."""
     U = S.U; m, h = m*U, h*U; X, Y0, Y1 = S.W/2+m, -S.D/2-m, S.D/2+T+m; D = Y1-Y0; cy = (Y0+Y1)/2; z0 = -.17-SOIL*U; tl = math.radians(TILT)
     bigwood('walnut', '#1a0d06', '#4a2a15', '#8a5830', s=22.*U); felt('felt_ug', s=22.*U); plate_brass('plate', s=22.*U); K.metal('screw', '#d9b36a', .22, amt=.2); K.simple('engrave', '#120b05', .6, bump=.1)
-    K.paint('soil', '#4a3423', .95, .5, 1.2, .8, scale=2.); K.paint('soil_d', '#33231a', .95, .5, 1.2, .8, scale=2.); [K.paint('stone%d' % i, c, .8, .3, .8, .4) for i, c in enumerate(('#8a8378', '#6b645a', '#a39b8c'))]; r = W.rs; sx_, sy0, sy1 = S.W/2+.10*U, -S.D/2-.10*U, S.D/2+T+.10*U; h1 = SOIL*U; zz = -.165
+    K.paint('soil', '#7d5c3f', .95, .5, 1.2, .8, scale=2.); K.paint('soil_d', '#5b412c', .95, .5, 1.2, .8, scale=2.); [K.paint('stone%d' % i, c, .8, .3, .8, .4) for i, c in enumerate(('#8a8378', '#6b645a', '#a39b8c'))]; r = W.rs; sx_, sy0, sy1 = S.W/2+.10*U, -S.D/2-.10*U, S.D/2+T+.10*U; h1 = SOIL*U; zz = -.165
     W.box('soil', (2*sx_, sy1-sy0, h1*.62), (0, (sy0+sy1)/2, zz-h1*.31), r=.03*U, seg=3); W.box('soil_d', (2*sx_-.03*U, sy1-sy0-.03*U, h1*.5), (0, (sy0+sy1)/2, zz-h1*.75), r=.02*U, seg=2)
     for i in range(110):
         q = r.uniform(.025, .075)*U; z = zz-r.uniform(.12, .9)*h1; sd = r.choice((0, 0, 0, 1, 2)); P = (r.uniform(-sx_+.1, sx_-.1), sy0+.012*U, z) if sd == 0 else ((1 if sd == 1 else -1)*(sx_-.012*U), r.uniform(sy0+.1, sy1-.1), z)
         W.lathe('stone%d' % (i % 3), [(q*math.sin(t)*r.uniform(.92, 1.05), -q*.62*math.cos(t)) for t in np.linspace(0, pi, 7)], P, (W.jit(.4), W.jit(.4), 0), 10, sx=r.uniform(.9, 1.6))
     lip, foot = .15*U, .19*U; zt, zf = z0-lip+.03*U, z0-h+foot-.05*U; run = (zt-zf)*math.tan(tl); ye = Y0+.06*U; yb = ye-run
     W.box('walnut', (2*X, D, lip), (0, cy, z0-lip/2+.02), r=.05*U, seg=5, pith=2.5*U)
-    prism(W, 'walnut', [(ye, zt), (yb, zf), (Y1-.06*U, zf), (Y1-.06*U, zt)], -X+.06*U, X-.06*U, sc=U)
+    bigwood('walnut_f', '#2a150a', '#6b3f20', '#a87043', s=22.*U, rough=(.42, .55), coat=.0, wear=.1); MATS['walnut_f'].node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = .22
+    prism(W, 'walnut_f', [(ye, zt), (yb, zf), (Y1-.06*U, zf), (Y1-.06*U, zt)], -X+.06*U, X-.06*U, sc=U)
     fy = yb-.07*U; W.box('walnut', (2*X+.06*U, Y1+.03*U-fy, foot), (0, (Y1+.03*U+fy)/2, z0-h+foot/2-.02*U), r=.07*U, seg=6, pith=2.5*U)
     W.box('felt_ug', (2*X-.04*U, Y1-fy-.06*U, .06*U), (0, (Y1+fy)/2, z0-h-.045*U), r=.02*U); zb = z0-h-.075*U
     pw, ph = min(4.3*U, 2*X-.9*U), (zt-zf)/math.cos(tl)-.13*U; c = V3((0, (ye+yb)/2, (zt+zf)/2)); st = W.st[-1]; W.st.append(st @ Matrix.Translation(c) @ Matrix.Rotation(-tl, 4, 'X'))      # plate space: face -y, up z
@@ -225,6 +230,7 @@ def studio(S, k=1., lampz=None):
     L('SPOT', S.p(lp.x, lp.y, lp.z+.35*U), 5200*k*A, kelvin(3500), .42*U, S.p(lp.x*.4, lp.y*.4, 0), spot=118, blend=.55, name='st_lamp')
     L('AREA', S.p(-11*U, 9*U, 8*U), 900*k*A, (.50, .68, 1.), 7*U, S.p(0, .5*U, .8*U), name='st_window')
     L('AREA', S.p(-9*U, -13*U, 9*U), 620*k*A, kelvin(4000), 9*U, S.p(0, 0, .3*U), name='st_fill')
+    L('AREA', S.p(15*U, -5*U, 7*U), 420*k*A, kelvin(4600), 6*U, S.p(S.W/2, 0, .5*U), name='st_side')
     card = L('AREA', S.p(-6*U, -17*U, zb+3.2*U), 330*k*A, kelvin(3500), 19*U, S.p(0, -E, zb+.7*U), size_y=3.6*U, name='st_card')      # what the brass and the walnut see
     return lp
 
