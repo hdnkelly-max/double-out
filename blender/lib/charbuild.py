@@ -53,15 +53,16 @@ class Build:
         s = b.s; L = s.Lab; y = s.pos[..., 1]; neck = s.m['bones']['Neck'][1]
         d = lambda c: np.sqrt((((L - c) * [.5, 1, 1]) ** 2).sum(-1))
         if b.key in LONGHAIR:
-            h = s.cov & (~s.head) & (s.g[..., 0] + s.g[..., 3] > .5) & (d(s.hairtone) < d(s.clothtone) - 1.5) & (d(s.hairtone) < 30) & ((np.abs(s.pos[..., 0]) > .035) | (s.pos[..., 2] < -.01)) & (y > neck - .22)
-            if b.key == 'tdave': h &= (np.abs(s.pos[..., 0]) > .06) | (s.pos[..., 2] < -.02)
+            sh = s.m['bones']['RightArm'][1]; ax, z = np.abs(s.pos[..., 0]), s.pos[..., 2]
+            where = {'tpriya': (ax < .07) & (z < -.03) & (y > neck - .14), 'tfallon': (ax < .15) & (((z < .0) & (y > neck - .16)) | ((z < -.03) & (y > neck - .27))), 'trangi': ((z < -.02) | (y > sh - .05)) & (ax > .03) & (y > neck - .24) & (s.g[..., 3] < .6), 'tdave': ((z < -.02) | ((ax > .055) & (y > sh - .07))) & (y > neck - .20) & (s.g[..., 3] < .7)}[b.key]
+            h = s.cov & (~s.head) & (s.g[..., 2] < .1) & where & ((s.armt > 5) | (s.armt < -.15)) & (d(s.hairtone) < d(s.clothtone) - 1.5) & (d(s.hairtone) < 30)
             h = blur(cv2.morphologyEx(cv2.medianBlur((fillr(h.astype('f4'), s.cov) * 255).astype('u1'), 9), cv2.MORPH_CLOSE, np.ones((9, 9), 'u1')).astype('f4') / 255, 2); s.hair = np.maximum(s.hair, h); s.cloth = s.cloth * (1 - h); s.skin = s.skin * (1 - h)
         pt = np.median(L[(s.pants > .9) & (y < s.m['bones']['LeftUpLeg'][1] - .06)], 0); s.pantstone = pt
         if np.linalg.norm(pt - s.clothtone) > 12:
             h = (s.pants > .5) & (y > s.m['bones']['LeftUpLeg'][1] - .12) & (d(s.clothtone) < d(pt)); h = blur(cv2.medianBlur((fillr(h.astype('f4'), s.cov) * 255).astype('u1'), 9).astype('f4') / 255, 1.2); s.cloth = np.maximum(s.cloth, h); s.pants = s.pants * (1 - h)
             h = (s.g[..., 0] > .5) & (y < s.m['bones']['Hips'][1] + .06) & (d(pt) < d(s.clothtone) - 4) & (s.cloth > .3); h = blur(cv2.medianBlur((fillr(h.astype('f4'), s.cov) * 255).astype('u1'), 9).astype('f4') / 255, 1.2); s.pants = np.maximum(s.pants, h); s.cloth = s.cloth * (1 - h)
         c = s.head & (y < neck + np.where(s.pos[..., 2] < .0, .075, .02)) & (d(s.clothtone) < d(s.skintone)) & (d(s.clothtone) < d(s.hairtone) + 2) & (np.abs(L[..., 1:] - s.clothtone[1:]).max(-1) < 9)
-        if b.key not in LONGHAIR: c = blur(fillr(c.astype('f4'), s.cov), 1.5); s.cloth = np.maximum(s.cloth, c); s.hair = s.hair * (1 - c); s.skin = s.skin * (1 - c)
+        if b.key not in LONGHAIR and b.key != 'tmaree': c = blur(fillr(c.astype('f4'), s.cov), 1.5); s.cloth = np.maximum(s.cloth, c); s.hair = s.hair * (1 - c); s.skin = s.skin * (1 - c)
         if b.key in ('taroha',): pass
     def lowfield(b, img, w, r=.03, k=160, n=60000, seed=1):
         """low-frequency of an image along the surface: for every welded vertex a normal-aware gaussian mean of nearby texels with weight w"""
@@ -164,8 +165,8 @@ class Build:
         b.hgt = blur(b.hgt, .9)
     def trim(b, L, hexc, T):
         """team-shirt trim: a band round each sleeve and along the collar edge"""
-        s = b.s; cl = s.cloth > .5; y = s.pos[..., 1]; arm = s.g[..., 3] > .5; ii = np.flatnonzero((s.skin > .8) & arm); X = s.pos.reshape(-1, 3); o = np.zeros((S, S), 'f4')
-        q = np.flatnonzero(cl & arm); d, _ = cKDTree(X[ii][::7]).query(X[q], distance_upper_bound=.04, workers=2); o.reshape(-1)[q] = ss(.0052, .0062, d) * (1 - ss(.0118, .0128, d))
+        s = b.s; cl = s.cloth > .5; y = s.pos[..., 1]; arm = s.g[..., 3] > .5; at = getattr(s, 'armt', None); arm = arm & (np.abs(at) < .5) if at is not None else arm; ii = np.flatnonzero((s.skin > .8) & arm & s.cov); X = s.pos.reshape(-1, 3); o = np.zeros((S, S), 'f4')
+        q = np.flatnonzero(cl & arm & s.cov); d, _ = cKDTree(X[ii][::7]).query(X[q], distance_upper_bound=.04, workers=2); o.reshape(-1)[q] = ss(.0052, .0062, d) * (1 - ss(.0118, .0128, d))
         nk = np.flatnonzero((s.skin > .8) & (s.g[..., 5] + s.g[..., 0] + s.g[..., 1] > .6) & (y < b.m['bones']['Head'][1] + .02)); q = np.flatnonzero(cl & ~arm & (y > b.m['bones']['Neck'][1] - .08)); 
         t = charseg.lab(hx(hexc)[None, None])[0, 0]; w = blur(fillr(o, s.cov), 1.0) * s.cloth; N = L.copy(); N[..., 0] = t[0] + (L[..., 0] - T[0]) * .9; N[..., 1:] = t[1:]; L += (N - L) * w[..., None]; b.trimw = w
     def eyes(b, L):

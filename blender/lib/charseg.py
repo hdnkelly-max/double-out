@@ -60,3 +60,14 @@ class Seg:
         skin = np.where(s.head, ph, np.where(g[..., 4] + g[..., 6] > .5, 0, pc)); skin = np.where(g[..., 2] > .5, 1, skin); up = (g[..., 0] > .5) & (y < s.m['bones']['Neck'][1] - .06); skin[up] = 0
         skin = cv2.medianBlur((fillr(np.nan_to_num(skin), s.cov) * 255).clip(0, 255).astype('u1'), 5).astype('f4') / 255; s.skin = cv2.GaussianBlur(fillr(skin, s.cov), (0, 0), 1.2)
         s.skin = s.skin * (1 - s.eye); notsk = 1 - s.skin; s.cloth = notsk * fillr(((~s.head) & (g[..., 4] + g[..., 6] < .5)).astype('f4'), s.cov); s.pants = fillr((g[..., 4] > .5).astype('f4'), s.cov); s.shoe = fillr((g[..., 6] > .5).astype('f4'), s.cov); s.hair = fillr(s.head.astype('f4'), s.cov) * notsk * (1 - s.eye) * (1 - s.lips)
+        s.sleeves()
+    def sleeves(s):
+        """one clean hem per sleeve: no skin specks inside it, no cloth specks past it"""
+        B = s.m['bones']; s.hem = {}
+        for sd in ('Right', 'Left'):
+            a, e = B[sd + 'Arm'], B[sd + 'ForeArm']; ax = e - a; L = np.linalg.norm(ax); ax /= L; side = -1 if sd == 'Right' else 1; q = (s.g[..., 3] > .5) & (np.sign(s.pos[..., 0]) == side); t = ((s.pos[q] - a) @ ax) / L; sk = s.skin[q]; bins = np.linspace(-.6, 2.4, 61); ix = np.digitize(t, bins); f = np.array([sk[ix == i].mean() if (ix == i).sum() > 20 else np.nan for i in range(1, 61)]); c = (bins[1:] + bins[:-1]) / 2; ok = ~np.isnan(f); f, c = f[ok], c[ok]
+            if len(f) < 8: continue
+            f = np.convolve(np.pad(f, 1, 'edge'), [.25, .5, .25], 'valid'); up = [i for i in range(len(f) - 1) if f[i] < .5 <= f[i + 1] and c[i] > -.1]
+            if not up: continue
+            h = c[up[0]] + .025; s.hem[sd] = h; tol = .16; v = np.where(t < h - tol, 0, np.where(t > h + tol, 1, sk)); s.skin[q] = v; cl = s.cloth[q]; s.cloth[q] = np.where(t < h - tol, 1, np.where(t > h + tol, 0, cl)); s.armt = getattr(s, 'armt', np.full(s.cov.shape, 9.)); s.armt[q] = t - h
+        s.skin = fillr(s.skin, s.cov); s.cloth = fillr(s.cloth, s.cov)
