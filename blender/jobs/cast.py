@@ -487,7 +487,7 @@ def frame(F, kind, zoom=None):
     cam.location = (cx, -dist, cz + tilt); cam.rotation_euler = (Vector((cx, 0, cz)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam.data.sensor_fit = 'AUTO'
     F.frame = dict(h=h, cx=cx, cz=cz); up()
     if zoom:      # preview only: look closely at one hand (zoom=Right,Left)
-        c = wpos(F, zoom + 'HandMiddle1'); cam.location = c + Vector((0, -dist, .1)); cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = 85 * h / .40
+        c = wpos(F, zoom + 'HandMiddle1') if zoom in ('Right', 'Left') else Vector(((hlo[0] + hhi[0]) / 2, 0, hhi[2] - (.10 if zoom == 'Brow' else .52))); cam.location = c + Vector((0, -dist, .1)); cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = 85 * h / .40
 
 
 def shoot(name, w, h, samples, denoise=True):
