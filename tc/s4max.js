@@ -92,7 +92,7 @@
       const g = geo(); clearInterval(nineT); document.querySelectorAll('.s4nine').forEach(e => e.remove()); NINE = true;
       const me = S.p[tc], start = me.score, leg = S.legSeq ? S.legSeq.length : 0;
       /* it follows the second 180's own moment (back-to-back = the full 1.6 s), never cuts it short */
-      const wait = live ? 1650 : 0;
+      const wait = live ? (window.TOPS_MO ? 1950 : 1650) : 0;
       if (mine) setTimeout(() => { if (live) { live.remove(); live = null; }
         const d = document.createElement('div'); d.className = 's4max s4n9 mx-big'; d.setAttribute('aria-hidden', 'true');
         d.innerHTML = `<i class="mx-fl"></i><div class="mx-up"><i class="mx-rg"></i></div><div class="mx-nm"><small class="mx-tg">PERFECT LEG</small><b>9-DARTER ON</b><small class="mx-lf">${start} in 3</small></div>`;

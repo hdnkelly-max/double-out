@@ -188,7 +188,7 @@
   /* ================= THE BIG THROWS: your 180, a ton-plus out, the big fish (tc/s4max.js keeps the queue, the sound and the clean-up) =================
      100 ms freeze · 250 ms push in 4% · 300 ms the number lands, in metal · 900 ms hold, the crowd's phones go off · 300 ms out. 1.85 s. Under the darts, never over them. */
   function big(d, o) { const k = o.kind; d.classList.add('mo-big', 'k-' + k); d.setAttribute('role', 'presentation');
-    d.innerHTML = `<i class="hush"></i><i class="wash"></i><i class="fl"></i><div class="nb">${dg(o.n)}<i class="run"></i></div>${o.tag ? `<div class="tg"><b>${esc(o.tag)}</b>${(o.labels || []).slice(0, 3).map(l => `<em>${esc(l)}</em>`).join('')}</div>` : ''}`;
+    d.innerHTML = `<span class="vh">${esc([o.tag, o.n].concat((o.labels || []).slice(0, 3)).filter(Boolean).join(' '))}</span>${o.g && o.g.pad ? '<i class="mx-pf"></i>' : ''}<i class="hush"></i><i class="wash"></i><i class="fl"></i><div class="nb">${dg(o.n)}<i class="run"></i></div>${o.tag ? `<div class="tg" aria-hidden="true"><b>${esc(o.tag)}</b>${(o.labels || []).slice(0, 3).map(l => `<em>${esc(l)}</em>`).join('')}</div>` : ''}`;
     try { window.dispatchEvent(new CustomEvent('tops:lightcue', { detail: { cue: k === '180' ? 'crowd' : k === 'fish' ? 'fish' : 'out', at: 350, ms: 1200, freeze: 100, push: 250 } })); } catch (e) {}
     if (!RM()) { const sc = $id('scene'); if (sc && !window.TOPS_FEEL_PUMP) { sc.classList.add('mo-push'); setTimeout(() => sc.classList.remove('mo-push'), 1550); }
       setTimeout(() => { if (d.isConnected) { const f = FX(d); f.flashes(k === 'out' ? 24 : 70, .06, .46, 1.1); } }, 330); }

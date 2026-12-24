@@ -317,7 +317,8 @@ html.look:not(#_) #s4Cer .s4-plq b{font:400 32px/1 var(--mo-d)}html.look:not(#_)
 
 /* ================= the big throws (TOPS_MO.big): metal number under the darts, its own light, 1.85 s =================
    180  white strobes, red from the sides, phones in the crowd · ton-plus out  green from below · big fish  deep blue, water light */
-html.look:not(#_) .mo-big>i,html.look:not(#_) .mo-big .nb,html.look:not(#_) .mo-big .tg{position:absolute}
+html.look:not(#_) .mo-big .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html.look:not(#_) .mo-big>i:not(.mx-pf),html.look:not(#_) .mo-big .nb,html.look:not(#_) .mo-big .tg{position:absolute}
 html.look:not(#_) .mo-big .hush{inset:0;background:radial-gradient(ellipse 78% 34% at 50% calc(var(--mx-top,48px) + var(--mx-area,300px)*.34),transparent 46%,rgba(4,5,7,.78) 100%);animation:moHush 1.85s linear both}
 html.look:not(#_) .mo-big .wash{inset:0;mix-blend-mode:screen;background:linear-gradient(90deg,rgba(226,35,42,.80),transparent 36%,transparent 64%,rgba(226,35,42,.80));animation:moWash 1.85s linear both}
 html.look:not(#_) .mo-big .fl{inset:0;background:#fff;animation:moStrobe 1.85s linear both}
