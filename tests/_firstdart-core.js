@@ -42,6 +42,9 @@ module.exports = async PART => {
     while (T() < 100000) {
       const s = await snap(p); if (phase === 2 && !r.d1 && s.hub && T() - r.tPlay > 4000) r.d1 = await dump(p);   // the Play tap did nothing 4 s on: what the page looked like (only when it happens)
       if (s.creator) r.creatorShown = true; if (s.cut) r.cutSeen = true;
+      /* the OLD path only (?firstdart=0): the hub's portrait redraw can swallow the Play tap there (the very fault this feature removes; the d1 dump shows a replaced button and a click on nothing), so it is tapped
+         again as a player would, at most 3 times, and noted, not counted as a step of the path. With the feature on a lost tap still fails the test. */
+      if (phase === 2 && s.hub && !s.s4i && /firstdart=0/.test(qs) && T() - r.tPlay > 5000 && (r.retap | 0) < 3 && await p.evaluate(() => typeof S === 'undefined' || !S).catch(() => false)) { if (await tapSel(p, '.s4hh-go')) { r.retap = (r.retap | 0) + 1; r.tPlay = T(); } }
       if (phase === 0 && s.title && !s.ld) { if (await tapSel(p, '#btnNewCareer')) { r.tTitle = T(); r.taps.push('New career'); phase = 1; } }
       else if (phase === 1 && s.creator) { if (await tapSel(p, '#btnCreate')) r.taps.push("That's me"); }
       else if (phase === 1 && s.hub) { await p.evaluate(() => { window.__fd = { clicks: [] }; const b = document.querySelector('.s4hh-go'); window.__fd.btn = b; window.__fd.btn0 = b ? { dis: b.disabled, hh: b.dataset.hh } : null; document.addEventListener('click', e => { const t = e.target; window.__fd.clicks.push({ cls: String(t.className).slice(0, 30), hh: t.closest && t.closest('[data-hh]') ? t.closest('[data-hh]').dataset.hh : null, at: Math.round(performance.now()) }); }, true); }).catch(() => {}); if (await tapSel(p, '.s4hh-go')) { r.taps.push('Play tonight'); r.tPlay = T(); phase = 2; } }
