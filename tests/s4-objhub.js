@@ -17,16 +17,16 @@ const junk = t => !t || /NaN|undefined|null|\[object|—|–|\$NaN|\s{2,}/.test(
 // ---------- P pure ----------
 { // named states: [name, career patch, expected text (exact) or RegExp]
   const T = [
-    ['new pub career', {}, /^Club promotion: win the Kauri Cup$/],
+    ['new pub career', {}, 'Club promotion: 75 points to go'], ['the Cup is on', { week: 3 }, 'Club promotion: win the Kauri Cup'],
     ['pub, 10 points, week 2 (no jump event)', { week: 2, pts: { pub: 10 }, res: { pub: [10] } }, 'Club promotion: 65 points to go'],
     ['pub, 40 points: one league night win clears it', { week: 2, pts: { pub: 40 }, res: { pub: [40] } }, 'Club promotion: win the Kauri Arms league night'],
     ['club, quiet week is still a goal', { level: 1, week: 3, pts: { club: 20 }, res: { club: [20] } }, /^Opens promotion: /],
     ['dpnz, 120 points', { level: 3, week: 4, pts: { dpnz: 120 } }, 'Trans-Tasman route: 280 points to go'],
     ['dpnz, 430 points, no semi yet (counters known)', { level: 3, week: 20, pts: { dpnz: 430 }, dpnzEv: 3, dpnzF: 0, dpnzSF: 0 }, 'Trans-Tasman route: reach a semi-final'],
     ['dpnz, 430 points, semi in, one event only', { level: 3, week: 20, pts: { dpnz: 430 }, dpnzEv: 1, dpnzF: 0, dpnzSF: 1 }, 'Trans-Tasman route: play 1 more event'],
-    ['trans-tasman', { level: 4, week: 30 }, 'Trans-Tasman: reach the semi-finals'],
-    ['tour card level, card won, $12,000 earned', { level: 5, card: true, oom: { card: 12000 }, week: 8 }, 'Palace place: $12,000 of $30,000 prize money'],
-    ['palace', { level: 6, card: true, week: 5 }, 'Win the World Championship']
+    ['trans-tasman', { level: 4, week: 30 }, 'Win a match in Brisbane for a Tour Card'],
+    ['tour card level, card won, $2,000 earned', { level: 5, card: true, oom: { card: 2000 }, week: 8 }, 'Palace place: $2,000 of $5,000 prize money'],
+    ['palace', { level: 6, card: true, week: 5 }, 'The World Championship is in 47 weeks'], ['champion', { level: 6, card: true, week: 60, history: [{ week: 52, id: 'worlds', level: 6, fin: 'W' }] }, 'World Champion. Defend it in 44 weeks']
   ];
   for (const [name, patch, want] of T) { const c = K(patch), h = O.hub(c, D); const t = h && h.text;
     if (!h) { f.push('P ' + name + ': hub returned null'); continue; } if (junk(t)) f.push('P ' + name + ': junk text ' + JSON.stringify(t));
@@ -79,9 +79,9 @@ const junk = t => !t || /NaN|undefined|null|\[object|—|–|\$NaN|\s{2,}/.test(
   if (cal.coming.some(r => r.every === 1)) f.push('P an every-week event is listed as coming');
   for (const r of cal.coming) { const on = C.calendar(Object.assign({}, c, { week: r.from })).some(e => e.id === r.id), off = !C.calendar(Object.assign({}, c, { week: r.from - 1 })).some(e => e.id === r.id) || true; if (!on) f.push('P coming row not on that week: ' + JSON.stringify(r)); }
   if (cal.coming.length && cal.coming[0].from <= cal.week) f.push('P coming starts in the past');
-  // quiet week (Opens level, a week with nothing on)
-  const q = C.newCareer({ bank: 800 }); q.level = 2; let w = 1; for (; w < 12; w++) { q.week = w; if (!C.calendar(q).length) break; }
-  if (C.calendar(q).length) f.push('P could not find a quiet Opens week'); else { const cq = O.calendar({ circuit: q }, D); if (!cq.quiet || cq.next.kind !== 'rest' || !/week \d+$/.test(cq.next.sub)) f.push('P quiet week ' + JSON.stringify(cq && cq.next)); else { const nw = +/week (\d+)$/.exec(cq.next.sub)[1]; if (nw !== C.nextEventWeek(q)) f.push('P quiet week next event week wrong'); } }
+  // quiet week (S5: only the Palace has them, between a floor event you have played and the next; the Opens and the DPNZ Tour are on every week)
+  const q = C.newCareer({ bank: 800 }); q.level = 6; q.bank = 5000; let w = 24; for (; w < 45; w++) { q.week = w; q.history = [{ id: 'pt_floor', week: w - 1, level: 6, fin: 'L64' }, { id: 'pt_euro', week: w - 1, level: 6, fin: 'L32' }]; if (!C.calendar(q).length) break; }
+  if (C.calendar(q).length) f.push('P could not find a quiet Palace week'); else { const cq = O.calendar({ circuit: q }, D); if (!cq.quiet || cq.next.kind !== 'rest' || !/week \d+$/.test(cq.next.sub)) f.push('P quiet week ' + JSON.stringify(cq && cq.next)); else { const nw = +/week (\d+)$/.exec(cq.next.sub)[1]; if (nw !== C.nextEventWeek(q)) f.push('P quiet week next event week wrong'); } }
   // a live event: next is the booked event, this week is "you are in"
   const l = C.newCareer({ bank: 800 }); C.book(l, 'pub_night'); const cl = O.calendar({ circuit: l }, D); if (cl.next.kind !== 'live' || !cl.live || cl.here.length) f.push('P live calendar ' + JSON.stringify(cl && [cl.next, cl.live, cl.here.length]));
   // after a result the last line is there
@@ -148,7 +148,7 @@ const junk = t => !t || /NaN|undefined|null|\[object|—|–|\$NaN|\s{2,}/.test(
         if (g.h < 44 || g.h > 80) f.push('A ' + w + ' ' + name + ': line height ' + g.h);
         if (g.goBottom != null && g.navTop != null && g.goBottom > g.navTop) f.push('A ' + w + ' ' + name + ': Tonight button pushed under the nav (' + Math.round(g.goBottom) + ' > ' + Math.round(g.navTop) + ')');
         if (!/^Next goal: /.test(g.aria)) f.push('A aria label ' + g.aria);
-        const exp = { new: /^Club promotion/, live: /^First trophy: 2 wins to go$/, club: /^Opens promotion/, dpnz: /semi-final$/, tt: /^Trans-Tasman: reach the semi-finals/, palace: /^Win the World Championship$/ }[name];
+        const exp = { new: /^Club promotion/, live: /^First trophy: 2 wins to go$/, club: /^Opens promotion/, dpnz: /semi-final$/, tt: /^Win a match in Brisbane/, palace: /^The World Championship is/ }[name];
         if (!exp.test(g.text)) f.push('B ' + w + ' ' + name + ': unexpected text ' + JSON.stringify(g.text));
         console.log(w + 'x' + h, name, JSON.stringify(g.text), 'top ' + Math.round(g.top), 'h ' + Math.round(g.h), 'go ' + Math.round(g.goBottom) + '/' + Math.round(g.navTop));
       }
