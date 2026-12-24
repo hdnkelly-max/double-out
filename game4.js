@@ -3598,7 +3598,9 @@ function v3ShotLights(v3,fn){/* r8b: a v3 figure is lit only by its env rig in t
     Returns { url, w, h } (cropped size) or '' while the rig is not in. Arms by the ceremony's aim in the figure's frame [S its left, U up, F toward camera]. */
  const HPOSE={beer:{r:[[-.2,-.9,.38],[-.12,.3,.95]],l:[[.2,-.97,.1],[.14,-.9,.4]],prop:'beer',grip:.035,po:[-.025,-.06,-.004],curl:1.05,curlL:.55},
   cuppa:{r:[[-.25,-.75,.6],[-.15,.55,.82]],l:[[.2,-.97,.12],[.15,-.88,.42]],prop:'mug',grip:.03,po:[-.004,-.005,-.005],curl:.8,curlL:.55},
-  relaxed:{r:[[-.22,-.96,.15],[-.12,-.88,.45]],l:[[.22,-.96,.15],[.12,-.88,.45]],curl:.45,curlL:.45}};
+  relaxed:{r:[[-.22,-.96,.15],[-.12,-.88,.45]],l:[[.22,-.96,.15],[.12,-.88,.45]],curl:.45,curlL:.45},
+  /* S5 look, payoff screens (tc/look/60moments.js): both fists up after a win; hands low, head down after a loss */
+  win:{r:[[-.86,.30,.30],[-.12,.98,.16]],l:[[.86,.30,.30],[.12,.98,.16]],curl:1.35,curlL:1.35},gut:{r:[[-.42,-.86,-.05],[.42,-.62,.55]],l:[[.42,-.86,-.05],[-.42,-.62,.55]],curl:.7,curlL:.7,hd:.42}};
  const homeCache=LRU(3);let hmCam=null;
  function homeShot(look,name,tier,pose){pose=HPOSE[pose]?pose:'relaxed';spSync();const key=JSON.stringify([SP.id,SP.rev,look,name,tier,!!RIG.ready,pose,window.TOPS_S3FLAG?[S3G,save.vlook||null]:0]);{const hit=homeCache.get(key);if(hit)return hit;}
   let fig;try{fig=makeFigure(look,name,tier);}catch(e){return '';}if(!fig||!fig.userData)return '';if((fig.userData.stand&&window.TOPS_V3FLAG)||!fig.userData.rigged){try{disposeTree(fig);}catch(e){}window.__avPending=1;return '';}
@@ -3607,7 +3609,7 @@ function v3ShotLights(v3,fn){/* r8b: a v3 figure is lit only by its env rig in t
    if(B&&B.LeftArm&&B.RightArm){const a=B.LeftArm.getWorldPosition(new T.Vector3()),c=(B.Spine2||B.Spine||fig).getWorldPosition(new T.Vector3());const S=a.sub(c);S.y=0;S.normalize();const U=new T.Vector3(0,1,0),F=new T.Vector3().crossVectors(S,U);const dv=v=>S.clone().multiplyScalar(v[0]).addScaledVector(U,v[1]).addScaledVector(F,v[2]);
     aim(B.RightArm,B.RightForeArm,dv(P.r[0]));aim(B.RightForeArm,B.RightHand,dv(P.r[1]));aim(B.LeftArm,B.LeftForeArm,dv(P.l[0]));aim(B.LeftForeArm,B.LeftHand,dv(P.l[1]));}
    try{const dt=fig.userData.dt;if(dt)dt.visible=false;[B&&B.LeftHand,B&&B.RightHand].forEach(h=>h&&h.children.forEach(c=>{if(!c.isBone&&c.visible&&(c.userData.spare||(c.type==='Group'&&c.name!=='s3part')))c.visible=false;}));}catch(e){}
-   const X1=new T.Vector3(1,0,0);fig.traverse(o=>{if(!o.isBone)return;if(P.curl&&/RightHand(Index|Middle|Ring|Pinky)/.test(o.name))o.rotateOnAxis(X1,P.curl);else if(P.curlL&&/LeftHand(Index|Middle|Ring|Pinky)/.test(o.name))o.rotateOnAxis(X1,P.curlL);});fig.updateMatrixWorld(true);
+   const X1=new T.Vector3(1,0,0);fig.traverse(o=>{if(!o.isBone)return;if(P.curl&&/RightHand(Index|Middle|Ring|Pinky)/.test(o.name))o.rotateOnAxis(X1,P.curl);else if(P.curlL&&/LeftHand(Index|Middle|Ring|Pinky)/.test(o.name))o.rotateOnAxis(X1,P.curlL);if(P.hd&&/Neck$/.test(o.name))o.rotateOnAxis(X1,P.hd);});fig.updateMatrixWorld(true);
    if(P.prop&&B&&B.RightHand&&B.RightForeArm){/* shaded props: the hub's lights don't reach added meshes, so a small canvas matcap per colour (Director fx.js MC) */
     const MC=(hex,shin)=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');const c=new T.Color(hex);const f=k=>'rgb('+Math.min(255,c.r*255*k|0)+','+Math.min(255,c.g*255*k|0)+','+Math.min(255,c.b*255*k|0)+')';const gr=x.createRadialGradient(44,40,4,64,64,64);gr.addColorStop(0,shin?'#fff':f(1.5));gr.addColorStop(shin?.12:.25,f(1.25));gr.addColorStop(.6,f(.95));gr.addColorStop(1,f(.35));x.fillStyle=gr;x.fillRect(0,0,128,128);const t=new T.CanvasTexture(cv);if(T.sRGBEncoding)t.encoding=T.sRGBEncoding;return new T.MeshMatcapMaterial({matcap:t});};
     const hgt=new T.Box3().setFromObject(fig).getSize(new T.Vector3()).y,g=new T.Group(),M=(geo,mat)=>{const m=new T.Mesh(geo,mat);g.add(m);return m;};
