@@ -10,6 +10,10 @@ const QS = process.env.QS || '';
 /* "test <file> [args]": run one repo test on the same built page and keep its log with the stills (look branches only get the fast suite in CI, and -wip branches none) */
 if (grp === 'test') { const [, f, ...rest] = process.argv[2].split(' '); const r = require('child_process').spawnSync('node', [path.join(root, 'tests', f), ...(rest.length ? rest : [root])], { encoding: 'utf8', timeout: 25 * 60e3, maxBuffer: 1 << 28, cwd: root }); const t = (r.stdout || '') + (r.stderr || '');
   fs.writeFileSync(path.join(out, `test_${f}.txt`), `rc ${r.status}\n` + t.slice(-60000)); console.log('rc', r.status, t.slice(-3000)); process.exit(0); }
+/* "feel <scene>[ old]": motion strips on a virtual clock, tools/look/feel.js */
+/* "sim [old]": the player sim (win rate per level, Lee's real darts, the Circuit field) with and without the feel layer */
+if (grp === 'sim') { srv.close(); const o = arg === 'old', r = require('child_process').spawnSync('node', [path.join(root, 'tests/sim-player.js'), '400'], { env: Object.assign({}, process.env, { CI: '', S4: '1', CIRC: '1', JOINT: '1', PROFILES: path.join(root, 'tests/sim-player-qa-row1.json'), QS: o ? '?s3=1&s4=1&feel=0' : '?s3=1&s4=1' }), encoding: 'utf8' }); fs.writeFileSync(path.join(out, 'sim' + (o ? '_old' : '') + '.txt'), r.stdout + r.stderr); process.exit(r.status || 0); }
+if (grp === 'feel') { srv.close(); const r = require('child_process').spawnSync('node', [path.join(__dirname, 'feel.js'), (process.argv[2] || '').replace(/^feel /, ''), out], { stdio: 'inherit' }); process.exit(r.status || 0); }
 (async () => {
   await new Promise(r => srv.listen(0, r)); const url = `http://127.0.0.1:${srv.address().port}/index.html?s3=1&s4=1&dev=0${QS}`; const log = [];
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
