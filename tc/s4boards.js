@@ -50,7 +50,9 @@
   function ensure() { if (el) return el; const st = document.createElement('style'); st.id = 's4BoardsCss'; st.textContent = PAGE; document.head.appendChild(st);
     host = document.createElement('div'); host.id = 's4Boards'; host.setAttribute('role', 'status'); host.setAttribute('aria-live', 'polite'); document.body.appendChild(host);
     const sh = host.attachShadow({ mode: 'open' }); const s2 = document.createElement('style'); s2.textContent = CSS; sh.appendChild(s2); el = document.createElement('div'); sh.appendChild(el); return el; }
-  function draw(v) { const on = !!(v && !v.over && SHOW[v.format]); const e = ensure();
+  /* S5 LOOK (24 Dec): pairs, sets and an event's own legs are drawn by the one dock (tc/look/40hud.js), as on any other night; this board stays for cricket and killer, which need a grid, and for ?look=0 */
+  const dock = v => !!(window.TOPS_LOOK && window.TOPS_HUDVIEW && v && !v.over && (v.format === 'pairs' || v.format === 'sets' || v.format === 'legs') && document.documentElement.classList.contains('hud2'));
+  function draw(v) { const dk = dock(v), on = !dk && !!(v && !v.over && SHOW[v.format]); const e = ensure(); if (dk) setTimeout(() => { try { TOPS_S4BUG.render(); } catch (x) {} }, 0);
     if (!on) { e.innerHTML = ''; host.hidden = true; document.body.classList.remove('s4-board', 's4-board-full'); return; }
     ctx.me = String((v.format === 'killer' ? (v.players[0] || {}).name : (v.sides && v.sides[0] && v.sides[0].players ? v.sides[0].players[0] : v.sides && v.sides[0].name)) || 'You').split(/\s+/)[0];   // the boards compare first names
     const mine = !!(S && !S.done && S.cur === 0 && !S.mateTurn);   // your visit: docked (see DOCK)
