@@ -105,7 +105,7 @@ html.look:not(#_) .rn-hero{display:grid;place-items:center}html.look:not(#_) .rn
 html.look:not(#_) .rn-st{width:100%;border-collapse:collapse}
 html.look:not(#_) .rn-st tr{border-top:1px solid var(--lk-line)}
 html.look:not(#_) .rn-st :is(td,th){height:44px;padding:0;border:0;background:none;text-align:center}
-html.look:not(#_) .rn-st td{width:34%;font:400 26px/1 var(--lk-disp);font-variant-numeric:tabular-nums}
+html.look:not(#_) .rn-st td.b{color:var(--lk-text)}html.look:not(#_) .rn-st td{color:#8E9096}html.look:not(#_) #runS .rn-st td.b{color:var(--lk-text)}html.look:not(#_) .rn-st td{width:34%;font:400 26px/1 var(--lk-disp);font-variant-numeric:tabular-nums}
 html.look:not(#_) .rn-st th{font:500 14px/1 var(--lk-body);color:var(--lk-muted);letter-spacing:0;text-transform:none}
 html.look:not(#_) #runS footer{display:flex;flex-direction:column;gap:10px;margin-top:auto;padding:8px 0 0;background:none;border:0}
 html.look:not(#_) .rn-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
