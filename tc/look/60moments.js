@@ -1,7 +1,7 @@
 /* TOPS LOOK · 60 MOMENTS (branch look-moments, 24 Dec): every payoff screen plays on one small stage system.
    THE STAGE  room picture (with its light layers when the venue has them) > beams > giant type > the player > trophy > dust and confetti > content.
               The type stands BEHIND the player, so the picture has real depth and still reads at arm's length.
-   SCREENS    match result (won, lost, event won) · level up · promotion · card pack and card finish · message from an opponent.
+   SCREENS    match result (won, lost, event won) · level up · promotion · card pack and card finish (messages: tc/look/75play.js).
    ART        rooms   s4/look/venues/<key>_card|walk|oche.webp + _a/_b light layers, else s3/img/v<n>.jpg
               people  window.TOPS_CASTART (branch look-cast) win / hero / bust, else the game's own render of the same figure (V.homeShot, V.heroShot)
               cups    s4/look/props/trophies/<event>.webp (branch look-props), else s4/home/trophies/tr_ev_<event>.webp
@@ -201,21 +201,11 @@
     /* a rare pull gets the room: flashes for a rare, the lot for a legendary */
     new MutationObserver(() => { const b = ov.querySelector('.tc.is-hero.is-flipped'); if (!b || b.dataset.moR) return; b.dataset.moR = 1; const r = b.dataset.r; if (RM()) return; if (r === 'legendary') { st._fx.confetti(90, true, { delay: .5 }); st._fx.flashes(90, .04, .5, 2.2); cue(st, 'title', 3600); } else if (r === 'epic' || r === 'rare') { st._fx.flashes(r === 'epic' ? 36 : 12, .04, .5, 1.2); cue(st, 'win', 1600); } }).observe(ov, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
 
-  /* ================= 5. A MESSAGE (#msg, showMsg) ================= */
-  const ORG = /^(DPNZ|PDC|Entry desk|Travel|TOPS|Season|The )/i;
-  function message() { const m = $id('msg'); if (!m || m.hidden) return; const from = ($id('msgFrom') || {}).textContent || ''; if (m.dataset.mo === from && m.querySelector('.mo-st')) return; m.dataset.mo = from; m.querySelectorAll('.mo-st').forEach(e => e.remove());
-    let look = null; const phone = /^(jonno|kev)/i.test(from); try { if (typeof RIVAL !== 'undefined' && from === RIVAL.name) look = RIVAL.look; } catch (e) {} if (!look && !phone && window.TOPS_CASTPIN && TOPS_CASTPIN.key(from, null)) look = {};
-    const w = from.split(/\s+/), rival = !!look, name = rival && w.length === 2 ? w : [from];
-    const st = stage(m, { tier: tierNow(), mood: 'msg', get: rival ? () => oppShot(from, look) : null }); if (!rival) st.querySelector('.mo-fig').remove(); m.classList.toggle('mo-rival', rival);
-    st.insertBefore(Object.assign(document.createElement('div'), { className: 'mo-nm n' + Math.max(...name.map(x => x.length)), innerHTML: name.map(x => `<b>${esc(x)}</b>`).join('') }), st.querySelector('.mo-fx.bk') || st.lastChild); }
-
   /* ---------- wiring ---------- */
   const app0 = () => { const a = $id('rbApp'), main = $id('rbMain'); if (!a || !main) return setTimeout(app0, 400); const go = () => { try { result(); } catch (e) { console.warn('look result', e); } }; new MutationObserver(go).observe(main, { childList: true }); new MutationObserver(go).observe(a, { attributes: true, attributeFilter: ['class'] }); go(); };
   app0();
   const kid = n => { if (n.nodeType !== 1) return; try { if (n.classList.contains('s4co') && !n.classList.contains('mx-opp') && window.TOPS_ROOM && !RM()) { TOPS_ROOM.pulse('b', 2.2, 900); }   /* your big out: the crowd's lights go (the strap itself is look-hud's) */
     if (n.classList.contains('tcpk')) setTimeout(() => pack(n), 0); if (n.id === 's3Sheet') setTimeout(() => promo(n), 0); } catch (e) { console.warn('look moment', e); } };
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(kid))).observe(document.body, { childList: true, subtree: true });
-  const mw = () => { const m = $id('msg'); if (!m) return setTimeout(mw, 400); const go = () => { try { message(); } catch (e) { console.warn('look message', e); } }; new MutationObserver(go).observe(m, { attributes: true, attributeFilter: ['hidden'] }); const f = $id('msgFrom'); f && new MutationObserver(go).observe(f, { childList: true, characterData: true, subtree: true }); go(); };
-  mw();
-  window.TOPS_MO = { art, level, burst, dg, stage, cue, meShot, oppShot, result, promo, pack, message };
+  window.TOPS_MO = { art, level, burst, dg, stage, cue, meShot, oppShot, result, promo, pack };
 })();

@@ -267,30 +267,6 @@ html.look:not(#_) .s4rip.rip .mo-pk.in{opacity:1;animation:moOut .5s .36s cubic-
 @keyframes moOut{to{transform:translateY(-34%)}}
 html.look:not(#_) .s4rip.rip .pk{animation:s4ripSqueeze .16s ease-out}html.look:not(#_) .s4rip.out .mo-pk.body,html.look:not(#_) .s4rip.out .mo-pk.foil{transform:translateY(150px) scale(.92);transition:transform .45s cubic-bezier(.5,0,.8,.4)}
 
-/* ================= a message ================= */
-html.look:not(#_) #msg.msgx{background:#0B0C0E;overflow:hidden}
-html.look:not(#_) #msg.msgx .mo-st{z-index:0}html.look:not(#_) #msg .mo-st .r0{filter:saturate(.8) brightness(.5) blur(3px)}
-html.look:not(#_) #msg .mo-vg{background:linear-gradient(180deg,rgba(11,12,14,.35),transparent 18%,transparent 40%,rgba(11,12,14,.86) 66%,#0B0C0E 84%)}
-html.look:not(#_) #msg .mo-nm{position:absolute;left:18px;right:0;top:calc(34px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;font:400 168px/.80 var(--mo-d);letter-spacing:-.01em;text-transform:uppercase;opacity:0;transform:translateX(-30px);transition:opacity .4s,transform .7s cubic-bezier(.2,.9,.2,1)}
-html.look:not(#_) #msg .go .mo-nm{opacity:1;transform:none}
-html.look:not(#_) #msg.mo-rival .mo-nm{gap:.03em}html.look:not(#_) #msg .mo-nm.n5{font-size:min(142px,36vw)}
-/* nobody in the picture: the room is lit and the name sits just above what he says */
-html.look:not(#_) #msg:not(.mo-rival) .mo-st .r0{filter:saturate(.92) brightness(.78) blur(1.5px)}html.look:not(#_) #msg:not(.mo-rival) .mo-nm{top:auto;bottom:52%;right:18px}html.look:not(#_) #msg:not(.mo-rival) .mo-nm.n5{font-size:min(190px,47vw)}
-html.look:not(#_) #msg .mo-nm.n6{font-size:148px}html.look:not(#_) #msg .mo-nm.n7,html.look:not(#_) #msg .mo-nm.n8{font-size:122px}html.look:not(#_) #msg .mo-nm.n9,html.look:not(#_) #msg .mo-nm.n10,html.look:not(#_) #msg .mo-nm.n11,html.look:not(#_) #msg .mo-nm.n12{font-size:86px;line-height:.86}
-html.look:not(#_) #msg .mo-nm b{background:linear-gradient(180deg,#fff,#b9b4aa);-webkit-background-clip:text;background-clip:text;color:transparent}html.look:not(#_) #msg .mo-nm b+b{background-image:linear-gradient(180deg,rgba(244,240,232,.78),rgba(244,240,232,.42))}
-html.look:not(#_) #msg .mo-fig{height:62%;bottom:23%;left:55%}html.look:not(#_) #msg .mo-fig.full .in{height:148%;bottom:-54%}html.look:not(#_) #msg .mo-fig.cast .in{height:140%;bottom:-52%}
-html.look:not(#_) #msg.msgx .phone{position:absolute;inset:0;width:100%;max-width:560px;margin:0 auto;padding:0 20px calc(20px + env(safe-area-inset-bottom,0px));background:none;border:0;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;z-index:2}
-html.look:not(#_) #msg.msgx .phone-head{display:none}
-html.look:not(#_) #msg.msgx .thread{flex:0 1 auto;min-height:88px;max-height:44vh;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:12px 0 0;scrollbar-width:none}
-html.look:not(#_) #msg.msgx .bub{position:relative;align-self:flex-start;max-width:92%;margin:0;padding:12px 16px;border:0;border-radius:4px 14px 14px 14px;background:var(--mo-ink);color:#0B0C0E;font:600 19px/1.3 var(--mo-b)!important;box-shadow:0 10px 26px rgba(0,0,0,.45);animation:moBub .32s cubic-bezier(.2,1.3,.4,1) both;transform-origin:0 0}
-html.look:not(#_) #msg.mo-rival .bub:first-child::before{content:"";position:absolute;left:34px;top:-13px;border:solid transparent;border-width:0 0 14px 20px;border-bottom-color:var(--mo-ink)}
-html.look:not(#_) #msg.msgx .bub.me{align-self:flex-end;background:#2a2d34;color:var(--mo-ink);border:0;border-radius:14px 4px 14px 14px}
-html.look:not(#_) #msg.msgx .bub.typing{padding:15px 16px}html.look:not(#_) #msg.msgx .bub.typing i{background:#5b5d63}
-@keyframes moBub{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
-html.look:not(#_) #msg.msgx .replies{display:flex;flex-direction:column;gap:10px;min-height:60px}
-html.look:not(#_) #msg.msgx .replies button{min-height:60px;border:0;border-radius:10px;background:#1D2025;color:var(--mo-ink);font:400 24px/1.05 var(--mo-d)!important;letter-spacing:.03em;text-transform:uppercase;text-align:center;padding:10px 16px!important;animation:moBub .3s both}
-html.look:not(#_) #msg.msgx .replies button:first-child{background:var(--mo-red);color:#fff}
-
 /* ================= the in-engine final ceremony: our type, not Georgia ================= */
 html.look:not(#_) #s4Cer .s4-ttl b,html.look:not(#_) #s4Cer .s4-gs b{font:400 64px/.9 var(--mo-d);letter-spacing:.01em;font-style:normal;text-transform:uppercase}
 html.look:not(#_) #s4Cer .s4-ttl small,html.look:not(#_) #s4Cer .s4-ttl em,html.look:not(#_) #s4Cer .s4-ttl span,html.look:not(#_) #s4Cer .s4-gs small,html.look:not(#_) #s4Cer .s4-plq small{font:600 16px/1.3 var(--mo-b);letter-spacing:0;font-style:normal;text-transform:none}
@@ -323,8 +299,8 @@ html.look:not(#_) #rbApp .mo-dio .mo-st.t6 .mo-rm{filter:brightness(1.18) satura
 html.look:not(#_) .mo-st.m-gold .mo-rm::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 26%,rgba(255,196,96,.34),transparent 70%);mix-blend-mode:screen}
 html.look:not(#_) #rbApp .mo-dio .mo-vg{background:linear-gradient(180deg,rgba(11,12,14,.3) 0,transparent 18%,transparent 62%,rgba(11,12,14,.5) 84%,#0B0C0E 99%)}
 html.look:not(#_) #rbApp .mo-dio .mo-fig{left:69%;transition:left .7s cubic-bezier(.4,0,.2,1),height .7s cubic-bezier(.4,0,.2,1),bottom .7s cubic-bezier(.4,0,.2,1),opacity .2s}
-html.look:not(#_) #rbApp .mo-dio.mo-open .mo-pl{bottom:13%}html.look:not(#_) #rbApp .mo-dio.mo-open .mo-fig{left:64%;height:61%;bottom:23%}
-html.look:not(#_) #rbApp .mo-dio.mo-in .mo-fig{height:70%;bottom:20%}
+html.look:not(#_) #rbApp .mo-dio.mo-open .mo-pl{bottom:13%}html.look:not(#_) #rbApp .mo-dio.mo-open .mo-fig{left:63%;height:68%;bottom:23%}
+html.look:not(#_) #rbApp .mo-dio.mo-in .mo-fig{left:66%;height:76%;bottom:20%}
 @media (prefers-reduced-motion:reduce){html.look:not(#_) .mo-pl,html.look:not(#_) .mo-pl .cp,html.look:not(#_) .mo-pl .cp .sw{animation:none!important;transition:none!important}}
 /* ---------- a loss: chin on the chest ---------- */
 html.look:not(#_) .m-loss .mo-fig.bob.on:not(.face) .hd,html.look:not(#_) .mo-st.m-loss .mo-fig.bob:not(.face) .hd{animation:none;transform:translate(-.6%,2.4%) rotate(-7deg);transition:transform 1.3s .5s cubic-bezier(.4,0,.2,1)}
@@ -338,3 +314,7 @@ html.look:not(#_) .mo-dio3 .mo-set>.mo-st,html.look:not(#_) .mo-dio3 .rbw-hero>.
 html.look:not(#_) #rbApp.s4rs .s4rs-scr .rbw-rw{align-items:flex-start}html.look:not(#_) #rbApp.s4rs .s4rs-scr .rbw-rw>*{justify-content:flex-start}html.look:not(#_) #rbApp.s4rs .s4rs-scr .rbw-xp>small{margin-top:0}
 /* a loss gives its height to what comes next */
 html.look:not(#_) #rbApp.s4rs .s4rs-scr.mo-lost .rbw-hero{height:49vh;max-height:430px}
+/* a win: the whole fist and the whole hand in the frame */
+html.look:not(#_) #rbApp .mo-won.mo-open .mo-fig{left:48%}html.look:not(#_) #rbApp .mo-won.mo-open .mo-fig.cast .in{height:136%;bottom:-26%}
+/* no fans of light anywhere: a rare card gets one soft glow */
+html.look:not(#_) .tcpk__rays{background:radial-gradient(closest-side,rgba(255,232,190,.42),rgba(255,226,170,.12) 52%,transparent)!important;animation:none!important;transform:translate(-50%,-50%)}
