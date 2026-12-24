@@ -1,0 +1,20 @@
+/* TOPS LOOK · 66 LIVING MINIATURES (branch look-diorama). The set on the bench: reveal, viewer, promotion. */
+html.look:not(#_) .dio{position:fixed;inset:0;z-index:9400;background:#07080a;overflow:hidden;color:#F4F0E8;font-family:Barlow,'Barlow Swap',sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;opacity:0;transition:opacity .28s}
+html.look:not(#_) .dio.on{opacity:1}
+html.look:not(#_) .dio.in-host{position:absolute;z-index:1;touch-action:auto}
+html.look:not(#_) .dio canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%;display:block;pointer-events:none}
+html.look:not(#_) .dio-cap{position:absolute;left:0;right:0;bottom:0;padding:72px 20px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(7,8,10,.94) 0,rgba(7,8,10,.78) 46%,rgba(7,8,10,0));text-align:center;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+html.look:not(#_) .dio-cap.on{opacity:1;transform:none;pointer-events:auto}
+html.look:not(#_) .dio-cap b{display:block;font:400 40px/1 'Bebas Neue','Bebas Swap',sans-serif;letter-spacing:.01em;color:#F4F0E8;text-wrap:balance}
+html.look:not(#_) .dio-cap p{margin:6px 0 0;font:500 14px/20px Barlow,'Barlow Swap',sans-serif;color:#C9C8C6}
+html.look:not(#_) .dio-bt{display:flex;gap:12px;margin:18px auto 0;max-width:420px}
+html.look:not(#_) .dio-bt button{flex:1;min-height:52px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(21,23,27,.86);color:#F4F0E8;font:600 16px/1 Barlow,'Barlow Swap',sans-serif;cursor:pointer}
+html.look:not(#_) .dio-bt button.r{border-color:transparent;background:#E2232A}
+html.look:not(#_) .dio-bt button:active{transform:translateY(1px)}
+html.look:not(#_) .dio-x{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;width:48px;height:48px;border:0;border-radius:24px;background:rgba(11,12,14,.55);color:#F4F0E8;cursor:pointer;z-index:3;display:grid;place-items:center}
+html.look:not(#_) .dio-x svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
+html.look:not(#_) .dio-skip{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(11,12,14,.5);color:#F4F0E8;font:600 14px/1 Barlow,'Barlow Swap',sans-serif;opacity:0;transition:opacity .3s;z-index:3}
+html.look:not(#_) .dio-skip.on{opacity:1}
+html.look:not(#_) .dio-hint{position:absolute;left:0;right:0;top:calc(18px + env(safe-area-inset-top));text-align:center;font:500 13px/18px Barlow,'Barlow Swap',sans-serif;color:#A6A8AE;pointer-events:none;transition:opacity .5s}
+@media (min-width:700px){html.look:not(#_) .dio:not(.in-host) canvas{object-fit:contain;object-position:50% 50%}html.look:not(#_) .dio:not(.in-host){background:radial-gradient(circle at 50% 45%,#14110e,#07080a 60%)}}
+@media (prefers-reduced-motion:reduce){html.look:not(#_) .dio,html.look:not(#_) .dio-cap{transition:none}}
