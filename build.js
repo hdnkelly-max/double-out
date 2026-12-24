@@ -172,6 +172,7 @@ const s4be=fs.existsSync('tc/s4best.js')?`<style>${fs.readFileSync('tc/s4best.cs
 const s4rp=fs.existsSync('tc/s4rip.js')?`<style>${fs.readFileSync('tc/s4rip.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4rip.js','utf8')}</script>\n`:'';   /* S4 pack rip (Experience), ?s4=1 only */
 const s4rv=fs.existsSync('tc/s4rival.js')?`<style>${fs.readFileSync('tc/s4rival.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4rival.js','utf8')}</script>\n`:'';   /* S4 rival beaten (Experience), ?s4=1 only */
 const s4pm=fs.existsSync('tc/s4promo.js')?`<style>${fs.readFileSync('tc/s4promo.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4promo.js','utf8')}</script>\n`:'';   /* S4 promotion polish (Experience), ?s4=1 only */
+const s4p45=fs.existsSync('tc/s4promo45.js')?`<style>${fs.readFileSync('tc/s4promo45.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4promo45.js','utf8')}</script>\n`:'';   /* backlog 45: promotion ceremony venue preview + milestone record, DEFAULT ON, ?promo45=0 off for that tab */
 const s4ck=fs.existsSync('tc/s4cheeky.js')?`<style>${fs.readFileSync('tc/s4cheeky.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4cheeky.js','utf8')}</script>\n`:'';   /* S4 cheeky moments (Experience), ?s4=1 only */
 const s4hw=fs.existsSync('tc/s4housewow.js')?`<style>${fs.readFileSync('tc/s4housewow.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4housewow.js','utf8')}</script>\n`:'';   /* S4 house payoff (Experience), ?s4=1 only */
 const s4hp=fs.existsSync('tc/s4haptic.js')?`<script>${fs.readFileSync('tc/s4haptic.js','utf8')}</script>\n`:'';   /* S4 haptics on iPhone (Experience), ?s4=1 only */
@@ -300,6 +301,7 @@ const page0Mods=[
   s4rc,
   s4mo,
   s4pm,
+  s4p45,
   s4ck,
   s4hw,
   s4hp,
