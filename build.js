@@ -141,6 +141,7 @@ const s4s5=fs.existsSync('tc/s4set5.js')?`<style>${fs.readFileSync('tc/s4set5.cs
 /* S4 polish (Experience builds, exp-s4-polish): punch-list fixes on top of Engine's screens, behind ?s4=1; last of all */
 const s4p=fs.existsSync('tc/s4polish.js')?(fs.existsSync('tc/s4polish.css')?`<style>${fs.readFileSync('tc/s4polish.css','utf8')}</style>\n`:'')+`<script>${fs.readFileSync('tc/s4polish.js','utf8').replace('__S4P_DAIRY__',fs.existsSync('tc/polish/v_dairy.jpg')?'data:image/jpeg;base64,'+fs.readFileSync('tc/polish/v_dairy.jpg').toString('base64'):'')}</script>\n`:'';
 const s4fr=fs.existsSync('tc/s4first.js')?`<style>${fs.readFileSync('tc/s4first.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4first.js','utf8')}</script>\n`:'';
+const s4fdt=fs.existsSync('tc/s4firstdart.js')?`<script>${fs.readFileSync('tc/s4firstdart.js','utf8')}</script>\n`:'';   /* FIRSTDART (default on, ?firstdart=0 off): a new player's New career skips the creator; the creator comes back as a chip after match one */
 const s4kp=fs.existsSync('tc/s4keep.js')?`<style>${fs.readFileSync('tc/s4keep.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4keep.js','utf8')}</script>\n`:'';
 const s4sl=fs.existsSync('tc/s4homeslots.js')?`<style>${fs.readFileSync('tc/s4homeslots.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4homeslots.js','utf8')}</script>\n`:'';
 const s4out=fs.existsSync('tc/s4outside.js')?`<style>${fs.readFileSync('tc/s4outside.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4outside.js','utf8')}</script>\n`:'';   // Career: the outside view (repairs + picture)
@@ -148,6 +149,7 @@ const s4hs=(fs.existsSync('tc/s4homecz.js')?`<script>${fs.readFileSync('tc/s4hom
 /* the house hub, first run, slots and stage (Engine) go before the polish pass, which is last of all */
 const s4fm=fs.existsSync('tc/s4form.js')?`<style>${fs.readFileSync('tc/s4form.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4form.js','utf8')}</script>\n`:'';   /* S4 Form / Level up screen (Experience), ?s4=1 only */
 const s4in=fs.existsSync('tc/s4intro.js')?`<style>${fs.readFileSync('tc/s4intro.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4intro.js','utf8')}</script>\n`:'';   /* S4 match intro (Experience), ?s4=1 only */
+const s4oi=fs.existsSync('tc/s4oppidentity.js')?`<script>${fs.readFileSync('tc/s4oppidentity.js','utf8')}</script>\n`:'';   /* backlog 22: opponent identity line on the match intro and tonight cards. DEFAULT ON, ?opp22=0 off. Presentation only */
 const s4ph=fs.existsSync('tc/s4phone.js')?`<style>${fs.readFileSync('tc/s4phone.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4phone.js','utf8')}</script>\n`:'';   /* S4 Phone tab (Experience), ?s4=1 only */
 /* S4 Big Stage (Experience builds, exp-s4-bigstage): crowd by level, caller by level, MC, camera cuts at the walk-on and the match-winning dart; behind ?s4=1; after everything that wraps callVisit/introCard */
 const s4bs=fs.existsSync('tc/bigstage.js')?`<style>${fs.readFileSync('tc/bigstage.css','utf8')}</style>\n<script>${fs.readFileSync('tc/bigstage.js','utf8').replace('__BS_ART__',()=>fs.readFileSync('s4/stage/art/crowd_art.json','utf8')).replace('__BS_STAGE__',()=>fs.readFileSync('s4/stage/art/stage_art.json','utf8'))}</script>\n`:'';
@@ -156,6 +158,7 @@ const s4bp=fs.existsSync('tc/bigpay.js')?`<script>${fs.readFileSync('tc/bigpay.j
 /* S4 bust cue and missed match dart beat (Engine 11 Dec, backlog 37/38); behind ?bust=1; wraps flash() and land(), so it loads after everything that does */
 const s4bu=fs.existsSync('tc/s4bust.js')?`<script>${fs.readFileSync('tc/s4bust.js','utf8')}</script>\n`:'';
 const s4bl=fs.existsSync('tc/s4bustleg.js')?`<script>${fs.readFileSync('tc/s4bustleg.js','utf8')}</script>\n`:'';   /* bust restore chips + first-bust coaching and the deciding-leg atmosphere (Feel and Juice, backlog 37 + 42): DEFAULT ON, ?bustleg=0 off; presentation only, reads S, called by tc/s4bust.js */
+const s4il=fs.existsSync('tc/s4introlen.js')?`<script>${fs.readFileSync('tc/s4introlen.js','utf8')}</script>\n`:'';   /* match intro length (Polish, backlog 23): routine matches get the short start and a self-closing card, big ones keep the full walk-on; DEFAULT ON, ?intro23=0 off; wraps beginMatch and fastIntroOK, after tc/s4intro.js */
 const s4lv=fs.existsSync('tc/s4lvup.js')?`<style>${fs.readFileSync('tc/s4lvup.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4lvup.js','utf8')}</script>\n`:'';   /* S4 level up (Experience), ?s4=1 only */
 const s4mx=fs.existsSync('tc/s4max.js')?`<style>${fs.readFileSync('tc/s4max.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4max.js','utf8')}</script>\n`:'';   /* S4 the 180 moment (Engine), ?s4=1 only; after tc/core.js (it wraps achVisit too) */
 const s4tt=fs.existsSync('tc/s4toast.js')?`<style>${fs.readFileSync('tc/s4toast.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4toast.js','utf8')}</script>\n`:'';   /* S4 micro toast (Experience), ?s4=1 only; after s4max */
@@ -169,6 +172,7 @@ const s4be=fs.existsSync('tc/s4best.js')?`<style>${fs.readFileSync('tc/s4best.cs
 const s4rp=fs.existsSync('tc/s4rip.js')?`<style>${fs.readFileSync('tc/s4rip.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4rip.js','utf8')}</script>\n`:'';   /* S4 pack rip (Experience), ?s4=1 only */
 const s4rv=fs.existsSync('tc/s4rival.js')?`<style>${fs.readFileSync('tc/s4rival.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4rival.js','utf8')}</script>\n`:'';   /* S4 rival beaten (Experience), ?s4=1 only */
 const s4pm=fs.existsSync('tc/s4promo.js')?`<style>${fs.readFileSync('tc/s4promo.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4promo.js','utf8')}</script>\n`:'';   /* S4 promotion polish (Experience), ?s4=1 only */
+const s4p45=fs.existsSync('tc/s4promo45.js')?`<style>${fs.readFileSync('tc/s4promo45.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4promo45.js','utf8')}</script>\n`:'';   /* backlog 45: promotion ceremony venue preview + milestone record, DEFAULT ON, ?promo45=0 off for that tab */
 const s4ck=fs.existsSync('tc/s4cheeky.js')?`<style>${fs.readFileSync('tc/s4cheeky.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4cheeky.js','utf8')}</script>\n`:'';   /* S4 cheeky moments (Experience), ?s4=1 only */
 const s4hw=fs.existsSync('tc/s4housewow.js')?`<style>${fs.readFileSync('tc/s4housewow.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4housewow.js','utf8')}</script>\n`:'';   /* S4 house payoff (Experience), ?s4=1 only */
 const s4hp=fs.existsSync('tc/s4haptic.js')?`<script>${fs.readFileSync('tc/s4haptic.js','utf8')}</script>\n`:'';   /* S4 haptics on iPhone (Experience), ?s4=1 only */
@@ -193,6 +197,7 @@ const s4wf=fs.existsSync('tc/walkfix.js')?`<script>${fs.readFileSync('tc/walkfix
 const s4hud=fs.existsSync('tc/s4hud.js')?`<script>${fs.readFileSync('tc/s4hud.js','utf8').replace('__HUD_CSS__',()=>JSON.stringify(fs.readFileSync('tc/s4hud.css','utf8')).slice(1,-1).replace(/<\/(style|script)/gi,'<\\/$1'))}</script>\n`:'';
 const s4fb=fs.existsSync('tc/s4fallback.js')?`<script>${fs.readFileSync('tc/s4fallback.js','utf8')}</script>\n`:'';   /* S4 FALLBACK (default on, ?fallback=0 off): a late or failed model file (friends included) is drawn as a same-sex Tripo stand-in; last */
 const s4off=fs.existsSync('tc/s4offline.js')?`<script>${fs.readFileSync('tc/s4offline.js','utf8')}</script>\n`:'';   /* backlog 49: offline and reconnect. DEFAULT ON, ?offline=0 off. Reads the save layer, writes nothing */
+const s4ld=fs.existsSync('tc/s4loadout.js')?`<script>${fs.readFileSync('tc/s4loadout.js','utf8')}</script>\n`:'';   /* backlog 18: loadout station (Kit rack) on the Home hub. DEFAULT ON, ?load18=0 off. Reads the save, writes nothing */
 const s4dbf=fs.existsSync('tc/s4debrief.js')?`<style>${fs.readFileSync('tc/s4debrief.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4debrief.js','utf8')}</script>\n`:'';   /* backlog 25 + 26: debrief leads with what happened, money with a purpose. DEFAULT ON, ?debrief=0 off */
 /* MODULE LIST RULE: one module per line, in load order (order matters: later modules wrap earlier ones). Add a module by inserting ONE line
    (name plus trailing comma) next to the module it loads after, and its `const s4xx=...` definition on its own line above this list, next to a
@@ -270,6 +275,7 @@ const page0Mods=[
   s4ftp,
   s4s5,
   s4fr,
+  s4fdt,
   s4kp,
   s4sl,
   s4oh,
@@ -278,6 +284,8 @@ const page0Mods=[
   s4p,
   s4fm,
   s4in,
+  s4il,
+  s4oi,
   s4ph,
   s4bs,
   s4bp,
@@ -297,6 +305,7 @@ const page0Mods=[
   s4rc,
   s4mo,
   s4pm,
+  s4p45,
   s4ck,
   s4hw,
   s4hp,
@@ -320,6 +329,7 @@ const page0Mods=[
   s4fb,
   s4dbf,
   s4off,
+  s4ld,
   s4smp,
   s5look
 ];
