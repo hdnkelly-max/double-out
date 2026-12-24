@@ -2304,16 +2304,21 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
     file. They now live in Cache Storage per build (tops-assets-<build>: a new release fetches each once, older builds' caches are dropped),
     so a fresh page builds the real figures straight away. Anything that fails falls back to a plain download. */
  var ACN='tops-assets-'+(window.TOPS_BUILD||'dev'),acClean=false;/* var: callable before this line runs */
+ /* 24 Dec (look-perf): a release used to empty this cache, so every phone fetched every model (1 to 3 MB each) again after each one. The build now lists the content hash of the
+    models on the site (TOPS_AV); a listed file is kept in 'tops-assets-v2' as <file>?v=<hash> across releases and only a changed model is a new download. An unlisted file, or a
+    page built without the list, works as before (kept per build). */
+ function acFor(url){const abs=new URL(url,location.href).href.split('#')[0],base=new URL('.',document.baseURI||location.href).href;const rel=abs.startsWith(base)?abs.slice(base.length).split('?')[0]:'';const h=(window.TOPS_AV||{})[rel];return h?{n:'tops-assets-v2',u:abs.split('?')[0]+'?v='+h}:{n:ACN,u:abs};}
+ function acSweep(){if(acClean)return;acClean=true;try{caches.keys().then(ks=>ks.forEach(k=>{if(/^tops-assets-/.test(k)&&k!==ACN&&k!=='tops-assets-v2'&&k!=='tops-assets-v2i')caches.delete(k);})).catch(()=>{});if(window.TOPS_AV)caches.open('tops-assets-v2').then(c=>c.keys().then(rs=>rs.forEach(r=>{if(acFor(r.url).u!==r.url)c.delete(r);}))).catch(()=>{});if(window.TOPS_S3V)caches.open('tops-assets-v2i').then(c=>c.keys().then(rs=>rs.forEach(r=>{const u=new URL(r.url),b=new URL('.',document.baseURI).pathname,k=u.pathname.startsWith(b)?u.pathname.slice(b.length):'';if(u.search!=='?v='+(window.TOPS_S3V[k]||''))c.delete(r);}))).catch(()=>{});}catch(e){}}
  /* ChatGPT P1: a cached copy is used only if it is a whole GLB (magic 'glTF' and the length in its header = its size); a copy that still
     fails to parse is deleted and the file downloaded once more, so a damaged entry can't repeat the stand-in on every fresh page. Only
     whole GLBs are stored. */
  const okGlb=b=>{try{if(!b||b.byteLength<20)return false;const v=new DataView(b);return v.getUint32(0,true)===0x46546C67&&v.getUint32(8,true)===b.byteLength;}catch(e){return false;}};
- function glbLoad(url,onLoad,onErr){const abs=new URL(url,location.href).href;const base=abs.replace(/[^/]*$/,'');let loaded=false;
+ function glbLoad(url,onLoad,onErr){const AC=acFor(url),abs=AC.u;const base=abs.split('?')[0].replace(/[^/]*$/,'');let loaded=false;
   const ok=g=>{loaded=true;onLoad(g);};
   const parse=(b,retry)=>{const fail=e=>{if(retry&&!loaded){const r=retry;retry=null;r(e);}else if(onErr)onErr(e);};try{new THREE.GLTFLoader().parse(b,base,ok,fail);}catch(e){fail(e);}};
   const net=()=>fetch(abs).then(r=>{if(!r.ok)throw new Error(url+' '+r.status);return r.arrayBuffer();});
   if(!window.caches||!caches.open){net().then(b=>parse(b),onErr);return;}
-  caches.open(ACN).then(c=>{if(!acClean){acClean=true;try{caches.keys().then(ks=>ks.forEach(k=>{if(/^tops-assets-/.test(k)&&k!==ACN)caches.delete(k);})).catch(()=>{});}catch(e){}}
+  caches.open(AC.n).then(c=>{acSweep();
    return c.match(abs).then(hit=>hit?hit.arrayBuffer():null).catch(()=>null).then(b=>{if(okGlb(b))return {b,c,hit:true};
     return net().then(b=>{if(okGlb(b)){try{c.put(abs,new Response(b.slice(0))).catch(()=>{});}catch(e){}}return {b};});});})
    .catch(()=>net().then(b=>({b})))
@@ -3053,7 +3058,7 @@ let venueTier=0,pyroLight=null;function buildVenue(t){venueTier=t;{const K=windo
  const S3P=['pub','club','opens','dpnz','tt','tc','palace'];const S3TEX={},S3WANT={};let s3Back=null,s3Tier=-1;
  window.TOPS_S3IMG=(url)=>new Promise((res,rej)=>{{const k=String(url).replace(/^\.?\//,'').split('?')[0],h=(window.TOPS_S3V||{})[k];if(h&&!/[?&]v=/.test(url))url+=(String(url).includes('?')?'&':'?')+'v='+h;}/* content hash per file (build.js): repainted art = a new URL */const abs=new URL(url,location.href).href;const toURL=b=>URL.createObjectURL(new Blob([b],{type:/\.png$/i.test(abs)?'image/png':/\.jpe?g$/i.test(abs)?'image/jpeg':'image/webp'}));
   const net=()=>fetch(abs).then(r=>{if(!r.ok)throw new Error(url+' '+r.status);return r.arrayBuffer();});
-  const go=window.caches&&caches.open?caches.open(ACN).then(c=>c.match(abs).then(h=>h?h.arrayBuffer():null).catch(()=>null).then(b=>b&&b.byteLength>200?b:net().then(b=>{try{c.put(abs,new Response(b.slice(0))).catch(()=>{});}catch(e){}return b;}))).catch(()=>net()):net();
+  const go=window.caches&&caches.open?caches.open(/[?&]v=[0-9a-f]{8}/.test(abs)?'tops-assets-v2i':ACN).then(c=>c.match(abs).then(h=>h?h.arrayBuffer():null).catch(()=>null).then(b=>b&&b.byteLength>200?b:net().then(b=>{try{c.put(abs,new Response(b.slice(0))).catch(()=>{});}catch(e){}return b;}))).catch(()=>net()):net();
   go.then(b=>res(toURL(b)),rej);});
  function s3PlateTex(name){if(S3TEX[name]!==undefined)return S3TEX[name];S3TEX[name]=null;if(S3WANT[name])return null;S3WANT[name]=1;
   {const orig='s3/plates/'+name+'.webp',want=window.TOPS_MBP?TOPS_MBP(orig):orig;const load=(p)=>TOPS_S3IMG(p).then(u=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const t=new T.Texture(im);t.encoding=T.sRGBEncoding;t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;KEEP.add(t);S3TEX[name]=t;ok();};im.onerror=()=>no(new Error('decode '+p));im.src=u;}));load(want).catch(e=>{if(want!==orig){console.warn('s3 plate composite failed, using the painted original',name,e&&e.message);return load(orig);}throw e;}).catch(e=>{console.warn('s3 plate',name,e&&e.message);});}return null;}
