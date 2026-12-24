@@ -1,20 +1,37 @@
-# The match shot: values (look-light with look-anim, 24 Dec 2026)
-Rules: the art direction's throw page. Code: `tc/look/11shot.js` (camera), `tc/look/10light.js` (light). look-anim signs the shot off; change a number here and in `TOPS_SHOT.C` together.
+# The match shot: exact values (look-anim, 24 Dec). Brief: THROW.md
+`tc/look/21animthrow.js`: `TOPS_SHOT` (camera), the throw, `TOPS_ANIM` underneath. look-light, look-hud, look-feel: change a number here first, then in the file.
 
-| What | Value | Where |
+## Camera (`TOPS_SHOT`, applied to `faceCam` in game4.js after every older camera rule)
+| | Value |
+|---|---|
+| Direction | lens square to the line from player to board, 8 degrees round toward his face (`an`). He stands with his open side to us, so face, chest and throwing arm are all in view. Board is screen left |
+| Lens | 65 mm on a 36 mm sensor: 31 degrees across; up and down follows the pane (27.3 at 1.14) |
+| Level | camera height = middle of the frame, never tilted. 1.10 to 1.22 m, elbow to chin on every figure |
+| Head | centre 59 to 63% across (`head`), top of hair 8% down (`top`) |
+| Bottom | mid-thigh (`cut`), measured to the edge the score dock leaves visible |
+| Distance | 2.45 to 2.95 m, worked out per figure from his own height, head and reach |
+| Room for the arm | furthest hand in the follow-through lands 11 to 22% from the left edge on all 29 figures |
+| Life | 1.2% breathing drift. A dart for the match: 8% closer over 2 s (`push`), frozen from the moment he pulls |
+| Reaction close-up | look-feel, applied after `apply()` |
+Same rule for you, the opponent and an online mate. The plate's own `camera.pane` should match: 65 mm, level, 1.16 m high, 2.8 m away.
+
+## Stance and throw (`blender/perf/20_throw.js`; the root faces the board)
+Chest 58 degrees round to his left, right foot forward with the weight, left heel up 9 degrees, lean about 8 degrees, head square and level.
+| Mark | Second | Arm |
 |---|---|---|
-| Lens | 65 mm on 36x24, vertical field 20.9 degrees | `C.fov` |
-| Angle | 7 degrees off square toward the player's front, board side on screen left. Limit 10 | `C.square` |
-| Height | the middle of the frame, which lands between elbow and chin on every body (1.16 m on a 1.78 m figure). Level | from the frame |
-| Head | centre at 60% of the width | `C.headX` |
-| Top / bottom | hair 8% under the top, cut at mid-thigh (hip bone less 13 cm at 1.78 m) | `C.air`, `C.thigh` |
-| Arm | 98 cm in front of the head at 1.78 m always fits; a narrow pane steps back | `C.reach` |
-| Per body | size from the bind-pose height and the hip bone, measured once per player, so an arm, a lean or the bobble never resizes the shot | `measure()` |
-| Life | 1% breathing in size, under half a percent sideways | `cam()` |
-| Match dart | 8% closer over 2 s, held through the throw | `s.m` |
-| Timing a throw, dart in the air | nothing moves, not one pixel | `o.locked` |
-| Reaction | `TOPS_SHOT.react(ms)`: cut to 47 degrees, head and shoulders, 0.5 to 1.5 s, creeping in 5%, cut back. A pull ends it at once | `C.react` |
+| `set` | .70 | upper arm 4 degrees above level, forearm 19 forward of upright, dart 6 degrees nose up, three-finger grip |
+| `back` | 1.16 | only the forearm folds, 21 degrees back of upright, dart beside the mouth |
+| `go` | 1.22 | the pause |
+| `leave` | 1.33 | forearm 27 forward, elbow bent about 100 degrees: the dart is out on this frame |
+| `hold` | 1.55 | arm straight, palm down, fingers at the target |
+| `down` | 1.85 | the arm drops, then takes the next dart from the left hand (2.42) |
 
-What the camera expects from the body: head bone within 3 cm of the same place through address, draw and release (it follows only bigger moves, over about half a second, and never while a throw is timed). Chest 55 to 70 degrees off the board line, so it faces the lens.
+The thumb: pull 0..1 is read straight into `set`..`back`, same frame. Release: `go`..`leave` over `TOPS_FEEL.REL`. After the release the arm runs on its own clock, so any `follow` / `reset` length works.
+Draw depth stops in front of the face, not beside the cheek: on these heads a hand further back disappears behind the face from this side.
+
+## Checks
+`node --expose-gc tests/look-anim.js`; `python3 tools/anim/shot.py strip|mp4 hayden,tpita out '{"W":300}'` films the shipped runtime offline; rig group `film 0 me,Pita_Lelei` steps a whole visit through the real game.
+
+## How the two camera files fit together (integrator, 24 Dec)
+`game4.js` makes one call, `TOPS_SHOT.cam()`. look-anim's numbers above frame every throw. look-light's `11shot.js` runs first underneath: it supplies the match-dart push, the reaction cut (`TOPS_SHOT.react(ms)`, 47 degrees, ends when a pull starts), and the whole framing for a figure that has no throw performance loaded yet.
 Light on the profile: the key sits about 55 degrees round from the lens on the board side, 35 up; it draws the nose and cheekbone and lets the ear side fall to about a third. Edge light from behind, right.
-Left-handers: not in the cast; mirror by giving `C.square` and `C.headX` their mirror (180 minus, 1 minus).
