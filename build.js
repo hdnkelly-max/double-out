@@ -149,6 +149,7 @@ const s4hs=(fs.existsSync('tc/s4homecz.js')?`<script>${fs.readFileSync('tc/s4hom
 /* the house hub, first run, slots and stage (Engine) go before the polish pass, which is last of all */
 const s4fm=fs.existsSync('tc/s4form.js')?`<style>${fs.readFileSync('tc/s4form.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4form.js','utf8')}</script>\n`:'';   /* S4 Form / Level up screen (Experience), ?s4=1 only */
 const s4in=fs.existsSync('tc/s4intro.js')?`<style>${fs.readFileSync('tc/s4intro.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4intro.js','utf8')}</script>\n`:'';   /* S4 match intro (Experience), ?s4=1 only */
+const s4oi=fs.existsSync('tc/s4oppidentity.js')?`<script>${fs.readFileSync('tc/s4oppidentity.js','utf8')}</script>\n`:'';   /* backlog 22: opponent identity line on the match intro and tonight cards. DEFAULT ON, ?opp22=0 off. Presentation only */
 const s4ph=fs.existsSync('tc/s4phone.js')?`<style>${fs.readFileSync('tc/s4phone.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4phone.js','utf8')}</script>\n`:'';   /* S4 Phone tab (Experience), ?s4=1 only */
 /* S4 Big Stage (Experience builds, exp-s4-bigstage): crowd by level, caller by level, MC, camera cuts at the walk-on and the match-winning dart; behind ?s4=1; after everything that wraps callVisit/introCard */
 const s4bs=fs.existsSync('tc/bigstage.js')?`<style>${fs.readFileSync('tc/bigstage.css','utf8')}</style>\n<script>${fs.readFileSync('tc/bigstage.js','utf8').replace('__BS_ART__',()=>fs.readFileSync('s4/stage/art/crowd_art.json','utf8')).replace('__BS_STAGE__',()=>fs.readFileSync('s4/stage/art/stage_art.json','utf8'))}</script>\n`:'';
@@ -279,6 +280,7 @@ const page0Mods=[
   s4fm,
   s4in,
   s4il,
+  s4oi,
   s4ph,
   s4bs,
   s4bp,
