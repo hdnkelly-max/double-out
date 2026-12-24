@@ -12,3 +12,5 @@ html.look:not(#_) .snd-mix input[type=range]::-moz-range-thumb{width:22px;height
 html.look:not(#_) .snd-mix input[type=range]:focus-visible{outline:2px solid var(--lk-gold,#E8B84A);outline-offset:-6px;border-radius:12px}
 html.look:not(#_) #lkMenu .snd-mix{min-width:236px;padding:0 8px}
 html.look:not(#_) #lkMenu .snd-mix .snd-r{grid-template-columns:60px minmax(0,1fr) 28px;gap:10px}
+/* the first-throw coaching pill sat on top of the open match menu, over the Music row */
+html.look:not(#_) body:has(#hudTr.open) #s4Ft{visibility:hidden}

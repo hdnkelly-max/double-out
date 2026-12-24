@@ -14,5 +14,6 @@
   const put = () => { try {
     const s = document.getElementById('rbMenuSheet'); if (s && s.dataset.s4 && !s.querySelector('.snd-mix')) { const a = s.querySelector('.s4r-sw'); if (a) a.after(SND.mixUI()); }
     const l = document.getElementById('lkMenu'); if (l && !l.querySelector('.snd-mix')) { const q = l.querySelector('#btnQuit'); l.insertBefore(SND.mixUI(), q && q.parentNode === l ? q : null); } } catch (e) {} };
+  put(); addEventListener('load', put);   /* the match menu is part of the page: the rows are there before it is first opened */
   document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('#rbMenu,#btnMenu'); if (t) { [20, 120].forEach(ms => setTimeout(put, ms)); setTimeout(() => { document.querySelectorAll('.snd-mix').forEach(x => { const m = SND.mix(); x.querySelectorAll('input').forEach(i => { i.value = Math.round(m[i.dataset.k] * 100); i.style.setProperty('--v', i.value + '%'); i.nextElementSibling.textContent = i.value === '0' ? 'Off' : i.value; }); }); }, 140); } }, true);
 })();
