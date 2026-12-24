@@ -36,7 +36,7 @@
     const c = compute();
     if (!c) { if (el) { el.classList.remove('ck-on'); lastTxt = ''; } return; }
     if (!el) { el = document.createElement('div'); el.id = 's4ck'; el.className = 's4ck'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
-    if (c.txt !== lastTxt || c.cls !== lastCls) { el.textContent = c.txt; el.className = 's4ck ck-on ' + c.cls; lastTxt = c.txt; lastCls = c.cls; } else if (!el.classList.contains('ck-on')) el.classList.add('ck-on');
+    if (c.txt !== lastTxt || c.cls !== lastCls) { if (window.TOPS_LOOK) { const k = c.txt.split(' · '); el.textContent = ''; const b = document.createElement('b'); b.textContent = k[0]; el.appendChild(b); if (k[1]) { const i = document.createElement('i'), m = document.createElement('small'); i.textContent = ' · '; m.textContent = k[1]; el.append(i, m); } } else el.textContent = c.txt; el.className = 's4ck ck-on ' + c.cls; lastTxt = c.txt; lastCls = c.cls; } else if (!el.classList.contains('ck-on')) el.classList.add('ck-on');
     const t = topNow(); if (t !== lastTop) { el.style.top = t + 'px'; lastTop = t; }
   }
   setInterval(tick, 140);

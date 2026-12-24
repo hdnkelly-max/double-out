@@ -22,6 +22,7 @@
   if (!readFlag()) return;
 
   const REL_MS = 150;     // the game launches the dart this long after the release press (release(): setTimeout 150); the throw reaches full extension in this time
+  const relMs = () => root.TOPS_FEEL && root.TOPS_FEEL.REL || REL_MS;   // look 30feel lets the dart go sooner; the arm reaches full stretch with it
   const FOLLOW = 320, RESET = 220;   // the opponent's own follow and reset durations
   const rad = Math.PI / 180;
   const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
@@ -44,7 +45,7 @@
     if (o && (o.celebrate || o.pers || o.phase === 'celebrate')) return o;   // a match moment (miss, celebrate, 180) is the game's, untouched
     if (root.TOPS_DEBUGHOOKS && typeof root.TOPS_TA_T === 'number') {   // QA stills: draw the frame at this many ms from the release (negative = before it, in the throw)
       const tr = root.TOPS_TA_T;
-      if (tr < 0) { _t.k = clamp01(1 + tr / REL_MS); return _t; }
+      if (tr < 0) { _t.k = clamp01(1 + tr / relMs()); return _t; }
       if (tr < FOLLOW) return follow('follow', tr / FOLLOW, tr);
       if (tr < FOLLOW + RESET) return follow('reset', (tr - FOLLOW) / RESET, tr);
       return withTa(o);
@@ -67,7 +68,7 @@
       if (s.flyingOwn) return follow('reset', 1, FOLLOW + RESET);
       return a && a.kind === 'throw' && a.t0 === cur.t0 ? _id : withTa(o);   // a slow frame can outlast the landing callback: stay on the set
     }
-    if (a && a.kind === 'throw') { _t.k = clamp01((now - a.t0) / REL_MS); return _t; }   // full extension lands on the release
+    if (a && a.kind === 'throw') { _t.k = clamp01((now - a.t0) / relMs()); return _t; }   // full extension lands on the release
     return withTa(o);
   }
 

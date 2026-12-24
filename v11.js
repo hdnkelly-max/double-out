@@ -72,6 +72,7 @@ body:has(#c3rw:not([hidden])) #achToasts{display:none!important}
   if(B&&B.w>0){scEl.style.right=Math.max(14,W-(B.x+B.w)+14)+'px';scEl.style.bottom=Math.max(14,H-(B.y+B.h)+14)+'px';scEl.style.left='auto';scEl.style.top='auto';}
   else{scEl.style.right='16px';scEl.style.bottom='45%';}
   let desk=false;try{desk=!(V.lkPhone&&V.lkPhone());}catch(e){}scEl.className=band+(desk?' desk':'');scEl.innerHTML=`${who?`<small class="vs-who">${String(who).replace(/[<&>"]/g,'')}</small>`:''}<div class="vs-n"><i>${n}</i></div>${sub?`<small class="vs-left">${sub}</small>`:''}`;
+  if(window.TOPS_HUDSTAMP)try{TOPS_HUDSTAMP(scEl,n,band,sub,who);}catch(e){}
   // ChatGPT round 2: keep >=12 px between the finish label and the HR chip on narrow phones (the gap was 8 px at 360):
   // shorten to "120 LEFT · FINISH", and if that still doesn't fit, drop the label (the number stays)
   const sm=sub&&scEl.querySelector('small.vs-left'),hrE=document.getElementById('hr');
@@ -182,9 +183,9 @@ body:has(#c3rw:not([hidden])) #achToasts{display:none!important}
  // keep CEN exactly as on 4.22. Same band width and spread, only the centre moves.
  const cenFor=(k,circ)=>{if(circ)try{const C3=window.TOPS_CIRCUIT,c=window.TOPS_S3FLAG&&C3&&C3.FIELD_CEN&&career();const F=window.TOPS_S4FLAG&&C3&&C3.FIELD_CEN_S4?C3.FIELD_CEN_S4:C3&&C3.FIELD_CEN;/* S4 (?s4=1): the Palace field at 100 */if(c&&c.circuit&&!c.run&&F&&isFinite(F[k]))return F[k];}catch(e){}return CEN[k];};
  const shift=(v,t,circ)=>{const k=tierOf(t),[lo,hi]=BAND[k],cen=cenFor(k,circ),adj=cen-(lo+hi)/2,lv='club'; /* one setting for everyone (Hayden 21:52): Club, the default under option A */
-  const rel=Math.max(-10,Math.min(10,v-TIERS[k].avg))*.5;                         // keep the field's spread (deciders, Deano, table) at half strength
+  const deep=circ&&k===6;/* S5: at the Palace the early rounds are qualifiers, as in real life: below the field's average the spread is full strength (a last-32 man averages about 90), above it half as before */const dv=v-TIERS[k].avg,rel=deep&&dv<0?Math.max(-14,dv):Math.max(-10,Math.min(10,dv))*.5;                         // keep the field's spread (deciders, Deano, table) at half strength
   const tgt=cen+rel+LVO[lv];
-  const top=hi+adj+(lv==='comp'?CX[k]:0),bot=lo+adj-(lv==='rookie'?12:0);   // inside the band (lv is always 'club' since v1.80; the Competitive/Rookie branches are inert)
+  const top=hi+adj+(lv==='comp'?CX[k]:0),bot=lo+adj-(lv==='rookie'?12:deep?8:0);   // inside the band (lv is always 'club' since v1.80; the Competitive/Rookie branches are inert)
   return Math.round(Math.max(Math.max(20,bot),Math.min(top,tgt)));};
  window.TOPS_OPP_SHIFT=shift;
  // The Run's tougher route may sit above the band, but its target stays at most 4 over the band top so it sims inside the +5 hard cap (sim-ai)
