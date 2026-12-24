@@ -1,0 +1,2 @@
+rc 0
+PASS: pairs night says the rule on the intro card and names the partner on each partner visit; singles nights show neither
