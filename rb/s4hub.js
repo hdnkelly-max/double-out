@@ -65,7 +65,7 @@
   function reason(c, C, e, rec, cal, form) {
     if (e.card) { const bar = C.cardBar ? C.cardBar() : null; return bar ? `${bar.short.charAt(0).toUpperCase() + bar.short.slice(1)} or better earns your Tour Card.` : 'Semi-final or better earns your Tour Card.'; }   /* Q&D: S4 = the last 16 (Career's cardBar) */
     if (e.id === rec && (e.every >= 52 || e.span)) return e.span ? 'Premier League night: this week’s big night.' : 'This week’s big night. Once a year.';
-    if (e.jump) return `Win it and you go straight to the ${esc(C.LEVELS[Math.min(6, c.level + 1)].n)}.`;
+    if (e.jump) return `Win it and you go straight to the ${esc(C.LEVELS[Math.min(6, c.level === 4 ? 6 : c.level + 1)].n.replace(/^The /, ''))}.`;
     const others = cal.filter(x => x.id !== e.id && !x.invite);
     { const f = e.field || 0, soft = others.some(x => (x.field || 0) >= f + 3), hard = others.some(x => (x.field || 0) <= f - 3), rich = others.every(x => e.purse > x.purse), seen = (c.history || []).some(h => h.id === e.id), dear = others.some(x => x.cost <= e.cost - 100), W = String(e.where || '').split(' · ').pop();
       const a = e.invite && e.funded ? 'Your place is paid for.' : soft && dear ? 'A long way to go, and a softer draw when you get there.' : soft ? 'The softer draw this week.' : hard && rich ? 'The big money, and everybody turns up for it.' : hard ? 'The tougher field this week.' : rich && others.length ? 'The bigger purse this week.' : c.level >= 2 && !seen && W ? `You have not played ${W} yet.` : others.length && others.every(x => e.cost <= x.cost) ? 'The cheap one.' : e.id === rec ? 'Your best bet this week.' : '';

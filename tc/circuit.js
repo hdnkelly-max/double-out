@@ -12,7 +12,8 @@
   const FIN = ['W', 'F', 'SF', 'QF', 'L16', 'L32', 'L64', 'L128', 'G'];
   const FIN_NAME = { W: 'Winner', F: 'Runner-up', SF: 'Semi-final', QF: 'Quarter-final', L16: 'Last 16', L32: 'Last 32', L64: 'Last 64', L128: 'Last 128', G: 'Group stage' };
   // a knockout of N players: finishing round names from the first round to the final
-  const roundsFor = n => { const r = []; let k = n; while (k >= 2) { r.push(k === 2 ? 'F' : k === 4 ? 'SF' : k === 8 ? 'QF' : 'L' + k); k /= 2; } return r; };
+  const roundsFor = n => { const r = []; let k = n; if (n > 2 && (n & (n - 1))) { r.push('L' + n); k = 1 << (31 - Math.clz32(n)); }   /* S5 BUG: the 48-man European Tour went 48, 24, 12, 6, 3 and never reached a final, so winning five matches locked the career for good. Now a preliminary round, then 32 down to the final */
+    while (k >= 2) { r.push(k === 2 ? 'F' : k === 4 ? 'SF' : k === 8 ? 'QF' : 'L' + k); k /= 2; } return r; };
 
   // money and points ladders by finish, as share of the purse / of the event's points
   const PURSE_SPLIT = { W: .28, F: .14, SF: .07, QF: .035, L16: .016, L32: .008, L64: .004, L128: .002, G: 0 };
@@ -53,7 +54,7 @@
         { id: 'akl_open', n: 'Auckland Open', where: 'Auckland', kind: 'groupko', size: 64, entry: 40, travel: 40, purse: 6000, pts: 420, every: 6, jump: true, field: 4, at: 2, one: true }
       ] },
     { id: 'dpnz', n: 'DPNZ Tour', s: 'Six weekends, two events each. The top 10 on the Order of Merit go to the Trans-Tasman', avg: 85, legs: 5, need: 400, minEv: 2, oom: true,
-      up: 'Reach 400 DPNZ points (best 6, at least 2 events this season) with a semi-final or better, or finish in the top 10 on the Order of Merit, for the Trans-Tasman. A semi-final there takes you to the Palace. Or try Q-School once a year for a Tour Card',
+      up: 'Reach 400 DPNZ points (best 6, at least 2 events this season) with a semi-final or better, or finish in the top 10 on the Order of Merit, for the Trans-Tasman. One win there is a Tour Card. Or try Q-School once a year',
       events: [
         { id: 'dpnz_wlg', n: 'DPNZ Tour · Wellington', where: 'Wellington', kind: 'ko', size: 32, entry: 60, travel: 380, purse: 16000, split: SHOWUP, pts: 400, every: 3, field: 1, at: 0, one: true },
         { id: 'dpnz_ham', n: 'DPNZ Tour · Hamilton', where: 'Hamilton', kind: 'ko', size: 32, entry: 60, travel: 150, purse: 12000, split: SHOWUP, pts: 400, every: 3, at: 1, one: true },
@@ -87,7 +88,7 @@
         { id: 'pl_playoffs', n: 'Premier League play-offs', where: 'The O2 · London', kind: 'ko', size: 4, entry: 0, travel: 400, purse: 150000, pts: 0, every: 52, s4at: 22, field: 2, s4: true, needPl: true, format: { kind: 'x01', legs: 10 } },
         { id: 'wc_pairs', n: 'World Cup of Darts · NZ pairs', where: 'Frankfurt', kind: 'ko', size: 32, entry: 0, travel: 1200, purse: 120000, pts: 0, every: 52, s4at: 23, field: -6, s4: true, format: { kind: 'x01', legs: 4, pairs: true } },
         { id: 'pt_floor', n: 'Pro Tour floor event · Wigan', where: 'Wigan', kind: 'ko', size: 128, entry: 120, travel: 700, purse: 60000, pts: 0, every: 8, at: 2, field: -8, tier: 5, s4: true },   /* tier 5: played in the Pro Tour band (the Tour Card level's), the bridge into the Palace season */
-        { id: 'pt_euro', n: 'European Tour · Hildesheim', where: 'Hildesheim', kind: 'ko', size: 48, entry: 150, travel: 900, purse: 80000, pts: 0, every: 10, at: 4, field: -5, tier: 5, s4: true },
+        { id: 'pt_euro', n: 'European Tour · Hildesheim', where: 'Hildesheim', kind: 'ko', size: 48, seeds: ['L32', 'L32'], entry: 150, travel: 900, purse: 80000, pts: 0, every: 10, at: 4, field: -5, tier: 5, s4: true },
         { id: 'grand_slam', n: 'Grand Slam of Darts', where: 'Wolverhampton', kind: 'groupko', size: 32, entry: 0, travel: 1000, purse: 200000, pts: 0, every: 52, s4at: 45, field: 0, s4: true, format: { kind: 'x01', legs: 5 } },
         /* S5: two more nights that fill the gap between the World Cup and the Grand Slam. The Invitational is only for people who have won the Worlds (needChamp) */
         { id: 'matchplay', n: 'World Matchplay', where: 'Winter Gardens · Blackpool', kind: 'ko', size: 32, entry: 0, travel: 900, purse: 180000, pts: 0, every: 52, s4at: 30, field: 0, s4: true, format: { kind: 'x01', legs: 6 } },
@@ -304,9 +305,9 @@
       /* S4 Slice 1 (b) (Producer 29 Nov): every way off the DPNZ Tour goes through the Trans-Tasman. Before, the points route and OOM #1 went
          straight to the Palace, so David reached the Worlds having lost DPNZ matches and never played the Trans-Tasman. The Palace is now
          only reached from the Trans-Tasman (a semi-final or better) or the Pro Tour (top 32) */
-      if (c.dpnzEv >= DPNZ_ROUTE_EV && (c.pts.dpnz || 0) >= DPNZ_ROUTE && routeGate(c)) { c.dpnzLast = Math.min(dpnzRank(c), TT_CUT); return promote(c, 4, DPNZ_ROUTE + ' DPNZ points with ' + ((c.dpnzF || 0) ? 'a final' : 'a semi-final') + ': the Trans-Tasman. Reach the semi-finals there for the Palace'); }
+      if (c.dpnzEv >= DPNZ_ROUTE_EV && (c.pts.dpnz || 0) >= DPNZ_ROUTE && routeGate(c)) { c.dpnzLast = Math.min(dpnzRank(c), TT_CUT); return promote(c, 4, DPNZ_ROUTE + ' DPNZ points with ' + ((c.dpnzF || 0) ? 'a final' : 'a semi-final') + ': the Trans-Tasman. Win one match in Brisbane for a Tour Card'); }
       if (c.dpnzEv < DPNZ_SEASON) return null; const r = dpnzRank(c);
-      if (r === 1) { c.dpnzLast = 1; return promote(c, 4, 'DPNZ #1: top seed at the Trans-Tasman. Reach the semi-finals there for the Palace'); }
+      if (r === 1) { c.dpnzLast = 1; return promote(c, 4, 'DPNZ number one: top seed at the Trans-Tasman. Win one match there for a Tour Card'); }
       if (r <= TT_CUT) { c.dpnzLast = r; return promote(c, 4, 'Finished #' + r + ' on the DPNZ Order of Merit: the Trans-Tasman'); }
       newDpnzSeason(c); return { to: 3, n: 'DPNZ Tour', msg: 'Finished #' + r + '. A new DPNZ season: 40% of your points roll over' }; }
     // CAR-WEAK 3 (1): a lost Worlds sends you back to the DPNZ Tour for a new season (40% of your DPNZ points carried, as after the
