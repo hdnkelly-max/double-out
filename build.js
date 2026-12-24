@@ -203,12 +203,14 @@ const s4smp=fs.existsSync('tc/s4smallphone.css')?`<script>try{if(new URLSearchPa
    in name order, last, so they sit on top of everything before them. A look branch adds files here and never edits this list. */
 const lookF=x=>fs.existsSync('tc/look')?fs.readdirSync('tc/look').filter(f=>f.endsWith(x)).sort():[];
 const s5look=lookF('.css').map(f=>`<style data-look="${f}">${fs.readFileSync('tc/look/'+f,'utf8')}</style>\n`).concat(lookF('.js').map(f=>`<script>${fs.readFileSync('tc/look/'+f,'utf8')}</script>\n`)).join('');
+const am=fs.existsSync('tc/assetman.js')?`<script>${fs.readFileSync('tc/assetman.js','utf8')}</script>\n`:'';   /* ASSET MANAGER (look-perf): one download queue, the room-light and dart-shape files; before game4, which asks it for them */
 const page0Mods=[
   upd,
   head,
   envs,
   dg,
   body,
+  am,
   s4nt,
   (headHasLoader?'':s4lh),
   g,
@@ -337,6 +339,17 @@ const finish=(p0,rig)=>{let p=p0.replace(RIGMARK,()=>rig||'');const L=p.indexOf(
   const ld=out.indexOf('id="loading"');for(const s of ['RIG_URL=','RIG_P','<script src=','fonts.googleapis.com/css2'])if(out.indexOf(s)>=0&&out.indexOf(s)<ld)throw new Error('build: '+s+' before the loader');
   return out;};
 const page=finish(page0,'');
+/* SPLIT (24 Dec, look-perf; tools/split/split.js explains it): the shipped page and the dev index.html are a small shell plus hashed files in assets/ui. double-out.html stays the one-file page.
+   TOPS_SPLIT=0 builds everything as one file, as before 24 Dec. A group starts at the module named here and runs to the next one; keep them few and in page order. */
+const SP=process.env.TOPS_SPLIT==='0'?null:require('./tools/split/split.js');
+const CHUNK=new Map([[head,'lib'],[g,'game'],[c3,'career'],[s3c,'rules'],[tc,'cards'],[rb,'menus'],[v16,'season'],[s4bg,'screens'],[s4fr,'home'],[s4p,'moments'],[s4xh,'extras'],[s5look,'look']]);
+if(SP&&!SP.ready()){const m='build: terser is not installed (npm i): this build is one file';if(process.env.GITHUB_ACTIONS)throw new Error(m);console.warn(m);}
+const splitPage=rigTag=>{if(!SP||!SP.ready())return null;const marked=page0Mods.map(m=>m&&CHUNK.has(m)?`<!--@chunk:${CHUNK.get(m)}-->${m}`:m).join('').replace(RIGMARK,()=>rigTag||'');
+  const r=SP.split(marked,{ver:(v51.match(/TOPS_VER='([^']+)'/)||[])[1],/* release.yml greps the shell for it */css:{lib:'base',game:'base',career:'base',look:'look'},swap:artSwap});SP.write(r.files);return r;};
+/* the pictures named in the styles go to their Season 3 copy here, at build time (rb/s3.js does it on the phone for styles inside the page); same rule, read from that file so the two cannot drift */
+const artSwap=css=>{const src=fs.existsSync('rb/s3.js')?fs.readFileSync('rb/s3.js','utf8'):'';const pick=n=>{const m=src.match(new RegExp('\\n  const '+n+' = (.*);?\\n'));if(!m)throw new Error('build: rb/s3.js has no '+n);return m[1].replace(/;(\s*\/\*.*)?$/,'');};
+  const have={};s3man.forEach(k=>{have[k]=1;});const swap=new Function('window','HAVE','encodeURIComponent',`const PH=${pick('PH')};const PEOPLE=${pick('PEOPLE')};const PATH=${pick('PATH')};const s3u=${pick('s3u')};const one=${pick('one')};return ${pick('swap')};`)({TOPS_V3FLAG:true,TOPS_S3V:S3V},have,encodeURIComponent);return swap(css);};
+const devSplit=()=>splitPage('');
 fs.writeFileSync('index.html',page.replace('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','node_modules/three/build/three.min.js'));
 fs.writeFileSync('double-out.html','<meta charset="utf-8">\n'+finish(page0,'<script>window.RIG_B64_URL="remy.b64.txt"</script>'));
 // ENG-RIGCACHE: the player model is its own file, named by its contents (rig/remy-<sha8>.glb), so the browser and Engine's Cache Storage keep it
@@ -348,7 +361,8 @@ const RIGF=`rig/remy-${sha}.glb`;fs.writeFileSync(RIGF,glb);
    The shipped page carries an 8-char content hash per s3/ file; TOPS_S3IMG asks for <file>?v=<hash>, so new art = a new URL on every phone. */
 const S3V={};(function walk(d){if(!fs.existsSync(d))return;for(const n of fs.readdirSync(d)){const f=d+'/'+n;const st=fs.lstatSync(f);if(st.isSymbolicLink())continue;if(st.isDirectory())walk(f);else if(/\.(webp|png|jpe?g|json|mp3)$/i.test(n))S3V[f]=crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0,8);}})('s3');
 const rig=`<script>window.RIG_URL="${RIGF}";window.RIG_BYTES=${glb.length}</script>\n<script>window.TOPS_S3V=${JSON.stringify(S3V)}</script>\n`;
-const ship=finish(page0,rig);
+const ship1=finish(page0,rig);const shipS=splitPage(rig),ship=shipS?shipS.html:ship1;
+if(SP&&SP.ready()){const dv=devSplit();fs.writeFileSync('index.html',dv.html);}
 // build guards: no inline model left in the page, the model file it names exists with that size, version.json matches the page
 if(/data:model\/gltf-binary|RIG_P\b/.test(ship))throw new Error('build: the shipped page still inlines the player model');
 const nm=ship.match(/window\.RIG_URL="([^"]+)";window\.RIG_BYTES=(\d+)/);if(!nm||!fs.existsSync(nm[1])||fs.statSync(nm[1]).size!==+nm[2])throw new Error('build: RIG_URL/RIG_BYTES do not match a model file');

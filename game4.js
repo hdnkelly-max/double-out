@@ -445,7 +445,7 @@ function progRescue(bad,sc){PG.fails+=bad.length;const props=renderer.properties
  // GFX: real HDRI image-based lighting per venue band (CC0, pmndrs/assets). Falls back to the synthetic room above.
  const ENVTEX={};let envKind=null;
  function setEnv(kind){if(envKind===kind)return;envKind=kind;if(window.TOPS_LIGHT22&&window.TOPS_V3FLAG===true&&window.TOPS_V2LIGHT&&TOPS_V2LIGHT.rebuild22)try{TOPS_V2LIGHT.rebuild22();}catch(e){}/* doc 58: the v3 figures' venue rig follows the venue */if(ENVTEX[kind]){scene.environment=ENVTEX[kind];return;}
-  try{if(!window.TOPS_ENV||!T.EXRLoader||!TOPS_ENV[kind])return;const bin=Uint8Array.from(atob(TOPS_ENV[kind]),c=>c.charCodeAt(0));const L=new T.EXRLoader();L.setDataType(T.HalfFloatType);const d=L.parse(bin.buffer);
+  try{const bin=window.TOPS_ENVDATA&&TOPS_ENVDATA(kind,()=>{if(envKind===kind&&!ENVTEX[kind]){envKind=null;setEnv(kind);}});/* tc/assetman.js: the room's light data is its own file; until it lands the synthetic room above lights the scene */if(!bin||!T.EXRLoader)return;const L=new T.EXRLoader();L.setDataType(T.HalfFloatType);const d=L.parse(bin);
    const tx=new T.DataTexture(d.data,d.width,d.height,d.format,d.type);tx.encoding=T.LinearEncoding;tx.minFilter=tx.magFilter=T.LinearFilter;tx.generateMipmaps=false;tx.flipY=false;tx.needsUpdate=true;
    const pm=new T.PMREMGenerator(renderer);pm.compileEquirectangularShader();const rt=pm.fromEquirectangular(tx);pm.dispose();tx.dispose();ENVTEX[kind]=rt.texture;if(envKind===kind)scene.environment=rt.texture;}catch(e){console.warn('env',e);}}
  const BOARD_H=1.73,BOARD_Z=0.045,OCHE_Z=2.37;const boardC=new T.Vector3(0,BOARD_H,BOARD_Z);

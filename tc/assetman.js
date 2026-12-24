@@ -1,0 +1,41 @@
+/* TOPS ASSET MANAGER (24 Dec, look-perf). One queue for files the page does not need at once, so art, models and data stop fighting each other for a phone's connection.
+     TOPS_AM.get(url, {pri, as})   -> Promise. pri 0 = needed now, 1 = the next screen, 2 = when idle. as: 'buffer' (default) | 'blob' | 'text' | 'script' | 'image' (decoded, ready to draw)
+     TOPS_AM.want([urls], pri)     -> warms the browser's cache for later (images are decoded off the main thread); safe to call twice
+     TOPS_AM.screen(name)          -> warms what that screen usually leads to (TOPS_AM.next[name] = [urls] or a function returning them; look modules add their own)
+     TOPS_AM.tier()                -> 'low' | 'mid' | 'high': what this phone can hold; TOPS_AM.maxTex() = longest side worth keeping for a texture on it
+   Rules: at most 4 at a time, 2 on a slow line; idle work waits while a match is live, the page is hidden, data saver is on, or anything more urgent is waiting; a failed file is
+   tried 3 times. Nothing here touches the save, sign-in or the throw. */
+(function () {
+  'use strict'; if (window.TOPS_AM) return; const Q = [], P = new Map(); let busy = 0, t = 0, seq = 0; const log = [];
+  const live = () => { try { return typeof S !== 'undefined' && !!S && !S.done; } catch (e) { return false; } }, pulling = () => { try { return live() && !!S.pulling; } catch (e) { return false; } };
+  const conn = () => navigator.connection || {}, slow = () => { const c = conn(); return !!(c.saveData || /2g|3g/.test(c.effectiveType || '')); };
+  const mayRun = q => q.pri === 0 || (!pulling() && (q.pri === 1 || (!live() && document.visibilityState === 'visible' && !conn().saveData && !busy)));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const once = (url, as) => as === 'script' ? new Promise((ok, no) => { const s = document.createElement('script'); s.src = url; s.async = true; s.onload = () => ok(true); s.onerror = () => { s.remove(); no(new Error('script ' + url)); }; document.head.appendChild(s); })
+    : as === 'image' ? new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(() => ok(i), () => ok(i)); i.onerror = () => no(new Error('image ' + url)); i.src = url; })
+    : location.protocol === 'file:' ? new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = as === 'text' ? 'text' : as === 'blob' ? 'blob' : 'arraybuffer'; x.onload = () => x.response ? ok(x.response) : no(new Error('file ' + url)); x.onerror = () => no(new Error('file ' + url)); x.send(); })
+    : fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return as === 'text' ? r.text() : as === 'blob' ? r.blob() : r.arrayBuffer(); });
+  async function run(q) { busy++; const t0 = performance.now(); let err; for (let k = 0; k < 3; k++) { try { const v = await once(q.url, q.as); if (log.length < 200) log.push([q.url, q.pri, Math.round(performance.now() - t0)]); busy--; q.ok(v); return pump(); } catch (e) { err = e; if (k < 2) await wait(500 * (k + 1)); } }
+    busy--; P.delete(q.key); q.no(err); pump(); }
+  function pump() { clearTimeout(t); t = 0; if (!Q.length) return; Q.sort((a, b) => a.pri - b.pri || a.n - b.n); const max = slow() ? 2 : 4; for (let i = 0; i < Q.length && busy < max;) { if (mayRun(Q[i])) run(Q.splice(i, 1)[0]); else i++; } if (Q.length) t = setTimeout(pump, 700); }
+  const AM = window.TOPS_AM = { next: {}, log,
+    get(url, o) { o = o || {}; const as = o.as || 'buffer', pri = o.pri == null ? 0 : o.pri, key = as + '|' + url; const h = P.get(key); if (h) { const w = Q.find(q => q.key === key); if (w && pri < w.pri) { w.pri = pri; pump(); } return h; }
+      const p = new Promise((ok, no) => { Q.push({ url, as, pri, key, ok, no, n: seq++ }); }); P.set(key, p); p.catch(() => {}); if (as !== 'script') p.then(() => { if (!o.keep) P.delete(key); }, () => {}); pump(); return p; },
+    want(list, pri) { [].concat(list || []).forEach(u => { if (!u || AM._w[u]) return; AM._w[u] = 1; AM.get(u, { pri: pri == null ? 1 : pri, as: /\.(webp|png|jpe?g|svg)(\?|$)/i.test(u) ? 'image' : 'blob' }).catch(() => { delete AM._w[u]; }); }); }, _w: {},
+    screen(name) { try { const n = AM.next[name]; AM.want(typeof n === 'function' ? n() : n, 1); } catch (e) { console.warn('TOPS_AM', name, e); } },
+    tier() { const m = navigator.deviceMemory || 0, c = navigator.hardwareConcurrency || 4, px = Math.max(screen.width, screen.height) * (devicePixelRatio || 1); return (m && m <= 3) || c <= 3 || px < 1500 ? 'low' : (m && m <= 6) || px < 2500 ? 'mid' : 'high'; },
+    maxTex() { return { low: 1024, mid: 1536, high: 2048 }[AM.tier()]; }, idle: () => !Q.length && !busy, state: () => ({ queued: Q.length, busy }) };
+  document.addEventListener('visibilitychange', pump);
+
+  /* ---- the big data that used to sit inside the page (tools/split/split.js): room lighting (EXR) and dart shapes. In the one-file build it is still inline and this hands it over the same way. ---- */
+  const APP = window.TOPS_APP || {}, envs = {}, kinds = t => t <= 1 ? 'pub' : t <= 3 ? 'club' : 'stage';
+  const ready = k => { if (envs[k]) return envs[k]; const b64 = window.TOPS_ENV && TOPS_ENV[k]; if (b64) return envs[k] = Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer; return null; };
+  const load = (k, pri) => APP.env && APP.env[k] ? Promise.all([AM.get(APP.env[k], { pri, keep: 1 }), window.THREE && THREE.EXRLoader ? 1 : AM.get(APP.exr, { pri, as: 'script' })]).then(r => { envs[k] = r[0]; return r[0]; }) : Promise.reject(new Error('no env ' + k));
+  /* the room's light data if it is here, else null and `then` runs once it is (never while a dart is being thrown: unpacking it takes a moment) */
+  window.TOPS_ENVDATA = (k, then) => { const b = ready(k); if (b && window.THREE && THREE.EXRLoader) return b; load(k, 0).then(() => { const go = () => pulling() ? setTimeout(go, 250) : then(); go(); }).catch(e => console.warn('room light', k, e && e.message)); return null; };
+  const dart = pri => { if (window.TOPS_DG_RAW || !APP.dg) return Promise.resolve(); return AM.get(APP.dg, { pri, as: 'script' }); };
+  const tierNow = () => { try { const c = career(); return (c && (c.circuit ? c.circuit.level : c.tier)) | 0; } catch (e) { return 0; } };
+  const warm = pri => { dart(pri).catch(() => {}); const k = kinds(tierNow()); if (!ready(k)) load(k, pri).catch(() => {}); };
+  window.addEventListener('load', () => setTimeout(() => warm(1), 600)); AM.matchData = () => warm(0);
+  document.addEventListener('DOMContentLoaded', () => { const f = window.beginMatch; if (typeof f === 'function') window.beginMatch = function () { try { AM.matchData(); } catch (e) {} return f.apply(this, arguments); }; });
+})();
