@@ -386,13 +386,14 @@
     if (matchOn() || document.querySelector('.tc-sheet.tc-welcome')) return;   // a match is on (or it's already open): show it at the next hub
     try { if (window.TOPS_LDHOLD || (window.TOPS_RESETTING && window.TOPS_RESETTING.launch && Date.now() - window.TOPS_RESETTING.t < 45000 && !(typeof S !== 'undefined' && S))) return; } catch (e) {}   // Q&D P1: a held start comes first; the welcome waits for the next hub (it stays pending in the save)
     try { if (window.TOPS_S4_CARDGATE && !TOPS_S4_CARDGATE()) return; } catch (e) {}   // S4 first run: the card intro waits for three matches (the picks stay in the save)
+    const nPk = (info && info.picks | 0) || openPicks().length || 1, sPk = nPk === 1 ? '' : 's';   // a pending welcome saved without its count never prints 'undefined'
     const peek = CARD.littler;
     const el = sheet('tc-welcome', `<div class="tc-wel"><div class="tc-wel-fan"><img src="assets/cards/back.webp" alt=""><img src="assets/cards/back.webp" alt=""><div class="tc-wel-peek"></div></div>
       <div class="tcpk__kicker">New in TOPS</div><h2 class="tc-h">Cards are here</h2>
-      <div class="tc-wel-big"><b>${info.picks}</b><span>picks earned</span></div>
-      ${info.ach ? `<p>From the ${info.ach} achievement${info.ach > 1 ? 's' : ''} you've already completed.</p>` : ''}
+      <div class="tc-wel-big"><b>${nPk}</b><span>pick${sPk} earned</span></div>
+      ${info && info.ach ? `<p>From the ${info.ach} achievement${info.ach > 1 ? 's' : ''} you've already completed.</p>` : ''}
       <ul class="tc-wel-how"><li><b>Keep one of three.</b> Each pick deals three cards. You keep one.</li><li><b>Earn more.</b> 180s, 100+ checkouts and achievements.</li><li><b>Unlock rewards.</b> Many cards unlock kit and celebrations for Player · Loadout.</li><li><b>Find them</b> in Career → Cards.</li></ul>
-      <button type="button" class="tcpk__btn tcpk__btn--go" id="tcWelGo">Open ${info.picks} picks</button><button type="button" class="tcpk__later" id="tcWelLater">Later</button></div>`);
+      <button type="button" class="tcpk__btn tcpk__btn--go" id="tcWelGo">Open ${nPk} pick${sPk}</button><button type="button" class="tcpk__later" id="tcWelLater">Later</button></div>`);
     const pk = TCC.card(peek); pk.classList.add('is-flipped'); el.querySelector('.tc-wel-peek').appendChild(pk);
     save.tcIntro = save.tcIntro || Date.now(); keep(); // #13: the welcome carries the explainer, so no second sheet before the first pick
     el.querySelector('#tcWelGo').onclick = () => { welcomeDone(); el.remove(); H.ready().then(() => openPack(openPicks(), () => hubTiles())); };
@@ -484,7 +485,7 @@
     const draw = () => {
       grid.innerHTML = '';
       D.CARDS.filter(c => filt === 'all' || c.set === filt).filter(c => !c.exclusive || t.own[c.id]).sort((a, b) => (!t.own[a.id]) - (!t.own[b.id]) || a.no - b.no).forEach(c => {
-        const n = t.own[c.id] || 0; const k = TCC.card(c); k.classList.add('is-mini');
+        const n = t.own[c.id] || 0; const k = TCC.card(n ? c : null, true); k.classList.add('is-mini'); if (!n) k.dataset.id = c.id;
         if (n) { k.classList.add('is-flipped'); if (n > 1) { const tg = k.querySelector('.tc__tag'); tg.textContent = c.rarity === 'legendary' ? `×${n} · tradeable` : `×${n}`; tg.className = 'tc__tag is-dupe'; k.classList.add('show-tag'); } k.onclick = () => inspect(c); kbCard(k, `${c.name}, ${c.rarity} card${n > 1 ? `, ${n} owned` : ''}`); }
         else { k.classList.add('is-locked'); k.setAttribute('role', 'img'); k.setAttribute('aria-label', `Card ${c.no}, not collected`); k.insertAdjacentHTML('beforeend', `<span class="tc-lockno" aria-hidden="true">No. ${String(c.no).padStart(3, '0')}<em>Not collected</em></span>`); }
         grid.appendChild(k);
@@ -513,7 +514,7 @@
   }
   function miniCard(id, extra) {
     const c = CARD[id]; const w = document.createElement('button'); w.type = 'button'; w.className = 'tc-tcard' + (extra ? ' ' + extra : '');
-    if (c) { const k = TCC.card(c); k.classList.add('is-flipped', 'is-mini'); w.appendChild(k); w.insertAdjacentHTML('beforeend', `<small>${esc(c.name)}</small>`); }
+    if (c) { const k = TCC.card(c, true); k.classList.add('is-flipped', 'is-mini'); w.appendChild(k); w.insertAdjacentHTML('beforeend', `<small>${esc(c.name)}</small>`); }
     return w;
   }
   async function trades() {

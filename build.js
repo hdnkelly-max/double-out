@@ -10,7 +10,7 @@ const head0=fs.readFileSync('head3.html','utf8'),body=fs.readFileSync('body4.htm
 /* THE SEASON 5 SWITCH. false: today's Season 4 game, with its own launch and save files (tc/launch.js, tc/rollover.js) byte for byte. true: Season 5
    (tc/s5/launch.js, tc/s5/rollover.js). It is turned on for the launch only, after sql/s5 A has archived Season 4: docs/look/SEASON5.md. TOPS_SEASON5=1 builds it for tests. */
 const SEASON5=false||process.env.TOPS_SEASON5==='1',SEASON_DIR=SEASON5?'tc/s5/':'tc/';
-const s4boot=fs.existsSync('tc/s4boot.html')?fs.readFileSync('tc/s4boot.html','utf8').replace('__SEASON__',SEASON5?'5':'4').replace('__S4LOGO__',fs.existsSync('assets/ui/logo_tops.webp')?'data:image/webp;base64,'+fs.readFileSync('assets/ui/logo_tops.webp').toString('base64'):'assets/ui/logo_tops.webp'):'';
+const s4boot=fs.existsSync('tc/s4boot.html')?fs.readFileSync('tc/s4boot.html','utf8').replace('__SEASON__',SEASON5?'Season 5 \\2002The Great Hall':'Season 4').replace('__S4LOGO__',fs.existsSync('assets/ui/logo_tops.webp')?'data:image/webp;base64,'+fs.readFileSync('assets/ui/logo_tops.webp').toString('base64'):'assets/ui/logo_tops.webp'):'';
 const BUILD=String(Date.now());
 // ENG-RIGCACHE (Engine 19:40 + Experience): the update check used to re-download the whole page (6.5 MB, no-store) on every load and every
 // between-match reset. It now reads version.json (a few bytes, written by this build, so it always matches TOPS_BUILD), 3 s after the page
@@ -388,8 +388,8 @@ const AV={};{const at=['assets/m/chars','../site/assets/m/chars'].find(d=>fs.exi
 /* portraits kept on the phone (game4.js PSTORE) are redrawn when any file that draws a figure changes */
 const SHOTSIG=(()=>{const h=crypto.createHash('sha256');['game4.js','tc/s4cast.js','tc/s4faces.js','tc/s4charcons.js','tc/s4davidfix.js','tc/s4fallback.js','tc/s4tripopose.js'].concat(fs.existsSync('tc/look')?fs.readdirSync('tc/look').filter(f=>/\.js$/.test(f)&&/PCam|pScene|headshot|TOPS_LKCTX|trLit/.test(fs.readFileSync('tc/look/'+f,'utf8'))).sort().map(f=>'tc/look/'+f):[]).forEach(f=>{if(fs.existsSync(f))h.update(fs.readFileSync(f));});return h.digest('hex').slice(0,8);})();
 /* new art (s4/look): content hashes, so TOPS_AM.art() keeps a picture until it is repainted */
-const LV={};(function walk(d){if(!fs.existsSync(d))return;for(const n of fs.readdirSync(d).sort()){const f=d+'/'+n,st=fs.lstatSync(f);if(st.isDirectory())walk(f);else if(/\.(webp|png|jpe?g|glb)$/i.test(n))LV[f]=crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0,8);}})('s4/look');
-const rig=`<script>window.RIG_URL="${RIGF}";window.RIG_BYTES=${glb.length}</script>\n<script>window.TOPS_S3V=${JSON.stringify(S3V)};window.TOPS_AV=${JSON.stringify(AV)};window.TOPS_SHOTSIG="${SHOTSIG}";window.TOPS_LV=${JSON.stringify(LV)}</script>\n`;
+const LV={};(function walk(d){if(!fs.existsSync(d))return;for(const n of fs.readdirSync(d).sort()){const f=d+'/'+n,st=fs.lstatSync(f);if(st.isDirectory())walk(f);else if(/\.(webp|png|jpe?g|glb|json)$/i.test(n))LV[f]=crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0,8);}})('s4/look');
+const rig=`<script>window.RIG_URL="${RIGF}";window.RIG_BYTES=${glb.length}</script>\n<script>window.TOPS_S3V=${JSON.stringify(S3V)};window.TOPS_AV=${JSON.stringify(AV)};window.TOPS_SHOTSIG="${SHOTSIG}";window.TOPS_LV=${JSON.stringify(LV)};Object.assign(window.TOPS_S3V,window.TOPS_LV)</script>\n`;
 const ship1=finish(page0,rig);const shipS=splitPage(rig),ship=shipS?shipS.html:ship1;
 if(SP&&SP.ready()){const dv=devSplit();fs.writeFileSync('index.html',dv.html);}
 // build guards: no inline model left in the page, the model file it names exists with that size, version.json matches the page

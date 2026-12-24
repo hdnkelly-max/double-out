@@ -55,6 +55,8 @@ const mkSess = (id, name) => ({ user: { id, email: name + '@b.c', user_metadata:
     const cnt = async () => (await copies(p)).filter(c => c && c.career && c.career.bank === 2468).length; await serverMoves(p);
     for (let i = 0; i < 4; i++) { await goTitle(p); await p.evaluate(() => TOPS_S4SAVE.pull()); await p.waitForTimeout(1200); }
     await goTitle(p); await p.waitForTimeout(500); const n1 = await cnt(); const puts = await p.evaluate(() => window.__calls.filter(c => c === 'rpc:tops_s4_conflict_put').length);
+    if (n1 !== 1) { const cs = (await copies(p)).filter(c => c && c.career && c.career.bank === 2468), diff = (a, b, at, out) => { const ks = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]); for (const k of ks) { const x = (a || {})[k], y = (b || {})[k]; if (JSON.stringify(x) === JSON.stringify(y)) continue; if (x && y && typeof x === 'object' && typeof y === 'object') diff(x, y, at + '.' + k, out); else out.push(at + '.' + k + ': ' + String(JSON.stringify(x)).slice(0, 60) + ' -> ' + String(JSON.stringify(y)).slice(0, 60)); } return out; };
+      console.log('copies differ in: ' + cs.slice(1).map(c => diff(cs[0], c, 'save', []).slice(0, 12).join(' | ')).join(' ## ')); }   // which part of the save changed under the bounce
     ok(n1 === 1, (serverHolds ? "server-held (':s')" : 'local-only (' + "':l')") + ' copy: four creator<->title bounces store the state exactly once', { n1, puts });
     if (serverHolds) ok(puts === 1, 'a copy the server already holds is not sent again on the next retry', { puts });
     await p.evaluate(() => { window.__bounce = 0; }); await p.evaluate(() => TOPS_S4SAVE.pull()); await p.waitForTimeout(1500); const e = await info(p); const n2 = await cnt();

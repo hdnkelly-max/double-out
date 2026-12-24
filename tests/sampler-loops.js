@@ -1,3 +1,4 @@
+// 24 Dec (look sound): run with the new sound engine (tc/look/40audio*.js) on; the checks are unchanged.
 // #15 hardening: the per-match frame sampler (v10.js) must run one loop, however often the app goes to the background and back.
 // node tests/sampler-loops.js [dir]  -> PASS / FAIL. Starts a career match, cycles document.hidden 5 times (as iOS does when you
 // lock the phone or switch apps), and counts requestAnimationFrame callbacks per frame. Live 1.99 grows by one loop per cycle.
