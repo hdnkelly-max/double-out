@@ -1,0 +1,57 @@
+# Turns the light-group renders into shipped files: base, a, b, c (walkway spill), depth, masks, cards, env and <key>.json. Runs without bpy.
+import sys, os, json, glob
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from venues_c_post import *
+
+LOOK = dict(
+    palace=dict(ev=-1.1, hz=.008, bk=1., gk=1., bl=.07, refl=.8, sat=1.06, wb=(1, 1, 1)),
+    tt=dict(ev=-1.0, hz=.008, bk=1., gk=1., bl=.07, refl=.8, sat=1.04, wb=(1, 1, 1)),
+    tc=dict(ev=0., hz=.004, bk=1., gk=1., bl=.05, refl=.0, sat=1.0, wb=(1, 1, 1), vig=.12))
+CAPS = dict(base=420, a=90, b=90, c=60, d=40, f=90)
+
+def find(d, n): g = glob.glob(f'{d}/**/{n}.npz', recursive=True); return os.path.dirname(g[0]) if g else None
+def fit(a, W, H): return a if a.shape[:2] == (H, W) else cv2.resize(a, (W, H), interpolation=cv2.INTER_AREA if a.shape[1] > W else cv2.INTER_CUBIC)
+
+def depth(T, W, H):
+    """Smooth inverse depth, near white. Silhouettes grow outward a little so the parallax pulls soft background, never a torn edge."""
+    v = 1 / np.clip(T, 1.2, 90); lo, hi = np.percentile(v, 1), np.percentile(v, 99.5); v = np.clip((v - lo) / (hi - lo), 0, 1) ** .6; v = cv2.resize(v, (W // 2, H // 2), interpolation=cv2.INTER_AREA)
+    k = max(3, W // 160 | 1); v = cv2.dilate(v, np.ones((k, k), np.uint8)); return cv2.GaussianBlur(v, (0, 0), W / 160)
+
+def groups(rd, name, look, extra=None):
+    """Graded scene-linear groups. a, b, c were rendered at half size."""
+    L = dict(look); L.update(extra or {}); out = {}; metas = None
+    for g in ('base', 'a', 'b', 'c'):
+        d = find(rd, f'{name}_{g}')
+        if d: out[g], m, z = group(d, name, g, **L); metas = metas or (m, z)
+    return out, metas[0], metas[1]
+
+def pack_view(key, view, rd, od, extra=None, tex=None, wg=.55, flat=None):
+    """flat = size cap in KB: one finished picture (card, title, wide). Otherwise the living layers."""
+    look = LOOK[key]; name = f'{key}_{view}'; G, m, z = groups(rd, name, look, extra); H, W = z['dep'].shape; J = {}; gain = wg * 2 ** look['ev']
+    beauty = G['base'] + sum(fit(G[g], W, H) for g in 'ab' if g in G); full = with_walk(beauty, G, m, z, tex, gain, W, H)
+    if flat: webp(T_(full), f'{od}/{name}.webp', flat); return {}, T_(full)
+    webp(T_(G['base']), f'{od}/{name}.webp', CAPS['base'])
+    for g in 'abc':
+        if g in G: webp(T_(fit(G[g], W // 2, H // 2)), f'{od}/{name}_{g}.webp', CAPS[g])
+    webp(np.repeat(depth(z['dep'], W, H)[..., None], 3, -1), f'{od}/{name}_d.webp', CAPS['d'])
+    # proof that the shipped layers add up: decode the webps, invert the curve, add, compare with the beauty
+    rd_ = lambda p: Ti(np.asarray(Image.open(p).convert('RGB'), np.float32) / 255); s = rd_(f'{od}/{name}.webp') + sum(fit(rd_(f'{od}/{name}_{g}.webp'), W, H) for g in 'ab' if g in G); e = np.abs(T_(s) - T_(beauty)) * 255; J['sum_error'] = dict(mean=round(float(e.mean()), 2), p99=round(float(np.percentile(e, 99)), 1)); print(name, 'layers v beauty, 8-bit levels:', J['sum_error'])
+    if m.get('walk') and view in ('walk', 'title'): a, u, v, Hm = walk_mask(m, z); J['walkway'] = walkway(m, W, H, Hm, a, od, name, gain)
+    J['camera'] = cam(m, W, H); return J, T_(full)
+
+def with_walk(x, G, m, z, tex, gain, W, H):
+    if tex is None or not m.get('walk'): return x
+    c, a, mean = walk_content(m, z, tex, gain); x = x + c
+    if 'c' in G: x = x + fit(G['c'], W, H) * (1 - a[..., None]) * mean * gain
+    return x
+
+def walkway(m, W, H, Hm, a, od, name, gain):
+    webp(np.repeat(cv2.resize(a, (W // 2, H // 2), interpolation=cv2.INTER_AREA)[..., None], 3, -1), f'{od}/{name}_m.webp', 40); w = np.array(m['walk']); q = np.linalg.inv(Hm); pts = []
+    for u, v in ((0, 0), (1, 0), (1, 1), (0, 1)): p = q @ np.array([u, v, 1.]); pts.append([round(p[0] / p[2], 5), round(p[1] / p[2], 5)])
+    M = np.array(m['cam']); R = M[:3, :3].T; cs = [[round(float(c), 4) for c in R @ (np.array(p) - M[:3, 3])] for p in m['walk']]
+    return dict(mask=f'{name}_m.webp', spill=f'{name}_c.webp', gain=round(float(gain), 4), size_m=[round(float(w[1][0] - w[0][0]), 2), round(float(w[3][1] - w[0][1]), 2)], H=[[float('%.7g' % c) for c in r] for r in Hm], corners_uv=pts, corners_cam=cs,
+                how='p = H * (x, y, 1) with x, y the picture position 0..1 (y down); u = p.x/p.z across the walkway left to right, v = p.y/p.z from the hall end (0) to the stage steps (1). lin = base + ka*A + kb*B + mask*gain*lin(content(u, v)) + (1-mask)*spill*gain*mean(lin(content)). Then the curve once.')
+
+def cam(m, W, H):
+    vf = 2 * math.degrees(math.atan(m['sensor'] / 2 / m['lens'])); M = np.array(m['cam']); n, f = .1, 200.; t = n * math.tan(math.radians(vf) / 2); r = t * W / H; P = [[n / r, 0, 0, 0], [0, n / t, 2 * m['shift'], 0], [0, 0, -(f + n) / (f - n), -2 * f * n / (f - n)], [0, 0, -1, 0]]
+    return dict(vfov=round(vf, 2), aspect=round(W / H, 4), height=round(float(M[2, 3]), 3), pitch=0, horizon=round(.5 + m['shift'], 4), focus=round(m['focus'], 2), fstop=round(m['fstop'], 2), projection=[[float('%.6g' % c) for c in q] for q in P], note='camera is level; the horizon is moved by lens shift. projection is a row-major OpenGL matrix, near .1, far 200')
