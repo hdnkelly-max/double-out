@@ -231,8 +231,11 @@ let shN = 1024, rtK = null, rtT = null; const cK = new T.OrthographicCamera(-1.0
 
   /* the plate: base plus its two light layers in linear light (each venue's own tone curve undone and redone), a depth-led shift, a breath in the lamps */
   const QV = 'varying vec2 vQ; void main(){vQ=uv; gl_Position=vec4(position.xy*2.,0.,1.);}';
-  const PU = { uT: { value: white }, uLa: { value: black }, uLb: { value: black }, uDp: { value: white }, uA: { value: new T.Vector4(1, 1, .5, .5) }, uK: { value: new T.Vector4(0, 0, 0, 0) }, uP: { value: new T.Vector4(0, 0, 0, 0) }, uB: { value: 0 }, uD: { value: 1 }, uTm: { value: 0 } };
-  let PF_ = ''; const PF = `precision highp float; varying vec2 vQ; uniform sampler2D uT,uLa,uLb,uDp; uniform vec4 uA,uK,uP; /* uK: a, b, curve (0 sRGB, 1 exp, 2 film), base holds the layers; uP: shift xy, depth on */ uniform float uB,uD,uTm;
+  const PU = { uT: { value: white }, uLa: { value: black }, uLb: { value: black }, uDp: { value: white }, uA: { value: new T.Vector4(1, 1, .5, .5) }, uK: { value: new T.Vector4(0, 0, 0, 0) }, uP: { value: new T.Vector4(0, 0, 0, 0) }, uB: { value: 0 }, uS: { value: new T.Vector2() }, uD: { value: 1 }, uTm: { value: 0 } };
+  let PF_ = ''; const PF = `precision highp float; varying vec2 vQ; uniform sampler2D uT,uLa,uLb,uDp; uniform vec4 uA,uK,uP; /* uK: a, b, curve (0 sRGB, 1 exp, 2 film), base holds the layers; uP: shift xy, depth on */ uniform float uB,uD,uTm; uniform vec2 uS;
+/* the soft room is read from a small copy of the picture: one read per pixel shows that copy's squares (blocky at the Palace and Trans-Tasman, 25 Dec). Reads half a small pixel apart round the point melt them; same softness, one plain read when the room is sharp */
+vec3 s4(sampler2D t,vec2 u){ if(uB<.3) return texture2D(t,u,uB).rgb; vec2 h=uS*.5; return .25*(texture2D(t,u+h,uB).rgb+texture2D(t,u-h,uB).rgb+texture2D(t,u+vec2(h.x,-h.y),uB).rgb+texture2D(t,u+vec2(-h.x,h.y),uB).rgb);}
+vec3 s9(sampler2D t,vec2 u){ if(uB<.3) return texture2D(t,u,uB).rgb; vec2 h=uS*.75; return .5*s4(t,u)+.125*(texture2D(t,u+vec2(h.x,0.),uB).rgb+texture2D(t,u-vec2(h.x,0.),uB).rgb+texture2D(t,u+vec2(0.,h.y),uB).rgb+texture2D(t,u-vec2(0.,h.y),uB).rgb);}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 const mat3 OI=mat3(.79386,.07867,.07166,.15617,.90548,.03067,.07167,.01641,.80629);
@@ -242,8 +245,8 @@ vec3 un(vec3 d,float lift){ if(uK.z<.5) return pow(d,vec3(2.2)); if(uK.z<1.5) re
 vec3 re(vec3 x){ x=max(x,vec3(0.)); if(uK.z<.5) return pow(x,vec3(1./2.2)); if(uK.z<1.5) return sqrt(1.-exp(-x));
   vec3 L=vec3(.0275,.0275,.0314),z=pow(x,vec3(.89673)); return L+(1.-L)*clamp(OUTM*pow(z/(z+.1108),vec3(1.91895)),0.,1.);}
 void main(){vec2 q=vQ-.5,u=uA.zw+q*uA.xy; if(uP.z>.5){vec2 o=uP.xy; float d=texture2D(uDp,u).r; d=mix(d,texture2D(uDp,u+(d-.45)*o).r,.7); u+=(d-.45)*o;}
-  vec3 c=texture2D(uT,u,uB).rgb; float tw=0.;
-  if(uK.x!=0.||uK.y!=0.){ vec3 a=max(un(texture2D(uLa,u,uB).rgb,0.)-.0015,0.),b=max(un(texture2D(uLb,u,uB).rgb,0.)-.0015,0.);   /* the floor of a small webp is noise: leave it out of a flash */
+  vec3 c=s9(uT,u); float tw=0.;
+  if(uK.x!=0.||uK.y!=0.){ vec3 a=max(un(s4(uLa,u),0.)-.0015,0.),b=max(un(s4(uLb,u),0.)-.0015,0.);   /* the floor of a small webp is noise: leave it out of a flash */
     float sw=1.+.18*sin(u.x*7.-uTm*.55)*sin(u.y*3.+uTm*.31); vec2 cu=u*vec2(74.,66.),ce=floor(cu),fu=cu-ce; fu=fu*fu*(3.-2.*fu); tw=.62+.76*mix(mix(tk(ce),tk(ce+vec2(1.,0.)),fu.x),mix(tk(ce+vec2(0.,1.)),tk(ce+1.),fu.x),fu.y);
     c=re(un(c,1.)+a*(uK.x*sw)+b*(uK.y*tw+(tw-1.)*.45*uK.w)); }
   gl_FragColor=vec4(c*uD+(ign(gl_FragCoord.xy)-.5)/255.,1.);}`;
@@ -273,7 +276,7 @@ void main(){float a=ign(gl_FragCoord.xy)*.8; float k=occ(uShK,vK.xyz,.04,a)*.55,
   function plate(t, asp, hid, zoom, ax, ay, blur, dim) { const im = t.image, pa = im.width / im.height, va = asp / (1 - hid), sx = pa > va ? va / pa : 1, sy = pa > va ? 1 : pa / va, z = 1.05 * zoom, now = RM ? 0 : performance.now() / 1000;
     const dx = Math.sin(now * .21) * .010 + Math.sin(now * .083) * .008, dy = Math.sin(now * .17 + 1.3) * .006, mx = Math.max(0, .5 - sx / z / 2), my = Math.max(0, .5 - sy / z / 2), kx = Math.max(-mx, Math.min(mx, (ax - .5) + dx)), ky = Math.max(-my, Math.min(my, (ay - .5) + dy));
     /* the part of the viewport above the dock gets the whole plate; what is under the dock just continues it */
-    const Ax = sx / z, Ay = sy / z / (1 - hid), cy = .5 + ky - hid * .5 * Ay; PU.uT.value = t; PU.uA.value.set(Ax, Ay, .5 + kx, cy); PU.uB.value = blur; PU.uD.value = dim; PU.uTm.value = now % 1000; U.uBg.value = t; U.uBgA.value.copy(PU.uA.value);
+    const Ax = sx / z, Ay = sy / z / (1 - hid), cy = .5 + ky - hid * .5 * Ay; PU.uT.value = t; PU.uA.value.set(Ax, Ay, .5 + kx, cy); PU.uB.value = blur; { const k = Math.pow(2, blur); PU.uS.value.set(Ax / Math.max(1, _vp.z) * k, Ay / Math.max(1, _vp.w) * k); } PU.uD.value = dim; PU.uTm.value = now % 1000; U.uBg.value = t; U.uBgA.value.copy(PU.uA.value);
     const L = lay_ || NOL, G = cur.D.groups || NOL, cu = cur.D.curve, full = G.rest !== 'base', pa_ = puls(0), pb_ = puls(1), br = .05 * Math.sin(now * 1.1) + .035 * Math.sin(now * 2.7 + 1), ia = G.a && G.a.idle != null ? G.a.idle : full ? 1 : 1, off = full ? 1 : 0;
     PU.uLa.value = L.a || black; PU.uLb.value = L.b || black; PU.uK.value.set(L.a ? ia * (1 + br) + pa_ - off : 0, L.b ? (G.b && G.b.idle != null && full ? G.b.idle : 1) * (1 + br * .6) + pb_ - off : 0, cu ? (cu.type === 'exp' ? 1 : cu.type === 'film' ? 2 : 0) : 0, off); if (!L.a && !L.b) PU.uK.value.set(0, 0, 0, 0);
     PU.uDp.value = L.d || white; PU.uP.value.set((Math.sin(now * .23) * .0075 + aimX * .006) * Math.min(1, 1.2 / z), Math.sin(now * .19 + 2) * .004, L.d && fxP ? 1 : 0, 0);
