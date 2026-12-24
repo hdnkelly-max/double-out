@@ -1,5 +1,20 @@
 hud 390x844 0
-hud 390x844 6
 hud 360x640 3
-hud 844x390 4
 hud 1280x800 6
+hud 844x390 4
+test s4-hud.js
+test s4-ring.js
+test s4-padtruth.js
+test smallphone.js
+test smallphone-pad.js
+test s4-bust.js
+test s4-bustleg.js
+test s4-decider.js
+test s4-checkout.js
+test s4-payoff.js
+test s4-coexist.js
+test s3-match.js
+test s4-intro.js
+test s4-tips.js
+test s4-moments.js
+test s4-pairs-clarity.js

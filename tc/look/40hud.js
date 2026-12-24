@@ -99,15 +99,16 @@
   const money = n => '$' + Math.round(+n || 0).toLocaleString('en-NZ');
   // what is on the line tonight: the event's own winner's prize (the number the hub shows), a tour card at Q-School
   function stake() { try { const C = window.TOPS_CIRCUIT; if (!C || !S || !S.s3) return ''; const e = C.eventOf(S.s3.id); if (!e) return ''; if (e.card) return 'Tour Card'; const p = C.prizeFor(e, 'W'); return p > 0 ? money(p) : ''; } catch (e) { return ''; } }
-  function art(look, name, tier, kind) { try { const A = window.TOPS_CASTART; const f = A && (A[kind] || A.hero || A.bust); const u = f && f.call(A, look, name, tier); return typeof u === 'string' ? u : (u && u.url) || ''; } catch (e) { return ''; } }
+  // the cast's studio still (branch look-cast): a URL now, '' while it is being recoloured, null when there is none for this person
+  function art(look, name) { try { const A = window.TOPS_CASTART; if (!A || !A.now || !A.keyFor) return null; const mine = look === save.look, k = A.keyFor(name, look); return A.now(k, 'hero', mine ? look : null, mine); } catch (e) { return null; } }
   window.TOPS_FACEOFF = {
     html(o, p0, p1, opts, face) {
       const lv = (() => { try { return Math.max(0, Math.min(6, opts.tier != null ? opts.tier | 0 : tierNo())); } catch (e) { return 0; } })(); level(lv); o.look5 = lv;
       const cls = n => n.length > 15 ? ' xl' : n.length > 9 ? ' long' : '';
-      const fig = (look, nm, me) => { const u = art(look, nm, opts.tier, 'hero'); return u ? `<img class="pt cast" src="${esc(u)}" alt="">` : face(look, nm, opts.tier); };
+      const fig = (look, nm, me) => { const u = art(look, nm); return u ? `<img class="pt cast" src="${esc(u)}" alt="">` : face(look, nm, opts.tier); };
       const side = (c, nm, look, a, tag) => `<div class="pl ${c}"><div class="ph">${fig(look, nm, c === 'me')}</div><div class="pt-n"><b class="nm${cls(nm)}">${esc(nm)}</b>${a == null ? '' : `<span class="av"><small>${opts.pairs ? 'Team average' : 'Average'}</small>${a.toFixed(1)}</span>`}</div></div>`;
       const ps = (() => { try { return S && S.p && S.p.length > 2 ? S.p : null; } catch (e) { return null; } })(), mates = ps ? ps.map((p, i) => side(i % 2 ? 'op' : 'me', i ? (p.disp || p.name || '').split(' ')[0] : o.me, i ? p.look : save.look, null)).join('') : '';
-      const st = o.boss ? '' : stake(), bg = `${asset(`s3/plates/${PLATE[lv]}_walk.webp`)}`, nw = window.TOPS_LOOKVENUE ? window.TOPS_LOOKVENUE(lv, 'walk') : '';
+      const st = o.boss ? '' : stake(), bg = `${asset(`s3/plates/${PLATE[lv]}_walk.webp`)}`, nw = window.TOPS_ART ? TOPS_ART(`venues/${PLATE[lv]}_walk.webp`) : '';   /* the rendered room when it is in the build, else today's plate */
       return `<div class="card fo" role="dialog" aria-label="Match intro"><div class="fo-bg" style="background-image:${nw ? `url(${nw}),` : ''}url(${bg})"></div><div class="fo-sh"></div>
         <div class="hdr">${o.boss || o.round ? `<span class="t">${esc(o.boss ? 'Mini boss' : o.round)}</span>` : ''}<div class="evn${o.ev.length > 20 ? ' long' : ''}">${esc(o.ev)}</div><span class="ev">${esc(o.at)}</span></div>
         <div class="vs${o.them ? '' : ' solo'}${mates ? ' many' : ''}">${mates || side('me', o.me, save.look, o.meAvg)}${!mates && o.them ? `<i class="v">V</i>${side('op', o.them, p1 && p1.look, o.themAvg)}` : ''}</div>
@@ -119,8 +120,8 @@
       const many = el.querySelector('.vs.many') && S && S.p, jobs = many ? S.p.map((p, i) => [`.pl:nth-child(${i + 1}) .ph`, i ? p.look : save.look, i ? p.name : o.me]) : [['.pl.me .ph', save.look, o.me], ['.pl.op .ph', p1 && p1.look, o.them]]; let tries = 0;
       const step = () => { if (!el.isConnected || el.classList.contains('out')) return; const j = jobs[0]; if (!j) return; const ph = j[2] && el.querySelector(j[0]);
         if (!ph || ph.querySelector('.cast,.cut')) { jobs.shift(); return step(); }
-        let u = ''; try { u = art(j[1], j[2], opts.tier, 'hero') || (typeof V !== 'undefined' && V.heroShot ? V.heroShot(j[1], j[2], opts.tier) : ''); } catch (e) {}
-        if (u) { const im = new Image(); im.alt = ''; im.className = 'pt cut'; im.onload = () => { if (!ph.isConnected) return; ph.appendChild(im); requestAnimationFrame(() => ph.classList.add('has-cut')); }; im.src = u; jobs.shift(); tries = 0; setTimeout(step, 60); }
+        let u = null; try { u = art(j[1], j[2]); } catch (e) {} const cast = !!u; if (u === null) try { u = V.heroShot(j[1], j[2], opts.tier); } catch (e) {}
+        if (u) { const im = new Image(); im.alt = ''; im.className = cast ? 'pt cut cast' : 'pt cut'; im.onload = () => { if (!ph.isConnected) return; ph.appendChild(im); requestAnimationFrame(() => ph.classList.add('has-cut')); }; im.src = u; jobs.shift(); tries = 0; setTimeout(step, 60); }
         else if (++tries < 30) setTimeout(step, 300); else { jobs.shift(); tries = 0; setTimeout(step, 60); } };
       setTimeout(step, 720);
     }

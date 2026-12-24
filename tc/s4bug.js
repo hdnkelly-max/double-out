@@ -151,7 +151,7 @@
     b.classList.toggle('hud-rt', HUD && hudRt);
     const cls = `s4bug L${h.L}${h.z ? '' : ' nosets'}${h.mm ? ' mm' : ''}`; b.classList.toggle('s4m-money', !!h.mm); if (cls !== lastCls) { bug.className = cls; lastCls = cls; }
     if (h.body !== lastBody) { bug.innerHTML = h.body; lastBody = h.body; }
-    const evh = `${h.mm ? `<i class="s4m-pp">$${purse().toLocaleString('en-NZ')}</i>` : ''}<b>${esc(h.nm.where)}</b><span>${h.mm ? esc((S.tier && S.tier.venue) || '') + ' · ' : ''}${h.nm.round ? esc(h.nm.round) + ' · ' : ''}${h.z ? `first to ${h.z.toWin} sets, ${h.need} legs a set` : `first to ${h.need} leg${h.need === 1 ? '' : 's'}`}</span>`; if (evh !== lastEv && ev) { ev.innerHTML = evh; lastEv = evh; }
+    const lk5 = window.TOPS_LOOK && window.TOPS_HUDVIEW, evh = lk5 ? `<b>${esc(h.nm.where)}</b><span>${esc([h.mm ? '$' + purse().toLocaleString('en-NZ') : h.nm.comp, h.nm.round].filter(Boolean).join(', '))}<i class="ft"> · ${h.z ? `first to ${h.z.toWin} sets, ${h.need} legs a set` : `first to ${h.need} leg${h.need === 1 ? '' : 's'}`}</i></span>` : `${h.mm ? `<i class="s4m-pp">$${purse().toLocaleString('en-NZ')}</i>` : ''}<b>${esc(h.nm.where)}</b><span>${h.mm ? esc((S.tier && S.tier.venue) || '') + ' · ' : ''}${h.nm.round ? esc(h.nm.round) + ' · ' : ''}${h.z ? `first to ${h.z.toWin} sets, ${h.need} legs a set` : `first to ${h.need} leg${h.need === 1 ? '' : 's'}`}</span>`; if (evh !== lastEv && ev) { ev.innerHTML = evh; lastEv = evh; }
     if (!b.classList.contains('s4m')) { b.classList.add('s4m'); }
     const lv = 's4m-L' + h.L; if (!b.classList.contains(lv)) { b.classList.remove('s4m-L1', 's4m-L2', 's4m-L3', 's4m-L4', 's4m-L5', 's4m-L6'); b.classList.add(lv); }
     // "Hold here to throw" only on a player's first three visits ever

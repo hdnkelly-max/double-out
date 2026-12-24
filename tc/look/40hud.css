@@ -13,12 +13,12 @@ html.look.hv5{--hu-acc:#9CCBEA;--hu-line:linear-gradient(90deg,#EAF4FB,#7DB6DE)}
 html.look.hv6{--hu-acc:#E8B84A;--hu-line:var(--hu-foil)}
 
 /* ================= header: laid over the board's dark surround, no bar ================= */
-html.look:not(#_) body.lk-match #hud .top{background:linear-gradient(180deg,rgba(8,9,11,.92) 0,rgba(8,9,11,.74) 52%,rgba(8,9,11,0) 100%)!important;border:0!important;box-shadow:none!important;height:calc(var(--lk-hdr) + 22px);padding:var(--tops-sat,0px) max(6px,env(safe-area-inset-right,0px)) 22px max(16px,env(safe-area-inset-left,0px))!important;gap:8px;width:auto;right:auto;left:0;width:var(--lk-bw)}
+html.look:not(#_) body.lk-match #hud .top{background:linear-gradient(180deg,rgba(8,9,11,.96) 0,rgba(8,9,11,.93) calc(100% - 46px),rgba(8,9,11,.6) calc(100% - 24px),rgba(8,9,11,0) 100%)!important;border:0!important;box-shadow:none!important;height:calc(var(--lk-hdr) + 22px);padding:var(--tops-sat,0px) max(6px,env(safe-area-inset-right,0px)) 22px max(16px,env(safe-area-inset-left,0px))!important;gap:8px;width:auto;right:auto;left:0;width:var(--lk-bw)}
 html.look:not(#_) body.lk-match #hud .top .wm{display:none!important}
 html.look:not(#_) body.s4m #hud .top .s4m-ev{border:0;padding:0;margin:0;flex:1 1 auto;min-width:0}
 html.look:not(#_) body.s4m #hud .top .s4m-ev b{font:400 20px/1 var(--hu-d);letter-spacing:.03em;color:var(--hu-ink);text-overflow:ellipsis}
 html.look:not(#_) body.s4m #hud .top .s4m-ev span{font:500 13px/1.2 var(--hu-b);letter-spacing:0;color:var(--hu-mut);margin-top:2px}
-html.look:not(#_) body.s4m #hud .top .s4m-pp{display:none}
+html.look body.s4m #hud .top .s4m-ev span .ft{display:none}   /* the strip has the format; the words stay for the readers that ask the page */
 html.look:not(#_) body.lk-match #btnMenu{width:44px;height:44px;min-width:44px;min-height:44px;padding:0!important;border:0!important;border-radius:50%!important;background:none!important;backdrop-filter:none;box-shadow:none!important}
 html.look:not(#_) body.lk-match:not(.lk-phone) #hud .top{padding-right:6px!important}
 /* the bed you are on, at the right of the header: big word, small consequence */
@@ -37,13 +37,14 @@ html.look body.s4m.lk-match #huSplit{display:block;position:fixed;left:0;top:var
 html.look #huSplit i{position:absolute;left:0;right:0;top:-1px;height:22px;background:linear-gradient(180deg,rgba(0,0,0,.7) 0 1px,rgba(0,0,0,.42) 2px,rgba(0,0,0,0))}
 html.look.hv6 #huSplit i{border-top:2px solid var(--hu-gold);top:-2px}
 html.look body.lk-match:not(.lk-phone) #huSplit{left:var(--lk-bw);width:22px;top:0;height:var(--hu-sy)}html.look body.lk-match:not(.lk-phone) #huSplit i{top:0;bottom:0;height:auto;border:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,0))}
+html.look:not(#_) body.s4m .pa .pa-pad{border-color:transparent!important}
 /* the pad while it waits: .pt is also the game's class for a portrait box, so 'Getting ready' drew a slate rectangle over the player (live bug before this branch) */
 html.look .pa.pt{background:none!important;border:0!important}
 
 /* ================= the dock ================= */
 html.look:not(#_) body.s4m #s4bug#s4bug{--hu-pull:var(--lk-pull,env(safe-area-inset-bottom,0px));left:0!important;right:0!important;bottom:0!important;height:calc(var(--lk-sb,132px) + var(--hu-pull))!important;padding:0 0 var(--hu-pull)!important;box-sizing:border-box!important;border-radius:0!important;background:rgba(11,12,14,.996)!important;box-shadow:none!important;color:var(--hu-ink);font-family:var(--hu-b);overflow:hidden!important}
-html.look #s4bug .hp{position:relative;height:100%;display:grid;grid-template-rows:minmax(0,64fr) minmax(0,35fr) var(--hu-strip);font-variant-numeric:tabular-nums}
-html.look #s4bug .hp:has(.brow.op.on){grid-template-rows:minmax(0,35fr) minmax(0,64fr) var(--hu-strip)}
+html.look #s4bug .hp{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,64fr) minmax(0,35fr) var(--hu-strip);font-variant-numeric:tabular-nums}
+html.look #s4bug .hp:not(.many):has(.brow.op.on){grid-template-rows:minmax(0,35fr) minmax(0,64fr) var(--hu-strip)}
 html.look #s4bug .hp.bull{grid-template-rows:1fr 1fr var(--hu-strip)}
 html.look:not(#_) #s4bug .hp .brow{position:relative;display:flex;align-items:stretch;height:auto;min-height:0;border:0;background:none;padding-left:max(14px,env(safe-area-inset-left,0px));box-sizing:border-box}
 html.look:not(#_) #s4bug .hp .brow.on{background:linear-gradient(90deg,var(--hu-rai),var(--hu-sur) 70%)}
@@ -149,6 +150,7 @@ html.look:not(#_) body.lk-match:not(.lk-phone) #s4Ft .pk b{line-height:var(--lk-
 /* what he says between visits: the dock's last line, never over a face. It gives way to a finish and to a hint */
 html.look:not(#_) body.s4m #banter{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:var(--lk-pull,0px)!important;max-width:none!important;height:calc(var(--hu-strip) - 1px);box-sizing:border-box;padding:0 14px!important;align-items:center!important;gap:9px;border-radius:0!important;border:0!important;background:var(--hu-can)!important;font:500 14px/1 var(--hu-b)!important;color:var(--hu-ink)!important;z-index:30}
 html.look:not(#_) body.s4m #banter b{font:400 18px/1 var(--hu-d)!important;letter-spacing:.03em;color:var(--hu-acc)!important;padding-top:2px}
+html.look:not(#_) body.s4m:has(#banter.show) .pa.off.pt #paLabel#paLabel{display:none!important}
 html.look:not(#_) body.s4m:has(#s4bug .bft:is(.pr,.hh:not(.op))) #banter{display:none!important}
 html.look:not(#_) body.s4m.lk-match:not(.lk-phone) #banter{left:50%!important;right:auto!important;width:var(--hu-mid)!important;transform:translateX(-50%)!important;height:var(--lk-sb);flex-direction:column;justify-content:center;white-space:normal;text-align:center}
 
@@ -202,7 +204,7 @@ html.look body.s4m #s4Toasts{display:none!important}   /* 'Ton visit 120' said t
 /* 180: the slam, gold from edge to edge, below treble 20 so the darts stay in view */
 html.look .s4max .mx-ry,html.look .s4max .mx-rg{display:none}
 html.look .s4max .mx-fl{inset:0 0 auto 0;height:var(--hu-sy,50vh);background:linear-gradient(0deg,rgba(255,214,120,.62),rgba(255,214,120,0) 62%)}
-html.look .s4max .mx-pf{border-radius:0;box-shadow:inset 0 0 60px rgba(242,203,106,.42);background:none}
+html.look .s4max .mx-pf{border-radius:0;left:var(--lk-px)!important;top:var(--lk-py)!important;width:var(--lk-pw)!important;height:var(--lk-ph)!important;box-shadow:inset 0 0 60px rgba(242,203,106,.42);background:none}
 html.look:not(#_) .s4max:not(.s4co):not(.s4n9) .mx-nm{top:auto;bottom:calc(100% - var(--hu-sy));left:0;right:auto;width:var(--lk-bw,100vw);height:clamp(132px,calc(var(--hu-sy) * .4),190px);overflow:hidden;display:grid;place-items:center;transform:none;background:linear-gradient(180deg,#F7DC93,#E3AE48);animation:huSlam 1.6s cubic-bezier(.2,.9,.2,1) both}
 html.look:not(#_) .s4max:not(.mx-big):not(.s4co):not(.s4n9) .mx-nm{animation:huSlam .95s cubic-bezier(.2,.9,.2,1) both}
 html.look:not(#_) .s4max:not(.s4co):not(.s4n9) .mx-nm b{font:400 clamp(150px,calc(var(--hu-sy) * .47),220px)/.8 var(--hu-d);letter-spacing:.01em;padding-top:.09em;color:#17120A;background:none;-webkit-text-fill-color:#17120A;-webkit-text-stroke:0;filter:none}
@@ -228,6 +230,7 @@ html.look:not(#_) .s4co .mx-nm .mx-ch{grid-column:2;grid-row:3;justify-content:f
 html.look:not(#_) .s4py .py-dbl{left:0;top:auto;bottom:calc(100% - var(--hu-sy));width:var(--lk-bw,100vw);box-sizing:border-box;display:grid;grid-template-columns:1fr auto;align-items:end;gap:2px 12px;padding:14px 16px 8px;border:0;border-radius:0;background:var(--hu-can);box-shadow:none;animation:huRib 1s cubic-bezier(.2,.9,.2,1) both}
 html.look:not(#_) .s4py .py-dbl small{grid-column:1/3;font:600 14px/1 var(--hu-b);letter-spacing:0;text-indent:0;color:var(--hu-grn);text-shadow:none;text-transform:none}html.look .s4py .py-dbl small{text-transform:lowercase!important}html.look .s4py .py-dbl small::first-letter{text-transform:uppercase}
 html.look:not(#_) .s4py .py-dbl b{font:400 54px/.9 var(--hu-d);font-style:normal;letter-spacing:.01em;color:var(--hu-ink);text-shadow:none}
+html.look:not(#_) .s4py .py-dbl.mt{background:linear-gradient(90deg,#F2CB6A,#D9A440)}html.look:not(#_) .s4py .py-dbl.mt :is(b,em,small){color:#17120A!important}   /* the match: gold */
 html.look .s4py .py-dbl em{font:400 26px/1 var(--hu-d);font-style:normal;color:var(--hu-gold);padding-bottom:3px;text-transform:uppercase}
 html.look .s4py .py-hit{background:linear-gradient(0deg,rgba(255,255,255,.0) 40%,rgba(255,255,255,.28))}
 html.look:not(#_) #coCard{left:0;top:var(--hu-sy);width:var(--lk-bw,100vw);box-sizing:border-box;transform:translateY(-100%);display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:16px;text-align:left;padding:10px 16px 4px;background:var(--hu-can);animation:none;z-index:45}
@@ -273,7 +276,7 @@ html.look:not(#_) #bsCut .vo b{font:400 17px/1.1 var(--hu-d);letter-spacing:.04e
 html.look:not(#_) .tc-wk-ban{left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 40px);display:grid;justify-items:start;gap:0;padding:0;text-align:left;text-shadow:none;align-items:start}
 html.look:not(#_) .tc-wk-ban::before{content:"";position:absolute;left:0;right:0;top:-120px;bottom:calc(-40px - env(safe-area-inset-bottom,0px));z-index:-1;background:linear-gradient(0deg,rgba(8,9,11,.92),rgba(8,9,11,0))}
 html.look:not(#_) .tc-wk-ban small{margin:0 0 0 20px;font:600 15px/1 var(--hu-b);letter-spacing:0;text-transform:none;color:var(--hu-ink)}
-html.look:not(#_) .tc-wk-ban b{margin:8px 0 0;padding:10px 44px 3px 20px;border:0;background:var(--hu-can);clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,0 100%);font:400 clamp(56px,18vw,84px)/.9 var(--hu-d);letter-spacing:.01em;color:#fff;max-width:100%}
+html.look:not(#_) .tc-wk-ban b{margin:8px 0 0;padding:10px 44px 3px 20px;border:0!important;background:var(--hu-can);clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,0 100%);font:400 clamp(56px,18vw,84px)/.9 var(--hu-d);letter-spacing:.01em;color:#fff;max-width:100%}
 html.look:not(#_) .tc-wk-ban b::after{content:"";position:absolute;left:0;height:3px;width:46%;margin-top:0;background:var(--hu-line);transform:translateY(calc(.9em - 2px));display:none}
 html.look:not(#_) .tc-wk-ban em{margin:10px 0 0 20px;font:400 24px/1 var(--hu-d);letter-spacing:.03em;color:var(--hu-gold)}html.look:not(#_) .tc-wk-ban span{margin:8px 20px 0;font:500 14px/1.2 var(--hu-b);color:var(--hu-mut)}
 html.look:not(#_) .tc-wk-skip{top:calc(env(safe-area-inset-top,0px) + 18px);right:18px;font:600 14px/1 var(--hu-b);color:var(--hu-ink);opacity:.8}
@@ -292,17 +295,20 @@ html.look:not(#_) #s4Intro .vs.solo{grid-template-columns:1fr}
 /* the seam: a flight's slant between them, in the room's colour */
 html.look #s4Intro .vs:not(.solo)::before{content:"";position:absolute;left:50%;top:12%;bottom:0;width:3px;margin-left:-1px;background:var(--hu-line);transform:skewX(-9deg);-webkit-mask:linear-gradient(180deg,transparent,#000 40%);mask:linear-gradient(180deg,transparent,#000 40%);opacity:.9}
 html.look:not(#_) #s4Intro .pl{display:flex;flex-direction:column;align-items:stretch!important;padding:0!important;gap:0;min-width:0;min-height:0}
-html.look:not(#_) #s4Intro .ph{position:relative;flex:1 1 0;min-height:0;width:auto;height:auto;margin:0 -18% 0 -10%;border-radius:0;background:none;box-shadow:none;overflow:visible}
-html.look:not(#_) #s4Intro .pl.op .ph{margin:0 -10% 0 -18%}
+html.look:not(#_) #s4Intro .ph{position:relative;flex:1 1 0;min-height:0;width:auto;height:auto;margin:0 -36% 0 -20%;border-radius:0;background:none;box-shadow:none;overflow:visible}
+html.look:not(#_) #s4Intro .pl.op .ph{margin:0 -20% 0 -36%}
 html.look:not(#_) #s4Intro .ph .pt{position:absolute;left:0;right:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5));-webkit-mask:linear-gradient(0deg,transparent 0,#000 16%);mask:linear-gradient(0deg,transparent 0,#000 16%);background:none;border:0;border-radius:0}
-html.look #s4Intro .pl.op .ph .pt{transform:scaleX(-1)}
+html.look #s4Intro .pl.me .ph .pt{transform:scaleX(-1)}   /* every render looks to its own right: turn the left man so they face each other */
+/* the cast's full figure, cut at the thigh by the names */
+html.look:not(#_) #s4Intro .ph:has(.cast){overflow:hidden;-webkit-mask:linear-gradient(0deg,transparent 0,#000 14%);mask:linear-gradient(0deg,transparent 0,#000 14%)}
+html.look:not(#_) #s4Intro .ph .cast{left:50%;right:auto;top:0;bottom:auto;width:auto;height:172%;max-width:none;object-fit:fill;-webkit-mask:none;mask:none;transform:translateX(-50%)}html.look:not(#_) #s4Intro .pl.me .ph .cast{transform:translateX(-50%) scaleX(-1)}
 html.look #s4Intro .ph .cut{opacity:0;transition:opacity .25s}html.look #s4Intro .ph.has-cut .cut{opacity:1}html.look #s4Intro .ph.has-cut .pt:not(.cut){opacity:0;transition:opacity .25s}
 html.look #s4Intro .pt-n{position:relative;z-index:1;padding:0 8px 0 var(--px);display:flex;flex-direction:column;gap:7px}
 html.look #s4Intro .pl.op .pt-n{padding:0 var(--px) 0 8px;align-items:flex-end;text-align:right}
 html.look:not(#_) #s4Intro .nm{display:block;font:400 clamp(46px,13.2vw,60px)/.86 var(--hu-d);letter-spacing:.005em;text-align:inherit;color:#fff;overflow:visible;overflow-wrap:normal;text-shadow:0 2px 14px rgba(0,0,0,.55)}
 html.look:not(#_) #s4Intro .nm.long{font-size:clamp(38px,11vw,50px)}html.look:not(#_) #s4Intro .nm.xl{font-size:clamp(30px,8.4vw,40px)}
-html.look:not(#_) #s4Intro .av{display:inline-flex;align-items:baseline;gap:7px;padding:0;background:none;font:400 28px/1 var(--hu-d);letter-spacing:.01em;color:var(--hu-ink)}html.look #s4Intro .pl.op .av{flex-direction:row-reverse}
-html.look:not(#_) #s4Intro .av small{font:500 14px/1 var(--hu-b);letter-spacing:0;color:var(--hu-mut)}
+html.look:not(#_) #s4Intro .av{display:inline-flex;align-items:baseline;gap:7px;padding:0;background:none;font:400 28px/1 var(--hu-d);letter-spacing:.01em;color:var(--hu-ink)}html.look:not(#_) #s4Intro .av{align-self:flex-start;flex-direction:row-reverse;justify-content:flex-end}html.look:not(#_) #s4Intro .pl.op .av{align-self:flex-end;flex-direction:row}
+html.look:not(#_) #s4Intro .av small{text-transform:none;font:500 14px/1 var(--hu-b);letter-spacing:0;color:var(--hu-mut)}
 /* three to five in the room: the same line-up, narrower, no seam */
 html.look:not(#_) #s4Intro .vs.many{display:flex}html.look:not(#_) #s4Intro .vs.many::before{display:none}html.look:not(#_) #s4Intro .vs.many .pl{flex:1 1 0}html.look:not(#_) #s4Intro .vs.many .ph{margin:0 -22%}html.look:not(#_) #s4Intro .vs.many .pt-n{padding:0 2px;align-items:center;text-align:center}html.look:not(#_) #s4Intro .vs.many .nm{font-size:clamp(20px,6.4vw,34px)}
 html.look:not(#_) #s4Intro .v{position:absolute;left:50%;bottom:34px;margin:0;transform:translateX(-50%);display:none}
