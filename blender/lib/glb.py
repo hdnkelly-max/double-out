@@ -33,3 +33,11 @@ def mesh(p):
     bp = {nm: W[jn][:3, 3] for nm, jn in zip(names, sk['joints'])}; d = bp['LeftUpLeg'] - bp['RightUpLeg']; a = np.arctan2(d[2], d[0]); c, s = np.cos(a), np.sin(a); R = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
     P = P @ R.T; n = n @ R.T; h = np.ptp(P[:, 1]); off = np.array([0, P[:, 1].min(), 0]); hd = R @ bp['Head']; off[0], off[2] = hd[0], hd[2]
     return dict(j=j, b=b, P=(P - off) / h, N=n, U=U, I=I, J=Jn, W=Wt, prim=Pr, names=names, bones={k: ((R @ v) - off) / h for k, v in bp.items()}, raw=(V, Nn), k=1 / h)
+def fixnormals(P, N, I):
+    """vertices whose stored normal points against the surface round them (folded corners): given the surface's own. Returns the new normals and which changed"""
+    _, w = np.unique(np.round(P * 2e5).astype(np.int64), axis=0, return_inverse=True); w = w.ravel(); f = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]); W = np.zeros((w.max() + 1, 3)); [np.add.at(W, w[I[:, q]], f) for q in range(3)]; W /= np.linalg.norm(W, axis=1, keepdims=True) + 1e-12; bad = (N * W[w]).sum(1) < .15; return np.where(bad[:, None], W[w], N), bad
+def allprims(j, b):
+    P, N, I, o, c = [], [], [], 0, []
+    for m in j['meshes']:
+        for p in m['primitives']: v = acc(j, b, p['attributes']['POSITION']).astype('f8'); P.append(v); n = acc(j, b, p['attributes']['NORMAL']).astype('f8'); N.append(n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)); I.append(acc(j, b, p['indices']).astype(np.int64).reshape(-1, 3) + o); c.append(o); o += len(v)
+    return np.concatenate(P), np.concatenate(N), np.concatenate(I), c + [o]

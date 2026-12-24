@@ -6,6 +6,14 @@ LIPS = [61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146];
 RBROW = [70,63,105,66,107,55,65,52,53,46]; LBROW = [300,293,334,296,336,285,295,282,283,276]; NOSE = [168,193,245,188,174,217,126,142,97,2,326,371,355,437,399,412,465,417]
 BALD = {'tgaz', 'tgraham', 'tscott'}
 def lab(c): return cv2.cvtColor((np.asarray(c, 'f4') / 255 if c.dtype == np.uint8 else c.astype('f4')), cv2.COLOR_RGB2LAB)
+def fillr(img, cov):
+    """pull-push: colours or masks bled past the chart edges, so no filter ever mixes in the empty background"""
+    one = img.ndim == 2; c = (img[..., None] if one else img).astype('f4') * cov[..., None]; w = cov.astype('f4'); lv = [(c, w)]
+    while lv[-1][1].shape[0] > 4:
+        c, w = lv[-1]; h = c.shape[0] // 2; C2 = c.reshape(h, 2, h, 2, -1).sum((1, 3)); W2 = w.reshape(h, 2, h, 2).sum((1, 3)); k = np.minimum(W2, 1); lv.append((C2 / np.maximum(W2, 1e-6)[..., None] * k[..., None], k))
+    c, w = lv[-1]; cur = c / np.maximum(w, 1e-6)[..., None]
+    for c, w in lv[-2::-1]: cur = c + np.repeat(np.repeat(cur, 2, 0), 2, 1) * (1 - w)[..., None]
+    return cur[..., 0] if one else cur
 def unlab(l): return np.clip(cv2.cvtColor(l.astype('f4'), cv2.COLOR_LAB2RGB), 0, 1)
 class Seg:
     def __init__(s, k, m, col, lm, meta, S=2048):
@@ -19,7 +27,7 @@ class Seg:
         # front depth map -> what the front view really sees
         V = P; zz = d - V[:, 2]; Q = np.stack([(W / 2 + V[:, 0] * f / zz) / W, (W / 2 - (V[:, 1] - cy) * f / zz) / W], 1); dm = s._depth(Q, V[:, 2], I, W)
         ix = np.clip(s.px.astype(int), 0, W - 1); iy = np.clip(s.py.astype(int), 0, W - 1); s.ix, s.iy = ix, iy; s.vis = s.cov & (s.nor[..., 2] > .05) & (s.pos[..., 2] > dm[iy, ix] - .012) & (s.px > 0) & (s.px < W) & (s.py > 0) & (s.py < W)
-        s.lm = np.array(lm)[:, :2]; s.Lab = lab(col); s.masks()
+        s.lm = np.array(lm)[:, :2]; s.Lab = fillr(lab(col), s.cov); s.masks()
     @staticmethod
     def _depth(Q, z, I, W):
         import moderngl; C = gl.C; p = C.program(vertex_shader='#version 330\nin vec2 q;in float z;out float v;void main(){v=z;gl_Position=vec4(q*2.-1.,-z,1);}', fragment_shader='#version 330\nin float v;out float o;void main(){o=v;}')
@@ -47,8 +55,8 @@ class Seg:
         def q(X, A, reg=(30, 8, 8)):
             mu = np.median(A, 0); D = A - mu; D = D[(np.abs(D) < np.array([28, 14, 16])).all(1)]; Cv = np.cov(D.T) + np.diag(reg); iv = np.linalg.inv(Cv); d = X - mu; return -.5 * np.einsum('...i,ij,...j->...', d, iv, d) - .5 * np.log(np.linalg.det(Cv))
         ls, lh, lc = q(L, sk), q(L, hr), q(L, cl); sgm = lambda a: 1 / (1 + np.exp(-np.clip(a, -40, 40)))
-        inface = s.poly(OVAL, -int(fw * .04), 6); inface = inface * (1 - s.brow)
+        inface = s.poly(OVAL, -int(fw * .04), 6); cr = np.hypot(L[..., 1], L[..., 2]) / max(np.hypot(c0[1], c0[2]), 1); inface = inface * (1 - s.brow) * np.clip((cr - .45) / .25, 0, 1)      # pale or grey hair on the chin is not skin
         ph = sgm((ls - lh) + 2.5 * inface); pc = sgm(ls - lc + .0); arm = g[..., 2] + g[..., 3]
         skin = np.where(s.head, ph, np.where(g[..., 4] + g[..., 6] > .5, 0, pc)); skin = np.where(g[..., 2] > .5, 1, skin); up = (g[..., 0] > .5) & (y < s.m['bones']['Neck'][1] - .06); skin[up] = 0
-        skin = cv2.medianBlur((skin * 255).astype('u1'), 5).astype('f4') / 255; s.skin = cv2.GaussianBlur(skin, (0, 0), 1.5) * s.cov
-        s.skin = s.skin * (1 - s.eye); notsk = 1 - s.skin; s.cloth = s.cov * notsk * (~s.head) * (g[..., 4] + g[..., 6] < .5); s.pants = s.cov * (g[..., 4] > .5); s.shoe = s.cov * (g[..., 6] > .5); s.hair = s.cov * s.head * notsk * (1 - s.eye) * (1 - s.lips)
+        skin = cv2.medianBlur((fillr(np.nan_to_num(skin), s.cov) * 255).clip(0, 255).astype('u1'), 5).astype('f4') / 255; s.skin = cv2.GaussianBlur(fillr(skin, s.cov), (0, 0), 1.2)
+        s.skin = s.skin * (1 - s.eye); notsk = 1 - s.skin; s.cloth = notsk * fillr(((~s.head) & (g[..., 4] + g[..., 6] < .5)).astype('f4'), s.cov); s.pants = fillr((g[..., 4] > .5).astype('f4'), s.cov); s.shoe = fillr((g[..., 6] > .5).astype('f4'), s.cov); s.hair = fillr(s.head.astype('f4'), s.cov) * notsk * (1 - s.eye) * (1 - s.lips)

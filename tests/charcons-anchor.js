@@ -1,3 +1,4 @@
+// S5 look (24 Dec): this checks the pre-look pose / figures, which ?look=0 still loads; the new throw and figures are checked by tests/look-chars.js
 // Charcons hand-scale vs the throw presentation. node tests/charcons-anchor.js [dir]   (dir = built index.html + assets/)
 // One real career match; the opponent is swapped across the characters that take the smallest hand scales, and for each the game's own poseRigged (the path the render loop calls) is run for windup,
 // release, follow-through and reset with the hand bones at the table scale (charcons on) and at their own scale (what ?charcons=0 builds), with identical inputs. Measured: the dart anchor (the dart object
@@ -17,7 +18,7 @@ const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split
   await p.addInitScript(() => { window.TOPS_DEBUGHOOKS = true; localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); });
   await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube|cdnjs/, r => { if (/supabase\.co/.test(r.request().url())) supa++; r.abort(); });
   const ready = () => p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API && window.C3, null, {timeout: 400000});
-  await p.goto(base + '?s4=1', {timeout: 400000}); await ready(); await p.waitForTimeout(1200);
+  await p.goto(base + '?s4=1&look=0', {timeout: 400000}); await ready(); await p.waitForTimeout(1200);
   await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; persist(); }); await p.reload({timeout: 400000}); await ready();
   await p.waitForFunction(() => { try { return TOPS_RIGS().ids.includes('hayden'); } catch (e) { return false; } }, null, {timeout: 200000}).catch(() => {}); await p.waitForTimeout(1500);
   await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; save.totThrows = 500; save.matches = 30; newCareer(); save.tcWelSeen = 1; persist(); const l = $('login'); if (l) l.hidden = true; document.querySelectorAll('#s3Wel,.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); });

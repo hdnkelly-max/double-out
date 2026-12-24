@@ -1,3 +1,4 @@
+// S5 look (24 Dec): this checks the pre-look pose / figures, which ?look=0 still loads; the new throw and figures are checked by tests/look-chars.js
 // Charcons (tc/s4charcons.js, backlog 56), DEFAULT ON, kill switch ?charcons=0.  node tests/charcons.js [dir]   (dir = built index.html + assets/; SHOTS=<dir> keeps a contact sheet)
 //  A (no browser) the table: every key is one of the 28 Tripo models (never the reference hayden), has a file, hand scale in [0.75, 1], shirt multipliers sane.
 //  B (browser, default) all 29 models loaded the way the game builds them: height within 1.5% of the cast height (TRH) and the cast ratio to the reference inside 0.90..1.08 (normalised scale);
@@ -46,7 +47,7 @@ const MEASURE = async (p, only) => p.evaluate(only => {
   const run = async (q) => {
     const p = await b.newPage({viewport: {width: 390, height: 844}}); p.on('pageerror', e => ck(false, 'pageerror ' + e.message)); p.on('request', r => { if (/supabase\.co/.test(r.url())) bad.push(r.url()); });
     await p.addInitScript(() => { window.TOPS_DEBUGHOOKS = true; try { localStorage.setItem('tops_rebrand', '1'); localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); } catch (e) {} });
-    await p.goto(base + q); await p.waitForFunction(() => window.TOPS_CASTG_INFO && window.TOPS_CASTG_INFO.trh && window.TOPS_LOADCHAR && window.TOPS_DBG && TOPS_DBG.rigOf, null, {timeout: 120000});
+    await p.goto(base + q + '&look=0'); await p.waitForFunction(() => window.TOPS_CASTG_INFO && window.TOPS_CASTG_INFO.trh && window.TOPS_LOADCHAR && window.TOPS_DBG && TOPS_DBG.rigOf, null, {timeout: 120000});
     const keys = await p.evaluate(() => TOPS_CASTG_INFO.trk);
     // texture isolation: Hayden's texture is hashed the moment he is in, before any other model loads or is recoloured, and again after all of them have
     const HASH = `(() => { const hb = TOPS_DBG.rigOf('hayden'), out = []; hb.traverse(o => { if (!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (!m.map || !m.map.image) return; const im = m.map.image, W = Math.min(512, im.width), c = document.createElement('canvas'); c.width = c.height = W; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0, W, W); const d = x.getImageData(0, 0, W, W).data; let h = 0; for (let i = 0; i < d.length; i++) h = (h * 31 + d[i]) >>> 0; out.push([m.uuid, m.map.uuid, h, m.color.getHex(), m.roughness]); }); }); return JSON.stringify(out); })()`;
