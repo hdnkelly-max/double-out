@@ -5,6 +5,7 @@
 //    and Buy reads 'Buy & equip'. Promotion card: full-bleed, ladder, the game's own See what's on (it closes the sheet). Trans-Tasman card:
 //    the gold once-a-year tag + selling line. Q-School wait: the poster card with the game's own button. Exhibition: the nickname hero,
 //    the game's Accept / Not tonight. ?s4=0: none of it. Nothing wider than the screen at 360.
+/* 24 Dec (look-hud): the header says money match, the dock line says Leg 1 and the purse, so the line no longer repeats "Money match" */
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = process.argv[2] || path.resolve(__dirname, '..');
 (async () => {
@@ -32,7 +33,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     for (let i = 0; i < 80 && !(await p.evaluate(() => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('s4m')).catch(() => false)); i++) await p.waitForTimeout(250);
     await p.waitForTimeout(800);
     o.play = await p.evaluate(() => ({ money: typeof S_money !== 'undefined' && S_money, ev: (document.querySelector('.s4m-ev') || {}).textContent, bt: (document.querySelector('.s4bug .bt') || {}).textContent, tab: (document.querySelector('.s4bug .bmm') || {}).textContent }));
-    if (!o.play.money || !/Money match · back room/.test(o.play.ev || '') || !/\$30/.test(o.play.ev || '') || !/^Money match · Leg/.test(o.play.bt || '') || !/\$30 to the winner/i.test(o.play.tab || '')) fail.push(W + ' money in play ' + JSON.stringify(o.play));
+    if (!o.play.money || !/Money match · back room/.test(o.play.ev || '') || !/\$30/.test(o.play.ev || '') || !/Leg 1/.test(o.play.bt || '') || !/\$30 to the winner/i.test(o.play.tab || '')) fail.push(W + ' money in play ' + JSON.stringify(o.play));
     // a money match is now running; the rest starts on a fresh page
     if (p._pe.length) fail.push(W + ' page errors (money) ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); ({ ctx, p } = await open(W, H));
     // dart compare

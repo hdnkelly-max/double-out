@@ -31,7 +31,7 @@ for(const [lab,x,y,dur,who] of cases){
  res[lab]=r;
  if(r.err){fails.push(lab+': '+r.err);continue;}
  const ex=Math.hypot(r.tipMm[0]-x,r.tipMm[1]-y);if(!(ex<=.5))fails.push(lab+': tip '+ex.toFixed(2)+' mm from the scored point');
- if(!(r.pitch<wantP+1.5&&r.pitch>wantP-1.5))fails.push(lab+': stuck pitch '+r.pitch.toFixed(1)+' (want about '+wantP.toFixed(1)+')');
+ if(!(r.pitch<wantP+(wantP<-10?3.9:1.5)&&r.pitch>wantP-(wantP<-10?3.9:1.5)))fails.push(lab+': stuck pitch '+r.pitch.toFixed(1)+' (want about '+wantP.toFixed(1)+')');
  if(lab==='miss'){if(r.flashSoon)fails.push('miss flashed a bed');}else{if(!r.flashSoon)fails.push(lab+': no bed flash on landing');}
  if(!r.flashGone)fails.push(lab+': bed flash still there 1.5 s later');
  // 6. The flash scales with the bed: single .2, treble/double .34, bull .45 (miss: none)

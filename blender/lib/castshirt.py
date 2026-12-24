@@ -27,7 +27,7 @@ def mask(nt, col, key, skin=None):
         a, b, c, d, e = HEMC[key]; t = M('ARCTAN2', X, M('MULTIPLY', Y, -1.)); t2 = M('MULTIPLY', t, 2.)
         line = M('ADD', M('ADD', a, M('MULTIPLY', M('COSINE', t), b)), M('ADD', M('MULTIPLY', M('SINE', t), c), M('ADD', M('MULTIPLY', M('COSINE', t2), d), M('MULTIPLY', M('SINE', t2), e))))
     else: line = HEM[key]
-    out = M('MULTIPLY', M('MULTIPLY', ramp(M('SUBTRACT', Z, line), -.0015, .0015), ramp(at('whead', 'Fac'), .55, .35)), inv(skin))
+    out = M('MULTIPLY', M('MULTIPLY', ramp(M('SUBTRACT', Z, line), -.0065, -.0035), ramp(at('whead', 'Fac'), .55, .35)), inv(skin))
     if key in OWN: c, o, i = OWN[key]; cloth = M('MAXIMUM', ramp(at('warm', 'Fac'), .55, .45), M('MULTIPLY', ramp(sa, .30, .45), ramp(M('ABSOLUTE', M('SUBTRACT', turn, c)), o, i)))
     else: cloth = ramp(sa, .34, .22)
     if key in DARKHAIR: cloth = M('MULTIPLY', cloth, M('MAXIMUM', ramp(va, .26, .33), ramp(Z, .56, .54)))

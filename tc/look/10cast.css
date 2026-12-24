@@ -6,4 +6,4 @@ html.look #s4Intro .ph img[src*="look/cast/"],html.look #loading .s4ld-ring img[
 html.look.s4scene #s4deb .s4d-wf img[data-cast]{filter:none;height:auto}
 html.look.s4scene #s4deb.s4lost .s4d-wf img[data-cast]{filter:saturate(.8) brightness(.86)}
 html.look #s4deb .s4d-fr img[data-cast]{object-position:50% 20%}
-html.look .s4c2-p i img[src*="look/cast/"]{object-position:50% 20%}
+.s4c2-p i img[src*="look/cast/"]{object-position:50% 20%}

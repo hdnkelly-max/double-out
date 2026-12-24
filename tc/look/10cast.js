@@ -11,6 +11,7 @@
    window.TOPS_MEART(kind, cls) markup for a picture of the player that also works with the look off (then the game's own render)
    The game's own V.portrait / V.heroShot are wrapped: same arguments, same '' = not ready yet contract, a file URL instead of a WebGL read-back. A look this art cannot show (Tripo off, a model with no
    art, the custom creator face) goes to the original render. Presentation only: nothing here reads or writes a throw, score, price or save. */
+window.TOPS_CASTFILE = (k, kind) => { const D = window.TOPS_CASTDATA; return D && D.keys[k] ? `s4/look/cast/${k}_${kind}.webp?v=${D.v}` : ''; };   /* plain file, look on or off */
 window.TOPS_MEART = function (kind, cls) { const c = cls ? ` class="${cls}"` : ''; if (window.TOPS_CASTART) return `<img${c} alt="" data-cast="${kind}">`; let u = ''; try { u = kind === 'face' ? V.portrait(save.look, save.name || 'You', 0, 0) : V.heroShot(save.look, save.name || 'You', 0, save.flight); } catch (e) {} return u ? `<img${c} alt="" src="${u}">` : ''; };
 if (window.TOPS_LOOK) (function () {
   'use strict';
