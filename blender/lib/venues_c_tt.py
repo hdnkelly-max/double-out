@@ -25,7 +25,7 @@ def hall():
     for x in range(-32, 33, 16): truss(r, (x, -88, 21.2), (x, 24, 21.2), .9, .05, 1.2)
     r.obj('roofsteel', mat('iron', (.07, .073, .08), .5, .4)); q = MB(); q.quad((-40, 26, 23), (40, 26, 23), (40, -90, 23), (-40, -90, 23)); [q.box((x, -32, 22.7), (.12, 116, .3), .02) for x in np.arange(-38, 39, 1.6)]; q.obj('deck', mat('deck', (.05, .052, .056), .7, 0, .1))
     m = led('ribbon', bimg('ribbon', g_strip(['TOPS', 'TRANS-TASMAN CHAMPIONSHIP', 'TARGET', 'AUSTRALIA V NEW ZEALAND', 'SHOT', 'WINMAU'] * 2, 6000, 130, (2, 12, 7), hi=(0, 104, 48))), 3.6); c = MB()
-    for sx in (-1, 1): c.box((sx * 23.3, -34, 8.6), (.9, 70, 1.5), .04); panel('ribL', 66, 1.0, m, (sx * 22.8, -34, 8.7), rotz=-sx * math.pi / 2, depth=.06)
+    for sx in (-1, 1): c.box((sx * 23.3, -34, 9.9), (.9, 70, 1.5), .04); panel('ribL', 66, 1.0, m, (sx * 22.8, -34, 10.0), rotz=-sx * math.pi / 2, depth=.06)
     c.box((0, -76.6, 8.6), (47, .9, 1.5), .04); panel('ribE', 44, .95, m, (0, -76.1, 8.7), rotz=math.pi, depth=.06); c.obj('fascia2', conc)
     for x, nz, y in ((-6.6, 0, .5), (6.6, 1, .5), (-9.5, 0, -20), (9.5, 1, -20), (-9.5, 1, -44), (9.5, 0, -44)):
         fm = printed('flagm%d' % nz, bpy.data.images.get('flag%d' % nz) or bimg('flag%d' % nz, g_flag(nz)), .7, 0.); n = 24; W, H = 7., 3.5
@@ -47,8 +47,8 @@ def tiers(C):
             if t % 11 > 1.1: C.put((x, y, z), look(x, y) + rng.gauss(0, .2), None, W)
             t += rng.uniform(.56, .8)
     for sx in (-1, 1):
-        for i in range(8): x = sx * (15.2 + i * .9); z = 1.6 + .46 * i; b.box((x, -33, z / 2), (.9, 62, z), .02); row(x, -3, x, -63, z)
-        for i in range(8): x = sx * (23.8 + i * .85); z = 9.3 + .62 * i; b.box((x, -33, z - .4), (.85, 66, .9), .02); row(x, -2, x, -66, z)
+        for i in range(8): x = sx * (15.2 + i * .9); z = 5.0 + .5 * i; b.box((x, -33, z / 2), (.9, 62, z), .02); row(x, -3, x, -63, z)
+        for i in range(8): x = sx * (23.8 + i * .85); z = 10.6 + .62 * i; b.box((x, -33, z - .4), (.85, 66, .9), .02); row(x, -2, x, -66, z)
     for i in range(14): y = -64 - i * .9; z = .5 * (i + 1); b.box((0, y, z / 2), (44, .9, z), .02); row(-21, y, 21, y, z)
     for i in range(8): y = -77 - i * .85; z = 9.3 + .62 * i; b.box((0, y, z - .4), (48, .85, .9), .02); row(-23, y, 23, y, z)
     b.obj('stands', mat('conc'))

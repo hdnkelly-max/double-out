@@ -125,11 +125,11 @@ def hall():
     rg._add([c + V((r * math.cos(a), .14, r * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 64, endpoint=False)], [tuple(range(64))]); ring_(c, r, .22); ring_(c, r + .32, .10); ring_(c, r * .60, .09); ring_(c, r * .24, .09)
     for k in range(16):
         a = 2 * math.pi * k / 16; u = V((math.cos(a), 0, math.sin(a))); rs.tube(c + u * r * .24, c + u * r, .065, 6); ring_(c + V((math.cos(a + math.pi / 16), 0, math.sin(a + math.pi / 16))) * r * .81, .47, .05, 14)
-    rs.obj('rose', stone); rg.obj('roseglass', stained('rosewin', .62, 2.6))
+    rs.obj('rose', stone); rg.obj('roseglass', stained('rosewin', 1.0, 2.6))
     pipe = mat('pipe', (.72, .56, .30), .26, 1., .1, 4.); wood = mat('oak', (.035, .022, .014), .42, 0, .1, 4., coat=.3, aniso=(6, 6, .6))
     organ(END - 1.5, 0, pipe, wood, 8.4, 3.5, 2.6)
     for sx in (-1, 1): organ(END - 1.5, sx * 5.9, pipe, wood, 8.4, 7.2, 2.3); organ(END - 1.3, sx * 11.2, pipe, wood, 7.6, 5.4, 2.2)
-    for x in (-12.5, -10, -7.2, -4.6, -1.5, 1.5, 4.6, 7.2, 10, 12.5): spot('org', (x, END - 4.4, 7.2), (x * .98, END - 1.2, 13), (1, .74, .44), 900, 62, .9, grp='base')
+    for x in (-12.5, -10, -7.2, -4.6, -1.5, 1.5, 4.6, 7.2, 10, 12.5): spot('org', (x, END - 4.4, 7.2), (x * .98, END - 1.2, 13), (1, .74, .44), 1700, 62, .9, grp='base')
     spot('rosew', (0, END - 6, 9), (0, END, 17), (1, .84, .66), 420, 50, 1.)
     f = MB(); f.quad((-HW, BACK, 0), (HW, BACK, 0), (HW, END, 0), (-HW, END, 0)); f.obj('floor', mat('hallfloor', (.016, .015, .016), .38, 0, .16, 1.2, bump=.05, bscale=60, colvar=.4))
     for sx in (-1, 1):
@@ -213,7 +213,7 @@ def walkway(barrier=True):
         y -= LL
     fr.obj('walkframe', bm_)
 
-RAKE = .58
+RAKE = .95
 def people(C, cam=(0, -36), near_r=0., y0=-3.4, y1=-60., seed=3, clear=None, xs=None):
     rng = random.Random(seed); top = MB(); leg = MB(); P = MB(); F = MB(); W = dict(up=3.4, wave=2.4, pint=2.2, phone=2.4, film=1.6, vee=2., fistup=2., clap=1.6, scarf=1., reach=.4, sign=.5, chest=1., point=1.2, stand=.7); xs = xs or [2.95 + 2.3 * i for i in range(5)]; rz = MB()
     zf = lambda ax: 0. if ax < 1.9 else RAKE * (int((ax - 1.8) / 2.3) + .5)
@@ -246,7 +246,7 @@ def tiers(C):
     b = MB(); rng = random.Random(5); W = dict(up=3, wave=2, vee=1.4, fistup=1.2, clap=1.4, phone=2.4, film=1, stand=1.2, chest=1, pint=1, scarf=.7, sign=.35)
     for sx in (-1, 1):
         for i in range(6):
-            x = sx * (14.4 + i * .85); z = 2.0 + .5 * (i + 1); b.box((x, -31, z / 2), (.86, 54, z), .02); y = -4.4
+            x = sx * (14.4 + i * .85); z = 5.0 + .5 * (i + 1); b.box((x, -31, z / 2), (.86, 54, z), .02); y = -4.4
             while y > -57.5:
                 if (y + 60) % 13 > 1.2: C.put((x, y, z), math.pi - math.atan2(-x, 4 - y) * .9 + rng.gauss(0, .2), None, W)
                 y -= rng.uniform(.54, .74)
@@ -278,7 +278,7 @@ def confetti(n, box, seed=4):
 
 def crowdlight():
     for y in range(-4, -62, -6):
-        for sx in (-1, 1): area('row', (sx * .9, y + 1.5, 5.2), (sx * 2.3, y - 1.2, 1.3), (1, .93, .84), 95, 1.2, 5.6)
+        for sx in (-1, 1): area('row', (sx * .9, y + 1.5, 5.2), (sx * 2.3, y - 1.2, 1.3), (1, .93, .84), 170, 1.2, 5.6)
     area('spill', (0, 3.6, SZ + 5.2), (0, -14, 1), TH['spill'], 1500, 13, 3, 'led'); area('spillw', (0, -1.2, SZ + 7.6), (0, -16, 0), (1, .97, .93), 1500, 16, .6)
     for y in (-14, -28, -42, -56): area('rim', (0, y - 6, 11), (0, y + 8, .8), (1, .96, .90), 300, 26, .8, 'base'); area('back', (0, y + 7, 10.6), (0, y - 6, 1.2), (.93, .96, 1), 1500, 26, .7, 'wash')
     glow((0, 4, SZ + 2.8), TH['glow1'], .5, 'led'); [glow((x, 3.5, SZ + 2.6), TH['glow2'], .3, 'led') for x in (-5.5, 5.5)]; glow((0, 3.8, SZ + 6), TH['glow1'], .3, 'led')
@@ -323,7 +323,7 @@ def hero_lights(loc, h):
 pyro_xs = (-8.7, -2.25, 2.25, 8.7)
 WALKCAM = (0, -27.5, 1.18)
 HERO = dict(walk=((0, -24.6, WZ), 0, 'stand'), title=((0, -42.6, WZ), 0, 'stand'), wide=((0, -35.4, WZ), 0, 'stand'), oche=((-1.42, 4.6, SZ), .93, 'throw'), pane=((0, 2.6, SZ), 2.5, 'throw'))
-def shot_walk(C, full, cam=WALKCAM, vf=57, hz=.485, size=(1290, 2294)):
+def shot_walk(C, full, cam=WALKCAM, vf=57, hz=.455, size=(1290, 2294)):
     people(C, cam, 9 if full else 0); tiers(C); pyro(pyro_xs); return camera(cam, (0, 5, 2), vf, *size, horizon=hz, fstop=5.6, focus=9.)
 def shot_title(C, full): shot_walk(C, full, (0, -46, 1.05), 50, .60)
 def shot_wide(C, full): shot_walk(C, full, (0, -40, 1.5), 44, .60, (1920, 1080))
