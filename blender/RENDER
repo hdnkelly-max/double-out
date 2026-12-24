@@ -1,12 +1,15 @@
-chars_sheet.py before 420 64 hayden,taroha,tbenrobb,tbigmal,tblair
-chars_sheet.py before 420 64 hayden,taroha,tbenrobb,tbigmal,tblair head
-chars_sheet.py before 420 64 tcody,tdave,tdavid,tfallon,tgaz
-chars_sheet.py before 420 64 tcody,tdave,tdavid,tfallon,tgaz head
-chars_sheet.py before 420 64 tgene,tgraham,thaupai,thone,tjonny
-chars_sheet.py before 420 64 tgene,tgraham,thaupai,thone,tjonny head
-chars_sheet.py before 420 64 tjosh,tkane,tkayden,tlee,tmaree
-chars_sheet.py before 420 64 tjosh,tkane,tkayden,tlee,tmaree head
-chars_sheet.py before 420 64 tmatt,tpete,tpita,tpriya,trangi
-chars_sheet.py before 420 64 tmatt,tpete,tpita,tpriya,trangi head
-chars_sheet.py before 420 64 tscott,tshazza,ttama,ttane
-chars_sheet.py before 420 64 tscott,tshazza,ttama,ttane head
+chars_build.py hayden,tpita
+chars_build.py tdavid,tlee
+chars_build.py tgene,taroha
+chars_build.py tbigmal,tshazza
+chars_build.py tmatt,tpriya
+chars_build.py ttane,tgraham
+chars_build.py tdave,tgaz
+chars_build.py ttama,tpete
+chars_build.py tbenrobb,thaupai
+chars_build.py tkayden,tjonny
+chars_build.py thone,tblair
+chars_build.py tscott,trangi
+chars_build.py tjosh,tcody
+chars_build.py tkane,tfallon
+chars_build.py tmaree
