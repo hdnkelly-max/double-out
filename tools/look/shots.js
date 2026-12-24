@@ -6,6 +6,8 @@ const [grp, arg] = (process.argv[2] || 'menus').split(' '); const out = path.res
 if (grp === 'career') { process.argv = [process.argv[0], process.argv[1], arg || 'climb', out]; require('./career.js'); return; }   // the career playthrough
 const root = path.resolve(__dirname, '../..'); const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.css': 'text/css', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; let f = path.join(root, u); if (!fs.existsSync(f) && fs.existsSync(path.join(root, 's3', u))) f = path.join(root, 's3', u); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
+/* test <file.js,file.js>: run single tests on the built page without the whole CI suite; output in test_<file>.txt */
+if (grp === 'test') { for (const t of arg.split(',')) { const r = require('child_process').spawnSync('node', [path.join(root, 'tests', t), root], { encoding: 'utf8', timeout: 600000 }); const o = (r.stdout || '') + (r.stderr || '') + '\nexit ' + r.status; fs.writeFileSync(path.join(out, 'test_' + t + '.txt'), o); console.log(t, o.slice(-1500)); } process.exit(0); }
 const QS = process.env.QS || '';
 /* "feel <scene>[ old]": motion strips on a virtual clock, tools/look/feel.js */
 /* "sim [old]": the player sim (win rate per level, Lee's real darts, the Circuit field) with and without the feel layer */

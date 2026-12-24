@@ -1,3 +1,4 @@
 board 0,6
 match 0
-match 6
+test look-board.js,dart-arc.js,sponsor-darts.js
+test dart-landing.js,dart-free.js
