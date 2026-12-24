@@ -60,9 +60,11 @@
     let m = null; fig.traverse(o => { if (o.isSkinnedMesh && o.geometry && o.geometry.attributes.skinIndex) (m = m || []).push(o); }); const r = { c: new V3(0, .2, -.02), r: new V3(.2, .27, .2), chest: .14 }; if (!m) return r;
     const lo = new V3(1e9, 1e9, 1e9), hi = new V3(-1e9, -1e9, -1e9), v = new V3(), w = new V3(), H = R[B.Head.name].p, sp = R[(B.Spine1 || B.Spine).name].p; let ch = 0;
     for (const o of m) {
-      const g = o.geometry.attributes, sk = o.skeleton, n = g.position.count, M = sk.bones.map((b, i) => { const x = R[b.name]; return x && x.m ? x.m : null; }); const hi0 = sk.bones.indexOf(B.Head), si = ['Spine', 'Spine1', 'Spine2', 'Hips'].map(k => sk.bones.indexOf(B[k])); if (hi0 < 0) continue;
+      const g = o.geometry.attributes, sk = o.skeleton, n = g.position.count, hi0 = sk.bones.indexOf(B.Head), si = ['Spine', 'Spine1', 'Spine2', 'Hips'].map(k => sk.bones.indexOf(B[k])); if (hi0 < 0) continue;
       const mk = k => { const rr = R[sk.bones[k].name], s = sk.bones[k].getWorldScale(new V3()).divide(fig.getWorldScale(new V3())); return new T.Matrix4().compose(rr.p, rr.q, s).multiply(sk.boneInverses[k]).multiply(o.bindMatrix); }, MH = mk(hi0), MS = si.map(k => k < 0 ? null : mk(k));
-      for (let i = 0; i < n; i += 3) { const j = g.skinIndex.getX(i), ws = g.skinWeight.getX(i), one = g.skinWeight.normalized ? 65535 : 1; if (ws / one < .7) continue; v.fromBufferAttribute(g.position, i); if (j === hi0) { v.applyMatrix4(MH).sub(H); lo.min(v); hi.max(v); } else { const a = si.indexOf(j); if (a >= 0) { v.applyMatrix4(MS[a]); if (Math.abs(v.y - sp.y) < .12) ch = Math.max(ch, -(v.z - sp.z)); } } }
+      const one = g.skinWeight.normalized ? 65535 : 1, JX = ['getX', 'getY', 'getZ', 'getW'];
+      for (let i = 0; i < n; i += 2) { let wh = 0, wt = 0, a = -1, wa = 0; for (const f of JX) { const j = g.skinIndex[f](i), w1 = g.skinWeight[f](i) / one; if (j === hi0) wh += w1; const q = si.indexOf(j); if (q >= 0) { wt += w1; if (w1 > wa) { wa = w1; a = q; } } }
+        if (wh > .7) { v.fromBufferAttribute(g.position, i).applyMatrix4(MH).sub(H); lo.min(v); hi.max(v); } else if (wt > .75 && a >= 0) { v.fromBufferAttribute(g.position, i).applyMatrix4(MS[a]); if (Math.abs(v.y - sp.y) < .12) ch = Math.max(ch, -(v.z - sp.z)); } }
     }
     if (hi.x > lo.x) { r.c.addVectors(lo, hi).multiplyScalar(.5); r.r.subVectors(hi, lo).multiplyScalar(.5); r.c.y = Math.max(r.c.y, .12); } if (ch > .03) r.chest = ch; return r;
   }
