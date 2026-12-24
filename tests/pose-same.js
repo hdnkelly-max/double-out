@@ -1,3 +1,4 @@
+// S5 look (24 Dec): this checks the pre-look pose / figures, which ?look=0 still loads; the new throw and figures are checked by tests/look-chars.js
 // #20e: the scratch-object rewrite of dartPhase/poseDarts/setW must pose every bone exactly as before.
 // node tests/pose-same.js <dirA> <dirB>  -> POSE-SAME PASS when every bone quaternion, the dart in hand's position/rotation and the
 // visibility agree to 1e-9 over 40 throw states x 3 board targets, opponent figure and first-person (fpv) posing. Also prints bytes
@@ -5,7 +6,7 @@
 const {chromium,devices}=require('playwright');
 const run=async(b,dir)=>{const ctx=await b.newContext({viewport:{width:390,height:844},userAgent:devices['iPhone 13'].userAgent});const p=await ctx.newPage();
  await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/,r=>r.abort());const pe=[];p.on('pageerror',e=>pe.push(e.message));
- await p.goto('file://'+dir+'/index.html');
+ await p.goto('file://'+dir+'/index.html?look=0');
  await p.waitForFunction(()=>typeof S!=='undefined'&&typeof beginMatch==='function'&&typeof V!=='undefined'&&V._qa&&V._qa.rigReady&&V._qa.rigReady(),null,{timeout:300000});
  await p.evaluate(()=>{V._qa.renderer.render=function(){};save.authSeen=true;save.name='Lee';save.lessonDone=true;$('login').hidden=true;newCareer();save.tcIntro=1;save.tcWelcomed=1;document.querySelectorAll('.tc-sheet').forEach(e=>e.remove());V.walkOn=()=>{};showHub();
   beginMatch({mode:'career',tier:0,p0:'Lee',oppKey:'Carl Maddox',oppName:'Carl Maddox',oppAvg:40,legs:3,start:501});});

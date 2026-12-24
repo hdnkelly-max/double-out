@@ -1,0 +1,5 @@
+// node tools/anim/build.js : performances -> s4/look/anim/<pack>.json (what the game downloads). Pack = core for files 10..39, else the file's own name without its number
+const L = require('./lib.js'), fs = require('fs'), path = require('path'), zlib = require('zlib'); const P = {};
+const tidy = v => typeof v === 'number' ? +v.toFixed(4) : Array.isArray(v) ? v.map(tidy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, tidy(x)])) : v;
+for (const n in L.SRC) { const f = L.SRC[n], num = parseInt(f), pack = num < 10 ? null : num < 40 ? 'core' : f.replace(/^\d+_/, ''); if (!pack) continue; L.clip(n); (P[pack] = P[pack] || {})[n] = tidy(L.M.LIB[n]); }
+for (const k in P) { const s = JSON.stringify({ v: 1, clips: P[k] }); fs.writeFileSync(path.join(L.R, 's4/look/anim/' + k + '.json'), s); console.log(k, Object.keys(P[k]).length, 'clips', (s.length / 1024).toFixed(1) + ' KB', 'gzip', (zlib.gzipSync(s).length / 1024).toFixed(1) + ' KB'); }
