@@ -26,7 +26,7 @@ const junk = t => !t || /NaN|undefined|null|\[object|—|–|\$NaN|\s{2,}/.test(
     ['dpnz, 430 points, semi in, one event only', { level: 3, week: 20, pts: { dpnz: 430 }, dpnzEv: 1, dpnzF: 0, dpnzSF: 1 }, 'Trans-Tasman route: play 1 more event'],
     ['trans-tasman', { level: 4, week: 30 }, 'Win a match in Brisbane for a Tour Card'],
     ['tour card level, card won, $2,000 earned', { level: 5, card: true, oom: { card: 2000 }, week: 8 }, 'Palace place: $2,000 of $5,000 prize money'],
-    ['palace', { level: 6, card: true, week: 5 }, 'The World Championship is in 47 weeks'], ['champion', { level: 6, card: true, week: 60, history: [{ week: 52, id: 'worlds', level: 6, fin: 'W' }] }, 'World Champion. Defend it in 44 weeks']
+    ['palace', { level: 6, card: true, week: 5 }, 'The Worlds are in 47 weeks'], ['champion', { level: 6, card: true, week: 60, history: [{ week: 52, id: 'worlds', level: 6, fin: 'W' }] }, 'World Champion. Defend it in 44 weeks']
   ];
   for (const [name, patch, want] of T) { const c = K(patch), h = O.hub(c, D); const t = h && h.text;
     if (!h) { f.push('P ' + name + ': hub returned null'); continue; } if (junk(t)) f.push('P ' + name + ': junk text ' + JSON.stringify(t));
@@ -148,7 +148,7 @@ const junk = t => !t || /NaN|undefined|null|\[object|—|–|\$NaN|\s{2,}/.test(
         if (g.h < 44 || g.h > 80) f.push('A ' + w + ' ' + name + ': line height ' + g.h);
         if (g.goBottom != null && g.navTop != null && g.goBottom > g.navTop) f.push('A ' + w + ' ' + name + ': Tonight button pushed under the nav (' + Math.round(g.goBottom) + ' > ' + Math.round(g.navTop) + ')');
         if (!/^Next goal: /.test(g.aria)) f.push('A aria label ' + g.aria);
-        const exp = { new: /^Club promotion/, live: /^First trophy: 2 wins to go$/, club: /^Opens promotion/, dpnz: /semi-final$/, tt: /^Win a match in Brisbane/, palace: /^The World Championship is/ }[name];
+        const exp = { new: /^Club promotion/, live: /^First trophy: 2 wins to go$/, club: /^Opens promotion/, dpnz: /semi-final$/, tt: /^Win a match in Brisbane/, palace: /^The Worlds are/ }[name];
         if (!exp.test(g.text)) f.push('B ' + w + ' ' + name + ': unexpected text ' + JSON.stringify(g.text));
         console.log(w + 'x' + h, name, JSON.stringify(g.text), 'top ' + Math.round(g.top), 'h ' + Math.round(g.h), 'go ' + Math.round(g.goBottom) + '/' + Math.round(g.navTop));
       }
@@ -163,7 +163,7 @@ const junk = t => !t || /NaN|undefined|null|\[object|—|–|\$NaN|\s{2,}/.test(
         if (!/Week \d+ · /.test(d.text) || !d.secs.includes('Your goal') || !d.secs.some(x => /^(Next match|Next event|This week)$/.test(x)) || !d.secs.includes('Coming up')) f.push('C ' + w + ' ' + name + ': sections ' + JSON.stringify(d.secs));
         if (name === 'live' && (!/Next match/.test(d.text) || !/You are in/.test(d.text))) f.push('C live sheet ' + d.text);
         if (name === 'new' && (!/Next event/.test(d.text) || !/Kauri Arms league night/.test(d.text) || !/Every week/.test(d.text))) f.push('C new sheet ' + d.text);
-        if (name === 'palace' && !/Win the World Championship/.test(d.text)) f.push('C palace sheet ' + d.text);
+        if (name === 'palace' && !/The Worlds are in/.test(d.text)) f.push('C palace sheet ' + d.text);
         if (!/s4oc-x/.test(d.focus || '')) f.push('C focus not on the close button: ' + d.focus);
         // Escape closes and puts focus back on the line
         await p.keyboard.press('Escape'); let gone = await p.evaluate(() => !document.querySelector('#rbApp .s4oc') && document.activeElement && document.activeElement.hasAttribute('data-s4oh')); if (!gone) f.push('C ' + name + ': Escape did not close or focus did not return');
