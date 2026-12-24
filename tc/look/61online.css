@@ -26,7 +26,7 @@ html.look:not(#_) .on6-clock>i{display:block;height:100%;background:var(--lk-tex
 html.look:not(#_) #on6Res{position:fixed;inset:0;z-index:180;overflow-y:auto;background:var(--lk-canvas);color:var(--lk-text);font-family:var(--lk-body);-webkit-overflow-scrolling:touch}
 html.look:not(#_) .on6-bg{position:absolute;inset:0 0 auto;height:380px;background:50% 30%/cover no-repeat;opacity:.55;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
 html.look:not(#_) #on6Res.l .on6-bg{filter:saturate(.35) brightness(.7)}
-html.look:not(#_) .on6-res{position:relative;display:flex;flex-direction:column;gap:18px;min-height:100%;max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 16px)}
+html.look:not(#_) .on6-res{position:relative;display:flex;flex-direction:column;gap:14px;min-height:100%;max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 12px)}
 html.look:not(#_) .on6-res header{text-align:center}
 html.look:not(#_) .on6-res header small{font:600 13px/1 var(--lk-body);color:#D8D6D0}
 html.look:not(#_) .on6-res h1{margin:6px 0 4px;font:400 72px/.92 var(--lk-disp);letter-spacing:.01em;text-transform:uppercase;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.55);animation:on6Hit .45s var(--lk-ease)}
@@ -35,7 +35,7 @@ html.look:not(#_) #on6Res.l h1{color:#D8D6D0}
 html.look:not(#_) .on6-res header p{margin:0;min-height:20px;font:600 15px/1.3 var(--lk-body);color:#E4E1DA}
 html.look:not(#_) .on6-duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
 html.look:not(#_) .on6-duel .p{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
-html.look:not(#_) .on6-duel .on6-man{--on6-h:252px;width:100%;height:252px}html.look:not(#_) .on6-duel .p:not(.win) .on6-fg{filter:saturate(.4) brightness(.55)}
+html.look:not(#_) .on6-duel .on6-man{--on6-h:248px;width:100%;height:248px}html.look:not(#_) .on6-duel .p:not(.win) .on6-fg{filter:saturate(.4) brightness(.55)}
 html.look:not(#_) .on6-duel .p b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 22px/1 var(--lk-disp);letter-spacing:.03em;text-transform:uppercase}
 html.look:not(#_) .on6-duel .sc{display:flex;align-items:center;gap:10px;padding-bottom:28px}
 html.look:not(#_) .on6-duel .sc strong{font:400 88px/.9 var(--lk-disp);font-variant-numeric:tabular-nums}
@@ -92,6 +92,7 @@ html.look:not(#_) #onPlayers{order:1;display:grid;grid-template-columns:repeat(v
 html.look:not(#_) #friends[data-n="3"]{--on6-n:3}html.look:not(#_) #friends[data-n="4"]{--on6-n:4}html.look:not(#_) #friends[data-n="5"]{--on6-n:5}
 html.look:not(#_) #friends{--on6-h:324px}html.look:not(#_) #friends[data-n="3"]{--on6-h:300px}html.look:not(#_) #friends[data-n="4"]{--on6-h:262px}html.look:not(#_) #friends[data-n="5"]{--on6-h:232px}
 html.look:not(#_) #onPlayers .on6-p{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0;min-width:0;min-height:0;padding:0 2px;border:0;border-radius:0;background:none;box-shadow:none;text-align:center}
+html.look:not(#_) #friends #onPlayers .on6-p,html.look:not(#_) #friends #onPlayers .on6-p.me{background:none!important;border:0!important;box-shadow:none!important;outline:0!important}
 html.look:not(#_) #onPlayers .on6-man{width:100%;height:324px;overflow:visible}
 html.look:not(#_) #onPlayers .on6-p:not(.rdy) .on6-fg{filter:saturate(.35) brightness(.5)}
 html.look:not(#_) #onPlayers .on6-gap .on6-fg{filter:brightness(0);opacity:.6;animation:on6Wait 2.4s ease-in-out infinite}
@@ -140,6 +141,15 @@ html.look:not(#_) #cupBox .cup-act .end{min-height:44px;font:600 14px/1 var(--lk
 html.look:not(#_) #friends:has(#cupBox) #btnOnStart{display:none}
 @media (max-height:700px){html.look:not(#_) #friends.s4r:not([data-on=entry]) .mp-head{height:330px!important}html.look:not(#_) #friends:not([data-on=entry]) .mp-grid{margin-top:-276px}html.look:not(#_) #onPlayers .on6-man{height:228px}html.look:not(#_) #friends:is([data-n="2"],[data-n="3"],[data-n="4"]){--on6-h:228px}html.look:not(#_) #friends[data-n="5"]{--on6-h:200px}}
 @media (min-width:1000px) and (min-height:560px){html.look:not(#_) #friends:not([data-on=entry]) .mp-grid{margin-top:0;pointer-events:auto}html.look:not(#_) #friends.s4r:not([data-on=entry]) .mp-head{height:100dvh!important}html.look:not(#_) #onPlayers{border-radius:var(--lk-r);background:radial-gradient(90% 80% at 50% 30%,#2A2E36,var(--lk-canvas))}}
+/* mates who are on now */
+html.look:not(#_) #mateList{margin:0 0 20px;padding:0;border:0;background:none}
+html.look:not(#_) #mateList .ml-h{margin:0 0 4px;font:400 24px/1 var(--lk-disp);letter-spacing:.02em;text-transform:none;color:var(--lk-text)}
+html.look:not(#_) #mateList .ml{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;margin:0;padding:8px 0;border:0;border-top:1px solid var(--lk-line);border-radius:0;background:none}
+html.look:not(#_) #mateList .ml b{display:block;font:600 16px/1.2 var(--lk-body);letter-spacing:0;text-transform:none;color:var(--lk-text)}
+html.look:not(#_) #mateList .ml small{font:500 14px/1.3 var(--lk-body);letter-spacing:0;text-transform:none;color:var(--lk-muted)}
+html.look:not(#_) #mateList .ml button{width:auto;min-width:88px;min-height:44px;margin:0;padding:0 16px;border:0;border-radius:var(--lk-r);background:var(--lk-raised)!important;color:var(--lk-text)!important;font:400 20px/1 var(--lk-disp);letter-spacing:.03em}
+/* a choice is light on dark, so the one red button on the page is the one that starts the match */
+html.look:not(#_) #friends :is(.seg,#mpOpts .seg) button[aria-pressed="true"]{background:var(--lk-text)!important;color:#111316!important;box-shadow:none!important}
 /* the offline note belongs to the career: in a room this mode says how the line is */
 html.look:not(#_) body:is(.on6-live,.on6-room) #agOff{display:none!important}
 html.look:not(#_) #on6Now{margin:0 0 12px;padding:12px 14px;border-radius:var(--lk-r);background:var(--lk-raised)}
