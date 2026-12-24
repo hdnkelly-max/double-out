@@ -231,14 +231,14 @@ class Face:
         for a, b in zip(R[:-1], R[1:]): I += [[a[i], b[i], a[(i + 1) % m]] for i in range(m)] + [[a[(i + 1) % m], b[i], b[(i + 1) % m]] for i in range(m)]
         c0 = put(np.mean([V[i] for i in R[-1]], 0), DARK * .4, {'open': np.mean([D['open'][i] for i in R[-1]], 0)}); I += [[R[-1][i], c0, R[-1][(i + 1) % m]] for i in range(m)]
         # teeth: two curved rows a little behind the lips; the upper stays on the skull, the lower goes with the jaw. Each tooth is a shallow facet with a darker joint, never a picket fence
-        zc = lambda X: s.zat(np.c_[X, np.interp(X, s.lx, s.ly)], 3); hwid = s.mh * .93; xs = np.linspace(-1, 1, 57)
-        for jw, hgt, tone in ((0, .0190 * q, .66), (1, .0135 * q, .56))[1 if s.tune.get('ownteeth') else 0:]: # a head modelled with its own upper teeth keeps them: the cut runs under them
+        zc = lambda X: s.zat(np.c_[X, np.interp(X, s.lx, s.ly)], 3); hwid = s.mh * .99; xs = np.linspace(-1, 1, 57)
+        for jw, hgt, tone in ((0, .0265 * q, .66), (1, .0135 * q, .56))[1 if s.tune.get('ownteeth') else 0:]: # a head modelled with its own upper teeth keeps them: the cut runs under them
             rows = []
-            for a, rr in enumerate((0., .28, .72, 1.)):
+            for a, rr in enumerate((0., .12, .72, 1.)):
                 r = []
                 for t in xs:
-                    X = cx + t * hwid; zt = float(zc(np.array([cx + t * s.mh * .92]))[0]) - (.0085 + .0200 * t ** 2 + .010 * t ** 6 + (.0028 if jw else 0)) * q; yl = float(np.interp(cx + t * s.mh * .9, s.lx, s.ly)); f = (t * 5.0 + (.5 if jw else 0)) % 1.; j = np.exp(-(min(f, 1 - f) / .085) ** 2); yy = yl + (-.0045 * q + hgt * (1 - rr) + .0012 * q * j * (rr > .9) if not jw else -.0012 * q - hgt * rr - .0008 * q * j * (rr < .1)); col = np.array([1., .895, .715]) * (tone + .02) * (1 - .42 * j) * (1 - .80 * abs(t) ** 1.8) * (1. if 0 < a < 3 else .82); col = col if (a > 0 or jw) and (a < 3 or not jw) else GUM * 1.1
-                    p = np.array([X, yy, zt - (.0012 * q * j) - .0025 * q * (rr if jw else 1 - rr) ** 2]); r.append(put(p, col, {'open': jaw(p)} if jw else {}))
+                    X = cx + t * hwid; zt = float(zc(np.array([cx + t * s.mh * .92]))[0]) - (.0085 + .0200 * t ** 2 + .010 * t ** 6 + (.0028 if jw else 0)) * q; yl = float(np.interp(cx + t * s.mh * .9, s.lx, s.ly)); f = (t * 5.0 + (.5 if jw else 0)) % 1.; j = np.exp(-(min(f, 1 - f) / .085) ** 2); yy = yl + (-.0062 * q + hgt * (1 - rr) + .0012 * q * j * (rr > .9) if not jw else -.0012 * q - hgt * rr - .0008 * q * j * (rr < .1)); col = np.array([1., .895, .715]) * (tone + .02) * (1 - .42 * j) * (1 - .86 * abs(t) ** 2.6) * (1. if 0 < a < 3 else .82); col = col if (a > 0 or jw) and (a < 3 or not jw) else GUM * 1.1
+                    p = np.array([X, yy, zt - (.0012 * q * j) - .0025 * q * (rr if jw else 1 - rr) ** 2]); r.append(put(p, col, {'open': jaw(p)} if jw else {('smileL' if t > 0 else 'smileR'): np.array([.004 * t, .0125 * t * t, 0]) * q}))
                 rows.append(r)
             for a, b in zip(rows[:-1], rows[1:]): I += [[a[i], b[i], a[i + 1]] for i in range(56)] + [[a[i + 1], b[i], b[i + 1]] for i in range(56)]
         # tongue: a soft low mound behind the lower teeth; 'tongue' sends it out over the lip and down
@@ -267,7 +267,7 @@ class Face:
     # ---------- look at it
     def posed(s, mix):
         P = s.P.copy(); m = s.mV.copy()
-        mix = dict(mix); sm = mix.pop('smile', 0); mix['smileL'] = mix.get('smileL', 0) + sm; mix['smileR'] = mix.get('smileR', 0) + sm; b = max(mix.get('blinkL', 0), mix.get('blinkR', 0)); [mix.__setitem__('lid' + c, min(1., mix.get('blink' + c, 0) * 30)) for c in 'LR']; [mix.__setitem__('lidM' + c, 4 * min(1, mix.get('blink' + c, 0)) * (1 - min(1, mix.get('blink' + c, 0)))) for c in 'LR']; mix['lidS'] = min(1, mix.get('squint', 0)) * (1 - min(1, b)); mix['wideEye'] = mix.get('wideEye', 0) * (1 - min(1, b)) # a shut eye is shut
+        mix = dict(mix); sm = mix.pop('smile', 0); mix['smileL'] = mix.get('smileL', 0) + sm; mix['smileR'] = mix.get('smileR', 0) + sm; o_ = min(1, max(0, (mix.get('open', 0) - .45) / .2)); mix['blinkL'] = mix.get('blinkL', 0) * (1 - o_); mix['blinkR'] = mix.get('blinkR', 0) * (1 - o_); b = max(mix['blinkL'], mix['blinkR']); mix['lookU'] = mix.get('lookU', 0) * max(0, 1 - b * 4); mix['lookD'] = max(mix.get('lookD', 0), min(1, b * 3.3)); [mix.__setitem__('lid' + c, min(1., mix.get('blink' + c, 0) * 30)) for c in 'LR']; [mix.__setitem__('lidM' + c, 4 * min(1, mix.get('blink' + c, 0)) * (1 - min(1, mix.get('blink' + c, 0)))) for c in 'LR']; mix['lidS'] = min(1, mix.get('squint', 0)) * (1 - min(1, b)); mix['wideEye'] = mix.get('wideEye', 0) * (1 - min(1, b)) # a shut eye is shut
         s.sP = s.sV + sum(s.sD[k] * mix.get(k, 0) for k in s.sD)
         for k, a in mix.items(): P += s.D[k] * a; m += s.mD[k] * a
         return P, m
