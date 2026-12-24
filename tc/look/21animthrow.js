@@ -27,6 +27,8 @@
     st.ph = oa.empty && ph === 'idle' ? 'emptyh' : ph; st.at = at; t.bt = at; t.aimT = ph === 'pull' || ph === 'throw' ? 1 : ph === 'follow' && k < 1 ? .5 : oa.empty ? 0 : .75; t.pre = null; st.empty = !!oa.empty; st.phase = ph;
     // events the clip crosses on its own clock (the grab) are told; the release is told on its frame
     if (ph === 'follow' && st.told !== st.n) { st.told = st.n; A.fire(t, c.ev[0]); } if (A.throwFace) A.throwFace(t, ph, p, k, oa, mood, at, K);
+    // eyes and head on the board; on a finish, or late in a decider, the face knows (read only)
+    if (t.lookT !== target && target) { t.lookT = target; } t.lookW = oa.empty ? .35 : 1; try { const S = root.S, m = S && S.p && S.p[S.cur]; st.finish = !!(m && !S.done && m.score <= 170 && m.score > 0 && m.score !== 169 && m.score !== 168 && m.score !== 166 && m.score !== 165 && m.score !== 163 && m.score !== 162 && m.score !== 159); st.tense = !!(root.LOOK && root.LOOK.hush); } catch (x) {}
     A.tick(fig, dt); seat(t, target, at, c); return true;
   }
   function jump(t, c, at, fade) { t.bt = at; A.join(t, fade); }
