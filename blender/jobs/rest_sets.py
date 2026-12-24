@@ -219,8 +219,8 @@ def vs():
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; K.world(sc, (.4, .5, .7), .02); quad([(-6, 5, 0), (6, 5, 0), (6, -5, 0), (-6, -5, 0)], fabric('carpet', '#16171b', '#0f1013', .5, .4))
     n = 220; V = [((-3.4 + 6.8 * i / n), 2.6 + .085 * math.sin(i * .62) + .03 * math.sin(i * .23), z) for z in (3.8, 0) for i in range(n + 1)]; mesh('drape', V, [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], fabric('velvet', '#1c1c21', '#121216', .6, 1.), True)
     st = plain('oche', '#e8e2d4', .5); box(-.62, .62, -.30, -.262, 0, .038, wood('ochew', '#3a2413', '#6d4526', '#9a6a3c', 'x', .4, .3), .006); hs = plain('housing', '#0d0d0f', .35)
-    ring((0, 2.3, 1.62), .50, .035, hs); ring((0, 2.27, 1.62), .468, .012, emis('led', (1, .84, .64), 13)); bd = K.np_image('bd', np.asarray(K.dartboard_img(1000)).astype(np.float32) / 255.); quad([(-.45, 2.3, 2.07), (.45, 2.3, 2.07), (.45, 2.3, 1.17), (-.45, 2.3, 1.17)], picture('board', bd, .9))
-    spot((-2.6, .6, 3.4), (-1.0, 1.6, .4), 210, (1, .16, .12), 46, .8, .1); spot((2.6, .6, 3.4), (1.0, 1.6, .4), 160, (.45, .66, 1), 46, .8, .1); spot((0, -1, 3.8), (0, 0, 0), 60, CREAM, 44, .9, .1)
+    ring((0, 2.3, 1.62), .37, .028, hs); ring((0, 2.27, 1.62), .345, .009, emis('led', (1, .84, .64), 7)); area((0, 1.75, 1.95), (0, 2.31, 1.62), .25, 5, CREAM); board((0, 2.31, 1.62))
+    spot((-2.6, .6, 3.4), (-1.0, 1.6, .4), 210, (1, .16, .12), 46, .8, .1); area((-2.2, .2, 3.2), (-1.2, 2.5, 1.4), .6, 42, (1, .20, .15)); area((2.2, .2, 3.2), (1.2, 2.5, 1.4), .6, 42, (.45, .66, 1)); spot((2.6, .6, 3.4), (1.0, 1.6, .4), 160, (.45, .66, 1), 46, .8, .1); spot((0, -1, 3.8), (0, 0, 0), 60, CREAM, 44, .9, .1)
     cam((0, -5.4, 1.25), (0, 0, 1.12), 62, (0, .3, 1.2), 2.2)
 
 # ---------------------------------------------------------------- the boys are round: six rooms, one culprit each
@@ -276,7 +276,7 @@ def mom(k):
         box(-2.1, -.75, .9, 1.7, 0, .42, fabric('sofa', '#6b2a22', '#541f19', 1, .8), .07); box(-2.1, -.75, 1.45, 1.8, .3, .98, fabric('sofa2', '#6b2a22', '#541f19', 1, .8), .10); cam((0, -4.7, 1.36), (0, 0, 1.17), 82, (0, -.2, 1.35), 2.2)
     elif k == 'telly':
         F = fig('ttama', custom=shrug, at=(-.62, 0, 0), face=9, fresh=True); lounge(); lamp(-1.55, 1.4, 1.75, 30); key(.8)
-        bd = K.np_image('bd', np.asarray(K.dartboard_img(1000)).astype(np.float32) / 255.); lathe([(0, .0), (.225, .0), (.232, .012), (.232, .045), (0, .045)], (.62, 1.995, 1.72), plain('bk', '#111113', .6), 80, 'y'); quad([(.395, 1.945, 1.945), (.845, 1.945, 1.945), (.845, 1.945, 1.495), (.395, 1.945, 1.495)], picture('board', bd, .92)); spot((.45, 1.2, 2.7), (.62, 1.95, 1.7), 26, CREAM, 34, .7, .04)
+        board((.62, 1.945, 1.72)); spot((.45, 1.2, 2.7), (.62, 1.95, 1.7), 26, CREAM, 34, .7, .04)
         me = C.dart_mesh(); rg = random.Random(5)
         def dart(p, d, s=1.35): o = bpy.data.objects.new('d', me); K.link(o); o.scale = (s,) * 3; o.location = p; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(d).normalized())
         for x, z in ((.20, 1.92), (.98, 1.60), (1.06, 1.93), (.30, 1.42), (.92, 2.12), (.16, 1.66)): dart((x, 1.985, z), (rg.uniform(-.12, .12), -1, rg.uniform(.02, .2)))
@@ -336,8 +336,9 @@ def link():
     area((-1.4, -2.4, 2.9), (0, 0, 1.3), 1.3, 120, CREAM); area((-1.4, 1.2, 2.4), (0, 0, 1.3), .5, 60, COOL, 1.8); area((1.4, 1.2, 2.4), (0, 0, 1.3), .5, 90, WARM, 1.8); cam((0, -8.6, 1.35), (0, 0, 1.18), 72, (0, -.1, 1.3), 2.4)
 
 MM = .001
-def board(num=True, wires=True):
-    """the whole face in real parts: dyed sisal beds (fibre ends as cells), round wire, the number ring"""
+def board(at=None):
+    """the whole face in real parts: dyed sisal beds (fibre ends as cells), round wire, the number ring. at = centre; the back board comes with it"""
+    had = set(bpy.data.objects)
     def sisal(name, col, dk):
         m, nt, b = K._mat(name); v = K._map(nt, (1, 1, 1), False); n = nt.nodes.new('ShaderNodeTexVoronoi'); n.inputs['Scale'].default_value = 2100; nt.links.new(v, n.inputs['Vector']); n2 = K._noise(nt, v, 60, 8, .7); c = K._mix(nt, K._ramp(nt, n2, [(.35, '#000000'), (.7, '#ffffff')]), dk, col); c = K._mix(nt, .7, c, K._ramp(nt, n.outputs['Distance'], [(.0, '#ffffff'), (.55, '#6a6a6a')]), 'MULTIPLY'); nt.links.new(c, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .88; b.inputs['Sheen Weight'].default_value = .25; iv = nt.nodes.new('ShaderNodeMath'); iv.operation = 'SUBTRACT'; iv.inputs[0].default_value = 1; nt.links.new(n.outputs['Distance'], iv.inputs[1]); K._bump(nt, b, iv.outputs[0], .9, .0007); return m
     red, grn, blk, crm = sisal('red', '#c01c24', '#8a1018'), sisal('grn', '#137a4a', '#0a4a2c'), sisal('blk', '#1c1a19', '#0c0b0b'), sisal('crm', '#dfcda2', '#b59d6c'); nr = plain('numring', '#0d0d0e', .7)
@@ -352,13 +353,17 @@ def board(num=True, wires=True):
     from PIL import Image, ImageDraw; f = K._font(300)
     for i, n in enumerate((20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5)):
         im = Image.new('L', (460, 330), 0); d = ImageDraw.Draw(im); d.text((230, 150), str(n), font=f, fill=255, anchor='mm'); a = np.asarray(im).astype(np.float32) / 255; arr = np.dstack([np.full(a.shape, .93), np.full(a.shape, .91), np.full(a.shape, .86), a]).astype(np.float32); t = math.radians(90 - 18 * i); x, z = .1962 * math.cos(t), .1962 * math.sin(t); quad([(x - .022, -.0012, z + .0158), (x + .022, -.0012, z + .0158), (x + .022, -.0012, z - .0158), (x - .022, -.0012, z - .0158)], picture('n%d' % n, K.np_image('n%d' % n, arr), .4, alpha=True))
+    lathe([(0, .0005), (.226, .0005), (.231, .010), (.231, .038), (0, .038)], (0, .0385, 0), plain('bk', '#111113', .6), 96, 'y')
+    if at is not None:
+        for o in bpy.data.objects:
+            if o not in had: o.location += Vector(at)
 def stick(x, z, lean=(.18, .10), spin=0):
     o = bpy.data.objects.new('dart', C.dart_mesh()); K.link(o); o.location = (x * MM, .006, z * MM); o.rotation_mode = 'QUATERNION'; from mathutils import Quaternion; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector((lean[0], -1, lean[1])).normalized()) @ Quaternion((0, 0, 1), spin); return o
 def icon():
     """the double 20 filling the tile, a dart in it: the thing the game is named after"""
-    bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.55, .65, .85), .10); board(); stick(1.5, 165.5, (.30, .16))
-    area((-.35, -.35, .55), (0, 0, .165), .10, 5.2, CREAM); area((.4, -.3, .1), (0, 0, .165), .22, 1.0, COOL); area((0, -.6, .2), (0, 0, .165), .4, .7, NEUT)
-    cam((-.075, -.42, .115), (.004, -.012, .1625), 135, (0, -.004, .166), 9)
+    bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.55, .65, .85), .10); board(); stick(4, 166, (.42, -.16))
+    area((-.35, -.32, .52), (0, 0, .170), .10, 6.0, CREAM); area((.4, -.3, .05), (0, 0, .165), .22, 1.2, COOL); area((0, -.6, .2), (0, 0, .165), .4, .8, NEUT)
+    cam((-.07, -.60, .245), (.004, 0, .1705), 240, (0, 0, .166), 16)
 def drill(k):
     """what you throw at tonight, close enough to see the fibres"""
     bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.55, .65, .85), .06); board(); p = lambda a, r: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
@@ -369,7 +374,7 @@ def drill(k):
 def closed():
     bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.30, .42, .75), .05); br = wood('pl', '#1a1310', '#2f2119', '#4a3527', 'z', .5, .2, .2, .7)
     for i in range(20): box(-2 + i * .2, -1.804 + i * .2, 1, 1.03, 0, 4, br, .006)
-    hs = plain('housing', '#0d0d0f', .35, coat=.3); ring((0, .90, 1.73), .36, .028, hs); ring((0, .885, 1.73), .335, .010, plain('ledoff', '#bdb7a8', .3)); bd = K.np_image('bd', np.asarray(K.dartboard_img(1400)).astype(np.float32) / 255.); lathe([(0, 0), (.225, 0), (.232, .01), (.232, .045), (0, .045)], (0, .995, 1.73), plain('bk', '#111113', .6), 80, 'y'); quad([(-.226, .945, 1.956), (.226, .945, 1.956), (.226, .945, 1.504), (-.226, .945, 1.504)], picture('board', bd, .92))
+    hs = plain('housing', '#0d0d0f', .35, coat=.3); ring((0, .90, 1.73), .36, .028, hs); ring((0, .885, 1.73), .335, .010, plain('ledoff', '#bdb7a8', .3)); board((0, .955, 1.73))
     wh = plain('cable', '#e8e4da', .4); tube([(.25, .90, 1.47), (.32, .88, 1.25), (.22, .86, 1.02), (.30, .80, .82), (.18, .74, .74), (.02, .72, .80), (-.06, .72, .92)], .0065, wh, 12); 
     box(-.095, -.035, .695, .745, .92, .985, wh, .010); [box(-.083 + i * .028, -.075 + i * .028, .717, .723, .985, 1.012, metal('pin', '#c9a14a', .25), .001) for i in range(2)]
     box(.44, .56, .985, 1.0, .72, .84, plain('sock', '#e6e1d6', .3, coat=.3), .008); [box(.475 + i * .03, .482 + i * .03, .982, .986, .775, .80, black(), 0) for i in range(2)]
