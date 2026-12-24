@@ -22,6 +22,9 @@ POINT = dict(Index=(4, 6, 4), Middle=(84, 100, 64), Ring=(86, 100, 64), Pinky=(8
 VICT = dict(Index=(0, 2, 2), Middle=(0, 2, 2), Ring=(86, 100, 64), Pinky=(88, 98, 62)); THUMB = FIST
 UP = Vector((0, 0, 1)); SIDES = dict(L='Left', R='Right')
 IMG = {}
+CARD = dict(id='', set='')      # the card being shot: the regulars keep their own face on their own cards, everybody else gets the leftovers
+FAIR = {'tcody', 'tgraham', 'tkayden', 'tpete', 'tmatt', 'tbenrobb', 'tdave', 'tscott', 'tshazza', 'tfallon', 'tblair'}; HAIRC = ('#1d1510', '#3a2416', '#5a3820', '#8a5a2c', '#7a7873', '#6a2f16', '#b08a52')
+KEEP = {'raffle', 'loan', 'rd_hotel', 'kw_jug', 'kw_tab', 'rd_sponsor', 'pr_heckle', 'db_shotgun', 'back', 'bs_clayton', 'bs_aspinall', 'bs_heta'}
 
 def l3(c): c = np.asarray(c, float) / 255.; return tuple(np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4))
 def hx(c): return lin(c)[:3] if isinstance(c, str) else tuple(c)[:3]
@@ -88,8 +91,10 @@ def heal(o):
 
 class Fig:
     """Fig('tdave', x, y, yaw, shirt='#...', outfit=dict(kind=..., ...), pants=, hair=(tint, amount), eyes='open|closed|wink', main=True)"""
-    def __init__(F, key, x=0, y=0, yaw=0, z=0, h=None, shirt=None, outfit=None, pants=None, sleeves=None, shorts=False, hair=None, skin=None, eyes='open', main=True, shoes=None, tuck=None, hat=False, blush=0., chest=None, reach=1.12):
-        F.key = key; old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=next(q for q in (os.path.join(CHN, key + '.glb'), os.path.join(CHD, key + '.glb')) if os.path.exists(q)), bone_heuristic='BLENDER', merge_vertices=True); new = [o for o in bpy.data.objects if o not in old]
+    def __init__(F, key, x=0, y=0, yaw=0, z=0, h=None, shirt=None, outfit=None, pants=None, sleeves=None, shorts=False, hair=None, skin=None, eyes='open', main=True, shoes=None, tuck=None, hat=False, blush=0., chest=None, reach=1.12, var=None):
+        F.var = var if var is not None else (0 if CARD['set'] in ('regulars', 'legends') or CARD['id'] in KEEP or not CARD['id'] else 1 + sum(ord(q) * (i + 3) for i, q in enumerate(CARD['id'] + key)) % 9973); F.key = key;
+        if F.var and hair is None and key in FAIR and F.var % 3: hair = (HAIRC[F.var % len(HAIRC)], .72, 1.25)
+        old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=next(q for q in (os.path.join(CHN, key + '.glb'), os.path.join(CHD, key + '.glb')) if os.path.exists(q)), bone_heuristic='BLENDER', merge_vertices=True); new = [o for o in bpy.data.objects if o not in old]
         for o in list(new):
             if o.name.startswith('Icosphere'): new.remove(o); bpy.data.objects.remove(o)
         F.arm_ = next(o for o in new if o.type == 'ARMATURE'); F.meshes = [o for o in new if o.type == 'MESH']; F.arm_.animation_data_clear()
@@ -119,6 +124,7 @@ class Fig:
             for nm, q in w.items(): at = me.attributes.new(nm, 'FLOAT', 'POINT'); at.data.foreach_set('value', q)
             me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
             if main: sd = o.modifiers.new('round', 'SUBSURF'); sd.levels = 0; sd.render_levels = 1; sd.show_viewport = False
+        if F.var: F._warp()
         r = np.concatenate([a for a, b in F.weights]); wh = np.concatenate([b for a, b in F.weights]); F.head_rest = r[wh > .6]; F.headM = F.arm_.matrix_world @ F.B['Head'].matrix; F.rest_inv = F.headM.inverted()
         F.rr = {n: (F.arm_.matrix_world @ F.B[n].matrix).to_quaternion() for n in ('LeftFoot', 'RightFoot')}
         if hat: tuck = F.eyez() + (.068 if hat is True else hat)
@@ -129,6 +135,15 @@ class Fig:
         up()
         F.o = dict(shirt=shirt, outfit=outfit or {}, pants=pants, sleeves=sleeves, shorts=shorts, hair=hair, skin=skin, eyes=eyes, shoes=shoes, blush=blush, chest=chest)
         F._mat(); F.root.scale = (F.S,) * 3; F.place(x, y, yaw, z); F.feet = z
+    def _warp(F):
+        """another person from the same head: width, jaw, nose, brow, ears and cheeks move a little; the eyes stay where the lids and glasses expect them"""
+        R = np.random.default_rng(F.var); u = lambda a, b: float(R.uniform(a, b)); ez = F.eyez(); sx, jaw, chin, nose, nw, chk, brow, top, dep = u(.94, 1.09), u(.86, 1.14), u(-.010, .012), u(-.007, .014), u(.85, 1.35), u(-.05, .07), u(-.004, .008), u(.96, 1.06), u(.95, 1.05); new = []
+        g = lambda d, s: np.exp(-(d / s) ** 2)
+        for o, (r, wh) in zip(F.meshes, F.weights):
+            x, y, z = r.T.astype(float); w = np.clip((wh - .3) / .5, 0, 1); lo = np.clip((ez - .03 - z) / .09, 0, 1); up_ = np.clip((z - ez - .02) / .08, 0, 1); fr = np.clip(-y / .06, 0, 1); eye = np.maximum(g(np.hypot(x - F.eyex()[0], z - ez), .036), g(np.hypot(x - F.eyex()[1], z - ez), .036)) * fr
+            kx = (1 + (sx - 1) * (1 - eye)) * (1 + (jaw - 1) * lo) * (1 + chk * g(z - (ez - .055), .035) * np.clip(np.abs(x) / .05, 0, 1)); nx = g(x, .024) * g(z - (ez - .050), .030) * fr; kx = kx * (1 + (nw - 1) * nx * .8); X = x * kx; Y = y * dep + (1 - dep) * y * eye - nose * nx - brow * g(z - (ez + .035), .016) * fr * g(x, .07); Z = z + (top - 1) * up_ * (z - ez) - chin * lo
+            q = np.stack([x + (X - x) * w, y + (Y - y) * w, z + (Z - z) * w], 1).astype(np.float32); new.append((q, wh)); M = np.array(o.matrix_world); co = ((q * F.H + np.array([F.cx, 0, F.z0])) - M[:3, 3]) @ np.linalg.inv(M[:3, :3]).T; o.data.vertices.foreach_set('co', co.astype(np.float32).ravel()); o.data.update()
+        F.weights = new
     # ---- where things are
     def place(F, x, y, yaw=0, z=0): F.root.location = (x, y, z - F.z0 * F.S); F.root.rotation_euler = (0, 0, math.radians(yaw)); F.yaw = yaw; F.xy = (x, y); up(); return F
     def w(F, x, z, f): return F.root.matrix_world.to_quaternion() @ Vector((x * F.k, -f * F.k, z * F.k)) + Vector((F.root.location.x, F.root.location.y, F.root.location.z + F.z0 * F.S))
@@ -267,7 +282,7 @@ class Fig:
         if o['hair']:   # (colour, amount, brightness): recolour the hair, keep its strands
             hc, k, br = o['hair']; q = n.new('VectorMath', operation='SCALE'); q.inputs[0].default_value = hx(hc); n.put(q.inputs['Scale'], n.m('MULTIPLY', n.m('POWER', n.m('ADD', L, .02), .6), br)); eyer = .03; ex = F.eyex(); ez = F.eyez(); far = None
             for e in ex:   # keep out of the eyes and teeth
-                d = n.m('SQRT', n.m('ADD', n.m('POWER', n.m('ABSOLUTE', n.m('SUBTRACT', X, e)), 2.), n.m('POWER', n.m('ABSOLUTE', n.m('SUBTRACT', Z, ez)), 2.))); f = n.ramp(d, eyer, eyer + .008); far = f if far is None else n.mul(far, f)
+                d = n.m('SQRT', n.m('ADD', n.m('POWER', n.m('ABSOLUTE', n.m('SUBTRACT', X, e)), 2.), n.m('POWER', n.m('ABSOLUTE', n.m('SUBTRACT', Z, ez)), 2.))); f = n.m('MAXIMUM', n.ramp(d, eyer, eyer + .008), n.ramp(Y, -.01, .01)); far = f if far is None else n.mul(far, f)
             tee = n.m('MAXIMUM', n.ramp(va, .75, .6), n.ramp(sa, .1, .2)) if br < 3 else 1.; c = n.mix(n.m('MULTIPLY', n.mul(hair, far), k), c, q.outputs[0])
         # clothes
         out, cloth_s = F._outfit(n, X, Y, Z, rest, L, shirt)

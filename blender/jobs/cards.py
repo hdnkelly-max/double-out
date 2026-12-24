@@ -20,7 +20,7 @@ def rebuilt():
 os.environ.setdefault('CHARS', rebuilt())
 J = json.load(open(os.path.join(HERE, '..', 'cards', 'cards.json')))
 import base as K, people as P, studio as S
-RAR = {c['id']: c['rarity'] for c in J['cards']}; SH = {}
+RAR = {c['id']: c['rarity'] for c in J['cards']}; SH = {}; SETS = {c['id']: c['set'] for c in J['cards']}
 for f in sorted(glob.glob(os.path.join(HERE, '..', 'cards', 'shots_*.py'))):
     try: m = importlib.import_module(os.path.basename(f)[:-3]); SH.update(m.SHOTS)
     except Exception: traceback.print_exc()
@@ -32,7 +32,7 @@ def sheet(done, name, w=300, cols=6):
     im.save(os.path.join(OUT, name), quality=86)
 
 def one(cid, fn, conf):
-    t = time.time(); S.reset(); K.random.seed(sum(map(ord, cid))); fn(); RAR.get(cid) in ('epic', 'legendary') and S.boxfront(RAR[cid]); tb = time.time() - t; a, z = S.render(cid, W, SP, conf); p = Image.fromarray((S.develop(a, cid) * 255 + .5).astype('uint8')); print('CARD', cid, 'build', round(tb), 'render', round(time.time() - t - tb), flush=True); return p, z
+    t = time.time(); S.reset(); K.random.seed(sum(map(ord, cid))); P.CARD.update(id=cid, set=SETS.get(cid, '') if not A.get('cast') else 'regulars'); fn(); RAR.get(cid) in ('epic', 'legendary') and S.boxfront(RAR[cid]); tb = time.time() - t; a, z = S.render(cid, W, SP, conf); p = Image.fromarray((S.develop(a, cid) * 255 + .5).astype('uint8')); print('CARD', cid, 'build', round(tb), 'render', round(time.time() - t - tb), flush=True); return p, z
 
 if __name__ == '__main__':
     done = []; os.makedirs(os.path.join(OUT, 'cards/t'), exist_ok=True); os.makedirs(os.path.join(OUT, 'cards/d'), exist_ok=True); err = []
