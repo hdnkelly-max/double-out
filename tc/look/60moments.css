@@ -35,7 +35,7 @@ html.look:not(#_) .mo-fx{position:absolute;inset:0;width:100%;height:100%;-webki
 html.look:not(#_) .mo-big .mo-fx,html.look:not(#_) .tcpk .mo-fx{-webkit-mask:none;mask:none}
 /* giant numbers behind the player, milled metal */
 html.look:not(#_) .mo-dg{display:inline-flex;align-items:stretch;height:100%}
-html.look:not(#_) .mo-dg i{display:block;height:100%;aspect-ratio:224/368;background:center/100% 100% no-repeat;margin:0 -2.2%;flex:none}
+html.look:not(#_) .mo-dg{gap:.6vw}html.look:not(#_) .mo-dg i{display:block;height:100%;background:center/100% 100% no-repeat;flex:none}
 html.look:not(#_) .mo-type{position:absolute;left:0;right:0;top:9%;height:47%;display:flex;justify-content:center;opacity:0;transform:scale(1.25);transition:opacity .22s .08s,transform .5s .08s cubic-bezier(.2,1.25,.35,1);filter:drop-shadow(0 14px 26px rgba(0,0,0,.6))}
 html.look:not(#_) .go .mo-type{opacity:1;transform:none}
 html.look:not(#_) .mo-type.pair{justify-content:space-between;padding:0 1%}
@@ -63,7 +63,7 @@ html.look:not(#_) .mo-st.c-win .mo-fig .in,html.look:not(#_) .mo-st.c-title .mo-
 /* the flash is on his edges and on the room, not on his skin */
 @keyframes moLit{0%{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 18px 26px rgba(0,0,0,.55))}14%{filter:brightness(1.06) drop-shadow(0 0 5px rgba(255,244,224,.95)) drop-shadow(0 18px 26px rgba(0,0,0,.55))}100%{filter:brightness(1) drop-shadow(0 0 1px rgba(255,226,190,.45)) drop-shadow(0 18px 26px rgba(0,0,0,.55))}}
 /* the cup stands in his raised fist: it is behind the hand, so the fingers close over the base */
-html.look:not(#_) .mo-cup{position:absolute;left:var(--fx,22%);bottom:calc(100% - var(--fy,34%) - 4.4%);height:27%;aspect-ratio:3/4;transform:translate(-50%,24px) rotate(-7deg) scale(.86);transform-origin:50% 100%;opacity:0;transition:opacity .25s .55s,transform .6s .55s cubic-bezier(.2,1.4,.35,1)}
+html.look:not(#_) .mo-cup{position:absolute;left:var(--fx,22%);bottom:calc(100% - var(--fy,34%) - 4.4%);height:36%;aspect-ratio:3/4;transform:translate(-50%,24px) rotate(-7deg) scale(.86);transform-origin:50% 100%;opacity:0;transition:opacity .25s .55s,transform .6s .55s cubic-bezier(.2,1.4,.35,1)}
 html.look:not(#_) .mo-fig.on .mo-cup.on{opacity:1;transform:translate(-50%,0) rotate(-7deg)}
 html.look:not(#_) .mo-fig:not(.grip) .mo-cup{left:84%;bottom:34%;height:32%}
 html.look:not(#_) .mo-cup img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 16px 20px rgba(0,0,0,.75)) contrast(1.04)}
@@ -96,21 +96,6 @@ html.look:not(#_) #rbApp .mo-in>*:not(.rbw-hero):not(.rbw-pin){animation:moRise 
 html.look:not(#_) #rbApp .mo-in>*:nth-child(4){animation-delay:.05s}html.look:not(#_) #rbApp .mo-in>*:nth-child(5){animation-delay:.1s}html.look:not(#_) #rbApp .mo-in>*:nth-child(n+6){animation-delay:.16s}
 @keyframes moRise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 html.look.mo-hold.bs-hold #rbApp.rb-resmode{visibility:visible!important}
-/* THE LIVING MINIATURE: the stage steps back on to its walnut base */
-html.look:not(#_) #rbApp .rbw-hero .mo-st{transition:transform 1.25s cubic-bezier(.45,.05,.15,1),border-radius .3s;transform-origin:50% 50%}
-html.look:not(#_) #rbApp .rbw-hero .mo-st::after{opacity:0;transition:opacity .5s .3s}
-html.look:not(#_) #rbApp .mo-dio .rbw-hero{background:radial-gradient(70% 46% at 50% 36%,#2b2622,#15130f 55%,#0B0C0E 100%)!important;perspective:1200px}
-html.look:not(#_) #rbApp .mo-dio .rbw-hero .mo-st{transform:translateY(-8.5%) scale(.665);box-shadow:0 0 0 1px #2c2017,14px 10px 0 -2px #3b2a1c,18px 14px 40px rgba(0,0,0,.8);overflow:hidden}
-html.look:not(#_) #rbApp .mo-dio .rbw-hero .mo-st::after{opacity:1;border-width:12px}
-html.look:not(#_) #rbApp .mo-dio .mo-vg{background:radial-gradient(120% 80% at 50% 40%,transparent 60%,rgba(6,7,9,.55))}
-html.look:not(#_) #rbApp .mo-dio .mo-rm .r0{filter:saturate(1) brightness(.8)}
-html.look:not(#_) #rbApp .mo-dio .rbw-lt{visibility:hidden;position:absolute!important}
-html.look:not(#_) .mo-pl{position:absolute;left:50%;bottom:1%;width:min(94%,372px);transform:translate(-50%,60px);opacity:0;transition:opacity .5s .55s,transform .8s .5s cubic-bezier(.2,1,.3,1);z-index:2}
-html.look:not(#_) #rbApp .mo-open .mo-pl{bottom:12%}
-html.look:not(#_) #rbApp .mo-dio .mo-pl{opacity:1;transform:translate(-50%,0)}
-html.look:not(#_) .mo-pl img{display:block;width:100%;height:auto;filter:drop-shadow(0 26px 26px rgba(0,0,0,.8))}
-html.look:not(#_) .mo-pl>div{position:absolute;left:21%;right:21%;top:52%;height:30%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;color:#352107;text-shadow:0 1px 0 rgba(255,238,184,.7)}
-html.look:not(#_) .mo-pl b{font:400 19px/1 var(--mo-d);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;color:inherit}html.look:not(#_) .mo-pl small{font:600 8.6px/1.1 var(--mo-b);letter-spacing:.01em;color:inherit;white-space:nowrap}
 /* three numbers, no boxes */
 html.look:not(#_) #rbApp.s4rs .s4rs-scr .rbw-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:12px 0 0;padding:0;background:none;border:0;border-radius:0;overflow:visible}
 html.look:not(#_) #rbApp.s4rs .s4rs-scr .rbw-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 4px;background:none;border:0;text-align:center}
@@ -191,10 +176,10 @@ html.look:not(#_) #s4Lvl.mo-lv.mile .lv-bar i{background:var(--mo-gold)}
 html.look:not(#_) #s4Lvl.mo-lv .lv-kick span{font:400 40px/1 var(--mo-d);letter-spacing:.02em;text-shadow:0 2px 14px rgba(0,0,0,.8)}
 html.look:not(#_) #s4Lvl.mo-lv .lv-kick em{font:600 13px/1 var(--mo-b);letter-spacing:0;text-transform:none;border-radius:4px;background:rgba(11,12,14,.7);color:var(--mo-ink);padding:6px 8px}
 html.look:not(#_) #s4Lvl.mo-lv .lv-num{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);animation:none!important}
-html.look:not(#_) #s4Lvl.mo-lv .mo-type.num{top:8.5%;height:31%;opacity:1}
+html.look:not(#_) #s4Lvl.mo-lv .mo-type.num{top:9%;height:min(34%,300px);opacity:1}
 html.look:not(#_) #s4Lvl.mo-lv.slam .mo-type.num{animation:moSlam .5s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes moSlam{0%{transform:scale(2.2);opacity:0}40%{transform:scale(.94);opacity:1}70%{transform:scale(1.03)}100%{transform:none;opacity:1}}
-html.look:not(#_) #s4Lvl.mo-lv .mo-fig{height:52%;bottom:23%}
+html.look:not(#_) #s4Lvl.mo-lv .mo-fig{height:48%;bottom:22%}
 html.look:not(#_) #s4Lvl.mo-lv .mo-fig.full .in{height:138%;bottom:-40%}
 html.look:not(#_) #s4Lvl.mo-lv .mo-vg{background:linear-gradient(180deg,rgba(11,12,14,.6) 0,rgba(11,12,14,0) 22%,rgba(11,12,14,0) 44%,rgba(11,12,14,.82) 64%,#0B0C0E 74%)}
 html.look:not(#_) #s4Lvl.mo-lv .lv-tiles{position:relative;width:100%;max-width:520px;max-height:none;margin:0;padding:0 12px;box-sizing:border-box;display:flex;justify-content:center;align-items:flex-end;gap:4px;overflow:visible}
@@ -232,11 +217,6 @@ html.look:not(#_) #s4Lvl.mo-lv .lv-go,html.look:not(#_) #s4Lvl.mo-lv.mile .lv-go
 html.look:not(#_) #s3Sheet.s5promo .bg{display:none}
 html.look:not(#_) #s3Sheet .mo-set{position:absolute;left:0;right:0;top:0;height:66%;overflow:hidden;background:radial-gradient(70% 52% at 50% 42%,#2b2622,#15130f 58%,#0B0C0E 100%);perspective:1200px}
 html.look:not(#_) #s3Sheet.mo-down .mo-set{background:none}
-html.look:not(#_) #s3Sheet.mo-up .mo-st{transform-origin:50% 50%;transform:translateY(-120%) rotate(-3deg) scale(.70);box-shadow:0 0 0 1px #2c2017,14px 10px 0 -2px #3b2a1c,18px 14px 40px rgba(0,0,0,.8);filter:brightness(.35)}
-html.look:not(#_) #s3Sheet.mo-up .mo-st::after,html.look:not(#_) #rbApp .rbw-hero .mo-st::after{content:"";position:absolute;inset:0;border:0 solid #7a5a3a;border-image:linear-gradient(160deg,#c9a274,#7d5c3b 30%,#4a3421 70%,#8b6a47) 1;pointer-events:none}
-html.look:not(#_) #s3Sheet.mo-up .mo-st::after{border-width:12px}
-html.look:not(#_) #s3Sheet.mo-land .mo-st{transform:translateY(-6%) scale(.70);filter:none;transition:transform .78s cubic-bezier(.35,0,.35,1.12),filter .5s .85s}
-html.look:not(#_) #s3Sheet.mo-up .mo-pl{bottom:0;opacity:1;transform:translate(-50%,0)}
 html.look:not(#_) #s3Sheet.s5promo .low{left:20px;right:20px;gap:12px;align-items:stretch;text-align:center}
 html.look:not(#_) #s3Sheet.s5promo .s4pm-crest,html.look:not(#_) #s3Sheet.s5promo .s4pm-cf{display:none}
 html.look:not(#_) #s3Sheet.s5promo .tagp{align-self:center;background:none;padding:0;font:600 15px/1 var(--mo-b);letter-spacing:0;text-transform:none;color:#D9D6CF}
@@ -293,9 +273,12 @@ html.look:not(#_) #msg.msgx .mo-st{z-index:0}html.look:not(#_) #msg .mo-st .r0{f
 html.look:not(#_) #msg .mo-vg{background:linear-gradient(180deg,rgba(11,12,14,.35),transparent 18%,transparent 40%,rgba(11,12,14,.86) 66%,#0B0C0E 84%)}
 html.look:not(#_) #msg .mo-nm{position:absolute;left:18px;right:0;top:calc(34px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;font:400 168px/.80 var(--mo-d);letter-spacing:-.01em;text-transform:uppercase;opacity:0;transform:translateX(-30px);transition:opacity .4s,transform .7s cubic-bezier(.2,.9,.2,1)}
 html.look:not(#_) #msg .go .mo-nm{opacity:1;transform:none}
+html.look:not(#_) #msg .mo-nm.n5{font-size:min(156px,39.5vw)}
+/* nobody in the picture: the room is lit and the name sits just above what he says */
+html.look:not(#_) #msg:not(.mo-rival) .mo-st .r0{filter:saturate(.92) brightness(.78) blur(1.5px)}html.look:not(#_) #msg:not(.mo-rival) .mo-nm{top:auto;bottom:52%;right:18px}html.look:not(#_) #msg:not(.mo-rival) .mo-nm.n5{font-size:min(190px,47vw)}
 html.look:not(#_) #msg .mo-nm.n6{font-size:148px}html.look:not(#_) #msg .mo-nm.n7,html.look:not(#_) #msg .mo-nm.n8{font-size:122px}html.look:not(#_) #msg .mo-nm.n9,html.look:not(#_) #msg .mo-nm.n10,html.look:not(#_) #msg .mo-nm.n11,html.look:not(#_) #msg .mo-nm.n12{font-size:86px;line-height:.86}
 html.look:not(#_) #msg .mo-nm b{background:linear-gradient(180deg,#fff,#b9b4aa);-webkit-background-clip:text;background-clip:text;color:transparent}html.look:not(#_) #msg .mo-nm b+b{background-image:linear-gradient(180deg,rgba(244,240,232,.78),rgba(244,240,232,.42))}
-html.look:not(#_) #msg .mo-fig{height:66%;bottom:23%;left:57%}html.look:not(#_) #msg .mo-fig.full .in{height:148%;bottom:-54%}html.look:not(#_) #msg .mo-fig.cast .in{height:168%;bottom:-58%}
+html.look:not(#_) #msg .mo-fig{height:62%;bottom:23%;left:55%}html.look:not(#_) #msg .mo-fig.full .in{height:148%;bottom:-54%}html.look:not(#_) #msg .mo-fig.cast .in{height:158%;bottom:-56%}
 html.look:not(#_) #msg.msgx .phone{position:absolute;inset:0;width:100%;max-width:560px;margin:0 auto;padding:0 20px calc(20px + env(safe-area-inset-bottom,0px));background:none;border:0;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;z-index:2}
 html.look:not(#_) #msg.msgx .phone-head{display:none}
 html.look:not(#_) #msg.msgx .thread{flex:0 1 auto;min-height:88px;max-height:44vh;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:12px 0 0;scrollbar-width:none}
@@ -349,3 +332,37 @@ html.look:not(#_) .s4py .py-rib{border-bottom:3px solid var(--mo-red);padding:9p
 html.look:not(#_) .s4py .py-dbl{border-bottom:3px solid var(--mo-grn);gap:4px;padding:9px 20px 7px}html.look:not(#_) .s4py .py-dbl small{font:600 13px/1 var(--mo-b);letter-spacing:0;text-indent:0;text-transform:none;color:#C9C8C6;text-shadow:none}
 html.look:not(#_) .s4py .py-eq i{background:var(--mo-red)}
 @media (prefers-reduced-motion:reduce){html.look:not(#_) .mo-big .fl,html.look:not(#_) .mo-big .run,html.look:not(#_) .mo-big .wash{display:none}html.look:not(#_) .mo-big .nb,html.look:not(#_) .mo-big .tg{animation:mxFd 1.8s both}}
+
+/* ================= the champion: the whole cup beside a clear face ================= */
+html.look:not(#_) #rbApp .mo-champ .mo-fig{left:59%}html.look:not(#_) #rbApp .mo-champ .mo-fig.cast .in{height:120%;bottom:-12%}
+html.look:not(#_) #rbApp .mo-champ.mo-in .mo-fig.cast .in{height:132%;bottom:-22%}
+html.look:not(#_) .mo-st.t6 .mo-bm{opacity:.2!important}html.look:not(#_) .mo-st.t6 .r0{filter:none}
+/* ---------- the engraved walnut base ---------- */
+html.look:not(#_) .mo-pl{position:absolute;left:50%;bottom:2.5%;width:min(100%,460px);aspect-ratio:720/218;transform:translate(-50%,120%);opacity:0;transition:transform .7s .12s cubic-bezier(.2,.9,.25,1),opacity .2s .1s;z-index:4;pointer-events:none}
+html.look:not(#_) .mo-pl .wd{position:absolute;inset:0;background:url(s4/look/moments/plinth.webp) 50% 50%/100% 100% no-repeat;filter:drop-shadow(0 22px 22px rgba(0,0,0,.85))}
+html.look:not(#_) .mo-dio .mo-pl.has,html.look:not(#_) .mo-land .mo-pl.has{opacity:1;transform:translate(-50%,0)}
+html.look:not(#_) .mo-pl .en{position:absolute;left:19%;right:19%;top:49%;height:34%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#2b1a05;text-shadow:0 1px 0 rgba(255,236,180,.75)}
+html.look:not(#_) .mo-pl .en b{font:400 var(--fs,20px)/1 var(--mo-d);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}html.look:not(#_) .mo-pl .en small{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:600 10px/1.1 var(--mo-b);white-space:nowrap}
+/* the cup set down on it: drops the last hand's width, its own shadow gathers under it, the lamp runs over the metal */
+html.look:not(#_) .mo-pl .cp{position:absolute;left:3%;bottom:79%;width:47%;aspect-ratio:497/640}
+html.look:not(#_) .mo-pl .cp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+html.look:not(#_) .mo-pl .cp .cs{position:absolute;left:14%;right:14%;bottom:-3%;height:11%;background:radial-gradient(closest-side,rgba(0,0,0,.92),transparent)}
+html.look:not(#_) .mo-pl .cp .sw{position:absolute;inset:0;-webkit-mask:var(--c) 50% 100%/contain no-repeat;mask:var(--c) 50% 100%/contain no-repeat;mix-blend-mode:screen;background:linear-gradient(105deg,transparent 40%,rgba(255,250,232,.9) 50%,transparent 60%) 160% 0/280% 100% no-repeat;animation:moSweep 4.2s 1.2s cubic-bezier(.4,0,.3,1) infinite}
+html.look:not(#_) .mo-dio .mo-pl .cp{animation:moSet .62s .5s cubic-bezier(.5,0,.6,1) both}
+@keyframes moSet{0%{transform:translateY(-46%);opacity:0}30%{opacity:1}72%{transform:none}84%{transform:translateY(-2.2%)}100%{transform:none;opacity:1}}
+html.look:not(#_) #rbApp .has-pl .rbw-lt{visibility:hidden}
+html.look:not(#_) #rbApp .mo-dio .mo-st .mo-cup{opacity:0!important;transition:opacity .25s}
+html.look:not(#_) #rbApp .mo-dio .mo-rm{filter:brightness(.42) saturate(.85) blur(3px);transition:filter 1s}html.look:not(#_) #rbApp .mo-dio .mo-bm{opacity:.12!important}
+html.look:not(#_) #rbApp .mo-dio .mo-vg{background:linear-gradient(180deg,rgba(11,12,14,.45) 0,transparent 24%,transparent 56%,rgba(11,12,14,.55) 78%,#0B0C0E 98%)}
+html.look:not(#_) #rbApp .mo-dio .mo-fig{left:72%;transition:left .7s cubic-bezier(.4,0,.2,1),height .7s cubic-bezier(.4,0,.2,1),bottom .7s cubic-bezier(.4,0,.2,1),opacity .2s}
+html.look:not(#_) #rbApp .mo-dio.mo-open .mo-pl{bottom:13%}html.look:not(#_) #rbApp .mo-dio.mo-open .mo-fig{height:54%;bottom:24%}
+html.look:not(#_) #rbApp .mo-dio.mo-in .mo-fig{height:70%;bottom:20%}
+@media (prefers-reduced-motion:reduce){html.look:not(#_) .mo-pl,html.look:not(#_) .mo-pl .cp,html.look:not(#_) .mo-pl .cp .sw{animation:none!important;transition:none!important}}
+/* ---------- a loss: chin on the chest ---------- */
+html.look:not(#_) .m-loss .mo-fig.bob.on .hd,html.look:not(#_) .mo-st.m-loss .mo-fig.bob .hd{animation:none;transform:translate(-.6%,2.4%) rotate(-7deg);transition:transform 1.3s .5s cubic-bezier(.4,0,.2,1)}
+/* ---------- promotion: the next room stands dark, then its lights come up round him ---------- */
+html.look:not(#_) #s3Sheet.mo-up .mo-st{filter:brightness(.16) saturate(.6);transform:scale(1.07)}
+html.look:not(#_) #s3Sheet.mo-land .mo-st{filter:none;transform:none;transition:filter .5s .5s cubic-bezier(.2,0,0,1),transform 1.5s .3s cubic-bezier(.2,.7,.2,1)}
+html.look:not(#_) #s3Sheet.mo-up .mo-pl{bottom:-1%;width:min(82%,380px)}
+html.look:not(#_) #s3Sheet.mo-up .mo-fig{height:66%;bottom:20%}
+html.look:not(#_) .mo-dio3 .mo-set>.mo-st,html.look:not(#_) .mo-dio3 .rbw-hero>.mo-st,html.look:not(#_) #rbApp .mo-dio3 .rbw-lt{visibility:hidden}

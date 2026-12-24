@@ -22,10 +22,14 @@
   /* ---------- pictures: the first of a list that loads (remembered, so a missing file is asked for once) ---------- */
   const SEEN = {};
   const load = u => SEEN[u] || (SEEN[u] = new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(u); i.onerror = () => no(u); i.src = u; }));
-  const first = async list => { for (const u of list) { try { return await load(u); } catch (e) {} } return ''; };
-  const ver = u => { const h = (window.TOPS_S3V || {})[u]; return h ? u + '?v=' + h : u; };
-  const roomURLs = t => { const k = 's4/look/venues/' + KEYS[t]; return [k + '_card.webp', k + '_walk.webp', ver('s3/img/v' + t + '.jpg')]; };
-  const cupURLs = id => ['s4/look/props/trophies/' + id + '.webp', 's4/home/trophies/tr_ev_' + id + '.webp'];
+  const first = async list => { for (const u of list) { if (!u || !there(u)) continue; try { return await load(u); } catch (e) {} } return ''; };
+  const ver = u => { const h = (window.TOPS_S3V || {})[u] || (window.TOPS_LV || {})[u.replace(/^s4\/look\//, '')] || (window.TOPS_LV || {})[u]; return h ? u + '?v=' + h : u; };
+  /* the build lists every file under s4/look: a picture that is not in it is not asked for */
+  const there = u => { const L = window.TOPS_LOOK_FILES; return !L || !/^s4\/look\//.test(u) || L.includes(u.slice(8).split('?')[0]); };
+  /* a phone-shaped view first. The Palace is the Great Hall from the walkway (venues-c, palace_title), with its light in the picture */
+  const roomURLs = t => { const k = 's4/look/venues/' + KEYS[t]; return (t === 6 ? [ver('s4/look/moments/hall.webp')] : []).concat([ver(k + '_walk.webp'), ver(k + '_card.webp'), ver('s3/img/v' + t + '.jpg')]); };
+  const prop = (k, id, z) => { try { return (window.TOPS_PROPS && TOPS_PROPS.url(k, id, z)) || ''; } catch (e) { return ''; } };
+  const cupURLs = id => [prop('trophies', 'ev_' + id), 's4/home/trophies/tr_ev_' + (({ matchplay: 'grand_slam', champ_inv: 'pl_playoffs' })[id] || id) + '.webp'].filter(Boolean);
 
   /* ---------- people ---------- */
   const CA = () => window.TOPS_CASTART || null, sv = () => G.sv() || {};
@@ -53,7 +57,8 @@
   function figure(box, get) { const inn = box.querySelector('.in'), im = inn.querySelectorAll('img.p'); let done = false, n = 0; const t0 = Date.now();
     const show = r => { const i0 = im[0]; box.classList.toggle('full', !!r.full); box.classList.toggle('bust', !r.full); box.classList.toggle('cast', !!r.cast); inn.style.aspectRatio = i0.naturalWidth + '/' + i0.naturalHeight; const q = r.full ? read(i0, r.url) : null;
       if (q && q.neck) { inn.style.setProperty('--nx', q.cx + '%'); inn.style.setProperty('--ny', q.neck + '%'); const h = `${q.l}% 0,${q.r}% 0,${q.r}% ${q.neck + .4}%,${q.l}% ${q.neck + .4}%`; im[1].style.clipPath = `polygon(${h})`; im[0].style.clipPath = `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${q.l}% 0,${q.l}% ${q.neck}%,${q.r}% ${q.neck}%,${q.r}% 0,${q.l}% 0)`; box.classList.add('bob'); } else im[1].remove();
-      if (q && q.fist) { inn.style.setProperty('--fx', q.fist[0] + '%'); inn.style.setProperty('--fy', q.fist[1] + '%'); } box.classList.toggle('grip', !!(q && q.fist)); box.classList.add('on'); };
+      if (q && q.fist) { inn.style.setProperty('--fx', q.fist[0] + '%'); inn.style.setProperty('--fy', q.fist[1] + '%'); } box.classList.toggle('grip', !!(q && q.fist)); box.classList.add('on');
+      const st = box.closest('.mo-st'); if (st) st._head = () => { const a = inn.getBoundingClientRect(), b = st.getBoundingClientRect(), k = b.width / (st.offsetWidth || b.width) || 1, f = q || { l: 24, r: 76, top: 4, neck: 58 }; return [(a.left - b.left + a.width * f.l / 100) / k - 12, (a.top - b.top + a.height * f.top / 100) / k - 10, (a.left - b.left + a.width * f.r / 100) / k + 12, (a.top - b.top + a.height * (f.neck || f.top + 27) / 100) / k + 4]; }; };
     const go = async () => { if (done || !box.isConnected && n) return; n++; const r = await get(); if (done) return; if (r && r.url) { done = true; off(); im[0].onload = () => { try { show(r); } catch (e) { box.classList.add('on'); } }; im[1].src = r.url; im[0].src = r.url; } else if (Date.now() - t0 > 12000) off(); };
     const iv = setInterval(go, 450), off = () => { clearInterval(iv); document.removeEventListener('tops-avatars', go); }; document.addEventListener('tops-avatars', go); go(); }
 
@@ -62,31 +67,33 @@
   const COL = { win: [[226, 35, 42], [244, 240, 232], [150, 18, 24], [250, 250, 250]], gold: [[232, 184, 74], [255, 232, 168], [226, 35, 42], [244, 240, 232]] };
   function FX(st) {
     const mk = c => { const e = document.createElement('canvas'); e.className = 'mo-fx ' + c; e.setAttribute('aria-hidden', 'true'); return e; }, back = mk('bk'), front = mk('ft'); st.insertBefore(back, st.querySelector('.mo-fig,.nb')); st.appendChild(front);
-    const gb = back.getContext('2d'), gf = front.getContext('2d'); let W = 0, H = 0, d = 1, raf = 0, last = 0, T = 0; const P = [], M = [], F = [];
+    const gb = back.getContext('2d'), gf = front.getContext('2d'); let W = 0, H = 0, d = 1, raf = 0, last = 0, T = 0, HB = null, hbT = 0; const P = [], M = [], F = [];
     const size = () => { const r = st.getBoundingClientRect(); W = Math.round(r.width) || innerWidth; H = Math.round(r.height) || innerHeight; d = Math.min(1.5, devicePixelRatio || 1); [back, front].forEach(c => { c.width = W * d; c.height = H * d; }); };
     size();
     const dust = (n, warm) => { for (let i = 0; i < n; i++) M.push({ x: Math.random() * W, y: Math.random() * H * .8, z: .4 + Math.random() * .85, a: Math.random() * 6.28, s: .15 + Math.random() * .5, w: warm }); run(); };
     const confetti = (n, gold, o) => { o = o || {}; const C = gold ? COL.gold : COL.win; for (let i = 0; i < n; i++) { const L = i % 2, z = i % 17 === 0 ? 2 : i % 3 === 0 ? 0 : 1, a = o.rain ? 1.4 + Math.random() * .3 : L ? -(1.12 + Math.random() * .36) : -(3.14 - 1.12 - Math.random() * .36), sp = o.rain ? 40 + Math.random() * 60 : (640 + Math.random() * 620) * Math.sqrt(H / 844);
-        P.push({ x: o.rain ? Math.random() * W : L ? -8 : W + 8, y: o.rain ? -20 - Math.random() * H * .5 : H * (.72 + Math.random() * .1), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, z, r: Math.random() * 6.28, vr: (Math.random() - .5) * 9, f: Math.random() * 6.28, vf: 4 + Math.random() * 7, w: 5 + Math.random() * 5, h: 8 + Math.random() * 8, c: C[(Math.random() * C.length) | 0], t: -(o.delay || 0) - Math.random() * .18, life: 3.4 + Math.random() * 1.6 }); } run(); };
+        P.push({ x: o.rain ? Math.random() * W : L ? -8 : W + 8, y: o.rain ? -20 - Math.random() * H * .5 : H * (.72 + Math.random() * .1), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, z, r: Math.random() * 6.28, vr: (Math.random() - .5) * 9, f: Math.random() * 6.28, vf: 4 + Math.random() * 7, w: (z ? 5 : 3.5) + Math.random() * (z ? 6 : 3), h: (z ? 7 : 5) + Math.random() * (z ? 11 : 5), k: (Math.random() - .5) * 1.5, ribbon: Math.random() < .14, c: C[(Math.random() * C.length) | 0], t: -(o.delay || 0) - Math.random() * .18, life: 3.4 + Math.random() * 1.6 }); } run(); };
     const flashes = (n, y0, y1, span) => { for (let i = 0; i < n; i++) F.push({ x: Math.random() * W, y: H * (y0 + Math.random() * (y1 - y0)), t: -Math.random() * (span || 1.6), s: 5 + Math.random() * 13 }); run(); };
     function step(now) { raf = 0; if (!st.isConnected) { P.length = M.length = F.length = 0; return; } const dt = Math.min(.034, (now - (last || now)) / 1000); last = now; T += dt;
-      [gb, gf].forEach(g => { g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); });
+      [gb, gf].forEach(g => { g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); }); if (P.length && now - hbT > 180) { hbT = now; try { HB = st._head ? st._head() : null; } catch (e) {} }
       gb.globalCompositeOperation = 'lighter';
       for (const m of M) { m.x += Math.sin(T * .3 + m.a) * 6 * dt; m.y -= m.s * 7 * dt; if (m.y < -6) { m.y = H * .8; m.x = Math.random() * W; } const k = .10 + .20 * (.5 + .5 * Math.sin(T * m.s * 2 + m.a)); const g = m.z > 1.3 ? gf : gb; if (g === gf) g.globalCompositeOperation = 'lighter'; g.globalAlpha = m.z > 1.3 ? k * .5 : k; const s = m.z > 1.3 ? m.z * 9 : m.z * 3; g.drawImage(soft.apply(0, m.w), m.x - s / 2, m.y - s / 2, s, s); }
       for (let i = F.length; i--;) { const f = F[i]; f.t += dt; if (f.t < 0) continue; if (f.t > .3) { F.splice(i, 1); continue; } gb.globalAlpha = f.t < .05 ? f.t / .05 : 1 - (f.t - .05) / .25; const s = f.s * 2.4; gb.drawImage(soft(235, 242, 255), f.x - s, f.y - s, s * 2, s * 2); gb.fillStyle = '#fff'; gb.fillRect(f.x - f.s * .9, f.y - .5, f.s * 1.8, 1); gb.fillRect(f.x - .5, f.y - f.s * .5, 1, f.s); }
       gb.globalCompositeOperation = gf.globalCompositeOperation = 'source-over';
       for (let i = P.length; i--;) { const p = P[i]; p.t += dt; if (p.t < 0) continue; if (p.t > p.life || p.y > H + 40) { P.splice(i, 1); continue; }
         p.vy += 560 * dt; const dr = Math.pow(.18, dt); p.vx *= dr; p.vy = p.vy > 150 ? 150 + (p.vy - 150) * dr : p.vy * (p.vy < 0 ? Math.pow(.32, dt) : 1); p.x += (p.vx + Math.sin(p.t * 2.6 + p.f) * 34) * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.f += p.vf * dt;
-        const g = p.z === 0 ? gb : gf, k = p.z === 0 ? .62 : p.z === 1 ? 1 : 2.3, c = Math.cos(p.f), l = .42 + .62 * Math.abs(c), hot = Math.abs(c) > .965 ? 70 : 0; g.globalAlpha = (p.t > p.life - .7 ? (p.life - p.t) / .7 : 1) * (p.z === 2 ? .34 : p.z === 0 ? .8 : 1);
+        const inHead = HB && p.x > HB[0] && p.x < HB[2] && p.y > HB[1] && p.y < HB[3]; if (inHead && p.z === 2) continue; const g = p.z === 0 || inHead ? gb : gf, k = p.z === 0 ? .62 : p.z === 1 ? 1 : 2.3, c = Math.cos(p.f), l = .42 + .62 * Math.abs(c), hot = Math.abs(c) > .965 ? 70 : 0; g.globalAlpha = (p.t > p.life - .7 ? (p.life - p.t) / .7 : 1) * (p.z === 2 ? .34 : p.z === 0 ? .8 : 1);
         g.fillStyle = `rgb(${Math.min(255, p.c[0] * l + hot) | 0},${Math.min(255, p.c[1] * l + hot) | 0},${Math.min(255, p.c[2] * l + hot) | 0})`;
         if (p.z === 2) { const s = p.w * k * 1.5; g.drawImage(soft(p.c[0], p.c[1], p.c[2]), p.x - s, p.y - s * (.4 + .6 * Math.abs(c)), s * 2, s * 2 * (.4 + .6 * Math.abs(c))); continue; }   // the near ones are out of focus
-        const cr = Math.cos(p.r) * d, sr = Math.sin(p.r) * d; g.setTransform(cr, sr, -sr, cr, p.x * d, p.y * d); g.fillRect(-p.w * k / 2, -p.h * k * Math.abs(c) / 2, p.w * k, Math.max(1, p.h * k * Math.abs(c))); g.setTransform(d, 0, 0, d, 0, 0); }
+        const cr = Math.cos(p.r) * d, sr = Math.sin(p.r) * d; const sk = p.k * Math.sin(p.f * .7), hh = Math.max(1, p.h * k * Math.abs(c)), w2 = p.w * k * (.35 + .65 * Math.abs(Math.cos(p.f * .43 + p.k * 3)));   /* it turns on two axes, so no two show the same shape */
+        g.setTransform(cr, sr, -sr + cr * sk, cr + sr * sk, p.x * d, p.y * d); if (p.ribbon) { g.lineWidth = 2.4 * k; g.strokeStyle = g.fillStyle; g.beginPath(); for (let q = 0; q <= 8; q++) { const yy = (q / 8 - .5) * p.h * 2.6 * k, xx = Math.sin(q * .95 + p.f) * 5 * k; q ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); } else { g.fillRect(-w2 / 2, -hh / 2, w2, hh); if (hh > 5) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(-w2 / 2, hh * .12, w2, hh * .38); } } g.setTransform(d, 0, 0, d, 0, 0); }
       gb.globalAlpha = gf.globalAlpha = 1; if (P.length || M.length || F.length) run(); else last = 0; }
     const run = () => { if (!raf && !RM()) raf = requestAnimationFrame(step); };
     return { dust, confetti, flashes, size, count: () => P.length }; }
 
   /* ---------- numbers in milled metal (blender: digits). dg(180) steel, dg(15, 'b') brass; the text stays for a screen reader ---------- */
-  const dg = (n, m) => `<span class="mo-dg d${String(n).length}" data-n="${esc(n)}">${String(n).split('').map(c => /\d/.test(c) ? `<i style="background-image:url(s4/look/moments/dg/${m || 's'}${c}.webp)"></i>` : '').join('')}</span>`;
+  const DW = [138, 96, 135, 136, 152, 136, 138, 136, 142, 138];
+  const dg = (n, m) => `<span class="mo-dg d${String(n).length}" data-n="${esc(n)}">${String(n).split('').map(c => /\d/.test(c) ? `<i style="aspect-ratio:${DW[+c]}/298;background-image:url(s4/look/moments/dg/${m || 's'}${c}.webp)"></i>` : '').join('')}</span>`;
 
   /* ---------- the stage ---------- */
   const WARM = [[255, 206, 140], [255, 214, 160], [255, 232, 200], [255, 220, 200], [240, 255, 214], [226, 238, 255], [255, 226, 180]];
@@ -137,14 +144,19 @@
   function xpBar(sc) { try { const rw = sc.querySelector('.rbw-rw'), b = rw && rw.querySelector('.rbw-bar em'), g = rw && rw.querySelector('.rbw-gain'), v = C3.V3(), need = C3.lvNeed(v.lv); if (!rw || !v || sc.querySelector('.mo-xp')) return; const p0 = b ? parseFloat(b.style.width) || 0 : 0, pn = Math.min(100, v.xp / need * 100);
       const el = document.createElement('div'); el.className = 'mo-xp'; el.innerHTML = `<span>Level ${v.lv}</span><i><u style="width:${pn}%"></u><s style="width:${p0}%"></s></i><span>${Math.max(0, Math.round(need - v.xp))} XP to ${v.lv + 1}</span>`; el.style.setProperty('--p0', p0 + '%'); el.style.setProperty('--p1', pn + '%'); rw.after(el); } catch (e) {} }
   /* THE LIVING MINIATURE. After a title the camera pulls back and up: the whole room is a handmade set on a walnut base, engraved. TOPS_DIORAMA.reveal (branch look-diorama) does it in 3D;
-     until it is there (or if it fails) the stage itself becomes the set: it shrinks on to the rendered base and the brass plate is engraved with this win. The result screen then keeps it as its picture. */
+     a venue whose set is not in the game yet gets the plain ending: the cup on its engraved base. The result screen then keeps that as its picture. */
   const today = () => { try { return new Date().toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } };
-  function plate(o) { return `<div class="mo-pl"><img alt="" src="${D}plinth.webp"><div><b>${esc(o.event.n)}</b><small>${esc(o.player)} beat ${esc(o.opponent)} ${esc(o.score)} · ${esc(today())}</small></div></div>`; }
+  /* the walnut base with its engraved brass plate, and the prize standing on it. Nothing is shown until both pictures are there; a missing file shows nothing */
+  function plinth(host, o) { const w = document.createElement('div'); w.className = 'mo-pl'; w.innerHTML = `<i class="wd"></i><div class="en"><b>${esc(o.a)}</b><small>${esc(o.b)}</small></div>`; host.appendChild(w); const en = w.querySelector('b'); en.style.setProperty('--fs', Math.max(12, Math.min(21, 21 * 21 / Math.max(21, String(o.a).length))).toFixed(1) + 'px');
+    load(ver(D + 'plinth.webp')).then(() => { w.classList.add('has'); w.closest('.rbw-hero,.mo-set') && w.closest('.rbw-hero,.mo-set').classList.add('has-pl'); }, () => w.remove());
+    if (o.cup) first(o.cup).then(u => { if (!u || !w.isConnected) return; const c = document.createElement('div'); c.className = 'cp'; c.style.setProperty('--c', `url("${u}")`); c.innerHTML = `<i class="cs"></i><img alt="" src="${u}"><i class="sw"></i>`; w.prepend(c); });
+    return w; }
   function reveal(sc, stg, o, next) {
     let called = false; const go = () => { if (called) return; called = true; next(); };
-    try { const R = window.TOPS_DIORAMA && TOPS_DIORAMA.reveal; if (R && !RM()) { const p = R({ host: o.hero, tier: o.tier, key: KEYS[o.tier], event: o.event.n, eventId: o.event.id, player: o.player, opponent: o.opponent, score: o.score, date: today(), big: o.big, keep: true }); if (p && p.then) { sc.classList.add('mo-dio3'); p.then(go, () => { sc.classList.remove('mo-dio3'); mini(sc, stg, o); setTimeout(go, 3200); }); setTimeout(go, 14000); return; } } } catch (e) { console.warn('look diorama', e); }
-    mini(sc, stg, o); setTimeout(go, RM() ? 0 : o.big ? 5000 : 3800); }
-  function mini(sc, stg, o) { if (o.hero.querySelector('.mo-pl')) return; o.hero.insertAdjacentHTML('beforeend', plate(o)); requestAnimationFrame(() => requestAnimationFrame(() => sc.classList.add('mo-dio'))); try { typeof thump === 'function' && !RM() && setTimeout(() => { thump(52, .3, .35); }, 1000); } catch (e) {} }
+    try { const R = window.TOPS_DIORAMA && TOPS_DIORAMA.reveal; if (R && !RM()) { const p = R({ host: o.hero, tier: o.tier, key: KEYS[o.tier], event: o.event.n, eventId: o.event.id, player: o.player, opponent: o.opponent, score: o.score, date: today(), look: sv().look, big: o.big, keep: true }); if (p && p.then) { sc.classList.add('mo-dio3'); p.then(go, () => { sc.classList.remove('mo-dio3'); o.hero.querySelectorAll('.dio').forEach(e => e.remove()); if (sc.isConnected) mini(sc, stg, o); setTimeout(go, called ? 0 : o.big ? 3600 : 2600); }); setTimeout(go, 14000); return; } } } catch (e) { sc.classList.remove('mo-dio3'); console.warn('look diorama', e); }
+    mini(sc, stg, o); setTimeout(go, RM() ? 0 : o.big ? 3600 : 2600); }
+  /* until that venue's set is in the game: the room falls dark and the cup is set down on its engraved base in front of him */
+  function mini(sc, stg, o) { if (o.hero.querySelector('.mo-pl')) return; plinth(o.hero, { a: o.event.n, b: `${o.player} beat ${o.opponent} ${o.score} · ${today()}`, cup: cupURLs(o.event.id) }); requestAnimationFrame(() => requestAnimationFrame(() => sc.classList.add('mo-dio'))); try { typeof thump === 'function' && !RM() && setTimeout(() => { sc.isConnected && thump(52, .3, .35); }, 820); } catch (e) {} }
 
   /* the opening: the picture fills the screen for a beat, then the numbers rise. The money, NEW BEST and level chain waits for it by the same switch Big Stage uses (html.bs-hold).
      A title has two beats (the celebration, the miniature). A tap moves on one beat; every beat also ends by itself. */
@@ -167,13 +179,16 @@
   new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.id === 'lvFirst' && window.TOPS_S4LVUP) { n.style.display = 'none'; setTimeout(() => { try { n.click(); } catch (e) {} n.remove(); }, 0); } }).observe(document.body, { childList: true });
 
   /* ================= 3. PROMOTION (tc/s4set5.js + s4promo.js) ================= */
-  /* the next venue is lowered on to its base like a new set: engraved with the level, the lights come up when it lands. A drop down a level keeps it quiet: no set, no particles */
+  /* the next venue is lowered on to its base like a new set (TOPS_DIORAMA.lower); without that set the room stands dark and its lights come up round him. A drop down a level keeps it quiet: no set, no particles */
   function promo(d) { if (!d || d.dataset.mo || !d.classList.contains('s5promo')) return; const box = d.querySelector('.s3-sbox'), lad = [...d.querySelectorAll('.lad>div')]; if (!box || !lad.length) return; d.dataset.mo = '1'; const to = Math.max(0, lad.findIndex(x => x.classList.contains('now'))), down = !/promot/i.test((d.querySelector('.tagp') || {}).textContent || '');
-    const w = document.createElement('div'); w.className = 'mo-set'; box.prepend(w); const st = stage(w, { tier: to, mood: down ? 'loss' : to === 6 ? 'gold' : 'win', get: () => meShot(down ? 'hero' : 'win') }); d.classList.add(down ? 'mo-down' : 'mo-up');
+    const w = document.createElement('div'); w.className = 'mo-set'; box.prepend(w); const st = stage(w, { tier: to, mood: down ? 'loss' : to === 6 ? 'gold' : 'win', get: () => meShot(down ? 'hero' : 'win') }); d.classList.add(down ? 'mo-down' : 'mo-up'); const low = box.querySelector('.low'), fit = () => { if (!low || !w.isConnected) return; const h = low.getBoundingClientRect().top - box.getBoundingClientRect().top; if (h > 180) w.style.height = Math.round(h + 2) + 'px'; }; if (!down) { fit(); requestAnimationFrame(fit); try { document.fonts.ready.then(fit); new ResizeObserver(fit).observe(low); } catch (e) {} }   /* the picture ends where the words begin, on any phone */
     if (down) return; let v = '', bits = ''; try { v = (typeof TIERS !== 'undefined' && TIERS[to] && TIERS[to].venue) || ''; const h = (career().circuit.history || []).filter(Boolean), n = h.filter(x => x.level === to - 1 && x.fin === 'W').length; bits = h.length ? ` · ${h.length} event${h.length > 1 ? 's' : ''} played${n ? `, ${n} win${n > 1 ? 's' : ''} at the last level` : ''}` : ''; } catch (e) {}
-    w.insertAdjacentHTML('beforeend', `<div class="mo-pl"><img alt="" src="${D}plinth.webp"><div><b>${esc(v || 'Level ' + (to + 1))}</b><small>Level ${to + 1} of 7${esc(bits)}</small></div></div>`);
-    if (RM()) { d.classList.add('mo-land'); return; }
-    const go = () => { if (d.dataset.moB) return; d.dataset.moB = 1; d.classList.add('mo-land'); try { typeof thump === 'function' && setTimeout(() => thump(48, .34, .4), 700); } catch (e) {} setTimeout(() => { if (!st.isConnected) return; st._fx.confetti(to === 6 ? 120 : 60, to === 6); st._fx.flashes(to >= 3 ? 90 : 20, .04, .4, 2.4); cue(st, to === 6 ? 'title' : 'win', 3400); }, 760); };
+    d.querySelectorAll('h1 br').forEach(b => b.replaceWith(' '));
+    const plain = () => { if (!w.querySelector('.mo-pl')) plinth(w, { a: v || 'Level ' + (to + 1), b: `Level ${to + 1} of 7${bits}` }); };
+    if (RM()) { plain(); d.classList.add('mo-land'); return; }
+    const go = () => { if (d.dataset.moB) return; d.dataset.moB = 1; let p = null; try { p = window.TOPS_DIORAMA && TOPS_DIORAMA.lower && TOPS_DIORAMA.lower({ venue: KEYS[to], tier: to, title: v, line: `Level ${to + 1} of 7`, host: w }); } catch (e) {}
+      if (p && p.then) { d.classList.add('mo-dio3'); p.catch(() => { d.classList.remove('mo-dio3'); w.querySelectorAll('.dio').forEach(e => e.remove()); if (d.isConnected) land(); }); } else land(); };
+    const land = () => { plain(); d.classList.add('mo-land'); try { typeof thump === 'function' && setTimeout(() => thump(48, .34, .4), 700); } catch (e) {} setTimeout(() => { if (!st.isConnected) return; st._fx.confetti(to === 6 ? 120 : 60, to === 6); st._fx.flashes(to >= 3 ? 90 : 20, .04, .4, 2.4); cue(st, to === 6 ? 'title' : 'win', 3400); }, 760); };
     const mo = new MutationObserver(() => { if (d.classList.contains('s4pm-slam')) { mo.disconnect(); go(); } }); mo.observe(d, { attributes: true, attributeFilter: ['class'] }); setTimeout(go, 2600); }
 
   /* ================= 4. CARD PACK (tc/cards.js + s4rip.js) ================= */
@@ -185,11 +200,11 @@
     /* a rare pull gets the room: flashes for a rare, the lot for a legendary */
     new MutationObserver(() => { const b = ov.querySelector('.tc.is-hero.is-flipped'); if (!b || b.dataset.moR) return; b.dataset.moR = 1; const r = b.dataset.r; if (RM()) return; if (r === 'legendary') { st._fx.confetti(90, true, { delay: .5 }); st._fx.flashes(90, .04, .5, 2.2); cue(st, 'title', 3600); } else if (r === 'epic' || r === 'rare') { st._fx.flashes(r === 'epic' ? 36 : 12, .04, .5, 1.2); cue(st, 'win', 1600); } }).observe(ov, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
 
-  /* ================= THE BIG THROWS: your 180, a ton-plus out, the big fish (tc/s4max.js keeps the queue, the sound and the clean-up) =================
+  /* ================= THE BIG THROWS: a ton-plus out, the big fish (your 180 is look-hud's TOPS_180; tc/s4max.js keeps the queue, the sound and the clean-up) =================
      100 ms freeze · 250 ms push in 4% · 300 ms the number lands, in metal · 900 ms hold, the crowd's phones go off · 300 ms out. 1.85 s. Under the darts, never over them. */
   function big(d, o) { const k = o.kind; d.classList.add('mo-big', 'k-' + k); d.setAttribute('role', 'presentation');
     d.innerHTML = `<span class="vh">${esc([o.tag, o.n].concat((o.labels || []).slice(0, 3)).filter(Boolean).join(' '))}</span>${o.g && o.g.pad ? '<i class="mx-pf"></i>' : ''}<i class="hush"></i><i class="wash"></i><i class="fl"></i><div class="nb">${dg(o.n)}<i class="run"></i></div>${o.tag ? `<div class="tg" aria-hidden="true"><b>${esc(o.tag)}</b>${(o.labels || []).slice(0, 3).map(l => `<em>${esc(l)}</em>`).join('')}</div>` : ''}`;
-    try { window.dispatchEvent(new CustomEvent('tops:lightcue', { detail: { cue: k === '180' ? 'crowd' : k === 'fish' ? 'fish' : 'out', at: 350, ms: 1200, freeze: 100, push: 250 } })); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent('tops:lightcue', { detail: { cue: k === 'fish' ? 'fish' : 'out', at: 350, ms: 1200, freeze: 100, push: 250 } })); } catch (e) {}
     if (!RM()) { const sc = $id('scene'); if (sc && !window.TOPS_FEEL_PUMP) { sc.classList.add('mo-push'); setTimeout(() => sc.classList.remove('mo-push'), 1550); }
       setTimeout(() => { if (d.isConnected) { const f = FX(d); f.flashes(k === 'out' ? 24 : 70, .06, .46, 1.1); } }, 330); }
     return 1880; }
