@@ -47,7 +47,7 @@ def build(fig=False, near=2600):
     def vinyl(g, p):
         w = g.world(); a = g.noise(w, 1.1, 6, .7); s = g.noise(g.scale(w, (3.2, 1.6, 1)), 2.6, 6, .72, 1.5); sc_ = g.rng(s, .55, .78, 0, 1); foot = g.rng(g.noise(w, 7, 3), .6, .75, 0, 1)
         return {'Base Color': g.mix(g.m('MULTIPLY', sc_, .2), (.009, .009, .0105), (.03, .03, .033)), 'Roughness': g.m('ADD', g.rng(a, .3, .7, .15, .30), g.m('ADD', g.m('MULTIPLY', sc_, .09), g.m('MULTIPLY', foot, .05))), 'Normal': g.bump(g.noise(w, 1.7, 3), .035, .01)}
-    vy = mat('vinyl', vinyl); f = MB(); f.box((0, -2, .012), (3.0, 20, .024), vy, bev=.004); e = emit('edge', RED, 5, 'a')
+    vy = mat('vinyl', vinyl); f = MB(); f.box((0, -2, .012), (3.0, 20, .024), vy, bev=.004); e = emit('edge', RED, 2.6, 'a')
     for s in (-1, 1): f.box((s * 1.53, -2, .03), (.05, 20, .06), al, bev=.008); f.box((s * 1.498, -2, .034), (.012, 19.9, .022), e, bev=.002)
     gf = worn('gaffer', (.03, .03, .033), .55, bump=.5, bsc=260); wt = worn('wtape', (.6, .6, .58), .6)
     for y in (-9.5, -1.5, 3.0): f.box((0, y, .026), (2.98, .055, .003), gf, bev=.001)
@@ -69,7 +69,7 @@ def build(fig=False, near=2600):
         for q, (x, y, a, w_, h_) in enumerate(((2.35, .1, .10, 1.75, 3.7), (4.25, -.25, .24, 1.75, 3.35))):
             M = TR((s * x, YW + y, H0), -s * a); t.box((0, .06, .1 + h_ / 2), (w_ + .08, .12, h_ + .08), bk, M=M, bev=.012); m_ = dpnz_mark(120) if q == 0 else None
             t.quad([(-w_ / 2, -.004, .1), (w_ / 2, -.004, .1), (w_ / 2, -.004, .1 + h_), (-w_ / 2, -.004, .1 + h_)], pic(f'led{s}{q}', shards(560, 1120, seed + q * 10, mark=m_), em=1.25, grid=(4, 8), g=g_), M)
-            t.box((-s * (w_ / 2 + .13), -.02, .1 + h_ / 2), (.05, .05, h_ + .1), emit('blade', RED, 14, 'a'), M=M, bev=.01)
+            t.box((-s * (w_ / 2 + .13), -.02, .1 + h_ / 2), (.05, .05, h_ + .1), emit('blade', RED, 4.5, 'a'), M=M, bev=.01)
         sc_im = score_png('121' if s < 0 else '301', '501' if s < 0 else '40', 'TIPENE', 'LELEI', True)   # score screens on stands either side of the board
         M = TR((s * 1.58, YW - .75, SH), -s * .5); t.cyl((0, 0, 0), (0, 0, 1.5), .025, st, 10, M=M); t.lathe([(0, 0), (.2, 0), (.2, .02), (.03, .035)], st, 24, M); t.box((0, -.02, 1.62), (.74, .06, .5), k, M=M, bev=.012); t.quad([(-.35, -.052, 1.39), (.35, -.052, 1.39), (.35, -.052, 1.85), (-.35, -.052, 1.85)], pic(f'dsc{s}', sc_im, em=1.8), M)
     t.box((0, YW + .2, H0 + 4.62), (8.6, .2, 1.02), bk, bev=.015); t.quad([(-4.25, YW + .095, H0 + 4.14), (4.25, YW + .095, H0 + 4.14), (4.25, YW + .095, H0 + 5.1), (-4.25, YW + .095, H0 + 5.1)], pic('header', header(), em=1.5, grid=(17, 2), g=g_)); t.obj('set')
@@ -126,15 +126,15 @@ def build(fig=False, near=2600):
         nonlocal n; n += 1; up_ = rr.random() < stand; hgt = rr.uniform(1.58, 1.76)
         if not up_ or rr.random() < .7: inst(seat, (x, y, z), (0, 0, a), 1.1)
         o = inst(rr.choice(std if up_ else sit), (x, y, z), (0, 0, a + rr.uniform(-.3, .3)), hgt); q = rr.random(); F = Vector((math.sin(a), -math.cos(a), 0)); top = z + (1.62 if up_ else 1.28)
-        if q < .11: c = Vector((x, y, top - .1)) + F * .34 + Vector((rr.uniform(-.1, .1), 0, rr.uniform(-.1, .22))); M = Matrix.Translation(c) @ Matrix.Rotation(a, 4, 'Z'); ph.box((0, 0, 0), (.075, .01, .15), k, M=M, bev=.004); ph.lathe([(0, 0), (.011, .001)], phm, 10, M @ Matrix.Translation((.02, -.007, .05)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
-        elif q < .17: c = Vector((x, y, top + .42)) + F * .12; M = Matrix.Translation(c) @ Matrix.Rotation(a + rr.uniform(-.2, .2), 4, 'Z') @ Matrix.Rotation(rr.uniform(-.12, .12), 4, 'Y'); m_ = rr.choice(sgm); sg.quad([(-.3, -.006, -.2), (.3, -.006, -.2), (.3, -.006, .2), (-.3, -.006, .2)], m_, M); sg.quad([(.3, .006, -.2), (-.3, .006, -.2), (-.3, .006, .2), (.3, .006, .2)], m_, M)
+        if q < .16: c = Vector((x, y, top - .1)) + F * .34 + Vector((rr.uniform(-.1, .1), 0, rr.uniform(-.1, .22))); M = Matrix.Translation(c) @ Matrix.Rotation(a, 4, 'Z'); ph.box((0, 0, 0), (.075, .01, .15), k, M=M, bev=.004); ph.lathe([(0, 0), (.015, .001)], phm, 10, M @ Matrix.Translation((.02, -.007, .05)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+        elif q < .215: c = Vector((x, y, top + .42)) + F * .12; M = Matrix.Translation(c) @ Matrix.Rotation(a + rr.uniform(-.2, .2), 4, 'Z') @ Matrix.Rotation(rr.uniform(-.12, .12), 4, 'Y'); m_ = rr.choice(sgm); sg.quad([(-.3, -.006, -.2), (.3, -.006, -.2), (.3, -.006, .2), (-.3, -.006, .2)], m_, M); sg.quad([(.3, .006, -.2), (-.3, .006, -.2), (-.3, .006, .2), (.3, .006, .2)], m_, M)
     PI = math.pi
     for s in (-1, 1):
         for j in range(13):
             y = 5.0 - j * .98
             for i in range(8):
                 x = s * (2.75 + i * .72 + (.36 if j % 2 else 0)); 
-                if rr.random() < .94: person(x + rr.uniform(-.05, .05), y + rr.uniform(-.05, .05), 0, PI + s * .12 * (x * s) / 4, .1)
+                if rr.random() < .94: person(x + rr.uniform(-.05, .05), y + rr.uniform(-.05, .05), 0, PI + s * .12 * (x * s) / 4, (.55, .28, .14)[min(i, 2)])
         rk = MB()    # side stands face the walk
         for j in range(5): rk.box((s * (9.9 + j * .95), 2.4, .2 + j * .21), (.95, 21.6, .4 + j * .42), worn('riser', (.03, .03, .033), .7), bev=.01); rk.box((s * (9.43 + j * .95), 2.4, .38 + j * .42), (.03, 21.6, .03), emit('riserled', RED, 1.2, 'b'), bev=.004)
         rk.obj('rake')
@@ -156,9 +156,9 @@ def build(fig=False, near=2600):
     for i in range(3): rp.box((0, 5.9 + 0 * i, .035), (3.0, .32, .035), worn('ramp', (.02, .02, .021), .7, bump=.5, bsc=60), bev=.012); rp.box((-.9 + i * .9, 5.9, .056), (.5, .1, .012), worn('rampy', (.6, .42, .02), .6), bev=.004)
     for s in (-1, 1): rp.box((s * 5.5, YS + .7, SH + .16), (.7, .42, .3), k, rot=(.5, 0, 0), bev=.03); rp.box((s * 5.5, YS + .49, SH + .19), (.62, .01, .24), worn('grille', (.03, .03, .032), .6, .5, bump=1, bsc=300), rot=(.5, 0, 0), bev=.002); [rp.box((s * 8.3, 6.6, 1.0 + q * 1.0), (.75, .7, .96), k, bev=.03) for q in range(4)]
     for i in range(5): rp.box((-4 + i * 1.9 + rr.random(), YS + 2 + rr.random(), SH + .001), (.05, .5 + rr.random(), .003), rr.choice((gf, wt)), rot=(0, 0, rr.uniform(-1.5, 1.5)), bev=.0005)
-    c1 = cup('cup1', .55); rp.box((-3.1, YW - 1.5, SH + .5), (.5, .5, 1.0), bk, bev=.02); rp.obj('kit'); inst(c1, (-3.1, YW - 1.5, SH + 1.0)); spot((-3.1, YW - 5, 6.6), (-3.1, YW - 1.5, SH + 1.2), 120, (1, .93, .8), 7, .6, .04, 'trophy')
+    c1 = cup('cup1', .55); rp.box((3.35, YW - 1.35, SH + .5), (.5, .5, 1.0), bk, bev=.02); rp.obj('kit'); inst(c1, (3.35, YW - 1.35, SH + 1.0)); spot((3.1, YW - 5, 6.6), (3.35, YW - 1.35, SH + 1.2), 120, (1, .93, .8), 7, .6, .04, 'trophy')
     # room tone, so black still has shape: faint cool top light on the crowd, LED spill for the big moments
-    area((0, -7.5, 8.4), (0, 1, 0), 240, (.62, .77, 1), 16, 1.2, 'tone'); lg(area((0, 4, 6), (0, -4, 0), 260, (.9, .95, 1), 10, 1, 'crowdlight'), 'b')
+    area((0, -7.5, 8.4), (0, 1, 0), 240, (.62, .77, 1), 16, 1.2, 'tone').visible_glossy = False; lg(area((0, 4, 6), (0, -4, 0), 130, (.9, .95, 1), 10, 1, 'crowdlight'), 'b').visible_glossy = False
     for s in (-1, 1): (area((s * 4.5, 7, 3.4), (s * 5, -2, 1), 70, (1, .32, .28), 5, 1.5, 'spill'), area((s * 7.2, 12.6, 6.2), (s * 11.5, 6.5, 1.5), 150, (.8, .88, 1), 1.6, 1.6, 'standkey'), area((s * 15, 4, 6.5), (s * 11, 7, 1.5), 90, (1, .12, .1), 5, .8, 'standrim'))
     P0 = Vector((0, OCHE - .05, SH)); Z = P0 + Vector((0, 0, 1.4)); area(P0 + Vector((2.3, 1.35, 2.7)), Z, 95, (.86, .93, 1), .7, name='key'); area(P0 + Vector((-1.7, -1.9, 2.5)), Z, 110, (1, .05, .05), .5, name='rim'); area(P0 + Vector((-2.2, 1.8, 1.2)), Z, 7, (.6, .75, 1), 1.4, name='fill')
     for n_ in ('key', 'rim', 'fill'): bpy.data.objects[n_].light_linking.receiver_collection = figcol()

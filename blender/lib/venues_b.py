@@ -238,7 +238,7 @@ def lg(o, g): o['lg'] = g; return o
 def only(gs):
     '''leave on only the light groups in gs'''
     for o in bpy.context.scene.objects:
-        if o.type == 'LIGHT' or o.get('beam'): o.hide_render = o.get('lg', 'rest') not in gs
+        if o.type == 'LIGHT' or o.get('beam'): o.hide_render = o.get('lg', 'rest') not in gs or bool(o.get('veil'))
     for n, m in MATS.items():
         on = GROUP.get(n, 'rest') in gs
         for nd in m.node_tree.nodes:
@@ -591,6 +591,13 @@ def tidy(cam, P, rad=.85):
     for o in bpy.context.scene.objects:
         if not o.get('std'): continue
         p = o.location.xy; t = max(0, min(1.35, (p - a).dot(b - a) / (b - a).length_squared)); o.hide_render = (p - (a + (b - a) * t)).length < rad
+def unveil(cam):
+    '''a beam that the lens sits inside only greys the picture: leave it out of this view'''
+    c = cam.matrix_world.translation
+    for o in bpy.context.scene.objects:
+        if not o.get('beam'): continue
+        d = o.matrix_world.to_3x3() @ Vector((0, 0, -1)); L = d.length; d.normalize(); t = (c - o.matrix_world.translation).dot(d); q = (c - o.matrix_world.translation - d * t).length; rad = .085 + max(0, t) * max(v.co.x for v in o.data.vertices) / L
+        o['veil'] = 1 if -.5 < t < L * 1.05 and q < rad * 1.9 + .25 else 0
 def roll(px):
     '''very bright colours run toward white like film does, so a warm bulb never clips to yellow'''
     m = px.max(2, keepdims=True); return px + (m - px) * (m * m / (m * m + 30)) * .85
