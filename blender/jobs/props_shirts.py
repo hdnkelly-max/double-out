@@ -88,7 +88,7 @@ def build(b, t, des, tx):
         C = catmull(X[L_], 4, True)
         for _ in range(30): C = C * .5 + (np.roll(C, 1, 0) + np.roll(C, -1, 0)) * .25
         c0 = C.mean(0); ax_ = c0 - np.array([s * 19, .3, -13]); ax_ /= np.linalg.norm(ax_); c0 = c0 - ax_ * 1.2; C = C - np.outer((C - c0) @ ax_, ax_); CUF[s] = (C, c0, ax_)
-        al = (X - c0) @ ax_; m_ = (UVs[:, 0] * s > 24) & (al > -.9); X[m_] = X[m_] - np.outer(al[m_] + .9, ax_) ; rv = X - c0 - np.outer((X - c0) @ ax_, ax_); X[m_] -= rv[m_] * .06
+        al = (X - c0) @ ax_; m_ = (UVs[:, 0] * s > 27.5) & (UVs[:, 1] > -38) & (al > -.9); X[m_] = X[m_] - np.outer(al[m_] + .9, ax_) ; rv = X - c0 - np.outer((X - c0) @ ax_, ax_); X[m_] -= rv[m_] * .06
     # the shirt, seams welded
     rep = np.arange(len(X)); rep[SEAM + NF] = SEAM; keep = np.unique(rep); new = -np.ones(len(X), int); new[keep] = np.arange(len(keep)); faces = [tuple(dict.fromkeys(new[rep[f]])) for f in F]; ok = [i for i, f in enumerate(faces) if len(f) >= 3]
     me = bpy.data.meshes.new('polo'); me.from_pydata([tuple(p) for p in X[keep]], [], [faces[i] for i in ok]); L = me.uv_layers.new(name='UV'); fu = np.concatenate([(UV[F[i]][:len(faces[i])] + (46, 76)) / (92, 78) for i in ok]); L.uv.foreach_set('vector', fu.astype(np.float32).ravel()); fs = np.array([SIDE[F[i][0]] for i in ok]); EMB.clear(); A1 = art(b, t, des, tx); me.materials.append(cloth('front', tex_=A1, hgt=relief(False))); me.materials.append(cloth('back', tex_=art(b, t, des, tx, True), hgt=relief(True))); me.polygons.foreach_set('material_index', fs.astype(np.int32)); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.update()
