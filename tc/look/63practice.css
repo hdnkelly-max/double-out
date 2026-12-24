@@ -6,9 +6,9 @@ html.look:not(#_) .pr-in{display:flex;flex-direction:column;gap:16px;min-height:
 html.look:not(#_) .pr-top{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;min-height:44px}
 html.look:not(#_) .pr-top>span:nth-child(2){text-align:center;font:600 16px/1 var(--lk-body)}
 html.look:not(#_) .pr-a{text-align:right;font:500 14px/1 var(--lk-body);color:var(--lk-muted)}html.look:not(#_) .pr-a b{font-weight:600;color:var(--lk-text)}
-html.look:not(#_) #prS h1{margin:0;font:400 56px/.95 var(--lk-disp);letter-spacing:.01em;text-transform:uppercase}
+html.look:not(#_) :is(#prS,.pr-tab .pr-hero) h1{margin:0;font:400 56px/.95 var(--lk-disp);letter-spacing:.01em;text-transform:uppercase}
 html.look:not(#_) #prS h1.g{color:var(--lk-gold)}
-html.look:not(#_) .pr-hero{display:flex;flex-direction:column;gap:8px;padding:8px 0 8px}
+html.look:not(#_) .pr-hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:min(38vh,320px);margin:0 -16px;padding:0 16px 8px;background:linear-gradient(180deg,rgba(11,12,14,.1),rgba(11,12,14,.2) 40%,#0B0C0E 96%),var(--pr-bg,none) 50% 40%/cover no-repeat}html.look:not(#_) .pr-hero>*{position:relative}html.look:not(#_) .pr-hero>.pr-man{position:absolute;right:-24px;bottom:72px;display:block}html.look:not(#_) .pr-man .on6-fg{height:min(36vh,300px)}html.look:not(#_) .pr-hero h1,html.look:not(#_) .pr-hero p{max-width:62%}html.look:not(#_) .pr-hero>small{color:#E4E1DA!important}
 html.look:not(#_) .pr-hero>small{font:600 14px/1 var(--lk-body);color:var(--lk-muted)}
 html.look:not(#_) .pr-hero p,html.look:not(#_) .pr-lead{margin:0 0 6px;font:500 16px/1.4 var(--lk-body);color:#D6D3CC}
 html.look:not(#_) .pr-list .lk-row-p{background:none;width:36px;color:var(--lk-muted)}
@@ -41,7 +41,7 @@ html.look:not(#_) .pr-next em{margin-left:auto;font:600 15px/1 var(--lk-body);fo
 html.look:not(#_) #prS footer{position:sticky;bottom:0;display:flex;flex-direction:column;gap:10px;margin-top:auto;padding:12px 0 0;border:0;background:linear-gradient(180deg,rgba(11,12,14,0),#0B0C0E 24px)}
 html.look:not(#_) .pr-free{margin-top:auto}
 /* the dock, in the place the match dock has */
-html.look:not(#_) body.pr-on :is(#drillBar,.sbrow,#s4bug){display:none!important}
+html.look:not(#_) body.pr-on :is(#drillBar,.sbrow,#s4bug,#hr,#outshot){display:none!important}html.look:not(#_) body.pr-on .pulse{border:0;background:none;box-shadow:none}
 html.look:not(#_) #prDock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr 32px;height:calc(var(--lk-sb,132px) + var(--lk-pull,0px));padding:0 0 var(--lk-pull,0px);background:linear-gradient(180deg,var(--lk-raised),var(--lk-surface));color:var(--lk-text);font-family:var(--lk-body);pointer-events:none}
 html.look:not(#_) #prDock .a{display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:end;gap:4px 14px;padding:0 0 0 16px}
 html.look:not(#_) #prDock .a>small{grid-column:1/-1;font:500 13px/1 var(--lk-body);color:var(--lk-muted)}
