@@ -64,5 +64,23 @@ w=lambda n,b:open(os.path.join(S,n),'w').write(f'<svg xmlns="http://www.w3.org/2
 w('tops_logo.svg',f'{defs}<g stroke-linejoin="round"><path d="{bed()}" fill="{INK}" stroke="{INK}" stroke-width="7"/><path d="{L}" fill="{INK}" stroke="{INK}" stroke-width="7"/><path d="{bed()}" fill="url(#tlR)" stroke="url(#tlS)" stroke-width="2.6"/><path d="{L}" fill="url(#tlC)" stroke="url(#tlC)" stroke-width="1.6"/><path d="{N}" fill="url(#tlC)"/></g>')
 w('tops_logo_flat.svg',f'<path d="{bed()}" fill="{RED}"/><path d="{L}" fill="{CR}" stroke="{CR}" stroke-width="1.6"/><path d="{N}" fill="{CR}"/>')
 w('tops_logo_mono.svg',f'<path fill="currentColor" fill-rule="evenodd" d="{bed()}{N}"/><path d="{L}" fill="currentColor"/>')
-json.dump({'letters':let,'num':num,'bed':dict(cx=CX,cy=CY,r1=R1,r2=R2,half=half),'base':BASE,'w':W,'top':TOP},open(os.path.join(ROOT,'blender/jobs/logo_paths.json'),'w'))
+# outlines for the solid logo, grown and shrunk as real shapes (one glyph at a time, holes kept), so no curve in Blender ever offsets itself inside out
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
+def flat(c,n=14):
+    P=[]
+    for a,b,c2,e in c:
+        for i in range(n): t=i/n; u=1-t; P.append((u**3*a[0]+3*u*u*t*b[0]+3*u*t*t*c2[0]+t**3*e[0],u**3*a[1]+3*u*u*t*b[1]+3*u*t*t*c2[1]+t**3*e[1]))
+    return P
+def shapes(C):
+    g=[Polygon(flat(c)).buffer(0) for c in C]; g.sort(key=lambda x:-x.area); out=[]
+    for x in g:
+        for k,o in enumerate(out):
+            if o.contains(x.representative_point()): out[k]=o.difference(x); break
+        else: out.append(x)
+    return sorted(out,key=lambda x:x.centroid.x)
+def rings(g): return [[[round(x,3),round(y,3)] for x,y in r.coords[:-1]] for q in(g.geoms if g.geom_type=='MultiPolygon' else [g]) for r in[q.exterior,*q.interiors]]
+off=lambda gs,d_:[rings(x.buffer(d_,quad_segs=12,join_style=('round' if d_>0 else 'mitre'),mitre_limit=2).simplify(.03)) for x in gs]
+bp=[arc(R2,-half+2*half*i/90) for i in range(91)]+[arc(R1,half-2*half*i/90) for i in range(91)]; bs=[Polygon(bp)]; ls=shapes(let); ns=shapes(num); assert len(ls)==4 and [len(x.interiors) for x in ls]==[0,1,1,0],'TOPS: four letters, holes in the O and the P'; assert len(ns)==2
+json.dump({'steel':off(ls,0),'enamel':off(ls,-5.4),'num':off(ns,-.4),'bsteel':off(bs,0),'benamel':off(bs,-5.6),'bed':dict(cx=CX,cy=CY,r1=R1,r2=R2,half=half),'base':BASE,'w':W,'top':TOP},open(os.path.join(ROOT,'blender/jobs/logo_paths.json'),'w'))
 for n in os.listdir(S): print(n,os.path.getsize(os.path.join(S,n)))

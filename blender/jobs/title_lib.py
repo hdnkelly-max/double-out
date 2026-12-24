@@ -1,7 +1,7 @@
 # TOPS title key art: shared helpers (figures, poses, darts, materials). Used by title_*.py. bpy 5.3.
 import bpy, os, math, random
 from mathutils import Vector, Matrix, Quaternion
-SITE=os.environ.get('SITE','.'); OUT=os.environ.get('OUT','/tmp')
+R_=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..')); SITE=os.environ.get('SITE') or os.path.join(R_,'_site'); OUT=os.environ.get('OUT') or os.path.join(R_,'blend_out')   # the workflow sets both for the first command on a RENDER line only
 M='mixamorig:'
 def reset(samples=64,w=480,h=960,transparent=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)

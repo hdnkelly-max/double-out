@@ -33,10 +33,14 @@
     const r = $id('btnRetry'); l.classList.toggle('lkt-off', !!r && !r.hidden); TOPS_STAGE.show(l, { scene: 'palace', who: 'group', name: 'TOPS' }); }
 
   /* the dress goes on in the same task as the screen, then again whenever an older layer moves a piece */
-  let q = 0; const run = () => { q = 0; try { const l = $id('login'), t = $id('title'); if (vis(l)) login(); else if (vis(t)) title(); else { if (t) delete t.dataset.lkIn; TOPS_STAGE.hide(); } } catch (e) { console.warn('look title', e); } };
+  let q = 0; const run = () => { q = 0; try { const l = $id('login'), t = $id('title'), w = $id('s3Wel'); if (w) { shade(w); TOPS_STAGE.show(w, { scene: 'kauri', who: null, name: 'TOPS' }); } else if (vis(l)) login(); else if (vis(t)) title(); else { if (t) delete t.dataset.lkIn; TOPS_STAGE.hide(); } } catch (e) { console.warn('look title', e); } };
   const soon = () => { if (!q) q = requestAnimationFrame(run); };
   ['showTitle', 'showLogin'].forEach(n => { if (typeof window[n] !== 'function') return; const f = window[n], w = function () { const r = f.apply(this, arguments); run(); return r; }; Object.keys(f).forEach(k => { w[k] = f[k]; }); window[n] = w; try { if (n === 'showTitle') showTitle = w; else showLogin = w; } catch (e) {} });
   ['title', 'login'].forEach(id => { const e = $id(id); if (e) new MutationObserver(m => { if (m.some(x => !(x.target.closest && x.target.closest('.lkt-stage')))) soon(); }).observe(e, { attributes: true, attributeFilter: ['hidden', 'class'], childList: true, subtree: true }); });
+
+  try { new MutationObserver(m => { if (m.some(x => [...x.addedNodes, ...x.removedNodes].some(n => n.id === 's3Wel'))) soon(); }).observe(document.body, { childList: true }); } catch (e) {}
+  /* the player's own figure can be named a moment after the title opens (the save arrives, a look is chosen) */
+  let lastWho = ''; setInterval(() => { try { const t = $id('title'); if (!t || t.hidden || document.hidden) return; const k = who() + '|' + (save.name || '') + has(); if (k !== lastWho) { lastWho = k; soon(); } } catch (e) {} }, 700);
 
   /* the bare 3D board must never be what a player looks at outside a match (seen in the rig: sign-in hidden, title not open). If no screen at all is up for 1.2 s after the boot, the title opens. */
   const SCR = ['title', 'login', 'hub', 'rbApp', 'creator', 'friends', 'skills', 'intro', 'msg', 'credits', 'perks', 'lesson', 'loading', 'cardDraft', 's4Town', 's3Wel', 's4Rw'];
