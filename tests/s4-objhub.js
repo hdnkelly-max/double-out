@@ -79,9 +79,9 @@ const junk = t => !t || /NaN|undefined|null|\[object|—|–|\$NaN|\s{2,}/.test(
   if (cal.coming.some(r => r.every === 1)) f.push('P an every-week event is listed as coming');
   for (const r of cal.coming) { const on = C.calendar(Object.assign({}, c, { week: r.from })).some(e => e.id === r.id), off = !C.calendar(Object.assign({}, c, { week: r.from - 1 })).some(e => e.id === r.id) || true; if (!on) f.push('P coming row not on that week: ' + JSON.stringify(r)); }
   if (cal.coming.length && cal.coming[0].from <= cal.week) f.push('P coming starts in the past');
-  // quiet week (Opens level, a week with nothing on)
-  const q = C.newCareer({ bank: 800 }); q.level = 2; let w = 1; for (; w < 12; w++) { q.week = w; if (!C.calendar(q).length) break; }
-  if (C.calendar(q).length) f.push('P could not find a quiet Opens week'); else { const cq = O.calendar({ circuit: q }, D); if (!cq.quiet || cq.next.kind !== 'rest' || !/week \d+$/.test(cq.next.sub)) f.push('P quiet week ' + JSON.stringify(cq && cq.next)); else { const nw = +/week (\d+)$/.exec(cq.next.sub)[1]; if (nw !== C.nextEventWeek(q)) f.push('P quiet week next event week wrong'); } }
+  // quiet week (S5: only the Palace has them, between a floor event you have played and the next; the Opens and the DPNZ Tour are on every week)
+  const q = C.newCareer({ bank: 800 }); q.level = 6; q.bank = 5000; let w = 24; for (; w < 45; w++) { q.week = w; q.history = [{ id: 'pt_floor', week: w - 1, level: 6, fin: 'L64' }, { id: 'pt_euro', week: w - 1, level: 6, fin: 'L32' }]; if (!C.calendar(q).length) break; }
+  if (C.calendar(q).length) f.push('P could not find a quiet Palace week'); else { const cq = O.calendar({ circuit: q }, D); if (!cq.quiet || cq.next.kind !== 'rest' || !/week \d+$/.test(cq.next.sub)) f.push('P quiet week ' + JSON.stringify(cq && cq.next)); else { const nw = +/week (\d+)$/.exec(cq.next.sub)[1]; if (nw !== C.nextEventWeek(q)) f.push('P quiet week next event week wrong'); } }
   // a live event: next is the booked event, this week is "you are in"
   const l = C.newCareer({ bank: 800 }); C.book(l, 'pub_night'); const cl = O.calendar({ circuit: l }, D); if (cl.next.kind !== 'live' || !cl.live || cl.here.length) f.push('P live calendar ' + JSON.stringify(cl && [cl.next, cl.live, cl.here.length]));
   // after a result the last line is there
