@@ -1,0 +1,35 @@
+390 a_empty: house 381 wide, heads about 17-17 px, reds 1
+390 b_first: house 381 wide, heads about 17-17 px, reds 1
+390 c0_sheet: house 381 wide, heads about 17-17 px, reds 2
+390 drop frame 0 at 32 ms
+390 drop frame 1 at 165 ms
+390 drop frame 2 at 254 ms
+390 drop frame 3 at 358 ms
+390 drop frame 4 at 475 ms
+390 drop frame 5 at 597 ms
+390 drop frame 6 at 713 ms
+390 drop frame 7 at 831 ms
+390 drop frame 8 at 947 ms
+390 bank 140 > 115, built 1
+390 d_inside: house 1218 wide, heads about 56-56 px, reds 2
+390 e_third: house 363 wide, heads about 17-18 px, reds 1
+390 e_in_oche: house 1163 wide, heads about 54-57 px, reds 2
+390 f_opens: house 363 wide, heads about 17-19 px, reds 1
+390 g_due: house 363 wide, heads about 17-17 px, reds 1
+390 g_sheet: house 363 wide, heads about 17-17 px, reds 2
+390 h_twothirds: house 348 wide, heads about 16-16 px, reds 1
+390 i_done_lodge: house 381 wide, heads about 17-18 px, reds 1
+390 i_in_trophy: house 1184 wide, heads about 54-54 px, reds 2
+390 i_in_bar: house 1218 wide, heads about 55-56 px, reds 1
+390 i_in_stage: house 453 wide, heads about 21-21 px, reds 1
+390 i_in_yard: house 1218 wide, heads about 55-56 px, reds 1
+390 i_in_lounge: house 1218 wide, heads about 56-56 px, reds 2
+390 i_in_up: house 666 wide, heads about 30-31 px, reds 2
+390 i_in_cards: house 1218 wide, heads about 55-56 px, reds 2
+390 j_done_penthouse: house 381 wide, heads about 17-18 px, reds 1
+--- log
+390 e_third: page.click: Timeout 60000ms exceeded.
+404 /assets/cards/art/littler.webp
+404 /assets/cards/art/taylor.webp
+404 /assets/cards/art/mvg.webp
+390 i_done_lodge: page.click: Timeout 60000ms exceeded.

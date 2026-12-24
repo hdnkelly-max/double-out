@@ -1,0 +1,5 @@
+FAIL s5-yourplace (2 of 50)
+ - 360 last 8 Play is on the first screen 583
+ - 360 done 8 Play is on the first screen 583
+
+exit 1
