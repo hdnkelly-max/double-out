@@ -33,7 +33,7 @@ const dir = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) || path.r
         window.__bsInst = { pending: () => ({ to: P.to.size, iv: P.iv.size, raf: P.raf.size, mo: P.mo.size, total: P.to.size + P.iv.size + P.raf.size + P.mo.size, made: P.made }) }; } }, o);
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort());
     if (o.cpu) { const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: o.cpu }); }
-    await p.goto(base + qs, { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3, null, { timeout: 300000 }); await p.waitForTimeout(800); return { ctx, p }; };
+    await p.goto(base + qs + '&feel=0' /* look 30feel replaces these cuts with the follow camera and the player's own celebration; they stay for the switch-off path */, { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_S3, null, { timeout: 300000 }); await p.waitForTimeout(800); return { ctx, p }; };
   const start = (p, LV, ev) => p.evaluate(([LV, ev]) => { save.authSeen = true; save.lessonDone = true; save.totThrows = 500; save.name = 'Hayden Kelly'; newCareer(); save.tcWelSeen = 1; save.v3NewLook = Date.now();
     const c = career(), k = c.circuit; k.level = LV; c.tier = LV; k.week = 10; c.bank = 50000; k.grants = { [LV]: 1 }; k.card = LV >= 5; save.walkon = 'venue'; persist(); $('login').hidden = true;
     try { TOPS_TOWNVIEW.close('t'); } catch (e) {} try { delete TC_API.st().welPend } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Wel').forEach(e => e.remove());

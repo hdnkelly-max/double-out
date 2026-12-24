@@ -21,7 +21,7 @@
   function medium(d) {
     const el = document.createElement('div'); el.className = 's4m-med'; el.dataset.tier = 'medium'; el.setAttribute('role', 'status');
     const v5 = document.documentElement.classList.contains('s4scene'); if (v5) el.classList.add('v5');
-    el.innerHTML = `<div class="pl">${v5 ? '<img class="fg" alt="" src="s3/town/art/home/s4char/C_pump.webp">' : `<img alt="" src="${DIR}medium_plate_blank@2x.png">`}<div class="tx"><small>${esc(d.kicker || '')}</small><b>${esc(d.big)}</b>${d.line ? `<span>${esc(d.line)}</span>` : ''}</div></div>`;
+    el.innerHTML = `<div class="pl">${v5 ? (window.TOPS_MEART ? TOPS_MEART('win', 'fg') : '') : `<img alt="" src="${DIR}medium_plate_blank@2x.png">`}<div class="tx"><small>${esc(d.kicker || '')}</small><b>${esc(d.big)}</b>${d.line ? `<span>${esc(d.line)}</span>` : ''}</div></div>`;
     host().appendChild(el); setTimeout(() => end(el), 2400); return el; }
   function major(d) {
     if (cur) end(cur, true);
@@ -57,7 +57,7 @@
       const api = window.TC_API, D = api && api.D, st = api && api.st && api.st(), name = (n.querySelector('div > b') || {}).textContent || '';
       const T = D && D.TROPHIES.find(x => x.n === name), rec = st && T && (st.troph.find(x => x.id === T.id) || { wins: [] }), w = rec && rec.wins[rec.wins.length - 1];
       n.remove();
-      major({ kicker: 'Title won', title: name, line: w ? [w.opp ? 'Final v ' + w.opp : '', w.score, w.venue].filter(Boolean).join(' · ') : 'A new trophy for the cabinet', img: T ? 'assets/cards/' + T.img + '.webp' : null });
+      major({ kicker: 'Title won', title: name, line: w ? [w.opp ? 'Final v ' + w.opp : '', w.score, w.venue].filter(Boolean).join(' · ') : 'A new trophy for the cabinet', img: T ? (window.TOPS_PROPS && TOPS_PROPS.url('trophies', T.img)) || 'assets/cards/' + T.img + '.webp' : null });
     } catch (e) {}
   }))).observe(document.body, { childList: true, subtree: true });
 })();

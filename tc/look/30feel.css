@@ -19,3 +19,11 @@ html.look body.feel-hold.lk-match #pullArea{opacity:0!important;pointer-events:n
 html.look #s4Intro.out,html.look #bsCut.out{max-width:none!important;min-height:0!important;border-left:0!important;letter-spacing:normal!important;text-transform:none!important;font-family:inherit!important;font-size:inherit!important;font-weight:inherit!important}
 /* the frame round the player's pane belongs to the two-pane view, not to the follow camera */
 html.look body.lk-cine .mx-pf{display:none!important}
+/* under the follow camera there is no split line: the straps stand on the dock, so nothing covers the bed the dart is in (the 180 keeps its place under the three darts) */
+html.look body.lk-cine.lk-phone.lk-match{--hu-sy:calc(var(--lk-py) + var(--lk-ph))}
+html.look body.lk-cine.lk-phone.lk-match .s4max:not(.s4co){--hu-sy:var(--lk-py)}
+/* a winning double is said once: the strap with the bed and the checkout */
+html.look:not(#_) body.lk-match:has(.py-dbl) .mid .callout.show{display:none!important}
+html.look:not(#_) body.lk-match:has(.py-dbl) #lkBand:is(.lk-win,.lk-out){display:none!important}
+/* the cream match-dart line has no words while the dart flies: under the follow camera it is the dock's own colour, not an empty bar */
+html.look:not(#_) body.lk-cine.lk-match #s4bug .bft{background:#0B0C0E!important}

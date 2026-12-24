@@ -80,7 +80,7 @@
       const cost = ev ? (ev.entry || 0) + (ev.travel || 0) : 0, togo = Math.max(0, cost - bank), pc = cost ? Math.min(100, bank / cost * 100) : 0, btn = rc.querySelector('button');
       const keep = btn ? btn : null; rc.classList.add('s5qs');
       rc.innerHTML = `<div class="s5qart" style="background-image:url(assets/cards/art/rd_qschool.webp)"><span class="tagp k">Week ${wk}${wk > now ? ' · in ' + (wk - now) + ' week' + (wk - now === 1 ? '' : 's') : ''}</span><h4>Q-School<br><em>One Tour Card.</em></h4></div>`
-                + `<div class="s5qc"><div class="red"><small>Semi-final</small><b>TOUR CARD</b><span>Pro Tour, UK</span></div><div><small>Played at</small><b>YOUR LEVEL</b><span>field to match</span></div>${cost ? `<div class="gold"><small>Trip cost</small><b>${cash(cost)}</b><span>with travel</span></div>` : ''}</div>`
+                + `<div class="s5qc"><div class="red"><small>Last 32</small><b>TOUR CARD</b><span>Pro Tour, UK</span></div><div><small>Played at</small><b>YOUR LEVEL</b><span>field to match</span></div>${cost ? `<div class="gold"><small>Trip cost</small><b>${cash(cost)}</b><span>with travel</span></div>` : ''}</div>`
         + (cost ? `<div class="s5qs-sv"><span>You have ${cash(bank)} in the tour budget</span><b>${togo ? cash(togo) + ' to go' : 'Covered'}</b></div><div class="s5qs-bar"><i style="width:${pc.toFixed(0)}%"></i></div>` : '');
       if (keep) rc.appendChild(keep);
       rc.insertAdjacentHTML('beforeend', `<p class="s5ql">Optional. Reach the last 32${ev && ev.where ? ' in ' + esc(ev.where) : ''} and you're on the Pro Tour from a UK base. The DPNZ Tour runs every week while you wait.</p>`); }
