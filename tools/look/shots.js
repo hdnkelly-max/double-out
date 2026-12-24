@@ -1,9 +1,9 @@
-// Look-dev stills. usage: node tools/look/shots.js "<group>" <outdir>     groups: menus | desktop | result | match <tier 0-6> | ui <360|390|430|d>  (every sub-screen and sheet of Circuit, Mates, Shop, Locker, Money, Calendar, Menu, with an audit per screen in audit_<w>.txt)
-// Look-dev stills. usage: node tools/look/shots.js "<group>" <outdir>     groups: menus | desktop | result | features | match <tier 0-6>
-// Look-dev stills. usage: node tools/look/shots.js "<group>" <outdir>     groups: menus | desktop | result | match <tier 0-6> | cast
+// Look-dev stills. usage: node tools/look/shots.js "<group>" <outdir>     groups: menus | desktop | result | features | match <tier 0-6> | ui <360|390|430|d>  (every sub-screen and sheet of Circuit, Mates, Shop, Locker, Money, Calendar, Menu, with an audit per screen in audit_<w>.txt) | board <tier 0-6[,tier...]> (board close-ups at DPR 3)
 // Serves the built page over http, blocks every live service, seeds a mid-career save, and writes real screenshots (390x844 @2 unless said).
+if (/^perf\b/.test(process.argv[2] || '')) return void require('./perf.js');   /* perf static | slow | fast | gpu | soak: speed and weight against budget.json */
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const [grp, arg] = (process.argv[2] || 'menus').split(' '); const out = path.resolve(process.argv[3] || 'shots_out'); fs.mkdirSync(out, { recursive: true });
+if (grp === 'career') { process.argv = [process.argv[0], process.argv[1], arg || 'climb', out]; require('./career.js'); return; }   // the career playthrough
 const root = path.resolve(__dirname, '../..'); const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.css': 'text/css', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; let f = path.join(root, u); if (!fs.existsSync(f) && fs.existsSync(path.join(root, 's3', u))) f = path.join(root, 's3', u); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
 const QS = process.env.QS || '';
@@ -66,7 +66,7 @@ if (grp === 'feel') { srv.close(); const r = require('child_process').spawnSync(
     log.push('no art: ' + (f.filter(r => !/look\/cast/.test(r[2])).map(r => r[1]).join(' ') || 'none')); await sheet(f.map(r => `<div style="width:60px;text-align:center"><img src="${r[2]}" class="pt" style="width:60px;height:60px;border-radius:50%;border:0"><br>${r[1].slice(1)}</div>`).join('')); await p.waitForTimeout(1200); await shot(p, 'c_3_faces');
   }
   if (grp === 'match' || grp === 'result') {
-    const tier = grp === 'match' ? +(arg || 0) : 1; const p = await open(390, 844, 2, true); await boot(p); await seed(p); await boot(p); await p.waitForFunction(() => V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }).catch(() => log.push('rig not ready'));
+    const tier = grp === 'match' ? +(arg || 0) : 1; const p = await open(390, 844, grp === 'match' && process.env.DSF ? +process.env.DSF : 2, true); await boot(p); await seed(p); await boot(p); await p.waitForFunction(() => V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }).catch(() => log.push('rig not ready'));
     await p.evaluate(tier => { $('login').hidden = true; const n = nextOpponent(); const o = { mode: 'career', tier, p0: 'Hayden', oppKey: n.oppKey, oppName: n.oppName, oppAvg: 50, legs: 3, start: 501 }; beginMatch(o); }, tier);
     await p.waitForTimeout(2500); await shot(p, `t${tier}_1_intro`);
     for (let i = 0; i < 25; i++) { const more = await p.evaluate(() => { const g = document.querySelector('.go'); if (g && g.offsetParent) { g.click(); return true; } const it = document.getElementById('intro'); if (it && it.classList.contains('show')) { it.click(); return true; } return false; }); if (!more && i > 3) break; if (i === 1) await shot(p, `t${tier}_2_walkon`); await p.waitForTimeout(700); }
@@ -133,5 +133,17 @@ if (grp === 'feel') { srv.close(); const r = require('child_process').spawnSync(
     await step('mates', () => tab('mate'), { wait: 2500, more: 1 });
     fs.writeFileSync(path.join(out, `audit_${arg || 390}.txt`), audit.join('\n\n'));
   }
+  /* board <tier>: the board pane alone at DPR 3, drawn at full phone resolution: aim at T20, three darts in T20, the bull, D20 and T19, the reticle on every colour, and what it costs */
+  if (grp === 'board') for (const tier of String(arg || 0).split(',').map(Number)) { const p = await open(390, 844, 3, true); await boot(p); await seed(p); await boot(p); await p.waitForFunction(() => V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }).catch(() => log.push('rig not ready'));
+    await p.evaluate(tier => { $('login').hidden = true; const n = nextOpponent(); V.walkOn = () => {}; beginMatch({ mode: 'career', tier, p0: 'Hayden', oppKey: n.oppKey, oppName: n.oppName, oppAvg: 50, legs: 3, start: 501 }); }, tier);
+    for (let i = 0; i < 25; i++) { const more = await p.evaluate(() => { const g = document.querySelector('.go'); if (g && g.offsetParent) { g.click(); return true; } const it = document.getElementById('intro'); if (it && it.classList.contains('show')) { it.click(); return true; } return false; }); if (!more && i > 3) break; await p.waitForTimeout(700); }
+    await p.waitForTimeout(5000); await p.waitForFunction(() => !window.TOPS_BOARD5 || TOPS_BOARD5.on || TOPS_BOARD5.failed, null, { timeout: 60000 }).catch(() => log.push('board5 not ready'));
+    await p.evaluate(() => { S.bull = null; S.cur = 0; S.view = 0; S.busy = true; TOPS_R.setPixelRatio(3); dispatchEvent(new Event('resize')); const a = S.aim; window.__aim = (x, y) => { a.x = x; a.y = y; S.sway.x = S.sway.y = 0; const Z = window.__lkZ; if (Z) { Z.cx = Z.tx = x / 1000 * 1; Z.cy = Z.ty = 1.73 - y / 1000; } }; document.querySelectorAll('#hint,.hint').forEach(e => e.style.opacity = 0); });
+    const bs = async n => shot(p, `b${tier}_${n}`, { clip: { x: 0, y: 44, width: 390, height: 410 } }); const aim = async (x, y, n) => { await p.evaluate(([x, y]) => { __aim(x, y); }, [x, y]); await p.waitForTimeout(2600); await bs(n); };
+    await aim(0, -103, '1_t20'); await aim(38, -118, '2_black_cream'); await aim(0, 0, '3_bull'); await aim(0, -166, '4_d20'); await aim(-32, 98, '5_t19'); await p.evaluate(() => __aim(0, -103)); await p.waitForTimeout(2500);
+    const stick = (x, y, who) => p.evaluate(([x, y, who]) => new Promise(r => { V.fly(who ? V.oppHandWorld() : V.handWorld(), x, y, who, 380, .05, r); }), [x, y, who]);
+    for (const [i, [x, y]] of [[-9, -104], [2, -101], [10, -105]].entries()) { await stick(x, y, 0); if (i === 0) { await p.waitForTimeout(1500); await bs('6_one'); } } await p.waitForTimeout(2200); await bs('7_three_t20');
+    await p.evaluate(() => V.clearDarts()); for (const [x, y] of [[-14, -120], [3, -103], [30, -90]]) await stick(x, y, 1); await p.waitForTimeout(2200); await bs('8_opp');
+    const c = await p.evaluate(() => { const r = TOPS_R, o = {}; const t = r.info.memory; V.clearDarts(); o.mem = { geo: t.geometries, tex: t.textures }; o.board = window.TOPS_BOARD5 && TOPS_BOARD5.cost; return o; }); console.log('cost ' + JSON.stringify(c)); fs.writeFileSync(path.join(out, `cost_${tier}.json`), JSON.stringify(c)); await p.context().close(); }
   fs.writeFileSync(path.join(out, `log_${grp}${arg || ''}.txt`), [...new Set(log)].join('\n')); console.log([...new Set(log)].slice(0, 30).join('\n')); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

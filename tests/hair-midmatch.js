@@ -10,7 +10,7 @@ const root=path.resolve(__dirname,'..');const srv=http.createServer((q,s)=>{cons
  const run=async(holdHair)=>{const p=await b.newPage({viewport:{width:360,height:640}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.route(/jsdelivr|supabase\.co|googleapis|gstatic/,r=>r.abort());let hairReq=0,release=null;const gate=new Promise(r=>release=r);
   await p.route(/hair\.glb$/,async r=>{hairReq++;if(holdHair)await gate;r.continue();});
-  await p.goto(`http://localhost:${port}/index.html`);await p.waitForFunction(()=>typeof V!=='undefined'&&V._qa&&V._qa.rigReady&&V._qa.rigReady(),null,{timeout:240000});
+  await p.goto(`http://localhost:${port}/double-out.html`);await p.waitForFunction(()=>typeof V!=='undefined'&&V._qa&&V._qa.rigReady&&V._qa.rigReady(),null,{timeout:240000});
   return {p,errs,hair:()=>hairReq,release};};
  // 1 the hub fetches hair.glb when the next fixture is Big Mal
  {const {p,errs,hair}=await run(false);
@@ -31,9 +31,9 @@ const root=path.resolve(__dirname,'..');const srv=http.createServer((q,s)=>{cons
    window.__cc=0;const st=window.setTimeout;window.setTimeout=function(fn,ms){try{if(ms===120&&typeof fn==='function'&&/setOpponentLook/.test(String(fn)))window.__cc++;(window.__ccs=window.__ccs||[]).push(String(new Error().stack).split('\n').slice(2,5).join(' / ').slice(0,300));}catch(e){}return st.apply(this,arguments);};/* charsChanged() schedules its rebuild this way */});
   await p.waitForTimeout(2500);const before=await p.evaluate(()=>Object.assign({},window.__rb));release();await p.waitForTimeout(6000);
   const after=await p.evaluate(()=>Object.assign({},window.__rb));
-  const ccs=await p.evaluate(()=>window.__ccs||[]);const hl=fs.readFileSync(path.join(root,'index.html'),'utf8').split('\n').findIndex(l=>l.includes('function loadHair('))+1;
-  const fromHair=ccs.filter(x=>x.includes('index.html:'+hl+':'));/* a character file reloading mid-match also rebuilds (loadChar): a different item, not counted here */
-  if(fromHair.length)f.push('hair.glb landing mid-match scheduled a full rebuild (charsChanged): '+JSON.stringify(fromHair));if(!hl)f.push('loadHair not found in index.html (test setup)');
+  const ccs=await p.evaluate(()=>window.__ccs||[]);const hl=fs.readFileSync(path.join(root,'double-out.html'),'utf8').split('\n').findIndex(l=>l.includes('function loadHair('))+1;
+  const fromHair=ccs.filter(x=>x.includes('double-out.html:'+hl+':'));/* a character file reloading mid-match also rebuilds (loadChar): a different item, not counted here */
+  if(fromHair.length)f.push('hair.glb landing mid-match scheduled a full rebuild (charsChanged): '+JSON.stringify(fromHair));if(!hl)f.push('loadHair not found in double-out.html (test setup)');
   if(!hair())f.push('the Pete match never asked for hair.glb (test setup)');
   if(after.venue!==before.venue||after.opp!==before.opp||after.me!==before.me)f.push('hair.glb landing mid-match rebuilt: '+JSON.stringify({before,after}));
   const inMatch=await p.evaluate(()=>!!(S&&!S.done));if(!inMatch)f.push('match ended early (test setup)');

@@ -19,6 +19,8 @@ const exr=fs.readFileSync(NM+'libs/fflate.min.js','utf8')+';\n'+fs.readFileSync(
 const envB64=n=>fs.readFileSync('env/'+n+'.exr.js','utf8').split('base64,')[1].split("'")[0];
 const mo=fs.readFileSync(NM+'libs/meshopt_decoder.js','utf8');
 const envs=`<script>${exr}</script>\n<script>${mo}\n;(function(){const G=THREE.GLTFLoader;if(!G)return;THREE.GLTFLoader=function(m){const l=new G(m);if(window.MeshoptDecoder)l.setMeshoptDecoder(MeshoptDecoder);return l;};THREE.GLTFLoader.prototype=G.prototype;})();window.TOPS_ASSETS=(Math.min(screen.width,screen.height)<700)?'assets/m/':'assets/';</script>\n<script>window.TOPS_ENV=${JSON.stringify({pub:envB64('apartment'),club:envB64('lobby'),stage:envB64('hall')})};</script>\n`;
+/* @when (tools/split/split.js): in the split page these modules are fetched, in their place, only when the expression is true: the street, and the bench proof, are hidden behind their flags */
+const when=(expr,code)=>`<script>/*@when ${expr}*/\n${code}</script>\n`;const BENCH="/[?&](bench|scene)=1/.test(location.search)||localStorage.tops_bench==='1'||localStorage.tops_scene==='1'";
 const c3=fs.readFileSync('career3.js','utf8');
 const v3=fs.existsSync('v03.js')?fs.readFileSync('v03.js','utf8'):'';
 const v4=fs.existsSync('v04.js')?fs.readFileSync('v04.js','utf8'):'';
@@ -83,7 +85,7 @@ const mu=fs.existsSync('tc/music.js')?`<script>${fs.readFileSync('tc/music.js','
 const s4c2=fs.existsSync('tc/s4cr2.js')?`<style>${fs.readFileSync('tc/s4cr2.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4cr2.js','utf8')}</script>\n`:'';
 const s4pk=fs.existsSync('tc/s4pick.js')?`<style>${fs.readFileSync('tc/s4pick.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4pick.js','utf8')}</script>\n`:'';
 const s4bg0=fs.existsSync('tc/s4bug.js')?`<style>${fs.readFileSync('tc/s4bug.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4bug.js','utf8')}</script>\n`:'';
-const s4lp=fs.existsSync('tc/s4loop.js')?`<style>${fs.existsSync('tc/s4tok.css')?fs.readFileSync('tc/s4tok.css','utf8'):''}${fs.readFileSync('tc/s4loop.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4loop.js','utf8')}</script>\n`:'';
+const s4lp=fs.existsSync('tc/s4loop.js')?`<style>${fs.existsSync('tc/s4tok.css')?fs.readFileSync('tc/s4tok.css','utf8'):''}${fs.readFileSync('tc/s4loop.css','utf8')}</style>\n${when(BENCH,fs.readFileSync('tc/s4loop.js','utf8'))}`:'';
 const s4mom=fs.existsSync('tc/s4mom.js')?`<style>${fs.readFileSync('tc/s4mom.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4mom.js','utf8')}</script>\n`:'';
 const s4fd=fs.existsSync('tc/s4feed.js')?`<script>${fs.readFileSync('tc/s4feed.js','utf8')}</script>\n`:'';
 const s4ui=fs.existsSync('tc/s4ui.js')?`<script>${fs.readFileSync('tc/s4ui.js','utf8')}</script>\n`:'';
@@ -112,7 +114,7 @@ const s4pal=fs.existsSync('rb/s4palace.js')?`<style>${fs.readFileSync('rb/s4pala
 /* S4 living circuit screens (Career; Experience wip/s4/living-circuit): Back Page, Rivals, Hall of Fame, first night back, walk-on v a rival; behind ?s4=1 */
 const s4liv=fs.existsSync('rb/s4living.js')?`<style>${fs.readFileSync('rb/s4living.css','utf8')}</style>\n<script>${fs.readFileSync('rb/s4living.js','utf8')}</script>\n`:'';
 /* S4 town (Engine, slice 1): Tūī Downs, the street as the landing, behind ?s4=1 (tops_s4). GENERATED: tools/town/build.py */
-const tn=fs.existsSync('tc/town.js')?`<script>${fs.readFileSync('tc/town.js','utf8')}</script>\n`:'';
+const tn=fs.existsSync('tc/town.js')?(()=>{const t=fs.readFileSync('tc/town.js','utf8'),m='window.TOPS_TOWN_SCENE={mount};\n})();\n',i=t.indexOf(m);if(i<0)throw new Error('build: tc/town.js has no scene end');return when("/[?&]town=1(&|$)/.test(location.search)||(!window.TOPS_LAUNCH&&localStorage.tops_town==='1')",t.slice(0,i+m.length))+`<script>${t.slice(i+m.length)}</script>\n`;})():'';
 /* S4 LAUNCH (Career): tc/launch.js decides the season and the save slot before game4.js runs (inert until its LAUNCH_ON); tc/rollover.js is the
    Season 4 save layer (rollover, compare-and-set saves, conflicts, pause), inert unless the launch is on */
 let launchSrc=fs.existsSync('tc/launch.js')?fs.readFileSync('tc/launch.js','utf8'):'';
@@ -184,6 +186,8 @@ const s4sp=fs.existsSync('tc/s4spons.js')?`<style>${fs.readFileSync('tc/s4spons.
 const headHasLoader=s4boot&&head0.indexOf('<div id="loading"')>0;
 const head=headHasLoader?head0.replace('<div id="loading"',s4lh+s4boot+'<div id="loading"'):head0;
 const s4rg=fs.existsSync('tc/s4rivalgrow.js')?`<script>${fs.readFileSync('tc/s4rivalgrow.js','utf8')}</script>\n`:'';   /* S4 rival who grows with you (Career), ?s4=1 only */
+const s5sp=fs.existsSync('tc/spine.js')?`<script>${fs.readFileSync('tc/spine.js','utf8')}</script>\n`:'';   /* SEASON 5 career spine (Career): goal, road, unlocks, the list, champion's year, season wrap, recap. After s4rivalgrow and s4events: it reads what they wrote */
+const s5cb=fs.existsSync('tc/club.js')?`<script>${fs.readFileSync('tc/club.js','utf8')}</script>\n`:'';   /* SEASON 5 Your Place (Career): the clubhouse's rooms, prices, gates, bar, visitors, yard night. Screen: branch look-home */
 const s4rc=fs.existsSync('tc/s4rivalcard.js')?`<style>${fs.readFileSync('tc/s4rivalcard.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4rivalcard.js','utf8')}</script>\n`:'';   /* S4 rival card (Career), flag off */
 const s4mo=fs.existsSync('tc/s4moveoffer.js')?`<script>${fs.readFileSync('tc/s4moveoffer.js','utf8')}</script>\n`:'';   /* S4 sponsor move-out offer rules (Career): when it fires, pure */
 /* AUDIO FIX (Engine 11 Dec, backlog 73/19/36): first-tap unlock, silent-switch session, mute on every path, bull and winning-double impact; ?audiofix=1 (AUDIOFIX_DEFAULT_ON in the file is the release flip); last, after every wrapper it wraps */
@@ -211,12 +215,14 @@ const lookF=x=>fs.existsSync('tc/look')?fs.readdirSync('tc/look').filter(f=>f.en
 const lookArt=d=>fs.existsSync(d)?fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?lookArt(d+'/'+e.name):[d+'/'+e.name]):[];
 const s5files=`<script>window.TOPS_LOOK_FILES=${JSON.stringify(lookArt('s4/look').filter(f=>/\.(webp|jpe?g|png|svg)$/i.test(f)).map(f=>f.slice(8)).sort())};</script>\n`;
 const s5look=s5files+lookF('.css').map(f=>`<style data-look="${f}">${fs.readFileSync('tc/look/'+f,'utf8')}</style>\n`).concat(lookF('.js').map(f=>`<script>${fs.readFileSync('tc/look/'+f,'utf8')}</script>\n`)).join('');
+const am=fs.existsSync('tc/assetman.js')?`<script>${fs.readFileSync('tc/assetman.js','utf8')}</script>\n`:'';   /* ASSET MANAGER (look-perf): one download queue, the room-light and dart-shape files; before game4, which asks it for them */
 const page0Mods=[
   upd,
   head,
   envs,
   dg,
   body,
+  am,
   s4nt,
   (headHasLoader?'':s4lh),
   g,
@@ -303,6 +309,8 @@ const page0Mods=[
   s4rv,
   s4rg,
   s4rc,
+  s5sp,
+  s5cb,
   s4mo,
   s4pm,
   s4p45,
@@ -350,6 +358,17 @@ const finish=(p0,rig)=>{let p=p0.replace(RIGMARK,()=>rig||'');const L=p.indexOf(
   const ld=out.indexOf('id="loading"');for(const s of ['RIG_URL=','RIG_P','<script src=','fonts.googleapis.com/css2'])if(out.indexOf(s)>=0&&out.indexOf(s)<ld)throw new Error('build: '+s+' before the loader');
   return out;};
 const page=finish(page0,'');
+/* SPLIT (24 Dec, look-perf; tools/split/split.js explains it): the shipped page and the dev index.html are a small shell plus hashed files in assets/ui. double-out.html stays the one-file page.
+   TOPS_SPLIT=0 builds everything as one file, as before 24 Dec. A group starts at the module named here and runs to the next one; keep them few and in page order. */
+const SP=process.env.TOPS_SPLIT==='0'?null:require('./tools/split/split.js');
+const CHUNK=new Map([[head,'lib'],[g,'game'],[c3,'career'],[s3c,'rules'],[tc,'cards'],[rb,'menus'],[v16,'season'],[s4bg,'screens'],[s4fr,'home'],[s4p,'moments'],[s4xh,'extras'],[s5look,'look']]);
+if(SP&&!SP.ready()){const m='build: terser is not installed (npm i): this build is one file';if(process.env.GITHUB_ACTIONS)throw new Error(m);console.warn(m);}
+const splitPage=rigTag=>{if(!SP||!SP.ready())return null;const marked=page0Mods.map(m=>m&&CHUNK.has(m)?`<!--@chunk:${CHUNK.get(m)}-->${m}`:m).join('').replace(RIGMARK,()=>rigTag||'');
+  const r=SP.split(marked,{ver:(v51.match(/TOPS_VER='([^']+)'/)||[])[1],/* release.yml greps the shell for it */css:{look:'look'},swap:artSwap});SP.write(r.files);return r;};
+/* the pictures named in the styles go to their Season 3 copy here, at build time (rb/s3.js does it on the phone for styles inside the page); same rule, read from that file so the two cannot drift */
+const artSwap=css=>{const src=fs.existsSync('rb/s3.js')?fs.readFileSync('rb/s3.js','utf8'):'';const pick=n=>{const m=src.match(new RegExp('\\n  const '+n+' = (.*);?\\n'));if(!m)throw new Error('build: rb/s3.js has no '+n);return m[1].replace(/;(\s*\/\*.*)?$/,'');};
+  const have={};s3man.forEach(k=>{have[k]=1;});const swap=new Function('window','HAVE','encodeURIComponent',`const PH=${pick('PH')};const PEOPLE=${pick('PEOPLE')};const PATH=${pick('PATH')};const s3u=${pick('s3u')};const one=${pick('one')};return ${pick('swap')};`)({TOPS_V3FLAG:true,TOPS_S3V:S3V},have,encodeURIComponent);return swap(css);};
+const devSplit=()=>splitPage('');
 fs.writeFileSync('index.html',page.replace('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','node_modules/three/build/three.min.js'));
 fs.writeFileSync('double-out.html','<meta charset="utf-8">\n'+finish(page0,'<script>window.RIG_B64_URL="remy.b64.txt"</script>'));
 // ENG-RIGCACHE: the player model is its own file, named by its contents (rig/remy-<sha8>.glb), so the browser and Engine's Cache Storage keep it
@@ -360,8 +379,16 @@ const RIGF=`rig/remy-${sha}.glb`;fs.writeFileSync(RIGF,glb);
 /* S3 images (Delivery QA 09:12): a repainted plate keeps its file name, and phones kept the old one (Cache Storage + HTTP cache, both by URL).
    The shipped page carries an 8-char content hash per s3/ file; TOPS_S3IMG asks for <file>?v=<hash>, so new art = a new URL on every phone. */
 const S3V={};(function walk(d){if(!fs.existsSync(d))return;for(const n of fs.readdirSync(d)){const f=d+'/'+n;const st=fs.lstatSync(f);if(st.isSymbolicLink())continue;if(st.isDirectory())walk(f);else if(/\.(webp|png|jpe?g|json|mp3)$/i.test(n))S3V[f]=crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0,8);}})('s3');
-const rig=`<script>window.RIG_URL="${RIGF}";window.RIG_BYTES=${glb.length}</script>\n<script>window.TOPS_S3V=${JSON.stringify(S3V)}</script>\n`;
-const ship=finish(page0,rig);
+/* models live on main (the site), not in src: hashes come from whichever copy is next to this build (tests/setup.sh puts one in assets/, the release job has the site at ../site); none = no list */
+const AV={};{const at=['assets/m/chars','../site/assets/m/chars'].find(d=>fs.existsSync(d));if(at){const base=at.replace(/assets\/m\/chars$/,'');(function walk(d){for(const n of fs.readdirSync(base+d).sort()){const f=d+'/'+n,st=fs.lstatSync(base+f);if(st.isDirectory())walk(f);else if(st.isFile()&&/\.glb$/i.test(n))AV[f]=crypto.createHash('sha256').update(fs.readFileSync(base+f)).digest('hex').slice(0,8);}})('assets');}}
+{(function walk(d){if(!fs.existsSync(d))return;for(const n of fs.readdirSync(d).sort()){const f=d+'/'+n,st=fs.lstatSync(f);if(st.isDirectory())walk(f);else if(st.isFile()&&/\.glb$/i.test(n))AV[f]=crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0,8);}})('s4');}
+/* portraits kept on the phone (game4.js PSTORE) are redrawn when any file that draws a figure changes */
+const SHOTSIG=(()=>{const h=crypto.createHash('sha256');['game4.js','tc/s4cast.js','tc/s4faces.js','tc/s4charcons.js','tc/s4davidfix.js','tc/s4fallback.js','tc/s4tripopose.js'].concat(fs.existsSync('tc/look')?fs.readdirSync('tc/look').filter(f=>/\.js$/.test(f)&&/PCam|pScene|headshot|TOPS_LKCTX|trLit/.test(fs.readFileSync('tc/look/'+f,'utf8'))).sort().map(f=>'tc/look/'+f):[]).forEach(f=>{if(fs.existsSync(f))h.update(fs.readFileSync(f));});return h.digest('hex').slice(0,8);})();
+/* new art (s4/look): content hashes, so TOPS_AM.art() keeps a picture until it is repainted */
+const LV={};(function walk(d){if(!fs.existsSync(d))return;for(const n of fs.readdirSync(d).sort()){const f=d+'/'+n,st=fs.lstatSync(f);if(st.isDirectory())walk(f);else if(/\.(webp|png|jpe?g|glb)$/i.test(n))LV[f]=crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0,8);}})('s4/look');
+const rig=`<script>window.RIG_URL="${RIGF}";window.RIG_BYTES=${glb.length}</script>\n<script>window.TOPS_S3V=${JSON.stringify(S3V)};window.TOPS_AV=${JSON.stringify(AV)};window.TOPS_SHOTSIG="${SHOTSIG}";window.TOPS_LV=${JSON.stringify(LV)}</script>\n`;
+const ship1=finish(page0,rig);const shipS=splitPage(rig),ship=shipS?shipS.html:ship1;
+if(SP&&SP.ready()){const dv=devSplit();fs.writeFileSync('index.html',dv.html);}
 // build guards: no inline model left in the page, the model file it names exists with that size, version.json matches the page
 if(/data:model\/gltf-binary|RIG_P\b/.test(ship))throw new Error('build: the shipped page still inlines the player model');
 const nm=ship.match(/window\.RIG_URL="([^"]+)";window\.RIG_BYTES=(\d+)/);if(!nm||!fs.existsSync(nm[1])||fs.statSync(nm[1]).size!==+nm[2])throw new Error('build: RIG_URL/RIG_BYTES do not match a model file');
