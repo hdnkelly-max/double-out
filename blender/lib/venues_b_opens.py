@@ -161,6 +161,18 @@ def build(fig=False, near=2600):
     inst(curtain('pelmet', 2 * PW, .62, red, 40, .05, 9, bottom=.03), (0, yp + .2, PH - .55)); g_ = worn('fringe', (.6, .61, .63), .4, .7, bump=.6, bsc=300); f_ = MB(); f_.box((0, yp + .16, PH - .56), (2 * PW, .02, .07), g_); f_.obj('fringe')
     bn = Image.new('RGB', (2400, 360), '#f2f3f4'); d = ImageDraw.Draw(bn); d.rectangle([0, 0, 2400, 22], fill='#14264f'); d.rectangle([0, 338, 2400, 360], fill='#14264f'); lgo = logo(290); paste_c(bn, lgo, (430, 180)); text(d, (1500, 190), 'REGIONAL OPEN', font('a', 210), '#14264f'); 
     bb = MB(); bb.grid(lambda u, v: ((u - .5) * 4.8, yp - .3 + .02 * math.sin(u * 7) - .03 * (1 - v) * math.sin(u * 5 + 1), PH - 1.02 + v * .72 - .09 * (1 - (2 * u - 1) ** 2)), 40, 8, pic('banner', bn, .7, dirt=.08, bump=.3), uv=True); [bb.cyl((x, yp - .3, PH - .3), (x * 1.3, yp - .2, PH + .05), .004, STEEL(), 5) for x in (-2.4, 2.4)]; bb.obj('banner')
+    # either side of the stage: the hand-lettered draw everyone crowds round, and a club banner
+    dr = Image.new('RGB', (900, 900), '#14264f'); d = ImageDraw.Draw(dr); text(d, (450, 66), 'THE DRAW', font('b', 100), '#f2f3f4', track=10); r4 = random.Random(8); nm = ['TIPENE', 'WARD', 'RIKI', 'HOLT', 'SIONE', 'PRICE', 'TAMA', 'LELEI', 'BLACK', 'MOANA', 'FOSTER', 'GREY', 'NGATA', 'BEECH', 'PARATA', 'KING']
+    for sx_ in (0, 1):
+        ys_ = [170 + i * 88 for i in range(8)]
+        for lv in range(4):
+            w_ = 122; x0 = 24 + lv * 108 if not sx_ else 900 - 24 - lv * 108 - w_ + 14
+            for i, y_ in enumerate(ys_): 
+                if lv < 3 or i == 0: d.rounded_rectangle([x0, y_ - 21, x0 + w_ - 22, y_ + 21], 5, fill='#e9ebee' if lv < 2 or r4.random() < .5 else '#22386e', outline='#aab3c4'); text(d, (x0 + 50, y_ + 2), nm[(i * 2 ** lv + sx_ * 8) % 16], font('b', 30), '#14264f')
+            ys_ = [(ys_[i] + ys_[i + 1]) / 2 for i in range(0, len(ys_) - 1, 2)] or ys_
+    ds = MB(); ds.box((-4.62, yp - .15, 3.62), (1.62, .05, 1.62), trim, bev=.012); ds.quad([(-5.38, yp - .18, 2.86), (-3.86, yp - .18, 2.86), (-3.86, yp - .18, 4.38), (-5.38, yp - .18, 4.38)], pic('bigdraw', dr, .6, dirt=.06, bump=.1))
+    vb = Image.new('RGB', (500, 900), '#eef0f2'); d = ImageDraw.Draw(vb); d.rectangle([0, 0, 500, 40], fill='#14264f'); d.rectangle([0, 700, 500, 900], fill='#14264f'); d.polygon([(0, 700), (500, 560), (500, 700)], fill='#14264f'); lgv = logo(190); lgv = lgv.resize((440, int(440 * lgv.height / lgv.width))); paste_c(vb, lgv, (250, 330)); text(d, (250, 800), 'WEST COAST', font('b', 92), '#f2f3f4', track=6)
+    ds.grid(lambda u, v: (4.12 + u * 1.0, yp - .17 - .02 * math.sin(u * 8 + 1) * (1.1 - v), 2.75 + v * 1.8), 20, 6, pic('vbanner', vb, .75, dirt=.05), uv=True); ds.cyl((4.05, yp - .17, 4.56), (5.19, yp - .17, 4.56), .014, STEEL(), 8); ds.obj('stagesigns')
     tt = table('ttable', mat('blackcloth', **{'Base Color': (.012, .012, .014), 'Roughness': .9, 'Sheen Weight': .3}), 1.5, .6); inst(tt, (-2.35, YS + .42, SH), (0, 0, 0)); c1 = cup('cup1', .52); c2 = cup('cup2', .36); inst(c1, (-2.35, YS + .4, SH + .75)); inst(c2, (-2.75, YS + .42, SH + .75)); inst(c2, (-1.95, YS + .42, SH + .75), (0, 0, .4), .92)
     # stage fresnels on a bar under the last truss
     pa = par('stagepar', kelvin(4300), 14, 'a'); fb = MB(); fb.cyl((-3.4, 5.6, EAVE - .3), (3.4, 5.6, EAVE - .3), .024, BLKST(), 8); fb.obj('bar')

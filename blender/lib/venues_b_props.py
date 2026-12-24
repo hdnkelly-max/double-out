@@ -185,10 +185,10 @@ def big_dart(L=6.3, name='bigdart'):
     b.lathe([(r * k, q * k) for r, q in pf + [(.2, 3.12), (.15, 3.3), (.1, 3.36)]], st, 48, smooth=False)
     for q in (1.42, 3.16): b.lathe([(r * k, (q + d) * k) for r, d in ((.19, -.03), (.226, -.02), (.226, .02), (.19, .03))], gd, 40)
     b.lathe([(r * k, q * k) for r, q in ((.1, 3.34), (.12, 3.4), (.085, 3.55), (.07, 4.2), (.085, 4.4), (.06, 4.5), (.05, 6.2), (0, 6.24))], rd, 28); b.lathe([(r * k, q * k) for r, q in ((.1, 4.36), (.115, 4.4), (.115, 4.46), (.09, 4.5))], dk, 28)
-    fl = shards_flight(); e = emit('flightedge', (1, .03, .03), 5, 'a')
+    fl = shards_flight(); e = emit('flightedge', (1, .03, .03), 3, 'a')
     P = [(.04, 4.42), (.30, 4.62), (.74, 5.1), (.78, 5.62), (.60, 6.05), (.04, 6.18)]
     for i in range(4):
-        M = Matrix.Rotation(i * math.pi / 2 + math.pi / 4, 4, 'Z')
+        M = Matrix.Rotation(i * math.pi / 2 + .16, 4, 'Z')
         for sd in (-1, 1): V = [(x * k, sd * .012, y * k) for x, y in P]; uv = [[(x / .8, (y - 4.4) / 1.8) for x, y in P]]; f = [list(range(6))]; b.raw(V, f if sd < 0 else [f[0][::-1]], fl, False, M, uv if sd < 0 else [uv[0][::-1]])
         b.tube([(x * k, 0, y * k) for x, y in P], .018, e, 8, M=M)
     return b.mesh(name)

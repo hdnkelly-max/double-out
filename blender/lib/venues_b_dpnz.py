@@ -188,7 +188,7 @@ SHOTS = {
     'walk': dict(size=(1290, 2293), cam=dict(loc=(-.35, -6.6, .98), rot=(math.pi / 2 + math.radians(4), 0, math.radians(-1.5)), lens_v=58.7, shift=(0, 0), focus=14, fstop=2.0), kb=420, haze=.005),
     'oche': dict(size=(1290, 2293), cam=dict(loc=(-3.6, YW - 1.6, SH + 1.6), rot=(math.pi / 2, 0, math.radians(-90 + 5)), lens_v=74, shift=(0, -.08), focus=3.9, fstop=2.0), kb=420, haze=.005, remove=['scoreL']),
     'pane': dict(size=(1290, 1130), cam=dict(loc=_P + Vector((.3, 2.9, 1.08)), tgt=_P + Vector((-.02, 0, 1.38)), lens_v=28, focus=2.9, fstop=1.7), kb=420, hide=['set', 'board', 'score', 'ringled'], haze=.003, dark=(.5, .42, .2, .34, .3)),
-    'card': dict(size=(1290, 726), cam=dict(loc=(-5.4, -2.6, 3.25), tgt=(.55, 10.8, 3.0), lens_v=43, focus=13, fstop=2.8), kb=160, haze=.005)}
+    'card': dict(size=(1290, 726), cam=dict(loc=(-5.4, -2.6, 3.25), tgt=(.45, 10.8, 3.55), lens_v=46, focus=13, fstop=2.8), kb=160, haze=.005)}
 ENVROT = math.pi
 META = dict(exposure=1.0, haze_col=(0, 0, 0), black=(.0035, .003, .003), sat=1.05)
 JSON = dict(groups=dict(a=dict(name='lamps', rate=.55), b=dict(name='crowd', rate=1.7)), haze=.03, shadow=dict(color=[.008,.008,.012], opacity=.6))
