@@ -1,0 +1,163 @@
+{
+ "checks": [
+  {
+   "ok": true,
+   "name": "runS shows start",
+   "info": [
+    "start",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows draft",
+   "info": [
+    "draft",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows route",
+   "info": [
+    "route",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "the match starts from the pick"
+  },
+  {
+   "ok": true,
+   "name": "runS shows result",
+   "info": [
+    "result",
+    false
+   ]
+  },
+  {
+   "ok": false,
+   "name": "runS shows draft",
+   "info": [
+    "result",
+    false
+   ]
+  },
+  {
+   "ok": false,
+   "name": "runS shows route",
+   "info": [
+    "result",
+    false
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows result",
+   "info": [
+    "result",
+    false
+   ]
+  },
+  {
+   "ok": false,
+   "name": "runS shows clear",
+   "info": [
+    "result",
+    false
+   ]
+  },
+  {
+   "ok": false,
+   "name": "runS shows draft",
+   "info": [
+    "clear",
+    null
+   ]
+  },
+  {
+   "ok": false,
+   "name": "runS shows route",
+   "info": [
+    "clear",
+    null
+   ]
+  },
+  {
+   "ok": false,
+   "name": "run over threw",
+   "info": "page.evaluate: TypeError: Cannot set properties of null (setting 'bull')"
+  },
+  {
+   "ok": true,
+   "name": "runS shows draft",
+   "info": [
+    "draft",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows route",
+   "info": [
+    "route",
+    null
+   ]
+  },
+  {
+   "ok": false,
+   "name": "runS shows route",
+   "info": [
+    "route",
+    true
+   ]
+  },
+  {
+   "ok": false,
+   "name": "one life gone"
+  },
+  {
+   "ok": false,
+   "name": "prS shows list",
+   "info": [
+    "route",
+    true
+   ]
+  },
+  {
+   "ok": false,
+   "name": "practice threw",
+   "info": "page.evaluate: TypeError: Cannot read properties of undefined (reading 'n')"
+  },
+  {
+   "ok": false,
+   "name": "builder dart 20",
+   "info": "not my go"
+  },
+  {
+   "ok": false,
+   "name": "bobs dart D1",
+   "info": "not my go"
+  },
+  {
+   "ok": false,
+   "name": "new drills threw",
+   "info": "page.evaluate: TypeError: Cannot read properties of null (reading 'drill')"
+  },
+  {
+   "ok": false,
+   "name": "hayden: no page errors",
+   "info": [
+    "Cannot read properties of undefined (reading 'reduce')"
+   ]
+  },
+  {
+   "ok": true,
+   "name": "no request to any host we do not fake",
+   "info": []
+  }
+ ],
+ "rows": [],
+ "msgs": {}
+}

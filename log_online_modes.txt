@@ -1,0 +1,67 @@
+  51.5s  == run
+  ok    runS shows start
+  53.9s  shot m01_run_start
+  ok    runS shows draft
+  56.0s  shot m02_run_first_card
+  ok    runS shows route
+  61.3s  shot m03_run_pick
+  ok    the match starts from the pick
+  64.2s  == run win
+  77.8s  win dart ok
+  ok    runS shows result
+  85.1s  shot m04_run_win
+  FAULT runS shows draft   ["result",false]
+ 105.1s  shot m05_run_draft
+  FAULT runS shows route   ["result",false]
+ 120.9s  == run boss, cleared
+ 126.8s  shot m06_run_boss
+ 148.9s  win dart ok
+  ok    runS shows result
+  FAULT runS shows clear   ["result",false]
+ 170.7s  shot m07_run_cleared
+  FAULT runS shows draft   ["clear",null]
+  FAULT runS shows route   ["clear",null]
+ 202.4s  == run over
+  FAULT run over threw   page.evaluate: TypeError: Cannot set properties of null (setting 'bull')
+ 268.6s  == run quit costs a life
+  ok    runS shows draft
+  ok    runS shows route
+  FAULT runS shows route   ["route",true]
+  FAULT one life gone
+ 298.8s  == practice
+  FAULT prS shows list   ["route",true]
+ 316.7s  shot m10_practice
+ 318.3s  shot m11_drill_brief
+ 334.5s  shot m12_drill
+ 375.1s  shot m13_drill_on
+  FAULT practice threw   page.evaluate: TypeError: Cannot read properties of undefined (reading 'n')
+ 375.1s  == new drills
+ 376.4s  shot m15_builder
+  FAULT builder dart 20   not my go
+ 413.5s  shot m16_builder
+ 413.5s  builder {"id":"builder","n":1,"max":30,"darts":1,"timings":[0.5],"noXP":true,"rewarded":false,"k":null,"left":null}
+ 414.9s  shot m15_bobs
+  FAULT bobs dart D1   not my go
+ 454.3s  shot m16_bobs
+  FAULT new drills threw   page.evaluate: TypeError: Cannot read properties of null (reading 'drill')
+  FAULT hayden: no page errors   ["Cannot read properties of undefined (reading 'reduce')"]
+ 454.3s  hayden warnings: ["Service Worker registration blocked by Playwright","Failed to load resource: the server responded with a status of 404 (Not Found)","tc srv {message: no function}"]
+  ok    no request to any host we do not fake
+ 454.3s  messages {}
+ 454.3s  rest {"/tops_saves_s4":2,"/rpc/tops_s3_mine":1,"/rpc/tops_init4":1,"/rpc/tc_state":102,"/rpc/tops_save4_put":17,"/tops_bestleg_s3":4,"/tops_perf":2,"/tops_log":2,"/tops_players_s4":2}
+
+9/23 ok; faults:
+ - runS shows draft  ["result",false]
+ - runS shows route  ["result",false]
+ - runS shows clear  ["result",false]
+ - runS shows draft  ["clear",null]
+ - runS shows route  ["clear",null]
+ - run over threw  "page.evaluate: TypeError: Cannot set properties of null (setting 'bull')"
+ - runS shows route  ["route",true]
+ - one life gone  ""
+ - prS shows list  ["route",true]
+ - practice threw  "page.evaluate: TypeError: Cannot read properties of undefined (reading 'n')"
+ - builder dart 20  "not my go"
+ - bobs dart D1  "not my go"
+ - new drills threw  "page.evaluate: TypeError: Cannot read properties of null (reading 'drill')"
+ - hayden: no page errors  ["Cannot read properties of undefined (reading 'reduce')"]
