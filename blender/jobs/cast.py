@@ -19,7 +19,7 @@ ALL = ['hayden', 'tdavid', 'tlee', 'tgene', 'tmatt', 'taroha', 'tgraham', 'ttane
        'tjonny', 'thone', 'tblair', 'tpita', 'tscott', 'trangi', 'tjosh', 'tcody', 'tkane', 'tfallon', 'tmaree']
 KEYS = ALL if A.get('keys', 'all') == 'all' else A['keys'].split(',')
 PLAYERS = {'hayden', 'tmatt', 'taroha', 'tgraham', 'ttane', 'tpriya', 'tdavid', 'tlee', 'tgene'}   # models a person can be: these get a shirt pass
-SIZE = dict(bust=(720, 720), hero=(900, 1350), win=(900, 1350), face=(384, 384)); QUAL = dict(bust=90, hero=90, win=90, face=90)
+SIZE = dict(bust=(900, 900), hero=(1080, 1620), win=(1080, 1620), face=(384, 384)); QUAL = dict(bust=90, hero=90, win=90, face=90)
 HGT = dict(tbenrobb=1.8156, thaupai=1.7622, tjonny=1.7444, thone=1.8512, tblair=1.7088, tpita=1.7266, trangi=1.6554, tjosh=1.8868, tcody=1.7978, tkane=1.7088, tfallon=1.6910, tmaree=1.6376)   # TRH in game4.js
 HANDK = dict(tdavid=.92, tlee=.91, tgene=.93, tmatt=.91, taroha=.97, tgraham=.91, ttane=.91, tpriya=.96, tshazza=.91, tdave=.91, tgaz=.91, ttama=.91, tbigmal=.92, tpete=.91, tbenrobb=.92, thaupai=.91,
              tkayden=.91, tjonny=.91, thone=.91, tpita=.91, tscott=.93, tjosh=.91, tcody=.91, tkane=.91, tblair=.99, trangi=.91, tfallon=.91, tmaree=.92)   # tc/s4charcons.js
@@ -255,7 +255,7 @@ def build(nt, img, nimg, key, F):
     put(p.inputs['Roughness'], rough); put(p.inputs['Specular IOR Level'], M('ADD', M('MULTIPLY', skin, .14), .34))
     p.subsurface_method = 'RANDOM_WALK'; put(p.inputs['Subsurface Weight'], M('MULTIPLY', skin, .55)); p.inputs['Subsurface Radius'].default_value = (1., .36, .2); p.inputs['Subsurface Scale'].default_value = .011
     cloth = M('MULTIPLY', M('SUBTRACT', 1., skin, clamp=True), M('SUBTRACT', 1., wh, clamp=True), clamp=True)
-    put(p.inputs['Sheen Weight'], M('MULTIPLY', cloth, .13)); p.inputs['Sheen Roughness'].default_value = .42; p.inputs['Sheen Tint'].default_value = (.92, .95, 1, 1)
+    put(p.inputs['Sheen Weight'], M('MULTIPLY', cloth, .07)); p.inputs['Sheen Roughness'].default_value = .42; p.inputs['Sheen Tint'].default_value = (.92, .95, 1, 1)
     put(p.inputs['Coat Weight'], M('MULTIPLY', eyeball, .35)); p.inputs['Coat Roughness'].default_value = .16
     # relief: the baked normal map, then a pique knit on the shirt and pores on skin
     nrm = None
@@ -309,7 +309,7 @@ def curl(F, side, deg, thumb=(0, 0, 0), spread=1.):
         for i, a in enumerate(ds):
             pb = F.B.get('%sHand%s%d' % (side, f, i + 1))
             if not pb: continue
-            r = (pb.parent.bone.matrix_local.inverted() @ pb.bone.matrix_local).to_quaternion(); pb.rotation_quaternion = Quaternion((1, 0, 0), math.radians(a) - twist(r))
+            r = (pb.parent.bone.matrix_local.inverted() @ pb.bone.matrix_local).to_quaternion(); pb.rotation_quaternion = Quaternion((1, 0, 0), math.radians(a if side == 'Right' else -a) - twist(r))      # the left hand's X axis is mirrored: it closes on -X
     for i, e in enumerate(thumb if isinstance(thumb[0], tuple) else [thumb]):
         pb = F.B.get('%sHandThumb%d' % (side, i + 1))
         if pb: pb.rotation_quaternion = Euler([math.radians(x) for x in e]).to_quaternion()
@@ -462,7 +462,7 @@ def studio(F):
     area('fill', (.5, -3.4, .7), (0, 0, 1.0), 2.4, 16, (.90, .94, 1.))
     for nm, x, y0, y1 in (('cardR', .95, -1.5, .35),):      # negative fill: a black card just out of frame on the shadow side gives the face its shape
         m = bpy.data.meshes.new(nm); m.from_pydata([(x, y0, .3), (x + .25, y1, .3), (x + .25, y1, 2.6), (x, y0, 2.6)], [], [(0, 1, 2, 3)]); m.materials.append(mat('card', (4, 4, 4), 1.)); c = bpy.data.objects.new(nm, m); sc.collection.objects.link(c); c.visible_camera = False; c.visible_shadow = False
-    area('rimL', (-1.9, 1.55, 2.1), (0, 0, 1.15), .5, 95, (.66, .80, 1.), 1.9); area('rimR', (1.7, 1.75, 2.2), (0, 0, 1.2), .5, 100, (.70, .83, 1.), 1.9)
+    area('rimL', (-1.9, 1.55, 2.1), (0, 0, 1.15), .5, 120, (.66, .80, 1.), 1.9); area('rimR', (1.7, 1.75, 2.2), (0, 0, 1.2), .5, 100, (.70, .83, 1.), 1.9)
     area('hair', (.2, .9, 3.2), (0, 0, 1.5), .9, 30, (1., .95, .88))
     cd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.lens = 85; cd.sensor_width = 36; F.cam = cam
     fl = bpy.data.meshes.new('floor'); fl.from_pydata([(-6, -6, 0), (6, -6, 0), (6, 6, 0), (-6, 6, 0)], [], [(0, 1, 2, 3)]); F.floor = bpy.data.objects.new('floor', fl); sc.collection.objects.link(F.floor)
