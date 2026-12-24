@@ -103,11 +103,19 @@ def table(x, y, z, w, d, h, top, leg): box(x - w / 2, x + w / 2, y - d / 2, y + 
 def rugm(kind, x0, x1, y0, y1, z): HR.rug(kind, x0, x1, y1, y0, z + .014)
 
 # ------------------------------------------------------------------ people: the same bobbleheads, posed by hand
-SRC = {}
+SHIRTC = dict(tbigmal='#e07a1f', tshazza='#d0447a', ttama='#a02338', tmatt='#3f73c9', taroha='#2aa198', tblair='#d8504a', tscott='#6f88ad', tcody='#8f9a3a', ttane='#e08a3c', tkane='#4f86b8', tfallon='#6aa6e8', tgaz='#2f9a55', tkayden='#7a49c9', tjosh='#3566d8', tmaree='#3fae74', trangi='#c0508f', tjonny='#e8b43a', thaupai='#2fa0a4', tbenrobb='#3b55b0', tpita='#d23a42', thone='#c98a52', tdave='#8a8f98', tpete='#54b8ac', tgraham='#a83a44', tpriya='#8456c0')
 def person(key, x, y, z, rot=0, pose='stand', h=1.55):
     p = next((q for q in (os.path.join(SITE, 'assets/chars', key + '.glb'), os.path.join(SITE, 'chars', key + '.glb')) if os.path.exists(q)), None)
     if not p: return None
     before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=p); new = [o for o in bpy.data.objects if o not in before]; arm = next(o for o in new if o.type == 'ARMATURE'); [bpy.data.objects.remove(o) for o in new if o.type == 'MESH' and 'cosphere' in o.name]
+    c = SHIRTC.get(key)
+    if c:   # the generated polo is grey: each regular wears his own colour
+        for o in new:
+            if o.type != 'MESH' if o.name in bpy.data.objects else True: continue
+            for m in o.data.materials:
+                if m and 'cloth' in m.name:
+                    nt = m.node_tree; b = next((q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED'), None); li = b and b.inputs['Base Color'].links
+                    if li: src = li[0].from_socket; out = K._mix(nt, 1., src, tuple(x * 1.7 for x in lin(c)), 'MULTIPLY'); nt.links.new(out, b.inputs['Base Color'])
     arm.animation_data_clear(); pb = arm.pose.bones; B_ = lambda n: pb.get('mixamorig:' + n)
     for q in pb: q.matrix_basis.identity()
     from mathutils import Matrix
@@ -244,6 +252,8 @@ def cat(x, y, z, col='#c87a2e', rot=0):
     p.location = (x, y, z); p.rotation_euler = (0, 0, rot)
 def bed(L):
     st = STYLE; x0, x1, z0, z1 = CELL['up']; cx = (x0 + x1) / 2; edge = {'rough': M['pine'], 'lodge': M['dark'], 'pent': M['marw']}[st]; box(x0, x1, 0, DP + WTH, z0 - SLAB, z0, edge, .012); fm = M['pine'] if st == 'rough' else M['oaky']; n = 28; [box(x0 + .05 + (x1 - x0 - .1) * k / n + .001, x0 + .05 + (x1 - x0 - .1) * (k + 1) / n - .001, .02, DP, z0, z0 + .012, fm, .002) for k in range(n)]
+    if st == 'lodge': cyl((x0 - .06, -.03, z0 - .08), (x1 + .06, -.03, z0 - .08), .095, M['oak'], 20)
+    if st == 'pent': box(x0, x1, -.056, -.05, z0 - .04, z0 - .015, emis('edge', (1, .78, .50), 5), 0)
     if st == 'pent':   # a glass box on the roof
         box(x0, x1, DP, DP + .06, z0, z1, M['walz'], .003); g = K.glass('bg', '#e9f0f6', 0); [box(x - .02, x + .02, y - .02, y + .02, z0, z1, M['blkm'], .004) for x in (x0 + .02, x1 - .02) for y in (.03, DP)]; box(x0 - .25, x1 + .35, -.30, DP + .2, z1, z1 + .12, M['white'], .01); box(x0 - .24, x1 + .34, -.31, -.29, z1 + .03, z1 + .06, emis('rf', (1, .76, .48), 6), 0); mesh('gl', [(x0, 0, z0), (x0, DP, z0), (x0, DP, z1), (x0, 0, z1)], [(0, 1, 2, 3)], g); mesh('gl', [(x1, 0, z0), (x1, DP, z0), (x1, DP, z1), (x1, 0, z1)], [(0, 1, 2, 3)], g); wallz = z1
         gz = z1 + .12; [box(x0 - .10 + k * 1.52, x0 + 1.0 + k * 1.52, .25, .75, gz, gz + .22, M['blkm'], .01) for k in range(4) if L >= 2]; rg = random.Random(4)
@@ -258,7 +268,7 @@ def bed(L):
             for k in range(nb): a = (k + .5) * Ls / nb; o = box(-Ls / nb / 2 - .012, Ls / nb / 2 + .012, -.22, DP + .2, -.018, .018, rf, .006); o.location = (cx + sg * a * math.cos(an), (DP - .02) / 2, pk + .07 - a * math.sin(an) + .012 * (k % 2)); o.rotation_euler = (0, sg * an, 0)
             for y in (.03, 1.25): o = box(-Ls / 2, Ls / 2, y - .03, y + .03, -.05, .03, M['pine'] if L == 1 else M['dark'], .005); o.location = (cx + sg * Ls / 2 * math.cos(an), y, pk - Ls / 2 * math.sin(an) - .01); o.rotation_euler = (0, sg * an, 0)
         if st == 'lodge':
-            chx = x1 - .75; schist(chx - .24, chx + .24, z0 + .9, pk + .35, 1.25, M['st'], (.08, .16), (.12, .30), .08, 31); box(chx - .28, chx + .28, .95, 1.55, pk + .33, pk + .42, M['conc'], .012); [box(chx - .22, chx + .22, 1.02, 1.5, z0 + 1.0, pk + .33, M['conc'], .01)]; cyl((chx, 1.25, pk + .42), (chx, 1.25, pk + .62), .08, M['blkm'], 18)
+            chx = x1 - .85; cy_ = DP - .30; box(chx - .27, chx + .27, cy_, DP + .05, z0, pk + .30, M['conc'], .01); schist(chx - .29, chx + .29, z0, pk + .32, cy_, M['st'], (.08, .17), (.12, .30), .06, 31); box(chx - .33, chx + .33, cy_ - .09, DP + .08, pk + .30, pk + .40, M['conc'], .012); box(chx - .17, chx + .17, cy_ - .075, cy_ - .06, z0 + .06, z0 + .40, M['blk'], 0); quad([(chx - .15, cy_ - .078, z0 + .38), (chx + .15, cy_ - .078, z0 + .38), (chx + .15, cy_ - .078, z0 + .08), (chx - .15, cy_ - .078, z0 + .08)], K.picture('hf', lin_image('hf', HR.fire_img(200)), emit=3.)); point((chx, cy_ - .3, z0 + .3), 9, (1, .42, .12), .08); box(chx - .36, chx + .36, cy_ - .14, cy_, z0 + .52, z0 + .58, M['dark'], .006); cyl((chx, DP - .1, pk + .38), (chx, DP - .1, pk + .60), .08, M['blkm'], 18)
         for sg in (-1, 1): [sphere((cx + sg * (k + .5) * Ls / 12 * math.cos(an), -.25, pk + .02 - (k + .5) * Ls / 12 * math.sin(an)), .032, emis('barge', (1, .62, .26), 14), 10) for k in range(12)] if L >= 2 else None
         wallz = z0 + 1.7
         if L >= 2: quad([(cx - .5, DP - .06, z0 + 2.15), (cx + .5, DP - .06, z0 + 2.15), (cx + .5, DP - .06, z0 + 1.45), (cx - .5, DP - .06, z0 + 1.45)], K.picture('bw', town_img(), emit=1.5)); [box(cx + e - .02, cx + e + .02, DP - .09, DP - .05, z0 + 1.42, z0 + 2.18, M['dark'], .003) for e in (-.5, 0, .5)]
@@ -346,9 +356,9 @@ def ground():
     if not dug:
         bone = K.plain('bone', '#cfc3a4', .7); [cyl((-3.6 + k * .13, y0 - .02, -1.75 + .05 * math.sin(k * .7)), (-3.6 + k * .13, y0 - .02, -1.45 + .05 * math.sin(k * .7)), .020, bone, 8) for k in range(7)]; tube([(-3.75, y0 - .02, -1.6), (-3.2, y0 - .02, -1.56), (-2.6, y0 - .02, -1.64), (-2.25, y0 - .02, -1.42), (-2.0, y0 - .02, -1.30)], .030, bone, 6); sphere((-1.92, y0 - .02, -1.26), .085, bone, 14, (1.5, .6, .8))
         HR.dart3d((2.6, y0 - .03, -1.0), 1.35, -.5, '#c3202a'); box(3.2, 3.75, y0 - .05, y0 + .02, -1.95, -1.62, M['old'], .01); box(3.18, 3.77, y0 - .06, y0 + .02, -1.62, -1.52, M['brass'], .01)
-    box(-.18, .18, -1.18, -.98, .62, .86, M['red'], .02); cyl((0, -1.08, 0), (0, -1.08, .64), .028, M['oldz'], 10)
+    box(-5.0, -4.72, -1.22, -1.02, .46, .68, M['red'], .02); cyl((-4.86, -1.12, 0), (-4.86, -1.12, .48), .026, M['oldz'], 10)
 CAST = dict(oche={2: [('tpete', -2.02, .55, 0, 'pint')], 3: [('tpete', -2.02, .50, .1, 'pint'), ('tgraham', -4.05, .62, 2.7, 'cheer'), ('tpriya', -3.72, .60, 3.3, 'pint')]},
-    bar={1: [('tbigmal', .55, 1.86, .05, 'talk'), ('tshazza', -.42, .46, .45, 'pint')], 2: [('tbigmal', .55, 1.86, .05, 'talk'), ('tshazza', -.85, .40, .5, 'pint'), ('ttama', .15, .48, -.4, 'talk'), ('tmatt', 1.45, .42, -.3, 'pint')], 3: [('tbigmal', .75, 1.86, .05, 'talk'), ('tblair', -.55, 1.88, .1, 'pint'), ('tshazza', -1.02, .36, .5, 'pint'), ('ttama', -.32, .34, -.2, 'cheer'), ('tmatt', .42, .32, .2, 'cheer'), ('taroha', 1.10, .36, -.35, 'pint'), ('tscott', 1.68, .60, -.5, 'talk')]},
+    bar={1: [('tbigmal', .55, 1.86, .05, 'talk'), ('tshazza', -.42, .46, .45, 'pint')], 2: [('tbigmal', .55, 1.86, .05, 'talk'), ('tshazza', -.85, .40, .5, 'pint'), ('ttama', .15, .48, -.4, 'talk'), ('tmatt', 1.45, .42, -.3, 'pint')], 3: [('tbigmal', .75, 1.86, .05, 'talk'), ('tblair', -.55, 1.88, .1, 'pint'), ('tshazza', -1.08, .55, .7, 'pint'), ('ttama', -.40, .92, 2.9, 'talk'), ('tmatt', .20, .26, .5, 'cheer'), ('taroha', .82, .30, -.6, 'pint'), ('tscott', 1.55, .80, -2.6, 'pint'), ('thaupai', 1.68, .28, -.3, 'cheer')]},
     cards={2: [('tcody', -2.35, .95, -.6, 'talk')], 3: [('tcody', -2.30, .80, -.5, 'talk'), ('ttane', -3.95, .85, .6, 'pint')]}, trophy={2: [('tkane', 1.35, .55, -.4, 'pint')], 3: [('tkane', 1.40, .55, -.4, 'pint'), ('tfallon', -.75, .60, .4, 'cheer')]},
     workshop={2: [('tgaz', 3.95, .95, -.5, 'talk')], 3: [('tgaz', 2.62, .95, .35, 'talk')]}, stage={1: [('tkayden', .3, .25, 0, 'fist')], 2: [('tkayden', 0, .20, 0, 'fist'), ('tjosh', -2.35, -.35, 1.7, 'cheer'), ('tmaree', 2.4, -.35, -1.7, 'pint')], 3: [('tkayden', 0, -.45, 0, 'cheer'), ('tjosh', -1.45, -.55, 1.3, 'cheer'), ('tmaree', 1.5, -.55, -1.3, 'cheer'), ('trangi', -2.35, -.30, 1.5, 'cheer'), ('tjonny', 2.45, -.30, -1.5, 'pint'), ('thaupai', -3.35, -.55, 1.4, 'pint'), ('tbenrobb', 3.4, -.55, -1.4, 'cheer')]},
     lounge={2: [('tscott', 4.05, .75, -.5, 'talk')], 3: [('tpita', 4.15, .62, -.5, 'pint'), ('thone', 2.62, .60, .5, 'talk')]}, up={}, yard={1: [('tdave', -3.55, .85, .5, 'pint')], 2: [('tdave', -3.55, .55, .4, 'pint'), ('ttane', -1.95, .55, -.4, 'talk')], 3: [('tdave', -3.72, .42, .4, 'talk'), ('tbenrobb', -2.72, 1.25, .1, 'cheer'), ('tjonny', -2.05, .60, -.5, 'pint')]})
@@ -374,7 +384,9 @@ def people():
 def light(sc, table_=True):
     world(sc, (.16, .24, .5), .14); area((-10, -8, 13), (0, 0, 2), 6, 1500, (.50, .66, 1)); area((9, 8, 10), (1, 2, 4), 4, 1500, (.38, .55, 1)); area((4, -14, 4), (0, 0, 1), 6, 420, (1, .82, .64)); area((-7, -11, 7), (0, 0, 2), 3, 420, (.62, .74, 1))
     if not table_: return
-    box(-60, 60, -30, 30, -3.0, -2.93, K.plain('tb', '#0c0d10', .35), 0); glo = area((0, 13, 3), (0, 20, 5), 9, 500, (.22, .34, .75), 5); box(-60, 60, 20, 20.1, -10, 40, K.plain('bd', '#1a2132', 1), 0)
+    v = []; prof = [(-40, -2.93), (6, -2.93)] + [(6 + 9 * math.sin(a), -2.93 + 9 * (1 - math.cos(a))) for a in np.linspace(.08, math.pi / 2, 14)] + [(15, 40)]
+    for y, z in prof: v += [(-70, y, z), (70, y, z)]
+    mesh('sweep', v, [(2 * q, 2 * q + 1, 2 * q + 3, 2 * q + 2) for q in range(len(prof) - 1)], K.plain('paper', '#20283a', .75), True); area((0, 7, 11), (0, 14.5, 4), 9, 420, (.24, .36, .78), 4)
 def cam(sc, width, box_=(0, 0, 1, 1)):
     """THE camera. The stage box is 1 x 1.2; box_ renders a window of it (or more than it, for the base)"""
     c = bpy.data.cameras.new('c'); co = link(bpy.data.objects.new('c', c)); sc.camera = co; tgt = Vector((0, 0, 2.62)); co.location = (0, -19.5, 7.6); co.rotation_euler = (tgt - co.location).to_track_quat('-Z', 'Y').to_euler(); x0, y0, x1, y1 = box_; w = x1 - x0; c.sensor_fit = 'HORIZONTAL'; c.sensor_width = 36; c.lens = 60.5 / w; c.shift_x = ((x0 + x1) / 2 - .5) / w; c.shift_y = -((y0 + y1) / 2 - .5) * 1.2 / w; c.dof.use_dof = True; c.dof.focus_distance = 19.8; c.dof.aperture_fstop = .35; c.clip_end = 200

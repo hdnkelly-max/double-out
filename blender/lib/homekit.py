@@ -38,6 +38,8 @@ def finish(sc, samples):
     try: c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'
     except Exception as e: print('denoise', e)
     c.max_bounces = 10; c.diffuse_bounces = 5; c.glossy_bounces = 5; c.transmission_bounces = 6; c.transparent_max_bounces = 16; c.sample_clamp_indirect = 8; c.sample_clamp_direct = 0; c.caustics_reflective = False; c.caustics_refractive = False; c.blur_glossy = .5
+    try: c.sampling_pattern = 'TABULATED_SOBOL'; c.use_light_tree = True
+    except Exception as e: print('pattern', e)
     sc.view_settings.view_transform = 'Standard'; f = sc.render.image_settings; f.file_format = 'OPEN_EXR'; f.color_depth = '32'; f.exr_codec = 'ZIP'; f.color_mode = 'RGBA'; sc.render.threads_mode = 'AUTO'
 def shoot(sc, path):
     """render, and hand back the picture as linear light, row 0 at the top"""
