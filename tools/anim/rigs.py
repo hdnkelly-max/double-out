@@ -46,6 +46,7 @@ def measure(key, f, LM, VW):
         yy = y0 + (y1 - y0) * i / 8; q = P[tw & (np.abs(P[:, 1] - yy) < .035)]; T.append([np.percentile(q[:, 2], 97), -np.percentile(q[:, 2], 3), np.percentile(np.abs(q[:, 0] - sx), 96)] if len(q) > 12 else [np.nan] * 3)
     T = np.array(T); T[:, :2] = np.maximum(T[:, :2], .05)
     for c2 in range(3): k = ~np.isnan(T[:, c2]); T[:, c2] = np.interp(np.arange(9), np.arange(9)[k], T[k, c2])
+    ax = (B['LeftArm'][0][0] - B['RightArm'][0][0]) / 2; T[:, 2] = np.where(np.arange(9) >= 4, np.minimum(T[:, 2], ax * np.interp(np.arange(9), [4, 6, 8], [1.12, .92, .62])), T[:, 2]) # the shoulders belong to the arms
     T = (np.vstack([T[:1], T[:-1]]) + 2 * T + np.vstack([T[1:], T[-1:]])) / 4
     o['torso'] = {'y0': round(y0, 4), 'y1': round(y1, 4), 's': r(T, 3)}
     for s, sg in (('L', 1), ('R', -1)):
