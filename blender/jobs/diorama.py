@@ -26,6 +26,8 @@ W0, H0 = int(720*sc)//2*2, int(1280*sc)//2*2; cam = cam_new(W0, H0)
 if what == 'still': C, G = pull(1.); im, L = one(C, G, W0, H0, 'still'); im.save(f'{OUT}/{key}_still.jpg', quality=93); Image.fromarray(grade(L, house=0., st=1.15, ev=tag)).save(f'{OUT}/{key}_still_off.jpg', quality=90); Image.fromarray(grade(L, house=1., st=0., ev=tag)).save(f'{OUT}/{key}_still_house.jpg', quality=90)
 elif what == 'keys':
     I = [one(*pull(t), W0, H0, 'key %.2f' % t)[0] for t in (0., .2, .42, .68, 1.)]; o = Image.new('RGB', (W0*5, H0)); [o.paste(i, (W0*n, 0)) for n, i in enumerate(I)]; o.save(f'{OUT}/{key}_keys.jpg', quality=90)
+elif what == 'prev':
+    I = [one(*pull(t), W0, H0, 'key %.2f' % t)[0] for t in (1., .0, .3, .62)]; o = Image.new('RGB', (W0*4, H0)); [o.paste(i, (W0*n, 0)) for n, i in enumerate(I)]; o.save(f'{OUT}/{key}_prev.jpg', quality=92)
 elif what.startswith('reveal'):
     _, a, b, n = what.split(':'); a, b, n = int(a), int(b), int(n); J = {}
     for i in range(a, min(b, n)): C, G = pull(i/(n-1)); im, _ = one(C, G, W0, H0, 'reveal %d' % i, seed=i); save(im, f'{OUT}/{key}_r{i:03d}.webp', 44); J[i] = dict(cam_json(S, C, W0, H0), **{k: round(v, 3) for k, v in G.items()}); json.dump(J, open(f'{OUT}/{key}.r{a:03d}.json', 'w'))
