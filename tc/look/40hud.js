@@ -128,7 +128,7 @@
   // what is on the line tonight: the event's own winner's prize (the number the hub shows), a tour card at Q-School
   function stake() { try { const C = window.TOPS_CIRCUIT; if (!C || !S || !S.s3) return ''; const e = C.eventOf(S.s3.id); if (!e) return ''; if (e.card) return 'Tour Card'; const p = C.prizeFor(e, 'W'); return p > 0 ? money(p) : ''; } catch (e) { return ''; } }
   // the cast's studio still (branch look-cast): a URL now, '' while it is being recoloured, null when there is none for this person
-  function art(look, name) { try { const A = window.TOPS_CASTART; if (!A || !A.now || !A.keyFor) return null; const mine = look === save.look, k = A.keyFor(name, look); return A.now(k, 'hero', mine ? look : null, mine); } catch (e) { return null; } }
+  function art(look, name) { try { const A = window.TOPS_CASTART; if (!A || !A.now || !A.keyFor) return null; const mine = look === save.look, k = A.keyFor(name, look); return A.now(k, 'bust', mine ? look : null, mine); } catch (e) { return null; } }
   // everybody was shot looking to the left of the picture: the left man is turned round so they face each other, unless there is lettering on his chest
   function turns(look, name) { try { const A = window.TOPS_CASTART, k = A.keyFor(name, look), w = A.wear(look, look === save.look); return !!(A.data.keys[k] || '').includes('s') && !(w && (w.logo || w.label)); } catch (e) { return false; } }
   window.TOPS_FACEOFF = {
