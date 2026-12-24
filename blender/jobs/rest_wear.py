@@ -12,6 +12,7 @@ import restkit as K, castfig as C
 OUT = os.environ.get('OUT', '/tmp/art/rest/bl'); os.makedirs(OUT, exist_ok=True); SPP = int(ARGS.get('samples', 160)); H = int(ARGS.get('w', 1350)); W = round(H * 2 / 3)
 ITEMS = ARGS.get('items', 'flatcap,aviators,eyepatch,ciggie,mullet,towel').split(',')
 
+KEY = 'hayden'
 class Head: pass
 def measure(F):
     dg = bpy.context.evaluated_depsgraph_get(); dg.update(); C.eyes(F, dg); h = Head(); q = (F.arm.matrix_world @ F.B['Head'].matrix).to_quaternion() @ F.headrest.inverted(); h.f, h.u, h.l = q @ Vector((0, -1, 0)), q @ Vector((0, 0, 1)), q @ Vector((1, 0, 0)); h.m = (F.eyew[0] + F.eyew[1]) / 2; h.d = (F.eyew[0] - F.eyew[1]).length
@@ -20,7 +21,7 @@ def measure(F):
         ev = o.evaluated_get(dg).data; n = len(ev.vertices); a = np.empty(n * 3, np.float32); ev.vertices.foreach_get('co', a); M = np.array(o.matrix_world); a = a.reshape(n, 3) @ M[:3, :3].T + M[:3, 3]; w = np.empty(n, np.float32); o.data.attributes['whead'].data.foreach_get('value', w); P.append(a[w > .6]); B.append(a[w < .3])
     P = np.concatenate(P) - np.array(h.m); h.P = np.stack([P @ np.array(h.l), P @ np.array(h.u), P @ np.array(h.f)], 1) / h.d; h.B = np.concatenate(B); return h
 def at(h, x, y, z): return h.m + (h.l * x + h.u * y + h.f * z) * h.d
-def place(h, o): o.matrix_world = Matrix.Translation(h.m) @ Matrix((h.l, h.u, h.f)).transposed().to_4x4() @ Matrix.Scale(h.d, 4) @ o.matrix_world; return o      # local axes: x = his left, y up, z forward, unit = eye distance
+def place(h, o): C.up(); o.matrix_world = Matrix.Translation(h.m) @ Matrix((h.l, h.u, h.f)).transposed().to_4x4() @ Matrix.Scale(h.d, 4) @ o.matrix_world; return o      # local axes: x = his left, y up, z forward, unit = eye distance
 def loc(h, x, y, w=.16): s = h.P[(abs(h.P[:, 0] - x) < w) & (abs(h.P[:, 1] - y) < w)]; return float(s[:, 2].max()) if len(s) else .3      # how far forward the face is there
 
 def tweed():
@@ -30,7 +31,7 @@ def flatcap(h):
     P = h.P[h.P[:, 1] > .72]; x0, x1, z0, z1 = P[:, 0].min(), P[:, 0].max(), P[:, 2].min(), P[:, 2].max(); top = P[:, 1].max(); cx, cz = (x0 + x1) / 2, (z0 + z1) / 2; rx, rz = (x1 - x0) / 2 * 1.07, (z1 - z0) / 2 * 1.07; y0 = .86; hh = (top - y0) * 1.06; m = tweed(); V, F = [], []; n, r = 72, 18
     for j in range(r + 1):
         t = j / r * math.pi / 2; k = math.cos(t) ** .62; y = y0 + hh * math.sin(t) ** .9
-        for i in range(n): a = 2 * math.pi * i / n; bulge = 1 + .05 * math.sin(math.pi * j / r) * (1 + .4 * math.sin(a)); V.append((cx + rx * k * bulge * math.cos(a), y - .10 * math.sin(a) * (1 - j / r) + (.05 if j else 0) * math.sin(3 * a + 1) * .3, cz + rz * k * bulge * math.sin(a)))
+        for i in range(n): a = 2 * math.pi * i / n; bulge = 1 + .05 * math.sin(math.pi * j / r) * (1 + .4 * math.sin(a)); fr = max(0, math.sin(a)); u = j / r; V.append((cx + rx * k * bulge * math.cos(a) * (1 + .05 * math.sin(math.pi * u)), y - .10 * math.sin(a) * (1 - u) - hh * .20 * fr ** 1.4 * math.sin(math.pi * min(1, u * 1.15)) + .02 * math.sin(3 * a + 1) * (j > 0), cz + rz * k * bulge * math.sin(a) + .34 * fr * math.sin(math.pi * u * .9) + .10 * u))
     for j in range(r): F += [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for i in range(n)]
     o = K.mesh('crown', V, F, m, True); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = -.05; out = [o]
     V, F = [], []; n = 40      # the peak: short, dropped at the front, stitched to the crown
@@ -54,8 +55,9 @@ def eyepatch(h):
 def ciggie(h):
     y = -1.18; z = loc(h, .30, y, .12) + .01; a = Vector((.30, y, z - .05)); d = Vector((.30, -.12, 1)).normalized(); w = K.plain('paper', '#f1ede4', .85, bump=.1); f = K.plain('filter', '#c5863c', .8, bump=.3); e = K.emis('ember', (1, .28, .06), 5); ash = K.plain('ash', '#8c8a86', .95, bump=.6, bscale=80); p = lambda t: a + d * t
     return [K.cyl(p(0), p(.24), .062, f, 24), K.cyl(p(.24), p(.86), .060, w, 24), K.cyl(p(.86), p(.89), .061, e, 24), K.cyl(p(.89), p(.96), .056, ash, 16, .04)]
+HAIR = dict(hayden=('#4a3524', '#5e4630', '#38281a'), tmatt=('#8a4620', '#a55a2c', '#6b3418'), taroha=('#2b1d15', '#3a281c', '#1d140e'), tgraham=('#bdbbb5', '#d6d4ce', '#a19f99'), ttane=('#2b2724', '#3b3632', '#1c1917'), tpriya=('#17130f', '#241d18', '#0e0b09'), tdavid=('#3a2a1e', '#4c382a', '#291d14'), tlee=('#3a2a1e', '#4c382a', '#291d14'), tgene=('#4a3524', '#5e4630', '#38281a'))
 def mullet(h):
-    rg = random.Random(3); P = h.P[(h.P[:, 1] > -1.0) & (h.P[:, 1] < .2)]; z0 = P[:, 2].min(); xw = max(abs(P[P[:, 2] < z0 + 1.0][:, 0])); m = [K.plain('hair%d' % i, c, .42, sheen=.3, spec=.5) for i, c in enumerate(('#4a2f1b', '#5d3c22', '#3a2415'))]; out = []
+    rg = random.Random(3); P = h.P[(h.P[:, 1] > -1.0) & (h.P[:, 1] < .2)]; z0 = P[:, 2].min(); xw = max(abs(P[P[:, 2] < z0 + 1.0][:, 0])); m = [K.plain('hair%d' % i, c, .42, sheen=.3, spec=.5) for i, c in enumerate(HAIR.get(KEY, HAIR['hayden']))]; out = []
     for i in range(420):
         t = rg.uniform(-1, 1); a = t * 1.75; x = xw * math.sin(a) * rg.uniform(.80, 1.05); z = z0 + .95 - 1.05 * math.cos(a) * rg.uniform(.85, 1.05); y = rg.uniform(-.75, .10); L = rg.uniform(1.1, 1.9); s = 1 if x > 0 else -1; out.append(K.tube([(x, y, z), (x * 1.05, y - L * .35, z - .10), (x * 1.10 + s * rg.uniform(.0, .10), y - L * .72, z - .06), (x * 1.16 + s * rg.uniform(.02, .22), y - L, z + rg.uniform(-.05, .14))], rg.uniform(.020, .038), m[i % 3], 3, [1, 1.1, .8, .12]))
     return out
@@ -82,7 +84,7 @@ if ARGS.get('thumbs'):
 else:
     for k in ARGS['keys'].split(','):
         for it in ITEMS:
-            F = C.load(k); C.studio(F); C.pose(F, 'hero'); C.frame(F, 'hero'); h = measure(F); o = towel(F) if it == 'towel' else [place(h, x) for x in FIT[it](h)]; C.up()
+            KEY = k; F = C.load(k); C.studio(F); C.pose(F, 'hero'); C.frame(F, 'hero'); h = measure(F); o = towel(F) if it == 'towel' else [place(h, x) for x in FIT[it](h)]; C.up()
             if ARGS.get('see'): save(C.shoot(k + it, W, H, SPP), 'see_%s_%s' % (k, it)); continue
             for m in F.meshes + F.darts: m.is_holdout = True
             save(C.shoot('on_' + k + it, W, H, SPP), 'on_%s_%s' % (k, it))

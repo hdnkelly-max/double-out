@@ -91,11 +91,14 @@ def stand(x, y, r=.56, plate=True):
     if plate: box(x - .115, x + .115, y - r - .098, y - r - .088, .028, .078, metal('plate', '#c49a4c', .30, .3), .002); [sphere((x + s_ * .104, y - r - .098, .053), .0035, metal('pin', '#7a5a26', .35), 12) for s_ in (-1, 1)]
     return .1765
 
+def led_(a=(1, .56, .26), b=(.84, .91, 1), s=1.05):
+    m = bpy.data.materials.new('led'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); o = nt.nodes.new('ShaderNodeOutputMaterial'); e = nt.nodes.new('ShaderNodeEmission'); tc = nt.nodes.new('ShaderNodeTexCoord'); sx = nt.nodes.new('ShaderNodeSeparateXYZ'); mr = nt.nodes.new('ShaderNodeMapRange'); mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'
+    mr.inputs[1].default_value = -1; mr.inputs[2].default_value = 1; nt.links.new(tc.outputs['Object'], sx.inputs[0]); nt.links.new(sx.outputs[0], mr.inputs[0]); nt.links.new(mr.outputs[0], mx.inputs['Factor']); q = [i for i in mx.inputs if i.type == 'RGBA']; q[0].default_value = (*a, 1); q[1].default_value = (*b, 1); nt.links.new([i for i in mx.outputs if i.type == 'RGBA'][0], e.inputs[0]); e.inputs[1].default_value = s; nt.links.new(e.outputs[0], o.inputs[0]); return m
 def stage(led=True):
     fl, nt, b = K._mat('floor'); b.inputs['Base Color'].default_value = (.007, .007, .008, 1); b.inputs['Specular IOR Level'].default_value = .32; v = K._map(nt, (1, 1, 1), False); n = K._noise(nt, v, 1.7, 9, .7); mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs[3].default_value = .22; mr.inputs[4].default_value = .5; nt.links.new(n, mr.inputs[0]); nt.links.new(mr.outputs[0], b.inputs['Roughness'])
     quad([(-9, 6, 0), (9, 6, 0), (9, -9, 0), (-9, -9, 0)], fl); wall = plain('wall', '#1b1c20', .82, bump=.25, bscale=9); quad([(-9, 4.1, 7), (9, 4.1, 7), (9, 4.1, 0), (-9, 4.1, 0)], wall)
     # the board's ring light, two metres wide: the thing every darts player stands in front of
-    hs = plain('housing', '#0d0d0f', .35, coat=.3); ring((0, 3.45, 1.52), 1.18, .075, hs); ring((0, 3.40, 1.52), 1.115, .024, emis('led', (1, .74, .48), 7.5 if led else .02))
+    hs = plain('housing', '#0d0d0f', .35, coat=.3); ring((0, 3.45, 1.52), 1.18, .075, hs); ring((0, 3.40, 1.52), 1.115, .012, led_()); point((-.9, 3.2, 1.7), 9, (1, .60, .30), .2); point((.9, 3.2, 1.7), 9, (.80, .88, 1), .2)
     for a in (90, 210, 330): t = math.radians(a); cyl((1.18 * math.cos(t), 3.45, 1.52 + 1.18 * math.sin(t)), (1.18 * math.cos(t), 4.1, 1.52 + 1.18 * math.sin(t)), .02, hs)
 
 def pick(key):
@@ -158,17 +161,19 @@ def mirror():
 
 # ---------------------------------------------------------------- hall of fame wall and frames
 def wall():
-    bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.6, .6, .7), .02); oak = [wood('oak%d' % i, '#241208', '#472915', '#6d4526', 'z', .38, .45, .22, .7, .2) for i in range(2)]; rl = wood('rail', '#1d0f07', '#3d2312', '#5f3c20', 'x', .34, .5, .05)
+    bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.6, .6, .7), .03); oak = [wood('oak%d' % i, '#221108', '#432614', '#653f23', 'z', .52, .08, .22, 1.6, .2, .3) for i in range(2)]; rl = wood('rail', '#1d0f07', '#3d2312', '#5f3c20', 'x', .34, .5, .05)
     for i in range(12): box(-1.8 + i * .3, -1.504 + i * .3, 1, 1.04, 0, 4, oak[i % 2], .006)
     box(-2, 2, .95, 1.0, 3.42, 3.52, rl, .015); box(-2, 2, .97, 1.0, 1.02, 1.09, rl, .012); box(-2, 2, .955, 1.0, .02, .16, rl, .015)
     br = metal('brass', '#b98a3e', .2, .2)
     for x in (-.62, 0, .62):
-        tube([(x, 1.0, 3.30), (x, .84, 3.36), (x, .74, 3.28)], .010, br); cyl((x - .13, .73, 3.27), (x + .13, .73, 3.27), .030, br); area((x, .72, 3.235), (x, 1.04, 2.2), .22, 17, (1, .74, .46), .03, 120); lathe([(0, 0), (.035, .002), (.035, .012), (.0, .014)], (x, 1.0, 3.30), br, 32, 'y')
-    area((-1.6, -2.4, 4.0), (0, 1, 2), 1.4, 26, CREAM); cam((0, -3.9, 2.05), (0, 1, 2.05), 62)
+        tube([(x, 1.0, 3.30), (x, .84, 3.36), (x, .74, 3.28)], .010, br); cyl((x - .13, .73, 3.27), (x + .13, .73, 3.27), .030, br); area((x, .72, 3.235), (x, 1.04, 2.2), .26, 8.5, (1, .74, .46), .05, 130); lathe([(0, 0), (.035, .002), (.035, .012), (.0, .014)], (x, 1.0, 3.30), br, 32, 'y')
+    area((-1.6, -2.4, 4.0), (0, 1, 1.7), 1.4, 60, CREAM); cam((0, -3.9, 2.05), (0, 1, 2.05), 62)
 
+def patina(m, col):      # dark in the grooves, bright on the edges
+    nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); ao = nt.nodes.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = .014; ao.samples = 8; base = tuple(b.inputs['Base Color'].default_value)[:3]; n = K._noise(nt, K._map(nt, (1, 1, 1), False), 22, 8, .7); c = K._ramp(nt, ao.outputs['AO'], [(.45, '#000000'), (.95, '#ffffff')]); mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; q = [i for i in mx.inputs if i.type == 'RGBA']; q[0].default_value = (*K.lin(col), 1); q[1].default_value = (*base, 1); nt.links.new(c, mx.inputs['Factor']); nt.links.new([i for i in mx.outputs if i.type == 'RGBA'][0], b.inputs['Base Color']); K._bump(nt, b, n, .18, .0008)
 def frame(kind):
     bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.6, .68, .8), .25)
-    m = dict(gold=metal('g', '#d0a04a', .24, .25), silver=metal('s', '#c8ccd2', .22, .2), bronze=metal('b', '#8f5a36', .34, .3))[kind]; W, H = .355, .455; prof = [(0, 0), (.0, .020), (.006, .030), (.018, .034), (.026, .026), (.034, .028), (.042, .022), (.050, .010), (.054, .006), (.054, 0)]   # in from the outer edge, height off the wall
+    m = dict(gold=metal('g', '#a87c46', .30, .35), silver=metal('s', '#aeb2b8', .28, .3), bronze=metal('b', '#6e4630', .38, .35))[kind]; patina(m, dict(gold='#3a2010', silver='#1d1f23', bronze='#1f120b')[kind]); W, H = .355, .455; prof = [(0, 0), (.0, .020), (.006, .030), (.018, .034), (.026, .026), (.034, .028), (.042, .022), (.050, .010), (.054, .006), (.054, 0)]   # in from the outer edge, height off the wall
     P = []; n = len(prof)
     for sx, sz in ((-1, 1), (1, 1), (1, -1), (-1, -1)): P += [(sx * (W / 2 - i), -h, sz * (H / 2 - i)) for i, h in prof]
     Fc = [(c * n + j, ((c + 1) % 4) * n + j, ((c + 1) % 4) * n + j + 1, c * n + j + 1) for c in range(4) for j in range(n - 1)]; o = mesh('f', P, Fc, m); K.bevel(o, .0012, 2)
@@ -187,7 +192,7 @@ def medal(kind):
 # ---------------------------------------------------------------- the bar top, seen from above: the paper, the contract and the cards all lie on it
 def bar():
     bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.55, .62, .8), .03); random.seed(3)
-    m = wood('bar', '#1d0e06', '#40230f', '#69401f', 'y', .26, .7, .16, .62, .3)
+    m = wood('bar', '#1b0d06', '#3d2110', '#633b1e', 'y', .46, .16, .16, 1.7, .22, .35)
     for i in range(9): box(-1.0 + i * .222, -.783 + i * .222, -2, 2, -.04, 0, m, .004)
     def wet(x, y, r, k):      # rings from wet glasses, worn into the varnish
         w = plain('wet%d' % k, '#120a05', .10, coat=.6); lathe([(r - .0035, .0002), (r - .002, .0007), (r + .002, .0007), (r + .0035, .0002)], (x, y, 0), w, 90)
@@ -197,7 +202,7 @@ def bar():
     mt = plain('mat', '#8f1a20', .8, bump=.1); box(-.42, -.325, .60, .695, 0, .0016, mt, .0005, (0, 0, .3)); box(-.405, -.34, .615, .68, .0014, .0018, plain('mat2', '#e8ddc4', .8), 0, (0, 0, .3))
     me = C.dart_mesh()
     for i, (x, y, a) in enumerate(((-.33, -.70, 38), (-.295, -.735, 52), (.36, -.74, 118))): o = bpy.data.objects.new('d%d' % i, me); K.link(o); o.scale = (1.0,) * 3; o.location = (x, y, .0205); o.rotation_euler = (0, math.radians(94), math.radians(a))
-    area((-.9, 1.3, 1.3), (0, 0, 0), .35, 26, CREAM); area((1.2, .4, 1.6), (0, 0, 0), 1.2, 5, COOL); spot((-.1, .3, 2.2), (0, .1, 0), 42, WARM, 40, .9, .05)
+    area((-1.7, 1.5, 1.15), (0, .15, 0), .55, 46, CREAM); area((1.8, .2, 1.3), (0, -.2, 0), 1.0, 8, COOL); area((-.3, 2.3, .9), (0, .5, 0), .5, 14, WARM)
     c = cam((0, 0, 4), (0, 0, 0), 85); c.data.type = 'ORTHO'; c.data.ortho_scale = 1.62; c.rotation_euler = (0, 0, 0)
 
 def pen():
@@ -215,8 +220,9 @@ def parcel(opened=False):
     if opened:
         for a in ((-W / 2, W / 2, -Dp / 2, -Dp / 2 + t), (-W / 2, W / 2, Dp / 2 - t, Dp / 2), (-W / 2, -W / 2 + t, -Dp / 2, Dp / 2), (W / 2 - t, W / 2, -Dp / 2, Dp / 2)): box(*a, 0, H, cb, .001)
         box(-W / 2, W / 2, -Dp / 2, Dp / 2, 0, t, cb, .001)
-        for y, s in ((-Dp / 2, 1), (Dp / 2, -1)): o = box(-W / 2, W / 2, -.073, .073, -.002, .002, cb, .001); o.location = (0, y - s * .055, H + .045); o.rotation_euler = (s * math.radians(-140), 0, 0)
-        for x, s in ((-W / 2, 1), (W / 2, -1)): o = box(-.07, .07, -Dp / 2, Dp / 2, -.002, .002, cb, .001); o.location = (x - s * .05, 0, H + .045); o.rotation_euler = (0, s * math.radians(-318), 0)
+        L = .146; hinge = lambda a_, b_, out, deg: quad([a_, b_, tuple(Vector(b_) + (Vector(out) * math.cos(math.radians(deg)) + Vector((0, 0, math.sin(math.radians(deg))))) * L), tuple(Vector(a_) + (Vector(out) * math.cos(math.radians(deg)) + Vector((0, 0, math.sin(math.radians(deg))))) * L)], cb)
+        w_, d_ = W / 2, Dp / 2; fl = [hinge((-w_, -d_, H), (w_, -d_, H), (0, -1, 0), -38), hinge((w_, d_, H), (-w_, d_, H), (0, 1, 0), 64), hinge((-w_, d_, H), (-w_, -d_, H), (-1, 0, 0), 22), hinge((w_, -d_, H), (w_, d_, H), (1, 0, 0), 38)]
+        for f_ in fl: so = f_.modifiers.new('s', 'SOLIDIFY'); so.thickness = .005; so.offset = 0
         tw = plain('tissue', '#f1ede4', .9, bump=.9, bscale=30); sphere((0, 0, H - .05), .19, tw, 40, (1, .7, .32)); point((0, 0, H + .02), 1.6, (1, .82, .55), .1)
     else:
         box(-W / 2, W / 2, -Dp / 2, Dp / 2, 0, H, cb, .004); box(-W / 2 - .001, W / 2 + .001, -.026, .026, H - .0005, H + .0012, tp, 0); box(-.026, .026, -Dp / 2 - .0012, -Dp / 2 + .001, H - .07, H, tp, 0)
@@ -261,10 +267,21 @@ def proud(F):
 def hold(F):      # one hand up at the mouth, the other arm down
     legs(F, ((-.10, -1, .03), (-.03, -1, -.04)), ((.14, -1, .06), (.07, -1, -.05))); aim(F, 'RightArm', 'RightForeArm', D(-.46, -.74, .52)); aim(F, 'RightForeArm', 'RightHand', D(.30, .86, .52)); hand(F, 'Right', D(.45, .80, .30)); roll_hand(F, 'Right', D(.6, .1, .6)); curl(F, 'Right', dict(Index=(48, 60, 34), Middle=(52, 62, 36), Ring=(56, 64, 38), Pinky=(60, 66, 40)))
     aim(F, 'LeftArm', 'LeftForeArm', D(.50, -.80, .20)); aim(F, 'LeftForeArm', 'LeftHand', D(.45, -.2, .85)); hand(F, 'Left', D(.5, .1, .85)); curl(F, 'Left', SOFT); turn(F, 'Head', rz(-6) @ rx(1))
+def blame(F):      # one hand on the chest, the other pointing at the telly: it was like that
+    legs(F, ((-.12, -1, .03), (-.05, -1, -.04)), ((.15, -1, .06), (.08, -1, -.05))); aim(F, 'LeftArm', 'LeftForeArm', D(.80, -.55, .30)); aim(F, 'LeftForeArm', 'LeftHand', D(.95, -.10, .28)); hand(F, 'Left', D(1., -.12, .18)); roll_hand(F, 'Left', D(0, .9, -.3)); curl(F, 'Left', dict(Index=(4, 6, 4), Middle=(62, 78, 44), Ring=(66, 80, 46), Pinky=(68, 82, 46)))
+    aim(F, 'RightArm', 'RightForeArm', D(-.42, -.84, .34)); aim(F, 'RightForeArm', 'RightHand', D(.62, .40, .62)); hand(F, 'Right', D(.80, .45, .30)); roll_hand(F, 'Right', D(0, .1, -1.)); curl(F, 'Right', SOFT); turn(F, 'Neck', ry(3)); turn(F, 'Head', ry(6) @ rx(2) @ rz(-12))
+def munch(F):      # caught with it at chest height, elbow out, the other hand on the belly
+    legs(F, ((-.10, -1, .03), (-.03, -1, -.04)), ((.14, -1, .06), (.07, -1, -.05))); aim(F, 'RightArm', 'RightForeArm', D(-.62, -.70, .48)); aim(F, 'RightForeArm', 'RightHand', D(.34, .62, .80)); hand(F, 'Right', D(.42, .62, .55)); roll_hand(F, 'Right', D(.7, .1, .5)); curl(F, 'Right', dict(Index=(44, 52, 30), Middle=(46, 54, 32), Ring=(50, 56, 34), Pinky=(54, 58, 36)))
+    aim(F, 'LeftArm', 'LeftForeArm', D(.62, -.74, .22)); aim(F, 'LeftForeArm', 'LeftHand', D(-.52, -.06, .85)); hand(F, 'Left', D(-.8, .05, .5)); roll_hand(F, 'Left', D(0, .1, -1.)); curl(F, 'Left', SOFT); turn(F, 'Neck', ry(4)); turn(F, 'Head', ry(9) @ rx(-3))
 def push(F):
     legs(F, ((-.10, -1, .22), (-.05, -1, -.30)), ((.12, -1, -.12), (.06, -1, -.30)), 4, -6); turn(F, 'Spine', rx(-9))
     for s, k in (('Right', -1), ('Left', 1)): aim(F, s + 'Arm', s + 'ForeArm', D(k * .20, -.80, .52)); aim(F, s + 'ForeArm', s + 'Hand', D(-k * .06, -.10, 1.)); hand(F, s, D(0, -.15, 1.)); roll_hand(F, s, D(k * 1., .0, 0)); curl(F, s, GRIP)
     turn(F, 'Head', rx(9) @ rz(7))
+def splat(F):      # chilli sauce down the front: thick drops lying on the cloth
+    sc_ = plain('sauce', '#a81c10', .18, coat=.8); dg = bpy.context.evaluated_depsgraph_get(); dg.update(); t = torso(F); rg = random.Random(12)
+    for dx, dz, r_ in ((.035, -.02, .016), (.055, -.075, .011), (.03, -.13, .013), (.065, -.045, .006), (.02, -.075, .007), (.048, -.17, .008), (.075, -.11, .005)):
+        hit, loc, nor, *_ = bpy.context.scene.ray_cast(dg, Vector((t.x + dx, -3, t.z + dz)), Vector((0, 1, 0)))
+        if hit: sphere(loc, r_, sc_, 20, (1, .32, 1.5))
 def torso(F, up_=.0): return (wpos(F, 'Spine2') + wpos(F, 'Neck')) / 2 + Vector((0, 0, up_))
 def cone(x, y, z, a=0, tilt=(0, 0)):
     m = plain('orange', '#e2541a', .45, coat=.2, bump=.05); w = plain('reflect', '#eeece6', .35, coat=.5); o = [box(-.17, .17, -.17, .17, 0, .03, m, .006)]; R = lambda h: .125 - .100 * h / .46
@@ -284,22 +301,27 @@ def lawn(dawn):
 
 def mom(k):
     if k == 'kebab':
-        F = fig('tgaz', custom=hugs, fresh=True, face=-10); lounge(); lamp(1.05, 1.35, 1.62, 34); key(.85)
-        c = torso(F, .035) + Vector((0, -.215, 0)); foil = metal('foil', '#cfd2d6', .24, .3); nt = foil.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); K._bump(nt, b, K._noise(nt, K._map(nt, (1, 1, 1)), 46, 8, .7), .9, .012); wr = plain('wrap', '#d9a866', .75, bump=.4, bscale=60); q = lambda t: c + Vector((-.17 + .34 * t, -.015, -.10 + .20 * t))
-        cyl(q(0), q(.72), .062, foil, 48, .074); cyl(q(.70), q(1.0), .070, wr, 48, .076); rg = random.Random(2)
-        for i in range(46): p = q(1.0) + Vector((rg.uniform(-.055, .055), rg.uniform(-.05, .05), rg.uniform(-.02, .035))); sphere(p, rg.uniform(.012, .024), plain('fil%d' % (i % 4), ('#6b3a1c', '#8a4d26', '#5d8a34', '#c0392b')[i % 4], .5, coat=.3), 10, (1, 1, .7))
+        F = fig('tgaz', custom=munch, fresh=True, face=-10); lounge(); lamp(1.05, 1.35, 1.62, 34); key(.85)
+        c = (wpos(F, 'RightHandMiddle2') + wpos(F, 'RightHandThumb2')) / 2; foil = metal('foil', '#cfd2d6', .24, .3); nt = foil.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); K._bump(nt, b, K._noise(nt, K._map(nt, (1, 1, 1)), 46, 8, .7), .9, .012); wr = plain('wrap', '#d9a866', .75, bump=.4, bscale=60); ax = Vector((.30, -.14, 1)).normalized(); q = lambda t: c + ax * (-.13 + .33 * t)
+        cyl(q(0), q(.72), .040, foil, 48, .056); cyl(q(.70), q(1.0), .052, wr, 48, .062); splat(F); rg = random.Random(2)
+        for i in range(46): p = q(1.0) + Vector((rg.uniform(-.045, .045), rg.uniform(-.045, .045), rg.uniform(-.02, .035))); sphere(p, rg.uniform(.012, .024), plain('fil%d' % (i % 4), ('#6b3a1c', '#8a4d26', '#5d8a34', '#c0392b')[i % 4], .5, coat=.3), 10, (1, 1, .7))
         sf = fabric('sofa', '#6b2a22', '#4a1b16', 1, .8); box(-2.6, -.72, .75, 1.55, .10, .34, sf, .05); box(-2.6, -1.52, .70, 1.45, .32, .50, sf, .08); box(-1.50, -.74, .70, 1.45, .32, .50, sf, .08); box(-2.6, -.72, 1.40, 1.75, .28, .96, sf, .12); box(-.86, -.62, .72, 1.6, .10, .66, sf, .09); box(-1.36, -.98, 1.12, 1.30, .50, .82, fabric('cush', '#c79a3c', '#a87f2c', 1, .7), .09, (.35, .12, .25)); picframe(-1.0, 1.72, .56, .44, '#7a2a22'); picframe(.42, 1.86, .34, .42, '#27465c'); box(.55, 1.6, .85, 1.45, -.004, .008, fabric('rug', '#7d2f26', '#5a4a34', 1, .5), .003); cam((0, -5.3, 1.34), (0, 0, 1.01), 82, (0, -.2, 1.35), 2.4)
     elif k == 'telly':
-        F = fig('ttama', custom=shrug, at=(-.62, 0, 0), face=9, fresh=True); lounge(); lamp(-1.55, 1.4, 1.75, 30); key(.8)
+        F = fig('ttama', custom=blame, at=(-.62, 0, 0), face=14, fresh=True); lounge(); lamp(-1.55, 1.4, 1.75, 30); key(1.25); area((-1.0, -2.0, 1.9), (-.62, 0, 1.45), .5, 26, CREAM)
         board((.62, 1.945, 1.72)); spot((.45, 1.2, 2.7), (.62, 1.95, 1.7), 26, CREAM, 34, .7, .04)
         me = C.dart_mesh(); rg = random.Random(5)
         def dart(p, d, s=1.35): o = bpy.data.objects.new('d', me); K.link(o); o.scale = (s,) * 3; o.location = p; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector(d).normalized())
         for x, z in ((.20, 1.92), (.98, 1.60), (1.06, 1.93), (.30, 1.42), (.92, 2.12), (.16, 1.66)): dart((x, 1.985, z), (rg.uniform(-.12, .12), -1, rg.uniform(.02, .2)))
         blk = plain('tv', '#0d0d0f', .3, coat=.4); box(.10, 1.20, 1.20, 1.26, .56, 1.19, blk, .008); quad([(.12, 1.196, 1.17), (1.18, 1.196, 1.17), (1.18, 1.196, .58), (.12, 1.196, .58)], plain('scr', '#06070a', .05, coat=1)); box(.0, 1.30, 1.12, 1.55, .10, .46, wood('unit', '#2b1a0e', '#54351c', '#7c5430', 'x', .4, .3), .008); box(.55, .75, 1.15, 1.35, .46, .56, blk, .005)
-        rays = [(math.cos(a), math.sin(a)) for a in [i * .52 + rg.uniform(-.15, .15) for i in range(12)]]; cr = plain('crack', '#dfe6ee', .3, emit=.5); cx, cz = .60, .92
-        for i, (a, b) in enumerate(rays): p = [(cx, 1.193, cz)]; [p.append((p[-1][0] + a * .07 + rg.uniform(-.012, .012), 1.193, p[-1][2] + b * .055 + rg.uniform(-.012, .012))) for _ in range(rg.choice((2, 3, 4)))]; p = [(min(1.17, max(.13, u)), v, min(1.16, max(.59, w))) for u, v, w in p]; tube(p, .0014, cr, 1)
-        for r in (.05, .10, .16): tube([(cx + a * r, 1.193, cz + b * r * .8) for a, b in rays], .0011, cr, 1, closed=True)
-        for p in ((cx, 1.19, cz), (cx + .06, 1.19, cz + .05), (cx + .22, 1.19, cz - .10)): dart(p, (rg.uniform(-.1, .1), -1, .15))
+        cr = plain('crack', '#cfd8e2', .25, emit=.35); cx, cz = .74, .95; clip = lambda u, w: (min(1.17, max(.13, u)), 1.193, min(1.16, max(.59, w))); shards = []
+        for i in range(15):      # long jagged runs, some fork, thick at the hole and hair-thin at the rim
+            t = i * .419 + rg.uniform(-.13, .13); p = [(cx, 1.193, cz)]; st = rg.uniform(.035, .06)
+            for j in range(rg.choice((3, 5, 7, 11))): t += rg.uniform(-.16, .16); p.append(clip(p[-1][0] + math.cos(t) * st, p[-1][2] + math.sin(t) * st)); st *= 1.08
+            tube(p[:3], .0021, cr, 1); tube(p[1:], .0010, cr, 1); shards.append(p)
+            if len(p) > 4: q0 = p[3]; t += rg.choice((-.6, .6)); tube([q0, clip(q0[0] + math.cos(t) * .07, q0[2] + math.sin(t) * .07), clip(q0[0] + math.cos(t + .2) * .15, q0[2] + math.sin(t + .2) * .15)], .0008, cr, 1)
+        for i in range(15):      # broken arcs between neighbours, never a full ring
+            if rg.random() < .55: a_, b_ = shards[i], shards[(i + 1) % 15]; k_ = min(len(a_), len(b_), rg.choice((2, 3))) - 1; tube([a_[k_], b_[k_]], .0009, cr, 1)
+        lathe([(0, 0), (.011, 0), (.017, .002), (0, .003)], (cx, 1.1925, cz), plain('hole', '#d9e2ea', .4, emit=.3), 14, 'y'); dart((cx, 1.188, cz), (-.14, -1, .16), 1.6)
         cam((.02, -5.9, 1.40), (.06, 0, 1.02), 82, (-.4, 0, 1.4), 4)
     elif k == 'sugar':
         F = fig('tkayden', custom=shrug, at=(-.18, .35, 0), face=4, fresh=True); lounge(); key(.95); ln = wood('bench', '#3a2413', '#74502e', '#a87a4a', 'x', .34, .5, .1, .6); box(-1.6, 1.6, -.55, .10, .83, .88, ln, .008); [box(-1.6 + i * .53, -1.08 + i * .53, -.50, .05, .02, .82, K.painted('cup%d' % i, '#2c4a5a', '#c9b98f', .12), .008) for i in range(6)]; top = .881
@@ -329,12 +351,12 @@ def mom(k):
                 (lathe([(0, 0), (r, 0), (r, h * .7), (r * .45, h * .86), (r * .45, h), (0, h)], (x, y, z), mm, 28) if rg.random() < .6 else box(x - r, x + r, y - .05, y + .05, z, z + h * .7, mm, .004)); x += r * 2 + rg.uniform(.012, .04)
         dr = box(X1 - .02, X1 + .05, Y0 - .66, Y0 + .0, .02, Z, wh, .02); cyl((X1 - .05, Y0 - .60, .9), (X1 - .05, Y0 - .60, 1.35), .010, metal('hdl', '#b9bcc0', .2)); area((.77, .30, 1.78), (.62, -.4, .8), .5, 26, (.84, .93, 1), .3); area((.77, .55, 1.0), (-.2, -.2, 1.1), .6, 46, (.80, .92, 1), 1.5); 
         c = (wpos(F, 'RightHandMiddle2') + wpos(F, 'RightHandThumb2')) / 2; ch = plain('cheese', '#e7a92e', .42, coat=.2, bump=.12, bscale=40); ch2 = next(n for n in ch.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); ch2.inputs['Subsurface Weight'].default_value = .3; box(c.x - .06, c.x + .085, c.y - .045, c.y + .035, c.z - .035, c.z + .055, ch, .006, (.2, .15, .3))
-        area((-1.9, -2.2, 2.4), (-.2, 0, 1.2), 1.4, 15, (.55, .68, 1)); area((-1.4, 1.3, 2.0), (-.2, 0, 1.3), .4, 26, WARM, 1.4); lamp(-1.5, 1.6, 1.55, 9); area((-1.2, -2.6, 2.2), (-.2, 0, 1.45), 1.1, 26, (1, .84, .68)); picframe(-1.15, 1.75, .44, .56, '#6b2a22'); cam((.10, -5.6, 1.38), (.16, 0, 1.0), 82, (-.2, -.15, 1.5), 2.8)
+        area((-1.9, -2.2, 2.4), (-.2, 0, 1.2), 1.4, 15, (.55, .68, 1)); area((.42, -1.15, 1.52), (-.2, -.1, 1.45), .55, 17, (.86, .94, 1), .9, 120); area((-1.4, 1.3, 2.0), (-.2, 0, 1.3), .4, 26, WARM, 1.4); lamp(-1.5, 1.6, 1.55, 9); area((-1.2, -2.6, 2.2), (-.2, 0, 1.45), 1.1, 26, (1, .84, .68)); picframe(-1.15, 1.75, .44, .56, '#6b2a22'); cam((.10, -5.6, 1.38), (.16, 0, 1.0), 82, (-.2, -.15, 1.5), 2.8)
     elif k == 'mow':
         F = fig('tpete', custom=push, at=(.15, .55, 0), face=-24, fresh=True); lawn(False); dk = K.painted('deck', '#b3202a', '#777777', .12, .35); bl = plain('blk', '#141416', .55); a = math.radians(-24); f = Vector((math.sin(a), -math.cos(a), 0)); r = Vector((math.cos(a), math.sin(a), 0)); o = Vector((.15, .55, 0)) + f * .86
         hm = (wpos(F, 'LeftHandMiddle1') + wpos(F, 'RightHandMiddle1')) / 2; hy, hz = (o - hm).dot(f), hm.z; e = K.link(bpy.data.objects.new('mower', None)); parts = [box(-.26, .26, -.32, .30, .10, .22, dk, .05), box(-.13, .13, -.20, .10, .22, .37, bl, .04), lathe([(0, 0), (.095, 0), (.095, .03), (.03, .05), (0, .05)], (0, -.06, .37), dk, 40)] + [cyl((s * .27, y, .085), (s * .325, y, .085), .085, bl, 40) for s in (-1, 1) for y in (-.25, .24)] + [cyl((s * .20, .28, .20), (s * .20, hy, hz), .013, bl) for s in (-1, 1)] + [cyl((-.30, hy, hz), (.30, hy, hz), .017, bl)] + [sphere((s * .12, -.34, .20), .035, emis('hl', (1, .93, .78), 40), 20, (1, .4, 1)) for s in (-1, 1)]
         for q in parts: q.parent = e
-        e.location = o; e.rotation_euler = (0, 0, a); spot(o + f * .37 + Vector((0, 0, .20)), o + f * 2.4, 90, (1, .92, .76), 62, .7, .03); area((-2.4, -1.2, 3.4), (.1, .4, 1), .9, 70, (1, .74, .46)); area((2.4, 2.6, 3.2), (0, .4, 1.2), .8, 85, (.45, .62, 1)); area((-.4, -3.6, 1.2), (0, .3, 1.1), 2, 9, (.7, .8, 1)); cam((-.05, -5.6, 1.45), (-.02, .3, .80), 74, (.1, .3, 1.3), 3)
+        e.location = o; e.rotation_euler = (0, 0, a); spot(o + f * .37 + Vector((0, 0, .20)), o + f * 2.4, 90, (1, .92, .76), 62, .7, .03); area((-2.0, -2.2, 2.5), (.1, .5, 1.25), .9, 120, (1, .76, .50)); area((2.4, 2.6, 3.2), (0, .4, 1.2), .8, 85, (.45, .62, 1)); area((-.4, -3.6, 1.2), (0, .3, 1.1), 2, 9, (.7, .8, 1)); cam((-.05, -5.6, 1.45), (-.02, .3, .80), 74, (.1, .3, 1.3), 3)
     elif k == 'cone':
         F = fig('tcody', custom=proud, at=(-.52, .1, 0), face=8, fresh=True); lawn(True); rg = random.Random(8)
         for i, x in enumerate((.10, .47, .84, 1.21)): cone(x, .62, 0, rg.uniform(-12, 12))
@@ -351,7 +373,7 @@ def link():
     area((-1.4, -2.4, 2.9), (0, 0, 1.3), 1.3, 120, CREAM); area((-1.4, 1.2, 2.4), (0, 0, 1.3), .5, 60, COOL, 1.8); area((1.4, 1.2, 2.4), (0, 0, 1.3), .5, 90, WARM, 1.8); cam((0, -8.6, 1.35), (0, 0, 1.18), 72, (0, -.1, 1.3), 2.4)
 
 MM = .001
-def board(at=None):
+def board(at=None, d1=170):
     """the whole face in real parts: dyed sisal beds (fibre ends as cells), round wire, the number ring. at = centre; the back board comes with it"""
     had = set(bpy.data.objects)
     def sisal(name, col, dk):
@@ -361,10 +383,10 @@ def board(at=None):
         V = []
         for k in range(n + 1): a = math.radians(90 - i * 18 + 9 - 18 * k / n); V += [(r0 * MM * math.cos(a), 0, r0 * MM * math.sin(a)), (r1 * MM * math.cos(a), 0, r1 * MM * math.sin(a))]
         mesh('w', V, [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(n)], mat)
-    for i in range(20): a = i % 2 == 0; wedge(99, 107, i, red if a else grn); wedge(15.9, 99, i, blk if a else crm); wedge(107, 162, i, blk if a else crm); wedge(162, 170, i, red if a else grn); wedge(170, 226, i, nr); wedge(6.35, 15.9, i, grn); wedge(0, 6.35, i, red)
+    for i in range(20): a = i % 2 == 0; wedge(99, 107, i, red if a else grn); wedge(15.9, 99, i, blk if a else crm); wedge(107, 162, i, blk if a else crm); wedge(162, d1, i, red if a else grn); wedge(d1, 226, i, nr); wedge(6.35, 15.9, i, grn); wedge(0, 6.35, i, red)
     st = metal('wirew', '#d4d7da', .16, .12)
-    for r in (6.35, 15.9, 99, 107, 162, 170): tube([(r * MM * math.cos(math.radians(t)), -.0011, r * MM * math.sin(math.radians(t))) for t in range(0, 360, 6)], .00072 if r > 20 else .0009, st, 3, closed=True)
-    for i in range(20): a = math.radians(9 + 18 * i); tube([(r * MM * math.cos(a), -.0013, r * MM * math.sin(a)) for r in (15.9, 60, 110, 172)], .00072, st, 2)
+    for r in (6.35, 15.9, 99, 107, 162, d1): tube([(r * MM * math.cos(math.radians(t)), -.0011, r * MM * math.sin(math.radians(t))) for t in range(0, 360, 6)], .00072 if r > 20 else .0009, st, 3, closed=True)
+    for i in range(20): a = math.radians(9 + 18 * i); tube([(r * MM * math.cos(a), -.0013, r * MM * math.sin(a)) for r in (15.9, 60, 110, d1 + 2)], .00072, st, 2)
     from PIL import Image, ImageDraw; f = K._font(300)
     for i, n in enumerate((20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5)):
         im = Image.new('L', (460, 330), 0); d = ImageDraw.Draw(im); d.text((230, 150), str(n), font=f, fill=255, anchor='mm'); a = np.asarray(im).astype(np.float32) / 255; arr = np.dstack([np.full(a.shape, .93), np.full(a.shape, .91), np.full(a.shape, .86), a]).astype(np.float32); t = math.radians(90 - 18 * i); x, z = .1962 * math.cos(t), .1962 * math.sin(t); quad([(x - .022, -.0012, z + .0158), (x + .022, -.0012, z + .0158), (x + .022, -.0012, z - .0158), (x - .022, -.0012, z - .0158)], picture('n%d' % n, K.np_image('n%d' % n, arr), .4, alpha=True))
@@ -376,9 +398,9 @@ def stick(x, z, lean=(.18, .10), spin=0):
     o = bpy.data.objects.new('dart', C.dart_mesh()); K.link(o); o.location = (x * MM, .006, z * MM); o.rotation_mode = 'QUATERNION'; from mathutils import Quaternion; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(Vector((lean[0], -1, lean[1])).normalized()) @ Quaternion((0, 0, 1), spin); return o
 def icon():
     """the double 20 filling the tile, a dart in it: the thing the game is named after"""
-    bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.55, .65, .85), .10); board(); stick(4, 166, (.42, -.16))
+    bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.55, .65, .85), .10); board(d1=177); o = stick(5, 169.5, (.20, .13)); o.scale = (.78,) * 3
     area((-.35, -.32, .52), (0, 0, .170), .10, 6.0, CREAM); area((.4, -.3, .05), (0, 0, .165), .22, 1.2, COOL); area((0, -.6, .2), (0, 0, .165), .4, .8, NEUT)
-    cam((-.07, -.60, .245), (.004, 0, .1705), 240, (0, 0, .166), 16)
+    cam((-.02, -.60, .190), (.006, 0, .1805), 330, (0, 0, .170), 22)
 def drill(k):
     """what you throw at tonight, close enough to see the fibres"""
     bpy.ops.wm.read_factory_settings(use_empty=True); K.world(bpy.context.scene, (.55, .65, .85), .06); board(); p = lambda a, r: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
