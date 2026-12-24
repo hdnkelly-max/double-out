@@ -585,4 +585,13 @@ def webp(p, path, kb):
         if os.path.getsize(path) <= kb * 1024 or q < 40: break
         q -= 2
     print('saved', os.path.basename(path), p.size, 'q', q, os.path.getsize(path) // 1024, 'KB', flush=True)
+def tidy(cam, P, rad=.85):
+    '''hide standing people who are in front of the lens or between it and the player'''
+    a = cam.matrix_world.translation.xy if cam.matrix_world.translation.length else cam.location.xy; b = P.xy
+    for o in bpy.context.scene.objects:
+        if not o.get('std'): continue
+        p = o.location.xy; t = max(0, min(1.35, (p - a).dot(b - a) / (b - a).length_squared)); o.hide_render = (p - (a + (b - a) * t)).length < rad
+def roll(px):
+    '''very bright colours run toward white like film does, so a warm bulb never clips to yellow'''
+    m = px.max(2, keepdims=True); return px + (m - px) * (m / (m + 5)) * .8
 def satur(px, k): l = (px * np.array([.2126, .7152, .0722], np.float32)).sum(2, keepdims=True); return np.maximum(l + (px - l) * k, 0)

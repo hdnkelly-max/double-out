@@ -16,7 +16,7 @@ if shot == 'env':
 for n in s.get('hide', []) if shot != 'env' else []:
     for o in sc.objects:
         if o.name.startswith(n): o.visible_camera = False
-if s.get('prep') and shot != 'env': s['prep']()
+if s.get('clear') and shot != 'env': tidy(cam, info['P0'])
 setup(w, h, spp); sc.cycles.seed = seed; tag = f'{key}_{shot}' + ('_' + (fig if fig == 'white' else 'fig') if fig else ''); L = {}
 if 'groups' in X or grp:
     for g in (grp or 'rab').replace('r', 'R'):

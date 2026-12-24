@@ -61,7 +61,7 @@ def flag():
 
 def build(fig=False, near=2600):
     sc = reset(); world((.05, .09, .2), .12); rr = random.Random(11)
-    cream = worn('plaster', (.56, .52, .43), .75, var=.09, sc=.8, bump=.25, bsc=16); rimu = tg('dado', (.21, .085, .035), .1, 1); rimux = tg('dadox', (.21, .085, .035), .1, 0); beamt = timber('beamt', (.17, .075, .032), 0); beamy = timber('beamy', (.17, .075, .032), 1); trim = timber('trimz', (.13, .052, .022), 2, .38); lining = tg('lining', (.42, .24, .11), .11, 0, .55, .08, .18)
+    cream = worn('plaster', (.34, .315, .255), .75, var=.09, sc=.8, bump=.25, bsc=16); rimu = tg('dado', (.21, .085, .035), .1, 1); rimux = tg('dadox', (.21, .085, .035), .1, 0); beamt = timber('beamt', (.17, .075, .032), 0); beamy = timber('beamy', (.17, .075, .032), 1); trim = timber('trimz', (.13, .052, .022), 2, .38); lining = tg('lining', (.42, .24, .11), .11, 0, .55, .08, .18)
     # floor and faded court lines
     MB().quad([(-HW, Y0, 0), (HW, Y0, 0), (HW, YS + .2, 0), (-HW, YS + .2, 0)], floor_mat()).obj('floor')
     L = MB(); wl = line_mat('lw', (.75, .75, .72)); bl = line_mat('lb', (.05, .12, .32)); yl = line_mat('ly', (.75, .5, .05)); rl = line_mat('lr', (.5, .05, .04))
@@ -74,7 +74,7 @@ def build(fig=False, near=2600):
         for a, b in zip(P, P[1:]): seg(a, b, .05, m, z)
     L.obj('lines')
     # side walls with clerestory windows
-    nb = 7; ys = [Y0 + .4 + BAY * i for i in range(nb)]; sky = pic('dusk', dusk(), em=2.6); wf = worn('winframe', (.5, .47, .4), .5, bump=.1, edge=(.2, .12, .07), edgew=.006); gl = mat('pane', **{'Base Color': (.8, .85, .9), 'Roughness': .04, 'Transmission Weight': 1, 'IOR': 1.05})
+    nb = 7; ys = [Y0 + .4 + BAY * i for i in range(nb)]; sky = pic('dusk', dusk(), em=1.5); wf = worn('winframe', (.5, .47, .4), .5, bump=.1, edge=(.2, .12, .07), edgew=.006); gl = mat('pane', **{'Base Color': (.8, .85, .9), 'Roughness': .04, 'Transmission Weight': 1, 'IOR': 1.05})
     for s in (-1, 1):
         w = MB(); x = s * (HW + .1); z0, z1 = 3.0, 4.15; hatch = s > 0
         def wall(ya, yb, za, zb): w.box((x, (ya + yb) / 2, (za + zb) / 2), (.2, yb - ya, zb - za), cream, bev=.004)
@@ -123,9 +123,9 @@ def build(fig=False, near=2600):
     for i in range(6):
         y = Y0 + .4 + BAY * (i + .5)
         for s in (-1, 1):
-            if y > 2 or i % 2 == (s > 0): on = False
+            if y > -1 or i % 2 == (s > 0): on = False
             else: on = True
-            inst(bme if on else boff, (s * 2.55, y, 4.05 + rr.uniform(-.02, .02)), (0, 0, rr.uniform(-.02, .02))); area((s * 2.55, y, 4.0), (s * 2.55, y, 0), 34, kelvin(3500), .16, 1.4, 'house') if on else None
+            inst(bme if on else boff, (s * 2.55, y, 4.05 + rr.uniform(-.02, .02)), (0, 0, rr.uniform(-.02, .02))); area((s * 2.55, y, 4.0), (s * 2.55, y, 0), 26, kelvin(3500), .16, 1.4, 'house') if on else None
     # radiant heaters and wall clutter
     h = MB()
     for s, y in ((-1, -4.4), (1, -1.2), (-1, 2.0)): x = s * (HW - .28); h.box((x, y, 2.72), (.12, 1.3, .16), worn('heater', (.55, .55, .53), .35, .5), rot=(0, s * .6, 0), bev=.01); h.box((x - s * .062, y, 2.685), (.012, 1.2, .07), emit('element', (1, .16, .02), 7), rot=(0, s * .6, 0), bev=.003)
@@ -170,7 +170,7 @@ def build(fig=False, near=2600):
     mt = worn('mat', (.028, .03, .034), .9, bump=.5, bsc=420)
     for i, x in enumerate(BX):
         dx, rz = rr.uniform(-.03, .03), rr.uniform(-.02, .02); st_ = board_stand(i + 1, sp[i], None, score_png(*sc_[i], *[('TIPENE', 'WARD'), ('RIKI', 'HOLT'), ('SIONE', 'PRICE'), ('TAMA', 'LELEI'), ('BLACK', 'MOANA'), ('FOSTER', 'GREY')][i])); inst(st_, (x + dx, YB, 0), (0, 0, rz)); o = inst(bm_, (x + dx, YB + .03, 1.73), (0, 0, rz)); 
-        lg(area((x + dx, YB - .5, 2.55), (x + dx, YB, 1.66), 15, kelvin(4200), .68, .05, 'boardlamp'), 'a'); oc.box((x + dx, OCHE, .008), (.72, .055, .014), ocw, bev=.003); oc.box((x + dx, (YB + OCHE) / 2 - .35, .003), (.76, 3.1, .005), mt, bev=.002); oc.box((x + .5, YB + .35, .004), (.05, 1.6, .006), gf, rot=(0, 0, rr.uniform(-.1, .1)))
+        lg(area((x + dx, YB - .5, 2.55), (x + dx, YB, 1.66), 9, kelvin(4000), .68, .05, 'boardlamp'), 'a'); oc.box((x + dx, OCHE, .008), (.72, .055, .014), ocw, bev=.003); oc.box((x + dx, (YB + OCHE) / 2 - .35, .003), (.76, 3.1, .005), mt, bev=.002); oc.box((x + .5, YB + .35, .004), (.05, 1.6, .006), gf, rot=(0, 0, rr.uniform(-.1, .1)))
     oc.obj('oches')
     # tables, chairs, clutter, people
     cols = [('navy', (.02, .045, .13)), ('grey', (.12, .125, .13)), ('teal', (.02, .12, .13))]; ch = [chair(c, n) for n, c in cols]; tb = [table(f'table{i}') for i in range(3)]; j = [jug(.62, 'j1'), jug(.28, 'j2')]; pp = [pint(.8, 'p1'), pint(.45, 'p2'), pint(.1, 'p3')]; wl = [darts_wallet('w1', (.02, .02, .025)), darts_wallet('w2', (.3, .02, .02)), darts_wallet('w3', (.02, .05, .2))]; bo = bowl(); wj = pint(.85, 'water', mat('water', **{'Base Color': (.8, .9, .95), 'Transmission Weight': .9, 'Roughness': .02, 'IOR': 1.2}))
@@ -195,16 +195,16 @@ def build(fig=False, near=2600):
     ea = MB(); tim = timber('easel', (.35, .2, .09), 2)
     for s in (-1, 1): ea.box((s * .3, 0, .85), (.035, .03, 1.75), tim, rot=(-.14, 0, s * .0), bev=.004)
     ea.box((0, .32, .75), (.035, .03, 1.6), tim, rot=(.24, 0, 0), bev=.004); ea.box((0, -.06, .72), (.78, .06, .03), tim); ea.box((0, .0, 1.2), (.74, .012, 1.0), worn('mdf', (.3, .2, .12), .7), rot=(-.14, 0, 0), bev=.002)
-    M = TR((0, -.008, 1.2), 0, -.14); ea.quad([(-.35, -.004, -.48), (.35, -.004, -.48), (.35, -.004, .48), (-.35, -.004, .48)], pic('drawbig', sheet_png('REGIONAL OPEN DRAW', 21), .7, dirt=.05), M); inst(ea.mesh('easel'), (-2.0, 3.7, 0), (0, 0, -.35)).name = 'easel'
+    M = TR((0, -.008, 1.2), 0, -.14); ea.quad([(-.35, -.004, -.48), (.35, -.004, -.48), (.35, -.004, .48), (-.35, -.004, .48)], pic('drawbig', sheet_png('REGIONAL OPEN DRAW', 21), .7, dirt=.05), M); inst(ea.mesh('easel'), (-5.0, 3.1, 0), (0, 0, math.pi / 2 - .3)).name = 'easel'
     rt = table('raffle', mat('redcloth', **{'Base Color': (.3, .012, .016), 'Roughness': .85}), 1.4, .7); inst(rt, (4.75, 6.6, 0), (0, 0, math.pi / 2)); inst(bo, (4.7, 6.9, .752)); inst(c2, (4.75, 6.4, .752)); mtm = worn('meat', (.45, .06, .05), .35, bump=.4, bsc=60); tr = MB(); tr.box((0, 0, .02), (.36, .5, .03), worn('tray', (.7, .7, .7), .3), bev=.01); [tr.box((-.1 + .1 * (i % 3), -.16 + .11 * (i // 3), .05), (.09, .1, .04), mtm, bev=.015) for i in range(12)]; inst(tr.mesh('meattray'), (4.72, 6.05, .752))
     # festoon lights: warm bulbs on sagging cable, zigzag from truss to truss
-    fs = MB(); cab = BLKPL(); bulb = emit('bulb', kelvin(2350), 34, 'a', light=False); cap = worn('bulbcap', (.02, .02, .02), .5); rr = random.Random(5)
+    fs = MB(); cab = BLKPL(); bulb = emit('bulb', (1, .52, .2), 11, 'a', light=False); cap = worn('bulbcap', (.02, .02, .02), .5); rr = random.Random(5)
     ty = [Y0 + .4 + BAY * i for i in range(7)]
     for sx, ph in ((-1, 0), (1, 1)):
         for a_, b_ in zip(range(6), range(1, 7)):
             p = Vector((sx * (4.7 if (a_ + ph) % 2 else 1.0), ty[a_], EAVE - .14)); q = Vector((sx * (4.7 if (b_ + ph) % 2 else 1.0), ty[b_], EAVE - .14)); n = 13; pts = [p.lerp(q, t / 26) + Vector((0, 0, -.42 * (1 - (t / 13 - 1) ** 2))) for t in range(27)]; fs.tube(pts, .006, cab, 5)
             for t in range(1, 26, 3): c = pts[t]; fs.cyl(c, c + Vector((0, 0, -.05)), .014, cap, 8); fs.lathe([(0, 0), (.013, -.004), (.022, -.03), (.026, -.05), (.02, -.07), (0, -.078)], bulb, 12, Matrix.Translation(c + Vector((0, 0, -.05))))
-            for t in (4, 13, 22): c = pts[t] + Vector((0, 0, -.12)); lg(point(c, 6.5, kelvin(2500), .12), 'a')
+            for t in (4, 13, 22): c = pts[t] + Vector((0, 0, -.12)); lg(point(c, 5, kelvin(2500), .12), 'a')
     fs.obj('festoon')
     # jackets on chairs, a cable run under gaffer, crowd light for the big moments
     def jacket(nm, col):
@@ -212,8 +212,8 @@ def build(fig=False, near=2600):
     jk = [jacket('blk', (.02, .02, .024)), jacket('red', (.28, .02, .02)), jacket('grn', (.03, .07, .045))]
     chairs = [o for o in sc.objects if o.data and o.data.name in ('navy', 'grey', 'teal') and abs(o.location.y) < 9]; [inst(jk[i % 3], o.location, o.rotation_euler, 1.1) for i, o in enumerate(random.Random(3).sample(chairs, min(9, len(chairs))))]
     cb = MB(); cb.tube([(5.1 - .1 * math.sin(t * .7), 8.6 - t * .42, .012) for t in range(24)], .009, BLKPL(), 6); [cb.box((5.1 - .1 * math.sin(t * .7), 8.6 - t * .42, .014), (.24, .06, .012), gf, rot=(0, 0, .1 * t), bev=.003) for t in range(1, 24, 4)]; cb.obj('cable')
-    for sx in (-1, 1): lg(area((sx * 2.2, -3, 4.3), (sx * 3.6, -2.6, 0), 85, (1, .86, .7), 1, 8, 'crowdlight'), 'b')
-    lg(area((0, 4.6, 4.2), (0, 9.4, 1.6), 60, (1, .9, .78), 6, .3, 'stageflash'), 'b')
+    for sx in (-1, 1): lg(area((sx * 2.2, -3, 4.3), (sx * 3.6, -2.6, 0), 22, (1, .86, .7), 1, 8, 'crowdlight'), 'b')
+    lg(area((0, 4.6, 4.2), (0, 9.4, 1.6), 18, (1, .9, .78), 6, .3, 'stageflash'), 'b')
     # the light on the player at the oche (board 2), as the game repeats it: camera looks along the board row
     P0 = Vector((BX[1], OCHE - .05, 0)); area(P0 + Vector((-1.5, 1.9, 2.9)), P0 + Vector((0, 0, 1.4)), 70, kelvin(3900), .7, name='key'); area(P0 + Vector((1.9, -1.9, 2.9)), P0 + Vector((0, 0, 1.45)), 75, (.45, .64, 1), .5, name='rim'); area(P0 + Vector((-2.2, -1.6, 1.5)), P0 + Vector((0, 0, 1.2)), 9, kelvin(3000), 1.4, name='fill')
     for n in ('key', 'rim', 'fill'): bpy.data.objects[n].light_linking.receiver_collection = figcol()
@@ -223,10 +223,10 @@ def build(fig=False, near=2600):
 PC = 18      # pane camera heading, degrees from +x toward the stage
 _d = Vector((math.cos(math.radians(PC)), math.sin(math.radians(PC)), 0)); _P = Vector((BX[1], OCHE - .05, 0)); PZ = math.radians(PC) - math.pi / 2 - .45
 SHOTS = {
-    'walk': dict(size=(1290, 2293), cam=dict(loc=(1.35, -6.6, 1.38), rot=(math.pi / 2, 0, math.radians(5.5)), lens_v=74, shift=(0, -.075), focus=11, fstop=2.0), kb=420, haze=.014),
+    'walk': dict(size=(1290, 2293), cam=dict(loc=(1.35, -6.2, 1.25), rot=(math.pi / 2, 0, math.radians(10.5)), lens_v=74, shift=(0, -.05), focus=11, fstop=2.0), kb=420, haze=.014),
     'oche': dict(size=(1290, 2293), cam=dict(loc=(-6.45, 6.0, 1.62), rot=(math.pi / 2, 0, math.radians(-90 + 12)), lens_v=74, shift=(0, -.12), focus=3.4, fstop=2.0), kb=420, haze=.014, hide=['wallL']),
-    'pane': dict(size=(1290, 1130), cam=dict(loc=_P - _d * 2.45 + Vector((0, 0, 1.36)), rot=(math.pi / 2, 0, math.radians(PC - 90)), lens_v=33, focus=2.45, fstop=1.35), kb=420, haze=.02, dark=(.5, .42, .2, .34, .35)),
+    'pane': dict(size=(1290, 1130), cam=dict(loc=_P - _d * 2.45 + Vector((0, 0, 1.36)), rot=(math.pi / 2, 0, math.radians(PC - 90)), lens_v=33, focus=2.45, fstop=1.35), kb=420, clear=True, haze=.014, dark=(.5, .42, .2, .34, .35)),
     'card': dict(size=(1290, 726), cam=dict(loc=(-3.9, -3.6, 2.45), tgt=(.75, 8.0, 1.95), lens_v=46), kb=160, haze=.012)}
 ENVROT = math.radians(PC - 90)
-META = dict(exposure=1.6, haze_col=(.004, .0038, .0036), black=.0, sat=1.08)
+META = dict(exposure=.75, haze_col=(.0015, .0014, .0013), black=.004, sat=1.08)
 JSON = dict(groups=dict(a=dict(name='lamps', rate=.35), b=dict(name='crowd', rate=1.2)), haze=.02)
