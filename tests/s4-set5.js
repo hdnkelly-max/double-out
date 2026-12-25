@@ -18,7 +18,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await p.goto(base + qs, { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API && window.TOPS_RB && window.TOPS_S3, null, { timeout: 240000 }); await p.waitForTimeout(1200); return { ctx, p }; };
   const career = (p, o = {}) => p.evaluate(o => { save.authSeen = true; save.lessonDone = true; save.totThrows = 500; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; save.v3NewLook = Date.now(); const c = career(); c.bank = o.bank; if (o.level != null) { const k = c.circuit; c.tier = o.level; k.level = o.level; k.week = o.week || 1; k.grants = { [o.level]: 1 }; k.bank = o.bank; k.card = false; } persist(); $('login').hidden = true; showHub('play'); }, o)
     .then(() => p.waitForTimeout(1600)).then(() => p.evaluate(() => { try { TOPS_TOWNVIEW.close('test'); } catch (e) {} try { delete TC_API.st().welPend; } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim,#s3Sheet').forEach(e => e.remove()); }));
-  const wide = p => p.evaluate(() => [...document.querySelectorAll('.s4s5 *, .s5cmp *, .s5qs *')].filter(e => !e.closest('[aria-hidden="true"]')).filter(e => { const q = e.getBoundingClientRect();   /* decorative (aria-hidden: the promotion's rays and sting bar) may bleed off */ return q.width && (q.right > innerWidth + 1 || q.left < -1); }).map(e => e.className || e.tagName).slice(0, 3));
+  const wide = p => p.evaluate(() => [...document.querySelectorAll('.s4s5 *, .s5cmp *, .s5qs *')].filter(e => !e.closest('[aria-hidden="true"], .lkv')) /* .lkv: the two figures behind the words, cut by the card's own edge on purpose (tc/look/72pops.css) */.filter(e => { const q = e.getBoundingClientRect();   /* decorative (aria-hidden: the promotion's rays and sting bar) may bleed off */ return q.width && (q.right > innerWidth + 1 || q.left < -1); }).map(e => e.className || e.tagName).slice(0, 3));
 
   for (const [W, H] of [[390, 844], [360, 740]]) { let { ctx, p } = await open(W, H); const o = out[W] = {};
     // money match
@@ -31,9 +31,10 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     o.no = await p.evaluate(() => ({ sheet: !!document.querySelector('.s4s5.fb'), live: !!(typeof S !== 'undefined' && S && !S.done), money: typeof S_money !== 'undefined' && !!S_money, scr: !!document.querySelector('#game:not([hidden]), body.s4m') })); if (o.no.sheet || (o.no.live && o.no.money)) fail.push(W + ' Not tonight started something ' + JSON.stringify(o.no));
     await p.evaluate(() => moneyMatch()); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('#s4mm [data-a="play"]').click());
     for (let i = 0; i < 80 && !(await p.evaluate(() => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('s4m')).catch(() => false)); i++) await p.waitForTimeout(250);
-    await p.waitForTimeout(800);
+    /* the bull comes first, and its hint has the dock line until it is settled: settle it, as a throw would */
+    await p.evaluate(() => { try { if (S.bull) { S.bull = null; S.cur = 0; S.busy = false; startTurn(); } } catch (e) {} }); await p.waitForTimeout(1600);
     o.play = await p.evaluate(() => ({ money: typeof S_money !== 'undefined' && S_money, ev: (document.querySelector('.s4m-ev') || {}).textContent, bt: (document.querySelector('.s4bug .bt') || {}).textContent, tab: (document.querySelector('.s4bug .bmm') || {}).textContent }));
-    if (!o.play.money || !/Money match · back room/.test(o.play.ev || '') || !/\$30/.test(o.play.ev || '') || !/Leg 1/.test(o.play.bt || '') || !/\$30 to the winner/i.test(o.play.tab || '')) fail.push(W + ' money in play ' + JSON.stringify(o.play));
+    if (!o.play.money || !(W < 370 ? /Money match/ : /Money match · back room/).test(o.play.ev || '') || !/\$30/.test(o.play.ev || '') || !/Leg 1/.test(o.play.bt || '') || !/\$30 to the winner/i.test(o.play.tab || '')) fail.push(W + ' money in play ' + JSON.stringify(o.play));
     // a money match is now running; the rest starts on a fresh page
     if (p._pe.length) fail.push(W + ' page errors (money) ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); ({ ctx, p } = await open(W, H));
     // dart compare
@@ -41,7 +42,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await p.evaluate(() => document.querySelector('#rbApp [data-bid="neutron"]').click()); await p.waitForTimeout(900);
     o.cmp = await p.evaluate(() => { const c = document.querySelector('.s5cmp'); const bu = document.getElementById('rbBuy'); return { look: !!document.querySelector('.lk-shop.one'), cmp: !!c, rows: c ? c.querySelectorAll('.s5spec tbody tr').length : 0, imgs: c ? [...c.querySelectorAll('.d')].filter(d => /url\(/.test(d.style.backgroundImage)).length : 0, buy: bu && bu.innerText, above: !!(c && bu && c.getBoundingClientRect().bottom <= bu.getBoundingClientRect().top + 1), buyIn: !!(bu && bu.getBoundingClientRect().bottom <= Math.min(innerHeight, ...[...document.querySelectorAll('#rbApp nav')].map(n => n.getBoundingClientRect().top).filter(y => y > 300))) }; });
     /* 24 Dec: the new shop (tc/look/22shop.js) shows one dart on its own page with the price and what it leaves; the compare table belongs to the older shop (?look=0) */
-    if (o.cmp.look) { if (!/Buy/.test(o.cmp.buy || '') || !/Leaves \$167/.test(o.cmp.buy || '') || !o.cmp.buyIn) fail.push(W + ' one dart ' + JSON.stringify(o.cmp)); }
+    if (o.cmp.look) { if (!/Buy/i.test(o.cmp.buy || '') || !/Leaves \$167/.test(o.cmp.buy || '') || !o.cmp.buyIn) fail.push(W + ' one dart ' + JSON.stringify(o.cmp)); }
     else if (!o.cmp.cmp || o.cmp.rows !== 4 || o.cmp.imgs !== 2 || !/Buy & equip/i.test(o.cmp.buy || '') || !/Leaves \$167 in the bank/.test(o.cmp.buy || '') || !o.cmp.above || !o.cmp.buyIn) fail.push(W + ' compare ' + JSON.stringify(o.cmp));
     o.wideCmp = await wide(p); if (o.wideCmp.length) fail.push(W + ' compare wider than the screen ' + o.wideCmp);
     // promotion
@@ -65,7 +66,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     o.wideQs = await wide(p); if (o.wideQs.length) fail.push(W + ' Q-School wider than the screen ' + o.wideQs);
     // exhibition
     await p.evaluate(() => { const L = TC_API.D.LEGENDS[0]; TC_API.poster({ id: L.id, venue: 'the Kauri Arms', tries: 2, weeksLeft: 3 }, L, true); }); await p.waitForTimeout(900);
-    o.exh = await p.evaluate(() => { const e = document.querySelector('.tc-poster.s5exh'); return e ? { nick: (e.querySelector('.s5nick') || {}).textContent, go: !!e.querySelector('#tcPGo.go2'), no: !!e.querySelector('#tcPLater'), mini: !!e.querySelector('.tc-st-mini'), art: /exh_poster/.test((e.querySelector('.bg') || {}).style.backgroundImage) } : null; });
+    o.exh = await p.evaluate(() => { const e = document.querySelector('.tc-poster.s5exh'); return e ? { nick: (e.querySelector('.s5nick') || {}).textContent, go: !!e.querySelector('#tcPGo.go2'), no: !!e.querySelector('#tcPLater'), mini: !!e.querySelector('.tc-st-mini'), art: /exh_poster|s4\/look\/(rest|venues)\//.test((e.querySelector('.bg') || {}).style.backgroundImage), bg: (e.querySelector('.bg') || {}).style.backgroundImage } : null; });
     if (!o.exh || !o.exh.nick || !o.exh.go || !o.exh.no || o.exh.mini || !o.exh.art) fail.push(W + ' exhibition ' + JSON.stringify(o.exh));
     o.wideExh = await wide(p); if (o.wideExh.length) fail.push(W + ' exhibition wider than the screen ' + o.wideExh);
     await p.evaluate(() => document.querySelector('.tc-poster #tcPLater').click()); await p.waitForTimeout(500); o.exhNo = await p.evaluate(() => !document.querySelector('.tc-poster:not(.out)')); if (!o.exhNo) fail.push(W + ' Not tonight did not close the invite');

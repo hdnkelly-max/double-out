@@ -30,6 +30,7 @@
   const majorUp = () => {
     try {
       if (['s4Lvl', 's4spParcel', 's4spSheet', 's4spReveal', 's4Keep'].some(i => vis($(i)))) return true;   /* a card that is mounted but hidden (display none or hidden) holds nothing back */
+      if (root.TOPS_SPINE_UI && TOPS_SPINE_UI.titleNight && TOPS_SPINE_UI.titleNight()) return true;   /* the World title: nothing slides over the page, the level, the cards or the reel */
       if (vis($('s5c'))) return true;   /* S5: the career reel, a season wrap or a rival card */
       if (vis(document.querySelector('.s5promo')) || vis(document.querySelector('.s4m-maj'))) return true;
       if (vis(document.querySelector('.s4py'))) return true;   /* the 180 tail / winning-double stamp (tc/s4payoff.js) is a full-screen moment: notices wait behind it */

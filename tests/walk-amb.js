@@ -20,22 +20,22 @@ for(const c of [{tier:2,mode:'warm',then:0},{tier:0,mode:'cold'},{tier:1,mode:'c
  const want=(c.then!=null?c.then:c.tier)<=1?'pub':'crowd';
  const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1,userAgent:devices['iPhone 13'].userAgent});const p=await ctx.newPage();
  await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/,r=>r.abort());const pe=[];p.on('pageerror',e=>pe.push(e.message));
- await p.addInitScript(()=>{localStorage.setItem('tops_rebrand','1');const L=window.__B={starts:[],stops:[]};
+ await p.addInitScript(()=>{localStorage.setItem('tops_rebrand','1');/* one page across two matches: the game's fresh page between matches is off (the Menu's own test switch) */const L=window.__B={starts:[],stops:[]};
   /* bytes -> set, by URL; decoded buffer -> set, by the bytes' length */const BL=new Map(),BS=new WeakMap();
   const RA=Response.prototype.arrayBuffer;Response.prototype.arrayBuffer=function(){const u=this.url;return RA.call(this).then(x=>{const m=/\/(crowd|pub)_\d\.mp3/.exec(u);if(m)BL.set(x.byteLength,m[1]);return x;});};
   const DA=BaseAudioContext.prototype.decodeAudioData;BaseAudioContext.prototype.decodeAudioData=function(ab){const set=ab&&BL.get(ab.byteLength);const pr=DA.apply(this,arguments);if(pr&&pr.then)pr.then(bf=>{if(set)BS.set(bf,set);},()=>{});return pr;};
   const P=AudioBufferSourceNode.prototype,st=P.start,sp=P.stop;P.start=function(when){const set=this.buffer&&BS.get(this.buffer);if(set){const c=this.context;const at=performance.now()+Math.max(0,((when||0)-c.currentTime))*1000;const e={set,t:at,dur:this.buffer.duration*1000,end:null};this.__bed=e;L.starts.push(e);}return st.apply(this,arguments);};
   P.stop=function(when){if(this.__bed){const c=this.context;const at=performance.now()+Math.max(0,((when||0)-c.currentTime))*1000;const e=this.__bed;e.end=Math.min(e.end==null?Infinity:e.end,at);}return sp.apply(this,arguments);};});
- await p.goto(`http://127.0.0.1:${port}/index.html`);
+ await p.goto(`http://127.0.0.1:${port}/index.html?q20=noreset`);
  await p.waitForFunction(()=>typeof S!=='undefined'&&typeof beginMatch==='function'&&V._qa&&V._qa.rigReady&&V._qa.rigReady(),null,{timeout:300000});
- await p.evaluate(t=>{V._qa.renderer.render=function(){};save.authSeen=true;save.name='Lee';save.lessonDone=true;$('login').hidden=true;newCareer();career().tier=t;save.walkon='off';save.tcIntro=1;save.tcWelcomed=1;try{persist();}catch(e){}document.querySelectorAll('.tc-sheet').forEach(e=>e.remove());showHub();},c.tier);
+ await p.evaluate(t=>{V._qa.renderer.render=function(){};save.authSeen=true;save.name='Lee';save.lessonDone=true;$('login').hidden=true;newCareer();{const c=career();c.tier=t;c.circuit.level=t;if(t){c.circuit.week=10;c.bank=50000;c.circuit.grants={[t]:1};}}save.walkon='off';save.tcIntro=1;save.tcWelcomed=1;try{persist();}catch(e){}document.querySelectorAll('.tc-sheet').forEach(e=>e.remove());showHub();},c.tier);
  await p.waitForTimeout(c.mode==='warm'?4000:300);
  await p.evaluate(()=>{window.__W=null;const f=()=>{if(V.walking&&V.walking()&&__W===null)__W=performance.now();if(__W===null)requestAnimationFrame(f);};requestAnimationFrame(f);});
  await p.locator('#rbGo, #rbApp .s4hh-go, #s3Go').first().tap({noWaitAfter:true});
  for(let i=0;i<40;i++){await p.waitForTimeout(250);if(await p.evaluate(()=>__W!==null))break;}
  await p.waitForTimeout(12000);
  if(c.then!=null){/* quit to the hub, the player is now at the Pub, Walk on again: the stadium take must go, only the pub set is held */
-  await p.evaluate(t=>{try{S.done=true;}catch(e){}try{V.teardownMatch&&V.teardownMatch();}catch(e){}career().tier=t;showHub();},c.then);await p.waitForTimeout(4000);
+  await p.evaluate(t=>{try{S.done=true;}catch(e){}try{V.teardownMatch&&V.teardownMatch();}catch(e){}{const c=career();c.tier=t;c.circuit.level=t;}showHub();},c.then);await p.waitForTimeout(4000);
   await p.evaluate(()=>{window.__W1=__W;window.__W=null;const f=()=>{if(V.walking&&V.walking()&&__W===null)__W=performance.now();if(__W===null)requestAnimationFrame(f);};requestAnimationFrame(f);});
   await p.locator('#rbGo, #rbApp .s4hh-go, #s3Go').first().tap({noWaitAfter:true});for(let i=0;i<40;i++){await p.waitForTimeout(250);if(await p.evaluate(()=>__W!==null))break;}await p.waitForTimeout(8000);}
  const r=await p.evaluate(()=>({W:__W,starts:__B.starts.map(e=>({set:e.set,t:Math.round(e.t),dur:Math.round(e.dur),end:e.end==null?null:Math.round(e.end)})),tier:document.body.dataset.tier,bed:window.TOPS_bed?TOPS_bed():null}));

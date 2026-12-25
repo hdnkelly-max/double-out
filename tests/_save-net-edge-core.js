@@ -83,9 +83,9 @@ module.exports=HS=>(async()=>{await new Promise(r=>srv.listen(0,r));const port=s
   await p.waitForFunction(()=>S&&!S.busy&&S.turnN>=1,null,{timeout:60000}).catch(()=>{});
   const lv=await p.evaluate(k=>localStorage.getItem(k+':live'),K);if(lv)F(nm+' match wrote a live record');
  }
- // E6 offline / online bands in an online match (stubbed online state, no network)
- const off=await p.evaluate(()=>{try{beginMatch({mode:'friendly',tier:0,p0:'Hayden',p1:'Joel',legs:3,start:501});}catch(e){}return new Promise(r=>setTimeout(()=>{try{S.online=true;window.dispatchEvent(new Event('offline'));const lost=!!NET.lostAt;NET.chan={track:()=>Promise.resolve()};window.dispatchEvent(new Event('online'));setTimeout(()=>r({lost,after:NET.lostAt}),400);}catch(e){r({err:e.message});}},4000));});
- out['offline'+H]=off;if(off.err||!off.lost)F('offline event did not mark the connection lost '+JSON.stringify(off));
+ // E6 a lost line in an online match is noticed and the player is told (stubbed online state, no network)
+ const off=await p.evaluate(()=>{try{beginMatch({mode:'friendly',tier:0,p0:'Hayden',p1:'Joel',legs:3,start:501});}catch(e){}return new Promise(r=>setTimeout(()=>{try{S.online=true;/* 25 Dec: a real online match always has a room and a channel, and tc/look/61online.js looks for them */NET.room='TEST';NET.chan={track:()=>Promise.resolve(),send(){},presenceState:()=>({})};window.dispatchEvent(new Event('offline'));const lost=!!NET.lostAt,pill=document.getElementById('on6Pill'),told=!window.TOPS_ONLINE||!!(pill&&!pill.hidden&&/offline/i.test(pill.textContent));/* the room goes before the line comes back, so the page never tries to open a real one */NET.room=null;NET.chan=null;window.dispatchEvent(new Event('online'));setTimeout(()=>r({lost,told}),400);}catch(e){r({err:e.message});}},4000));});
+ out['offline'+H]=off;if(off.err||!off.lost)F('offline event did not mark the connection lost '+JSON.stringify(off));if(!off.err&&!off.told)F('the player was not told he is offline '+JSON.stringify(off));
  const real=errs.filter(e=>!/Failed to fetch|ERR_|404|Load failed/.test(e));if(real.length)F('page errors '+real.slice(0,3).join(' | '));
  await ctx.close();}
  await b.close();srv.close();console.log(JSON.stringify(out));

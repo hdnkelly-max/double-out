@@ -1,5 +1,5 @@
 // S5 LOOK moments: the way out. usage: node tests/look-moments-flow.js [dir]   (360x640, real taps, one page, twice round)
-//  result (won) > level-up > sealed card pack > Open later > Continue > hub; the second time the pack is ripped, a card is picked and the pack is left.
+//  result (won) > level-up > Continue > sealed card pack > Open later > hub; the second time the pack is ripped, a card is picked and the pack is left.
 //  It also fails if Continue runs past a side edge, if the hold switch is left on, or if a promotion shows the player twice.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
@@ -21,13 +21,14 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applicatio
     const w = await p.evaluate(() => { const e = document.getElementById('rbRGo'), r = e && e.getBoundingClientRect(); return r ? [Math.round(r.left), Math.round(r.right), innerWidth, document.documentElement.classList.contains('bs-hold')] : null; }); if (!w || w[0] < 0 || w[1] > w[2]) fail.push(round + ' Continue past a side edge ' + JSON.stringify(w)); if (w && w[3]) fail.push(round + ' the hold switch was left on');
     await p.evaluate(() => { const v = C3.V3(), from = v.lv; let x = 0; x = C3.lvNeed(from) - v.xp; C3.gainLevels(v, x + 5, true); TOPS_S4LVUP.show({ lv: from, xp: 0, need: C3.lvNeed(from) }, v); });
     await tap('#s4Lvl .lv-go', round + ' level-up', async () => !(await vis('#s4Lvl')), 30000);
+    await tap('#rbRGo', round + ' Continue', async () => !(await vis('#rbApp.rb-resmode')));
+    await p.evaluate(() => { S = null; document.querySelectorAll('.screen').forEach(e => { e.hidden = true; }); document.querySelectorAll('#s3Sheet,.tc-sheet,.tcpk,#s4Lvl').forEach(e => e.remove()); TOPS_RB.open('home'); }); await p.waitForTimeout(1500);
+    /* the game opens the picks once Continue has left the result (tc/core.js), over the hub */
     await p.evaluate(() => { TC_API.award('flow' + Date.now(), 'level', 'Level up'); TC_API.openPack(TC_API.openPicks(), null); }); await p.waitForSelector('.tcpk .s4rip', { timeout: 15000 }).catch(() => fail.push(round + ' no sealed pack')); await p.waitForTimeout(900);
     if (round === 2) { await tap('.s4rip', 'rip', async () => !(await vis('.s4rip'))); await p.waitForTimeout(900); await tap('.tcpk__row .tc', 'pick', async () => p.evaluate(() => !!document.querySelector('.tcpk__row .tc.is-hero'))); await p.waitForTimeout(4500);
       const lab = await p.evaluate(() => [...document.querySelectorAll('.tcpk__row .tc.show-tag .tc__tag')].filter(e => e.getClientRects().length && /missed/i.test(e.textContent)).length); if (lab) fail.push('"Missed" shows on the pack');
       const t0 = Date.now(); while (await vis('.tcpk') && Date.now() - t0 < 25000) { for (const s of ['.tcpk__later', '.tcpk__go', '.tcpk__done', '.tcpk__btn']) if (await vis(s)) { await p.locator(s).first().tap({ timeout: 3000 }).catch(() => {}); break; } await p.waitForTimeout(500); } if (await vis('.tcpk')) fail.push('the ripped pack never closed'); }
     else await tap('.tcpk__later', 'Open later on a sealed pack', async () => !(await vis('.tcpk')));
-    if (await vis('#rbRGo')) await tap('#rbRGo', round + ' Continue', async () => !(await vis('#rbApp.rb-resmode')));
-    await p.evaluate(() => { S = null; document.querySelectorAll('.screen').forEach(e => { e.hidden = true; }); document.querySelectorAll('#s3Sheet,.tc-sheet,.tcpk,#s4Lvl').forEach(e => e.remove()); TOPS_RB.open('home'); }); await p.waitForTimeout(1500);
     const h = await p.evaluate(() => { const a = document.getElementById('rbApp'); return { up: !a.hidden && !a.classList.contains('rb-resmode'), old: !!document.querySelector('#rbMain .s4rs-scr,#rbMain #rbRGo'), hold: document.documentElement.className.match(/bs-hold|mo-hold/) }; }); if (!h.up || h.old || h.hold) fail.push(round + ' the hub is not back ' + JSON.stringify(h)); }
   // one of him on a promotion, and the plate can be read
   await p.evaluate(() => { const k = career().circuit; k.level = 1; k.live = null; localStorage.setItem('tops_s3_seen', JSON.stringify({ h: (k.history || []).length, lv: 0, r: -1, id: '', g: 0 })); TOPS_RB.open('circuit'); }); await p.waitForSelector('#s3Sheet.s5promo', { timeout: 15000 }).catch(() => fail.push('no promotion sheet')); await p.waitForTimeout(4500);
