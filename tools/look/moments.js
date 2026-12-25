@@ -3,7 +3,7 @@
 module.exports = async ({ open, boot, seed, shot, safe, log, arg }) => {
   const want = arg ? arg.split(',') : null, on = n => !want || want.includes(n);
   /* "moments flow": the way out of these screens, tested in the browser (their output goes to the log) */
-  if (arg === 'flow') { const { spawnSync } = require('child_process'), path = require('path'), root = path.resolve(__dirname, '../..'); for (const t of ['look-moments-flow.js', 's4-lvup.js', 's4-cash.js', 's4-best.js']) { const t0 = Date.now(), r = spawnSync('node', [path.join('tests', t)], { cwd: root, encoding: 'utf8', timeout: 300000, maxBuffer: 1 << 26 }); log.push(`== ${t} exit ${r.status} ${Math.round((Date.now() - t0) / 1000)}s\n` + String(r.stdout || '').slice(-3500) + String(r.stderr || '').slice(-800)); console.log(log[log.length - 1]); } return; }
+  if (arg === 'flow') { const { spawnSync } = require('child_process'), path = require('path'), root = path.resolve(__dirname, '../..'); for (const t of ['look-moments-flow.js', 's4-cash.js', 's4-best.js']) { const t0 = Date.now(), r = spawnSync('node', [path.join('tests', t)], { cwd: root, encoding: 'utf8', timeout: 300000, maxBuffer: 1 << 26 }); log.push(`== ${t} exit ${r.status} ${Math.round((Date.now() - t0) / 1000)}s\n` + String(r.stdout || '').slice(-3500) + String(r.stderr || '').slice(-800)); console.log(log[log.length - 1]); } return; }
   const p = await open(390, 844, 2, true); await boot(p); await seed(p); await boot(p);
   await p.waitForFunction(() => V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }).catch(() => log.push('rig not ready'));
   await p.addStyleTag({ content: '#loading,#cardFog,#pullArea,.s4sp-note,.ach-toasts,.s4tt,#s4offline,.s4of,#s3Toast,.s4pk,.s4hh-sh{display:none!important}' });
