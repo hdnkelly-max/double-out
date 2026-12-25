@@ -1,0 +1,35 @@
+390 a_empty: house 404 wide, heads about 18-18 px, reds 1
+390 b_first: house 404 wide, heads about 18-18 px, reds 1
+390 c0_sheet: house 404 wide, heads about 18-18 px, reds 2
+390 drop frame 0 at 36 ms
+390 drop frame 1 at 165 ms
+390 drop frame 2 at 261 ms
+390 drop frame 3 at 383 ms
+390 drop frame 4 at 496 ms
+390 drop frame 5 at 597 ms
+390 drop frame 6 at 679 ms
+390 drop frame 7 at 787 ms
+390 drop frame 8 at 901 ms
+390 bank 140 > 115, built 1
+390 d_inside: house 1292 wide, heads about 59-59 px, reds 2
+390 e_third: house 404 wide, heads about 19-20 px, reds 1
+390 e_in_oche: house 1292 wide, heads about 60-63 px, reds 2
+390 e_in_trophy: house 1255 wide, heads about 51-61 px, reds 2
+390 e_in_cards: house 1292 wide, heads about 60-63 px, reds 2
+390 e_in_workshop: house 1292 wide, heads about 60-63 px, reds 2
+390 f_opens: house 387 wide, heads about 18-20 px, reds 1
+390 g_due: house 379 wide, heads about 17-18 px, reds 1
+390 g_sheet: house 379 wide, heads about 17-18 px, reds 2
+390 h_twothirds: house 364 wide, heads about 17-17 px, reds 1
+390 i_done_lodge: house 396 wide, heads about 18-18 px, reds 1
+390 i_in_trophy: house 1232 wide, heads about 56-56 px, reds 2
+390 i_in_bar: house 1268 wide, heads about 58-58 px, reds 1
+390 i_in_stage: house 472 wide, heads about 21-22 px, reds 1
+390 i_in_yard: house 1268 wide, heads about 58-58 px, reds 1
+390 i_in_lounge: house 1268 wide, heads about 58-58 px, reds 2
+390 i_in_up: house 694 wide, heads about 31-32 px, reds 2
+390 i_in_cards: house 1268 wide, heads about 58-58 px, reds 2
+390 i_in_oche: house 1268 wide, heads about 52-58 px, reds 2
+390 i_in_workshop: house 1268 wide, heads about 58-58 px, reds 2
+390 j_done_penthouse: house 396 wide, heads about 18-18 px, reds 1
+--- log

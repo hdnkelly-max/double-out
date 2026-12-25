@@ -1,0 +1,22 @@
+P coverage {"promo":4919,"round":42162,"group":5310,"route":3982,"tt":629,"palace":16706,"events":92,"card":1672} over 28000 hub calls
+390x844 new "Club promotion: 75 points to go" top 721 h 54 go 667/783
+390x844 live "First trophy: 2 wins to go" top 721 h 54 go 667/783
+390x844 club "Opens promotion: 130 points to go" top 721 h 54 go 667/783
+390x844 dpnz "Trans-Tasman route: reach a semi-final" top 704 h 71 go 650/783
+390x844 tt "Win a match in Brisbane for a Tour Card" top 715 h 60 go 661/783
+390x844 palace "The Worlds are in 47 weeks" top 721 h 54 go 667/783
+360x640 new "Club promotion: 75 points to go" top 508 h 71 go 456/579
+360x640 live "First trophy: 2 wins to go" top 525 h 54 go 473/579
+360x640 club "Opens promotion: 130 points to go" top 508 h 71 go 456/579
+360x640 dpnz "Trans-Tasman route: reach a semi-final" top 508 h 71 go 456/579
+360x640 tt "Win a match in Brisbane for a Tour Card" top 519 h 60 go 467/579
+360x640 palace "The Worlds are in 47 weeks" top 509 h 70 go 457/579
+D off room height at 390x844 461
+E blocked outbound requests (all aborted, none left the page): 63 e.g. https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/di
+FAIL (4)
+C live: opening the calendar changed localStorage
+C new sheet Week 1 · PubCalendarYour goalClub promotion: 75 points to go 1This week1 night onKauri Arms league night. From $5 to enter.See the nights 3The Kauri CupWin it and move up$10The roadThe list0 of 26Give backDone
+C live: opening the calendar changed localStorage
+C new sheet Week 1 · PubCalendarYour goalClub promotion: 75 points to go 1This week1 night onKauri Arms league night. From $5 to enter.See the nights 3The Kauri CupWin it and move up$10The roadThe list0 of 26Give backDone
+
+exit 1
