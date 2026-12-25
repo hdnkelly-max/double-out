@@ -37,7 +37,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     out.ring = await p.evaluate(() => { const c = document.querySelectorAll('.s4h-ring circle')[1]; return c ? { cap: c.getAttribute('stroke-linecap'), op: c.getAttribute('stroke-opacity') } : null; });
     if (!out.ring || out.ring.op !== '0') fail.push('#15 ring dot ' + JSON.stringify(out.ring));
     await p.evaluate(() => document.getElementById('rbMenu').click()); await p.waitForTimeout(700);
-    out.menu = await p.evaluate(() => { const d = document.querySelector('#rbMenuSheet details.s4r-dev'); return { det: !!d, open: d && d.open, n: d ? d.querySelectorAll('.s4r-devb').length : 0, empty: [...document.querySelectorAll('#rbMenuSheet > *')].filter(x => !x.hidden && x.offsetParent && !(x.textContent || '').trim() && !x.querySelector('img,svg')).length }; });
+    out.menu = await p.evaluate(() => { const d = document.querySelector('#rbMenuSheet details.s4r-dev'); return { det: !!d, open: d && d.open, n: d ? d.querySelectorAll('.s4r-devb').length : 0, empty: [...document.querySelectorAll('#rbMenuSheet > *')].filter(x => !x.hidden && x.offsetParent && !x.matches('.s4r-hz') /* the strip you swipe the sheet down with, on live since 1 Dec: not a row */ && !(x.textContent || '').trim() && !x.querySelector('img,svg')).length }; });
     if (!out.menu.det || out.menu.open || out.menu.n < 1 || out.menu.empty) fail.push('#3 menu ' + JSON.stringify(out.menu));
     await p.evaluate(() => { const d = document.getElementById('rbMenuSheet'); if (d) d.remove(); });
     // 9: login
@@ -82,11 +82,12 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     out.circ = await p.evaluate(() => { const b = [...document.querySelectorAll('#rbMain button')].find(x => /book it/i.test(x.textContent) || (x.matches('[data-s3book]') && /^\s*Enter/.test(x.textContent)));   /* the new Circuit says Enter */ const nav = document.querySelector('#rbApp .rb-nav, #rbApp nav'); const bl = document.getElementById('s3Bl');
       return { book: b ? Math.round(b.getBoundingClientRect().bottom) : null, nav: nav ? Math.round(nav.getBoundingClientRect().top) : null, bl: bl ? bl.textContent : null }; });
     if (out.circ.book == null || out.circ.book > out.circ.nav) fail.push('#11 BOOK IT under the tab bar ' + JSON.stringify(out.circ));
+    if (!out.circ.bl) { /* the new Circuit keeps the mates' table under Table */ await p.evaluate(() => { const b = document.querySelector('#rbMain [data-s4p="boards"]'); b && b.click(); }); await p.waitForFunction(() => { const e = document.getElementById('s3Bl'); return e && /Offline/.test(e.textContent); }, null, { timeout: 8000 }).catch(() => {}); out.circ.bl = await p.evaluate(() => { const e = document.getElementById('s3Bl'); return e && e.getClientRects().length ? e.textContent : null; }); }
     if (!/David Fraser/.test(out.circ.bl || '') || !/Offline · the table as of/.test(out.circ.bl || '')) fail.push('best leg offline ' + JSON.stringify(out.circ.bl));
     await p.evaluate(() => showCreator()); await p.waitForTimeout(2500);
     const l0 = await p.evaluate(() => JSON.stringify(save.vlook)); let changed = false;
-    for (let i = 0; i < 3 && !changed; i++) { await p.evaluate(() => document.querySelector('#creator .s4p-spin').click()); await p.waitForTimeout(600); changed = (await p.evaluate(() => JSON.stringify(save.vlook))) !== l0; }
-    out.spin = changed; if (!changed) fail.push('#14 SPIN did not change the look');
+    for (let i = 0; i < 3 && !changed; i++) { await p.evaluate(() => { const r = document.querySelector('#lkc .r'); (r && r.getClientRects().length ? r : document.querySelector('#creator .s4p-spin')).click(); }); /* Spin dressed the old stand-in figure; live has hidden it since the player picker of 10 Dec (tc/s4cr2.css). The picker's own arrow has to change the player */ await p.waitForTimeout(600); changed = (await p.evaluate(() => JSON.stringify(save.vlook))) !== l0; }
+    out.spin = changed; if (!changed) fail.push('#14 the creator's own control did not change the player');
     if (p._pe.length) fail.push('360 page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
 
   // ?s4=0: nothing installs
