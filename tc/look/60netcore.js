@@ -19,7 +19,9 @@
   /* two different records of one place in the list (a phone that forgot a dart and threw it again): the smaller one wins, compared field by field to the very end, so every phone keeps the same one whatever order they came in */
   const less = (a, b) => { const d = num(a.x) - num(b.x) || num(a.y) - num(b.y) || (a.b ? 1 : 0) - (b.b ? 1 : 0); if (d) return d < 0; return key(a) < key(b); };
   /* add entries to a list; returns how many were new or changed */
-  function merge(list, more) { let add = 0; const at = {}; list.forEach((e, i) => { at[id(e)] = i; }); (more || []).forEach(e => { if (!e || !(e.t in RANK) || !(e.n >= 0) || !(e.s >= 0)) return; const k = id(e), i = at[k]; if (i == null) { at[k] = list.length; list.push(e); add++; } else if (less(e, list[i])) { list[i] = e; add++; } }); if (add) list.sort(cmp); return add; }
+  /* an entry another phone sent is read only if it can be a real one: a whole place in the list, a seat that exists, a dart with a finite place */
+  const good = (e, N) => !!e && typeof e === 'object' && e.t in RANK && Number.isInteger(e.n) && e.n >= 0 && e.n < 20000 && Number.isInteger(e.s) && e.s >= 0 && e.s < (N || 5) && (e.t !== 'd' || (Number.isFinite(e.x) && Number.isFinite(e.y)));
+  function merge(list, more, N) { let add = 0; const at = {}; list.forEach((e, i) => { at[id(e)] = i; }); (Array.isArray(more) ? more : []).forEach(e => { if (!good(e, N)) return; const k = id(e), i = at[k]; if (i == null) { at[k] = list.length; list.push(e); add++; } else if (less(e, list[i])) { list[i] = e; add++; } }); if (add) list.sort(cmp); return add; }
   /* a short number for a whole list: two phones with the same count but a different entry each find out */
   const digest = list => { let h = 5381; for (const e of list) { const k = key(e); for (let i = 0; i < k.length; i++) h = (h * 33 ^ k.charCodeAt(i)) >>> 0; } return h; };
   const top = list => list.reduce((m, e) => Math.max(m, e.n), -1);
@@ -54,6 +56,17 @@
     if (G.phase === 'leg') begin(); return G; }
   const fold = (cfg, list, scorer) => { const G = game(cfg, scorer); list.forEach(G.apply); return G; };
 
+  /* ---------- the queue of unsaved results ----------
+     q { get(), set(rows), have() -> Promise of the match ids already stored, put(row) -> Promise of { error } }. ms: no answer by then counts as no answer.
+     The queue is read again after the network has been waited for, and only the ids that are settled leave it: a match that ended meanwhile stays in. */
+  const within = (p, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('no answer')), ms); Promise.resolve(p).then(v => { clearTimeout(t); ok(v); }, e => { clearTimeout(t); no(e); }); });
+  const midOf = r => r && r.fmt && r.fmt.mid;
+  /* 'stored': it is there (also when it was there already: unique rule 23505). 'closed': the server will never take it, the season is over. 'later': anything else */
+  const verdict = er => !er ? 'stored' : String(er.code) === '23505' ? 'stored' : /season closed/i.test([er.message, er.details, er.hint].join(' ')) ? 'closed' : 'later';
+  async function sendQueue(q, ms) { ms = ms || 8000; const P = q.get(); if (!P.length) return { sent: 0, closed: 0, left: 0 }; const gone = new Set(); let sent = 0, closed = 0; const drop = () => { const L = q.get(), k = L.filter(r => midOf(r) && !gone.has(midOf(r))); if (k.length !== L.length) q.set(k); return k.length; };
+    try { const have = await within(q.have(), ms); for (const r of P) { const id = midOf(r); if (!id || have.has(id)) { if (id) gone.add(id); continue; } let v = 'later'; try { v = verdict((await within(q.put(r), ms)).error); } catch (e) {} if (v === 'stored') { sent++; gone.add(id); } if (v === 'closed') { closed++; gone.add(id); } drop(); } } finally { drop(); }
+    return { sent, closed, left: q.get().length }; }
+
   /* ---------- records: made from the saved result rows ---------- */
   const first = n => String(n || '').trim().split(/\s+/)[0] || 'Mate';
   /* one person can be in the table twice: as a Google account (u:) and as a phone that was not signed in (d:). A phone id whose first name matches exactly one account's belongs to that account. */
@@ -71,6 +84,6 @@
   function table(rows) { const T = {}; rows.forEach(r => r.p.forEach(p => { const s = T[p.id] = T[p.id] || { id: p.id, name: p.name, p: 0, w: 0, legs: 0, av: 0, an: 0, t180: 0, hf: 0, bl: 0, bestAvg: 0, coA: 0, coH: 0, form: [], fig: '' }; s.p++; if (p.won) s.w++; s.legs += p.legs; if (p.avg > 0) { s.av += p.avg; s.an++; s.bestAvg = Math.max(s.bestAvg, p.avg); } s.t180 += p.t180; s.hf = Math.max(s.hf, p.hf <= 170 ? p.hf : 0); if (p.bl && (!s.bl || p.bl < s.bl)) s.bl = p.bl; s.coA += p.coA; s.coH += p.coH; if (s.form.length < 5) s.form.push(p.won); if (!s.fig && p.fig) s.fig = p.fig; }));
     return Object.values(T).map(s => Object.assign(s, { l: s.p - s.w, avg: s.an ? s.av / s.an : 0, pct: s.p ? s.w / s.p : 0 })); }
   const byWins = (a, b) => b.w - a.w || a.l - b.l || b.avg - a.avg; const byRate = (a, b) => (b.p >= 3) - (a.p >= 3) || b.pct - a.pct || b.w - a.w || b.avg - a.avg;
-  const API = { hit, key, digest, merge, top, game, fold, people, clean, h2h, night, table, byWins, byRate, first, cmp, id };
+  const API = { good, within, sendQueue, verdict, hit, key, digest, merge, top, game, fold, people, clean, h2h, night, table, byWins, byRate, first, cmp, id };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_LOOK) root.TOPS_NETCORE = API;
 })(typeof window !== 'undefined' ? window : globalThis);
