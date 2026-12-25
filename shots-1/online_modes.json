@@ -1,0 +1,168 @@
+{
+ "checks": [
+  {
+   "ok": true,
+   "name": "runS shows start",
+   "info": [
+    "start",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows draft",
+   "info": [
+    "draft",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows route",
+   "info": [
+    "route",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "the match starts from the pick"
+  },
+  {
+   "ok": true,
+   "name": "runS shows result",
+   "info": [
+    "result",
+    false
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows draft",
+   "info": [
+    "draft",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows route",
+   "info": [
+    "route",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows result",
+   "info": [
+    "result",
+    false
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows clear",
+   "info": [
+    "clear",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows draft",
+   "info": [
+    "draft",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows route",
+   "info": [
+    "route",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows result",
+   "info": [
+    "result",
+    false
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows end",
+   "info": [
+    "end",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "the run is closed"
+  },
+  {
+   "ok": true,
+   "name": "back at the title"
+  },
+  {
+   "ok": true,
+   "name": "runS shows draft",
+   "info": [
+    "draft",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows route",
+   "info": [
+    "route",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "runS shows route",
+   "info": [
+    "route",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "one life gone"
+  },
+  {
+   "ok": true,
+   "name": "prS shows list",
+   "info": [
+    "route",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "prS shows result",
+   "info": [
+    "route",
+    null
+   ]
+  },
+  {
+   "ok": true,
+   "name": "hayden: no page errors",
+   "info": []
+  },
+  {
+   "ok": true,
+   "name": "no request to any host we do not fake",
+   "info": []
+  }
+ ],
+ "rows": [],
+ "msgs": {}
+}
