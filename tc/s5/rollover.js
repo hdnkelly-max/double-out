@@ -431,11 +431,11 @@
     // a career this account started here before the server answered, and the server has none: it is the account's career. A copy is kept first, as for any local career.
     const own = hasCareer(save) && svOf(save.base) == null && !!mainCircuit(save);
     if (save.unsent || hasCareer(save)) { if (!(await keepStable('local only at sign-in', null, gen))) return { ok: false, why: 'keep', fatal: true }; }   // a local career with no server copy: kept, never lost
-    const n0 = hadNext(save), s0 = wsig(save, n0), had0 = hasCareer(save);   // what was kept above; the awaits below (the guest question, the init call) are a gap in which the player can still change things
+    const n0 = hadNext(save), had0 = hasCareer(save); let s0 = wsig(save, n0);   // what was kept above; the awaits below (the guest question, the init call) are a gap in which the player can still change things
     // 3
     const pk = P + 'pending:' + uid; let seed = null; try { seed = JSON.parse(lsGet(pk) || 'null'); } catch (e) {}
     if (own) {   // always from the career as it is now (a seed kept from a failed try would be behind the player)
-      if (!save[F.born] || save[F.born].from !== 'offline') save[F.born] = { at: new Date().toISOString(), from: 'offline', v: 1 }; save[F.schema] = 1; if (!save.lb && mine.identity && mine.identity.lb) save.lb = mine.identity.lb; writeLocal(); seed = strip(clone(save)); }
+      if (!save[F.born] || save[F.born].from !== 'offline') save[F.born] = { at: new Date().toISOString(), from: 'offline', v: 1 }; save[F.schema] = 1; if (!save.lb && mine.identity && mine.identity.lb) save.lb = mine.identity.lb; writeLocal(); s0 = wsig(save, n0); seed = strip(clone(save)); }   // s0 again: the birth stamp just set is this code's, not the player's
     else if (seed && seed[F.born] && seed[F.born].from === 'guest') {   // kept from a try that failed: the guest career as it is now, still the one the player chose
       try { const g2 = JSON.parse(lsGet(L.slotOf('guest')) || 'null'); if (hasCareer(g2)) { seed = strip(Object.assign(clone(g2), { [F.schema]: 1, [F.born]: seed[F.born] })); if (!lsSet(pk, JSON.stringify(seed))) return { ok: false, why: 'storage' }; } } catch (e) {} }
     else if (!seed || !seed[F.born]) {
