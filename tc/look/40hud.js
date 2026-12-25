@@ -62,8 +62,8 @@
     const lr = d.lr, label = a => S.teams ? a.map(i => d.nm1(d.nameOf(S.p[i]))).join(' & ') : d.label(a[0]);
     const stat = a => { const i = a[0], p = S.p[i], live = a.includes(act), av = S.teams && live ? act : i; if (d.pair) return d.sub(i);
       const last = !live && lr && a.some(k => lr.who === d.nameOf(S.p[k])) && !lr.won ? ` <em class="blv${lr.bust ? ' bust' : ''}">Last <u>${lr.bust ? 'Bust' : lr.tot}</u></em>` : '', w = wob(i);
-      const extra = w ? ` <em class="wb">Wobble <u>${w.lv}</u></em>${w.cards ? ` <em class="cd"><u>${w.cards}</u> card${w.cards === 1 ? '' : 's'}</em>` : ''}` : i === 0 && d.hr > 100 && !S.local ? ` <em class="bhr${S.hr > 105 ? ' hot' : ''}">♥ <u>${d.hr}</u></em>` : '';
-      return `<em class="av1">Avg <u>${d.avgOf(S.p[av], av)}</u></em>${last}${extra}`; };
+      const both = !!(w && w.cards && +w.lv > 0), extra = w ? `${w.cards && !(+w.lv > 0) ? '' : ` <em class="wb">Wobble <u>${w.lv}</u></em>`}${w.cards ? ` <em class="cd"><u>${w.cards}</u> card${w.cards === 1 ? '' : 's'}</em>` : ''}` : i === 0 && d.hr > 100 && !S.local ? ` <em class="bhr${S.hr > 105 ? ' hot' : ''}">♥ <u>${d.hr}</u></em>` : '';
+      return `${both ? '' : `<em class="av1">Avg <u>${d.avgOf(S.p[av], av)}</u></em>`}${w && w.cards ? '' : last}${extra}`; };   /* room for three facts at most on a phone: a wobble of nothing goes first, then the last visit, then the average */
     const cell = (v, l, c) => `<span class="bn${c || ''}"><small>${l}</small>${v}</span>`;
     const row = a => { const i = a[0], live = a.includes(act), nm = label(a), p = S.p[i], up = S.teams && live ? d.nm1(d.nameOf(S.p[act])) : '';
       return `<div class="brow${live || a.includes(upB) ? ' on' : ''} ${i ? 'op' : 'me'}${p.left ? ' left' : ''}"><span class="bmk"></span><div class="bnm"><div class="bnl"><b class="${nm.length > 14 ? 'xl' : nm.length > 9 ? 'lg' : ''}">${esc(nm)}</b><small>${up ? `<em><u>${esc(up)}</u> to throw</em>` : stat(a)}</small></div>${live ? slots : ''}</div>`
@@ -136,7 +136,7 @@
   // the cast's studio still (branch look-cast): a URL now, '' while it is being recoloured, null when there is none for this person
   function art(look, name) { try { const A = window.TOPS_CASTART; if (!A || !A.now || !A.keyFor) return null; const mine = look === save.look, k = A.keyFor(name, look); return A.now(k, 'bust', mine ? look : null, mine); } catch (e) { return null; } }
   // everybody was shot looking to the left of the picture: the left man is turned round so they face each other, unless there is lettering on his chest
-  function turns(look, name) { try { const A = window.TOPS_CASTART, k = A.keyFor(name, look), w = A.wear(look, look === save.look); return !!(A.data.keys[k] || '').includes('s') && !(w && (w.logo || w.label)); } catch (e) { return false; } }
+  const turns = () => false;   /* 25 Dec: every shirt has print on it now, and a mirrored man wears TOPS backwards. Nobody is turned */
   /* the walk-on effect a player owns (lightning, lasers, smoke, the saltire) plays on the poster as his half comes in: his side only, about a second, behind the figures and
      in front of the room, so it is never over a face or a name. You first; a mate online after you, his half held back for it. A tap closes the poster and it with it */
   const FXMS = 1000, FXAT = 160;

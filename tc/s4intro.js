@@ -92,7 +92,7 @@
   function queue(args) {
     if (window.TOPS_S4INTRO_OFF) return;   // captures only: shows the old card for the old/new sheet
     const tok = (I.tok = (I.tok || 0) + 1), S0 = S, t0 = performance.now();
-    const iv = setInterval(() => { let gone = false; try { gone = !S || S !== S0 || S.done; } catch (e) { gone = true; }
+    const iv = setInterval(() => { let gone = false; try { gone = !S || S !== S0 || S.done || S.noCard;   /* noCard: back in a match that is already running (tc/look/61online.js) */ } catch (e) { gone = true; }
       if (tok !== I.tok || gone || performance.now() - t0 > 45000) { clearInterval(iv); return; }
       if (busy()) return; clearInterval(iv); try { show(args); } catch (e) { console.warn('s4 intro', e); } }, 150);
   }

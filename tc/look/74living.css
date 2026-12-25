@@ -9,7 +9,7 @@ html.look:not(#_) #rbApp .lkl-p{margin:20px 0 0;font:500 14px/1.5 var(--lk-body)
 html.look:not(#_) #rbApp :is(.lkl-vs,.lkl-one){position:relative;display:block;width:auto;height:470px;margin:0 calc(-1*var(--lk-gut));padding:0;border:0;overflow:hidden;text-align:left;background:#0b0c0e 50% 30%/cover no-repeat;color:#fff}
 html.look:not(#_) #rbApp button.lkl-vs{width:calc(100% + 2*var(--lk-gut))}
 html.look:not(#_) #rbApp :is(.lkl-vs,.lkl-one)::after{content:"";position:absolute;inset:50% 0 0;z-index:1;background:linear-gradient(180deg,rgba(11,12,14,0),rgba(11,12,14,.92) 76%,var(--lk-canvas))}
-html.look:not(#_) #rbApp .lkl-vs>.lkf{position:absolute;bottom:-34%;width:80%;height:132%}html.look:not(#_) #rbApp .lkl-vs>.a{left:-15%}html.look:not(#_) #rbApp .lkl-vs>.b{right:-15%}html.look:not(#_) #rbApp .lkl-vs>.b>img{transform:scaleX(-1)}
+html.look:not(#_) #rbApp .lkl-vs>.lkf{position:absolute;bottom:-34%;width:80%;height:132%}html.look:not(#_) #rbApp .lkl-vs>.a{left:-15%}html.look:not(#_) #rbApp .lkl-vs>.b{right:-15%}
 html.look:not(#_) #rbApp .lkl-one>.lkf{position:absolute;left:4%;right:4%;bottom:-40%;height:142%}
 html.look:not(#_) #rbApp :is(.lkl-vs,.lkl-one)>.tx{position:absolute;z-index:2;left:var(--lk-gut);right:var(--lk-gut);bottom:6px;display:flex;flex-direction:column;gap:4px}
 html.look:not(#_) #rbApp .lkl-vs>.tx{align-items:center;text-align:center}
