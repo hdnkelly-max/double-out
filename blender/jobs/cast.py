@@ -20,6 +20,7 @@ ALL = ['hayden', 'tdavid', 'tlee', 'tgene', 'tmatt', 'taroha', 'tgraham', 'ttane
        'tjonny', 'thone', 'tblair', 'tpita', 'tscott', 'trangi', 'tjosh', 'tcody', 'tkane', 'tfallon', 'tmaree']
 KEYS = ALL if A.get('keys', 'all') == 'all' else A['keys'].split(',')
 PLAYERS = {'hayden', 'tmatt', 'taroha', 'tgraham', 'ttane', 'tpriya', 'tdavid', 'tlee', 'tgene'}   # models a person can be: these get a shirt pass
+MATES = {'hayden', 'tdavid', 'tlee', 'tgene'}      # the rebuilt figures: only these wear a plain shirt that takes a colour; the others' shirts are designed and stay as in the match
 SIZE = dict(bust=(1080, 1080), hero=(1080, 1620), win=(1080, 1620), roar=(1080, 1620), gut=(1080, 1620), face=(384, 384)); QUAL = dict(bust=90, hero=90, win=90, roar=90, gut=90, face=90); FULL = ('hero', 'win', 'roar', 'gut'); MOOD = dict(win='grin', roar='roar', gut='gut')
 HGT = dict(tbenrobb=1.8156, thaupai=1.7622, tjonny=1.7444, thone=1.8512, tblair=1.7088, tpita=1.7266, trangi=1.6554, tjosh=1.8868, tcody=1.7978, tkane=1.7088, tfallon=1.6910, tmaree=1.6376)   # TRH in game4.js
 HANDK = dict(tdavid=.92, tlee=.91, tgene=.93, tmatt=.91, taroha=.97, tgraham=.91, ttane=.91, tpriya=.96, tshazza=.91, tdave=.91, tgaz=.91, ttama=.91, tbigmal=.92, tpete=.91, tbenrobb=.92, thaupai=.91,
@@ -450,7 +451,7 @@ def pose_new(F, kind, wide):
         legs(F, ((-.10, -1, .03), (-.03, -1, -.04)), ((.17, -1, .08), (.09, -1, -.05))); turn(F, 'Spine', ry(1.5)); turn(F, 'Spine2', rx(2.5) @ rz(-5)); hp = HEROPOSE.get(F.key, 'chest')
         if hp == 'show': arm(F, 'Right', (-.62 - wide * 3, -.76, .34), (-.16, .74, .70)); hold(F, 'Right', 'grip', D(-.02, .95, .30), dart=D(.78, .16, .60))
         else: arm(F, 'Right', (-.46 - wide * 3, -.86, .22), (.06, .60, .84)); hold(F, 'Right', 'grip', D(.06, .92, .40), dart=D(.80, .12, .58))
-        if hp == 'hip': arm(F, 'Left', (.95, -.92, -.30), (-.78 + wide * 7, -.62, .42)); hold(F, 'Left', 'fist', D(-.62 + wide * 6, -.50, .55), D(-.1, .9, .6))
+        if hp == 'hip': arm(F, 'Left', (.95, -.92, -.30), (-.78 + wide * 7, -.62, .42) if wide else (-.60, -.68, .46)); hold(F, 'Left', 'fist', D(-.62 + wide * 6, -.50, .55), D(-.1, .9, .6))
         else: arm(F, 'Left', (.40 + wide * 3, -.92, .06), (-.30 + wide, .06, .95)); hold(F, 'Left', 'spares', D(-.42, .10, .90), D(-.22, 1., -.10)); seat(F, 'Left')
         seat(F, 'Right'); turn(F, 'Neck', rz(8)); turn(F, 'Head', rz(8) @ rx(1.5) @ ry(-2)); th = math.radians(-17); F.root.rotation_euler = (0, 0, th); up()
         for d in F.darts: d.location = Quaternion((0, 0, 1), th) @ d.location; d.rotation_quaternion = Quaternion((0, 0, 1), th) @ d.rotation_quaternion
@@ -643,7 +644,7 @@ def run(key):
             F.floor.hide_render = False; figs(False); s = shoot(key + '_' + kind + '_sh', w // 2, h // 2, max(24, SAMPLES // 3)); figs(True); F.floor.hide_render = True
             al = np.clip(s[:, :, 3] * 1.15, 0, 1); z = np.zeros((*al.shape, 4), np.uint8); z[:, :, 3] = srgb8(al); Image.fromarray(z, 'RGBA').save(os.path.join(OUT, key + '_' + kind + '_shadow.webp'), quality=60, method=6, alpha_quality=70)
         sh = A.get('shirts', 'auto')
-        if (sh == '1' or (sh == 'auto' and key in PLAYERS)):
+        if (sh == '1' or (sh == 'auto' and key in (MATES if F.final else PLAYERS))):
             val(F, 'GREY', 1.); g = shoot(key + '_' + kind + '_g', w, h, max(24, SAMPLES // 2)); val(F, 'GREY', 0.)
             for o in F.darts: o.is_holdout = True
             val(F, 'MASK', 1.); b = bpy.context.scene.view_settings; m = shoot(key + '_' + kind + '_m', w, h, 24, False); val(F, 'MASK', 0.)

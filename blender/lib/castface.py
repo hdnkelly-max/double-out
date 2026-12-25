@@ -6,7 +6,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import faceshape as fs
 from scipy.ndimage import gaussian_filter1d
 MIX = dict(calm=dict(smile=.10, squint=.05), grin=dict(smile=1.12, teeth=.50, open=.16, squint=.5, browUp=.28, cheeks=.0), roar=dict(fs.EXPR['shout']), gut=dict(browSad=1.05, frown=.72, squint=.22, lookD=.45))
-OWN = dict(grin=dict(tlee=dict(smile=1.45, teeth=.36), tpita=dict(smile=1.5, open=.18), tgene=dict(smile=1.45), tbigmal=dict(smile=1.3, open=.24)))
+OWN = dict(grin=dict(tlee=dict(smile=1.45, teeth=.36), tpita=dict(smile=1.5, open=.18), tgene=dict(smile=1.45), tbigmal=dict(smile=1.3, open=.24), tgraham=dict(smile=1.5, teeth=0, open=0, squint=.6, browUp=.6), ttama=dict(smile=1.6, browUp=.75, open=.22), ttane=dict(smile=1.5, browUp=.5), thone=dict(smile=1.45, browUp=.5), tbenrobb=dict(smile=1.4), tblair=dict(smile=1.4), tcody=dict(smile=1.4, browUp=.45),
+                     tjosh=dict(smile=1.3), tmatt=dict(smile=1.3), tshazza=dict(browUp=.5), trangi=dict(browUp=.45), tdave=dict(smile=1.35, browUp=.45)),
+           gut=dict(thaupai=dict(smile=-.7, frown=.95), tpete=dict(smile=-.75, frown=1.0), tmaree=dict(smile=-.6, frown=.95), tfallon=dict(smile=-.65, frown=.95), tkane=dict(smile=-.2), tgaz=dict(smile=-.5)))
+CLOSED = {'tgraham'}      # his moustache is modelled across the lips: a closed, pleased smile
 WIDTH = [.235, .190, .195, .165, .150, .14]      # central, side, eye tooth, two premolars, molar (shares of the half row, seen along the arch)
 
 
@@ -46,7 +49,7 @@ def teeth(f, P):
 
 
 def face(key, mood, src=None):
-    f = fs.Face(key, src).build(); mix = {**MIX[mood], **OWN.get(mood, {}).get(key, {})}; own = f.tune.get('ownteeth'); n0 = f.normals(f.P); P, m = f.posed(mix); lips = {tuple(np.round(P[i], 7)) for i in np.r_[f.lo]} if 0 else None; Q = soften(f, P) if mood == 'grin' and not own else P; rim = np.abs(m[:, None] - P[f.lo][None]).max(2) if mood == 'grin' and not own else None
+    f = fs.Face(key, src).build(); mix = {**MIX[mood], **OWN.get(mood, {}).get(key, {})}; own = f.tune.get('ownteeth') or key in CLOSED; n0 = f.normals(f.P); P, m = f.posed(mix); lips = {tuple(np.round(P[i], 7)) for i in np.r_[f.lo]} if 0 else None; Q = soften(f, P) if mood == 'grin' and not own else P; rim = np.abs(m[:, None] - P[f.lo][None]).max(2) if mood == 'grin' and not own else None
     if rim is not None: k = rim.argmin(1); hit = rim[np.arange(len(m)), k] < .0012 * f.q; m[hit] += (Q - P)[f.lo[k[hit]]]; P = Q
     N = f.N + (f.normals(P) - n0) * ~f.lid[:, None]; f.N = N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-9)
     if mood == 'grin' and not own:
