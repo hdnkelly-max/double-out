@@ -12,7 +12,7 @@
   const cnt = v => { v = +v; return Number.isFinite(v) && v > 0 ? v : 0; };   // counts: negative, NaN or junk becomes 0
   const pidOf = v => String(v).trim().toLowerCase();   // one spelling of a pid (ChatGPT review)
   function norm(r) {   // a clean COPY of a row: canonical pids, sane stats, hits never above attempts
-    const players = r.players.map(x => { const coA = cnt(x.coA); return Object.assign({}, x, { pid: pidOf(x.pid), legs: cnt(x.legs), avg: cnt(x.avg), hf: cnt(x.hf), t180: cnt(x.t180), coA, coH: Math.min(cnt(x.coH), coA) }); });
+    const players = r.players.map(x => { const coA = cnt(x.coA); return Object.assign({}, x, { pid: pidOf(x.pid), legs: cnt(x.legs), avg: cnt(x.avg), hf: cnt(x.hf) <= 170 ? cnt(x.hf) : 0, t180: cnt(x.t180), coA, coH: Math.min(cnt(x.coH), coA) }); });
     return Object.assign({}, r, { players, winner: r.winner ? pidOf(r.winner) : r.winner }); }
   function clean(rows) {   // 1v1 only (a pair record needs two sides), valid pids, sorted oldest first, exact duplicates (same room and time) dropped
     const seen = {}, out = [];
