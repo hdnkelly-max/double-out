@@ -87,7 +87,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await p.evaluate(() => showCreator()); await p.waitForTimeout(2500);
     const l0 = await p.evaluate(() => JSON.stringify(save.vlook)); let changed = false;
     for (let i = 0; i < 3 && !changed; i++) { await p.evaluate(() => { const r = document.querySelector('#lkc .r'); (r && r.getClientRects().length ? r : document.querySelector('#creator .s4p-spin')).click(); }); /* Spin dressed the old stand-in figure; live has hidden it since the player picker of 10 Dec (tc/s4cr2.css). The picker's own arrow has to change the player */ await p.waitForTimeout(600); changed = (await p.evaluate(() => JSON.stringify(save.vlook))) !== l0; }
-    out.spin = changed; if (!changed) fail.push('#14 the creator's own control did not change the player');
+    out.spin = changed; if (!changed) fail.push('#14 the picker did not change the player');
     if (p._pe.length) fail.push('360 page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
 
   // ?s4=0: nothing installs
