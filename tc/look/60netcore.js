@@ -20,6 +20,8 @@
   const less = (a, b) => { const d = num(a.x) - num(b.x) || num(a.y) - num(b.y) || (a.b ? 1 : 0) - (b.b ? 1 : 0); if (d) return d < 0; return key(a) < key(b); };
   /* add entries to a list; returns how many were new or changed */
   function merge(list, more) { let add = 0; const at = {}; list.forEach((e, i) => { at[id(e)] = i; }); (more || []).forEach(e => { if (!e || !(e.t in RANK) || !(e.n >= 0) || !(e.s >= 0)) return; const k = id(e), i = at[k]; if (i == null) { at[k] = list.length; list.push(e); add++; } else if (less(e, list[i])) { list[i] = e; add++; } }); if (add) list.sort(cmp); return add; }
+  /* a short number for a whole list: two phones with the same count but a different entry each find out */
+  const digest = list => { let h = 5381; for (const e of list) { const k = key(e); for (let i = 0; i < k.length; i++) h = (h * 33 ^ k.charCodeAt(i)) >>> 0; } return h; };
   const top = list => list.reduce((m, e) => Math.max(m, e.n), -1);
   const np = () => ({ score: 0, legs: 0, opened: false, pts: 0, darts: 0, f9pts: 0, f9darts: 0, t180: 0, coAtt: 0, coHit: 0, hf: 0, legDarts: 0, busts: 0, bestVisit: 0, bestLeg: 99, tons: 0, left: false, bull: null });
   function game(cfg, scorer) { const N = cfg.players.length, start = cfg.start || 501, need = Math.ceil((cfg.legs || 1) / 2), sc = scorer || hit;
@@ -69,6 +71,6 @@
   function table(rows) { const T = {}; rows.forEach(r => r.p.forEach(p => { const s = T[p.id] = T[p.id] || { id: p.id, name: p.name, p: 0, w: 0, legs: 0, av: 0, an: 0, t180: 0, hf: 0, bl: 0, bestAvg: 0, coA: 0, coH: 0, form: [], fig: '' }; s.p++; if (p.won) s.w++; s.legs += p.legs; if (p.avg > 0) { s.av += p.avg; s.an++; s.bestAvg = Math.max(s.bestAvg, p.avg); } s.t180 += p.t180; s.hf = Math.max(s.hf, p.hf); if (p.bl && (!s.bl || p.bl < s.bl)) s.bl = p.bl; s.coA += p.coA; s.coH += p.coH; if (s.form.length < 5) s.form.push(p.won); if (!s.fig && p.fig) s.fig = p.fig; }));
     return Object.values(T).map(s => Object.assign(s, { l: s.p - s.w, avg: s.an ? s.av / s.an : 0, pct: s.p ? s.w / s.p : 0 })); }
   const byWins = (a, b) => b.w - a.w || a.l - b.l || b.avg - a.avg; const byRate = (a, b) => (b.p >= 3) - (a.p >= 3) || b.pct - a.pct || b.w - a.w || b.avg - a.avg;
-  const API = { hit, key, merge, top, game, fold, people, clean, h2h, night, table, byWins, byRate, first, cmp, id };
+  const API = { hit, key, digest, merge, top, game, fold, people, clean, h2h, night, table, byWins, byRate, first, cmp, id };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_LOOK) root.TOPS_NETCORE = API;
 })(typeof window !== 'undefined' ? window : globalThis);
