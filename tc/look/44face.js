@@ -9,8 +9,8 @@
   const EXPR = { neutral: {}, happy: { smile: .75, squint: .25, browUp: .15 }, grin: { smile: 1.1, teeth: .55, open: .1, squint: .45, browUp: .2 }, shout: { open: 1.05, teeth: .45, browUp: .95, wideEye: .9, wide: .25, smile: .2 }, grit: { teeth: 1, wide: .45, browDown: 1, squint: .6 }, gutted: { browSad: 1, frown: .8, squint: .25, lookD: .7, open: .08 },
     wince: { blinkL: .58, blinkR: .72, squint: 1.3, teeth: .28, browDown: 1.1, wide: .2, frown: .7 }, surprise: { browUp: 1.1, wideEye: 1, open: .45, pucker: .25 }, focus: { browDown: .85, squint: .75, frown: .22 }, pleased: { smile: .42, squint: .3, browUp: .3 }, proud: { smile: .5, frown: .15, browUp: .35, squint: .3 }, sad: { browSad: .8, frown: .6, lookD: .4 }, angry: { browDown: 1.1, squint: .35, frown: .45, teeth: .15 },
     talk: { open: .3, wide: .15 }, tongue: { tongue: 1, open: .42, smile: .7, squint: .4, browUp: .4 }, puff: { cheeks: 1, pucker: .25, browUp: .6 }, blow: { pucker: 1, open: .08, browUp: .3 }, wink: { blinkL: 1, smile: .6, browUp: .2 }, blink: { blinkL: 1, blinkR: 1 } };
-  // 25 Dec, producer's ruling after the critic: the open grin and the wince are not good enough in the game yet, so the closed smile and the sad brow stand in for them. Take a line out when its face passes
-  EXPR.grin = Object.assign({}, EXPR.pleased); EXPR.wince = { browSad: .8, frown: .6 };
+  // 25 Dec, producer's ruling after the critic: the open grin is not good enough in the game yet, so the closed smile stands in for it. Take a line out when its face passes
+  EXPR.grin = Object.assign({}, EXPR.pleased);   // the wince passed on 25 Dec (e9727a52)
   // expression name or mix, times amount, added into out. eyeX (his right -1 .. his left 1) and eyeY become the look shapes
   function mix(e, a, out) { out = out || {}; const m = typeof e === 'string' ? EXPR[e] : e; if (!m) return out; a = a == null ? 1 : a; for (const k in m) { const v = m[k] * a; if (k === 'eyeX') out[v > 0 ? 'lookL' : 'lookR'] = (out[v > 0 ? 'lookL' : 'lookR'] || 0) + Math.abs(v); else if (k === 'eyeY') out[v > 0 ? 'lookU' : 'lookD'] = (out[v > 0 ? 'lookU' : 'lookD'] || 0) + Math.abs(v); else if (k === "smile") { out.smileL = (out.smileL || 0) + v; out.smileR = (out.smileR || 0) + v; } else out[k] = (out[k] || 0) + v; } return out; }
   // a shut eye is shut: lids never add up past closed
@@ -36,13 +36,8 @@ function tidy(w) { { const o = Math.max(0, Math.min(1, ((w.open || 0) - .45) / .
   }
   const run = g => { let x; do x = g.next(); while (!x.done); return x.value; }, replay = (H, parts) => run(replayG(H, parts));
   const HAVE = new Set('hayden taroha tbenrobb tbigmal tblair tcody tdave tdavid tfallon tgaz tgene tgraham thaupai thone tjonny tjosh tkane tkayden tlee tmaree tmatt tpete tpita tpriya trangi tscott tshazza ttama ttane'.split(' ')); // heads with a face file (the page's own list holds pictures only); tools/act/face_fit.js checks it against the folder
-<<<<<<< HEAD
-  // heads that may close their eyes: all of them, now that the lid passed in the game. Take a key out and that head simply stays open-eyed
-  const SHUT = HAVE;
-=======
-  // heads whose closed eye has been judged in the game; every other head keeps its eyes open (a blink sent to it does nothing)
-  const SHUT = new Set('hayden tdavid tgene tlee'.split(' '));   // the four the critic passed (86f956d7)
->>>>>>> origin/look-all
+  // heads whose closed eye the critic has passed in the game; every other head keeps its eyes open (a blink sent to it does nothing)
+  const SHUT = new Set('hayden tdavid tgene tlee tpita tgaz tbigmal'.split(' '));
   const API = { HAVE, SHUT, EXPR, mix, tidy, open, replay };
   if (NODE) { module.exports = API; root.TOPS_FACE = API; return; }
 
