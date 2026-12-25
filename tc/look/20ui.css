@@ -231,7 +231,7 @@ html.look:not(#_) #rbApp{
 @media (max-width:374px){html.look:not(#_) #rbApp{.lk-lad .nm{font-size:32px}.lk-lad{height:156px}.lk-ev h2{font-size:48px}.lk-ev.has-cup h2{font-size:42px}.lk-ev .pic{height:204px}.lk-me{height:330px}.lk-me h2{font-size:52px}.lk-me img{height:460px}.lk-me img.cast{height:334px;bottom:-22px}.lk-avg b,.lk-cash>b{font-size:84px}.lk-facts{gap:12px 20px}.lk-stage .cap b{font-size:34px}}}
 /* 25 Dec: on a short phone the night's picture gives way, so Enter stands clear of the tab bar without a scroll (360x740: it ended 25 px under it) */
 @media (max-height:760px) and (max-width:480px){html.look:not(#_) #rbApp{.lk-ev{gap:12px}.lk-ev .pic{height:164px}.lk-ev .cp{height:156px}}}
-@media (max-height:680px) and (max-width:480px){html.look:not(#_) #rbApp{.lk-ev{gap:10px}.lk-ev .pic{height:128px}.lk-ev .cp{height:124px}.lk-ev h2,.lk-ev.has-cup h2{font-size:38px}}}
+@media (max-height:680px) and (max-width:480px){html.look:not(#_) #rbApp{.lk-lad{height:108px}.lk-ev{gap:9px}.lk-ev .pic{height:120px}.lk-ev .cp{height:124px}.lk-ev h2,.lk-ev.has-cup h2{font-size:38px}}}
 /* ---------- wide: two columns, pictures keep to their column ---------- */
 @media (min-width:1000px) and (min-height:560px){
   html.look:not(#_) #rbApp{
