@@ -8,6 +8,10 @@
      match the wear_ciggie smoke). It changes art people see with the flag off, so it's its own file (s3/assets/cards/art/kev_s4.webp) and
      only the S4 flag points the card at it; at launch it can replace kev.webp. */
   try { if (window.TOPS_S4FLAG) { const k = D.CARDS.find(c => c.id === 'kev'); if (k && !Object.isFrozen(k) && /cards\/art\/kev\.webp$/.test(k.art || '')) k.art = k.art.replace(/kev\.webp$/, 'kev_s4.webp'); } } catch (e) {}
+  /* HELD SETS (producer, 25 Dec): none is held now. A held set behaves like the never-rolled ones: no pack or pick offers it, the counts and the binder leave it out,
+     and a card somebody already owns stays theirs and still shows. After Dark stays in, like the live game, because the server still offers its cards; ?afterdark=0 or window.TOPS_HELD_SETS = ['s4_after_dark'] holds them until Hayden decides. */
+  const HELD = new Set(Array.isArray(window.TOPS_HELD_SETS) ? window.TOPS_HELD_SETS : /[?&]afterdark=0/.test(location.search) ? ['s4_after_dark'] : []);
+  D.CARDS.forEach(c => { if (HELD.has(c.set) && !Object.isFrozen(c)) { c.exclusive = true; c.held = true; } }); D.SETS.forEach(s => { if (HELD.has(s.id) && !Object.isFrozen(s)) { s.exclusive = true; s.held = true; } });
   const CARD = Object.fromEntries(D.CARDS.map(c => [c.id, c]));
   // a card the server knows but this build doesn't (catalogue ahead of the app): never crash the reveal
   const cardOf = id => CARD[id] || { id, no: 0, name: 'New card', set: '', setName: 'Refresh to see it', rarity: 'common', cosmetic: null, exclusive: false, art: 'assets/cards/back.webp' };
@@ -81,6 +85,7 @@
       if (!p) return res(null);
       if (p.sid) return res(srvChoose(t, p, pos));
       if (p.chosen == null) {
+        p.opts = p.opts.map(id => { const c = CARD[id]; if (!c || !c.held) return id; const same = D.CARDS.filter(x => x.rarity === c.rarity && !x.exclusive); return same.length ? same[(Math.random() * same.length) | 0].id : id; });   /* a pack from before the hold: same rarity, another card */
         p.chosen = pos; p.done = Date.now();
         const kept = p.keepAll ? p.opts : [p.opts[pos]];
         let gotLeg = false; kept.forEach(id => { grant(id, 'pick'); if (CARD[id] && CARD[id].rarity === 'legendary') gotLeg = true; });
@@ -120,7 +125,7 @@
     let s = await rpc('tc_state');
     if (!s.imported) {
       const loc = t.picks.filter(p => !p.sid && p.chosen == null && p.opts).map(p => ({ reason: p.reason, opts: p.opts, keepAll: !!p.keepAll }));
-      s = await rpc('tc_import', { p: { own: t.own, unl: Object.keys(t.unl), paid: Object.keys(t.paid), picks: loc, since: t.since } });
+      s = await rpc('tc_import', { p: { own: t.own, unl: Object.keys(t.unl), paid: Object.keys(t.paid), picks: loc, since: t.since, ...(window.TOPS_LAUNCH && TOPS_LAUNCH.season >= 5 ? { season: TOPS_LAUNCH.season } : null) } });   // the server takes a collection only from this season's page
     }
     t.srv = NET.user.id; t.q = t.q || []; keep();
     while (t.q.length) {
@@ -480,7 +485,7 @@
     { const tb = el.querySelector('#tcTradeBtn'); if (tb) { tb.onclick = () => trades(); tradeCount().then(n => { const b = tb.querySelector('.tc-tradebadge'); if (n) { b.hidden = false; b.textContent = n + ' new'; } }); } }
     el.querySelector('#tcWhat').onclick = () => cardsIntro(null);
     const chips = el.querySelector('#tcChips'), grid = el.querySelector('#tcGrid');
-    const sets = D.SETS.filter(s => D.CARDS.some(c => c.set === s.id));
+    const sets = D.SETS.filter(s => D.CARDS.some(c => c.set === s.id && (!c.held || t.own[c.id])));
     chips.innerHTML = [['all', 'All']].concat(sets.map(s => [s.id, s.name])).map(([id, n]) => `<button type="button" data-s="${id}" aria-pressed="${id === filt}">${esc(n)}</button>`).join('');
     const draw = () => {
       grid.innerHTML = '';
@@ -571,7 +576,7 @@
   }
   function inspect(c) {
     const cs = c.cosmetic && D.COS[c.cosmetic];
-    const el = sheet('tc-inspect', `<div class="tc-big"></div><div class="tc-info"><div class="tcpk__kicker">${esc(c.setName)}</div><h2 class="tc-h">${esc(c.name)}</h2><p>${c.rarity[0].toUpperCase() + c.rarity.slice(1)} · owned ×${ownedN(c.id)}</p>${cs ? `<div class="tc-rew"><small>Reward</small><b>${esc(cs.n)}</b>${unlocked(c.cosmetic) ? `<button type="button" class="tcpk__btn tcpk__btn--go" id="tcEq">${isEquipped(c.cosmetic) ? 'Equipped' : 'Equip'}</button>` : ''}${cs.kind === 'cel' ? '<button type="button" class="tcpk__btn" id="tcTry">Preview</button>' : ''}</div>` : '<p class="tc-dim">Collection card. Completes the set.</p>'}${c.rarity === 'legendary' && ownedN(c.id) > 1 ? '<p class="tc-dim">Spare legendary: swap it with a mate from Collection · Trades.</p>' : ''}</div>`);
+    const el = sheet('tc-inspect', `<div class="tc-big"></div><div class="tc-info"><div class="tcpk__kicker">${esc(c.setName)}</div><h2 class="tc-h">${esc(c.name)}</h2><p>${c.rarity[0].toUpperCase() + c.rarity.slice(1)} · owned ×${ownedN(c.id)}</p>${cs ? `<div class="tc-rew"><small>Reward</small>${window.TOPS_CARD ? TOPS_CARD.reward(c.cosmetic) : ''}<b>${esc(cs.n)}</b>${unlocked(c.cosmetic) ? `<button type="button" class="tcpk__btn tcpk__btn--go" id="tcEq">${isEquipped(c.cosmetic) ? 'Equipped' : 'Equip'}</button>` : ''}${cs.kind === 'cel' ? '<button type="button" class="tcpk__btn" id="tcTry">Preview</button>' : ''}</div>` : '<p class="tc-dim">Collection card. Completes the set.</p>'}${c.rarity === 'legendary' && ownedN(c.id) > 1 ? '<p class="tc-dim">Spare legendary: swap it with a mate from Collection · Trades.</p>' : ''}</div>`);
     const k = TCC.card(c); k.classList.add('is-flipped'); k.dataset.inspect = '1'; el.querySelector('.tc-big').appendChild(k);
     if (c.rarity === 'legendary') setTimeout(() => k.classList.add('do-sweep'), 250);
     const eq = el.querySelector('#tcEq'); if (eq) eq.onclick = () => { equip(c.cosmetic); eq.textContent = 'Equipped'; };

@@ -23,7 +23,8 @@ const dir=path.resolve(process.argv[2]||path.resolve(__dirname,'..'));
  await p.evaluate(()=>document.getElementById('btnRetry').click());
  ok(mid.dis&&/Trying/.test(mid.txt),'2 the button is off while it runs',mid);
  await p.waitForTimeout(2500);ok(lib-n0===1,'2 a double (and triple) tap is one boot, one library request',lib-n0);
- const s3=await p.evaluate(()=>{const r=document.getElementById('btnRetry'),l=document.getElementById('login');return{btn:!r.hidden,login:!l.hidden,msg:document.getElementById('loginStatus').textContent};});
- ok(s3.login&&!s3.btn&&!/reach/.test(s3.msg),'3 server answered: login screen clean',s3);
+ const s3=await p.evaluate(()=>{const r=document.getElementById('btnRetry'),l=document.getElementById('login');return{btn:!r.hidden,login:!l.hidden,msg:document.getElementById('loginStatus').textContent,title:!document.getElementById('title').hidden};});
+ /* since gboot (on by default) a server that answers 'no session' sends a new player on to the title as a guest, not back to the login */
+ ok((s3.login&&!s3.btn&&!/reach/.test(s3.msg))||(s3.title&&!s3.login),'3 server answered: a clean login, or on to the title as a guest',s3);
  await b.close();
  if(f.length){console.log('FAIL');f.forEach(x=>console.log('- '+x));process.exit(1);}console.log('PASS: Try again shows with the offline message, one tap is one boot, a double tap does not start two, and an answer clears it');})();
