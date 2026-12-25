@@ -81,7 +81,7 @@ html.look:not(#_) #rbApp.s4rs .s4rs-scr .rbw-hero>.rb-im,html.look:not(#_) #rbAp
 html.look:not(#_) #rbApp.s4rs .s4rs-scr .rbw-lt{position:relative;z-index:3;left:auto;right:auto;bottom:auto;width:100%;padding:0 20px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;box-sizing:border-box}
 html.look:not(#_) #rbApp.s4rs .s4rs-scr .rbw-res,html.look:not(#_) #rbApp.s4rs .s4rs-scr .rbw-score,html.look:not(#_) #rbApp.s4rs .s4rs-bug{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);min-height:0;border:0;margin:0}
 html.look:not(#_) #rbApp.s4rs .s4rs-scr .rbw-kick{order:-1;font:600 13px/1.3 var(--mo-b);letter-spacing:.02em;text-transform:none;color:#D9D6CF;text-shadow:0 1px 10px rgba(0,0,0,.9)}
-html.look:not(#_) #rbApp .mo-h{all:unset;display:block;box-sizing:border-box;max-width:100%;font:400 56px/.92 var(--mo-d);letter-spacing:.005em;color:var(--mo-ink);text-transform:uppercase;text-wrap:balance;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+html.look:not(#_) #rbApp .mo-h{all:unset;display:block;box-sizing:border-box;width:100%;max-width:100%;text-align:center!important;font:400 56px/.92 var(--mo-d);letter-spacing:.005em;color:var(--mo-ink);text-transform:uppercase;text-wrap:balance;text-shadow:0 2px 18px rgba(0,0,0,.7)}
 html.look:not(#_) #rbApp .mo-h.mid{font-size:48px}html.look:not(#_) #rbApp .mo-h.long{font-size:40px}
 html.look:not(#_) #rbApp .mo-champ .mo-h{font-size:84px;line-height:.86}
 html.look:not(#_) #rbApp .mo-champ .rbw-kick{display:none}
