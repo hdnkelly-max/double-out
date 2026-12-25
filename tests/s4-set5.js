@@ -32,6 +32,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await p.evaluate(() => moneyMatch()); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('#s4mm [data-a="play"]').click());
     for (let i = 0; i < 80 && !(await p.evaluate(() => typeof S !== 'undefined' && S && !S.done && document.body.classList.contains('s4m')).catch(() => false)); i++) await p.waitForTimeout(250);
     /* the bull comes first, and its hint has the dock line until it is settled: settle it, as a throw would */
+    for (let i = 0; i < 40 && !(await p.evaluate(() => !!S.bull || !S.busy).catch(() => false)); i++) await p.waitForTimeout(250);   /* a money match has no card: its bull starts by itself 1.6 s in, so there is nothing to settle before that */
     await p.evaluate(() => { try { if (S.bull) { S.bull = null; S.cur = 0; S.busy = false; startTurn(); } } catch (e) {} }); await p.waitForTimeout(1600);
     o.play = await p.evaluate(() => ({ money: typeof S_money !== 'undefined' && S_money, ev: (document.querySelector('.s4m-ev') || {}).textContent, bt: (document.querySelector('.s4bug .bt') || {}).textContent, tab: (document.querySelector('.s4bug .bmm') || {}).textContent }));
     if (!o.play.money || !(W < 370 ? /Money match/ : /Money match · back room/).test(o.play.ev || '') || !/\$30/.test(o.play.ev || '') || !/Leg 1/.test(o.play.bt || '') || !/\$30 to the winner/i.test(o.play.tab || '')) fail.push(W + ' money in play ' + JSON.stringify(o.play));

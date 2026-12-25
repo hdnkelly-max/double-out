@@ -28,11 +28,8 @@
 The machine draws in software, so seconds are for comparing two builds, not for quoting as an iPhone's.
 
 ## release.yml: one optional change
-The split page needs no change: `assets/ui/*` is copied, main's `assets/` is only added to, and a rollback restores it with the page. Offline start does need the new service worker published:
-1. gate_build, step "Build", after the version.json block: `[ -f tools/split/sw.js ] && cp tools/split/sw.js ../out/sw.js`
-2. publish, step "Record the release on main": `git add -A index.html version.json next assets img RELEASES.log` becomes `git add -A index.html version.json next assets img sw.js RELEASES.log`
-3. publish, step "Restore main to the rolled-back release": `P="index.html version.json next assets img"` becomes `P="index.html version.json next assets img sw.js"`
-Until then the old empty worker stays and the game works as before, online only. To switch offline start off later, publish the old sw.js again.
+The split page needs no change: `assets/ui/*` is copied, main's `assets/` is only added to, and a rollback restores it with the page.
+**The new service worker (tools/split/sw.js) is not in this release** (producer, 25 Dec). It is not copied to the site root and release.yml has no step for it. The old empty worker stays, and the game works without the new one, online only.
 
 House-keeping, once a month: `assets/ui/app-*` files on main that none of the last 20 releases name can go.
 

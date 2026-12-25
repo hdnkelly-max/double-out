@@ -163,8 +163,10 @@ async function session(b, W, H) {
 
   /* ===== match, played through to the result and back to the hub ===== */
   const playMatch = async n => {
-    phase = `${view}:match${n}`; await clean(); let walked = false; const P0 = Date.now(); for (let k = 0; k < 5 && !walked; k++) { walked = await tap('#rbApp .s4hh-go'); if (!walked) await sleep(1500); }
-    if (!walked) { fail(`match ${n}: Play tonight could not be tapped (hub controls: ${await p.evaluate(() => [...document.querySelectorAll('#rbApp button')].filter(e => e.getClientRects().length).slice(0, 8).map(e => (e.id ? '#' + e.id : e.className) + ':' + (e.textContent || '').trim().slice(0, 16)).join(' | ')).catch(() => '?')})`); return false; }
+    phase = `${view}:match${n}`; await clean(); let walked = false; const P0 = Date.now(); for (let k = 0; k < 5 && !walked; k++) { walked = await tap('#rbApp .s4hh-go');
+      /* 25 Dec: on a slow runner the page is busy for 6 to 8 s while the match opens, the tap's own reply comes too late, and the button is gone because it worked. So ask the game: a match that is opening was tapped. A Home with no way in still fails below */
+      if (!walked) walked = await p.evaluate(() => !!document.getElementById('s4Intro') || (typeof S !== 'undefined' && !!S && !S.done)).catch(() => false); if (!walked) await sleep(1500); }
+    if (!walked) { fail(`match ${n}: Play tonight could not be tapped (hub controls: ${await p.evaluate(() => [...document.querySelectorAll('#rbApp button')].filter(e => e.getClientRects().length).slice(0, 8).map(e => (e.id ? '#' + e.id : e.className) + ':' + (e.textContent || '').trim().slice(0, 16)).join(' | ')).catch(() => '?')}; on screen: ${await p.evaluate(() => { const at = document.elementFromPoint(innerWidth / 2, innerHeight * .7); return ['title', 'login', 'hub', 'rbApp', 'creator', 'prS', 'loading', 'msg', 's4Town', 's3Sheet'].filter(i => { const e = document.getElementById(i); return e && !e.hidden && e.getClientRects().length; }).join('+') + ', under a finger ' + (at ? at.id || at.className || at.tagName : 'nothing'); }).catch(() => '?')})`); return false; }
     let live = false; for (let i = 0; i < 200 && !live; i++) { live = await p.evaluate(() => typeof S !== 'undefined' && !!S && !S.done).catch(() => false); if (!live) await sleep(250); }
     if (!live) { fail(`match ${n}: tapping Play tonight did not start a match`); return false; }
     note(`m${n}StartMs`, Date.now() - P0); let end = 'timeout', ready = false, firstAim = null, introT = 0; const M0 = Date.now();

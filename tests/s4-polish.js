@@ -60,7 +60,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     if (p._pe.length) fail.push('page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
 
   // 5-8, 12: town door cards (390)
-  { const { ctx, p } = await open(390, 844); await career(p, { bank: 60 }); await p.evaluate(() => TOPS_TOWNVIEW.open()); await p.waitForTimeout(3500); await p.waitForFunction(() => window.TOWN && TOWN.PLACES && TOWN.player, null, { timeout: 60000 });   /* the street's code is a file of its own now and comes when it is opened */
+  { const { ctx, p } = await open(390, 844, '?s3=1&s4=1&town=1'); /* players do not see the street: ?town=1 opens it (tests/s4-launch-landing.js) */ await career(p, { bank: 60 }); await p.evaluate(() => TOPS_TOWNVIEW.open()); await p.waitForTimeout(3500); await p.waitForFunction(() => window.TOWN && TOWN.PLACES && TOWN.player, null, { timeout: 60000 });   /* the street's code is a file of its own now and comes when it is opened */
     const at = async id => { await p.evaluate(id => { const P = TOWN.PLACES[id]; TOWN.player.position.set(P.trig.x, 0, P.trig.z); }, id); for (let i = 0; i < 25; i++) { const s = await p.evaluate(() => TOWN.state().sheet).catch(() => null); if (s && /^door:/.test(s)) return s; await p.waitForTimeout(200); } return null; };
     const card = () => p.evaluate(() => { const r = document.getElementById('s4Town').shadowRoot, c = r.querySelector('#card'); const nm = c.querySelector('.vart .nm, .hint2 .nm'); const acts = [...c.querySelectorAll('.act:not(.main)')];
       return { font: nm ? getComputedStyle(nm).fontFamily : null, wide: acts.filter(a => a.classList.contains('s4p-wide')).length, acts: acts.length, ok: [...c.querySelectorAll('button.gh')].filter(x => x.offsetParent && /^\s*ok\s*$/i.test(x.textContent)).length, art: !!c.querySelector('.vart'), lock: !!c.querySelector('.s4p-lock .s4p-bar'), more: c.classList.contains('s4p-more'), txt: c.textContent.slice(0, 160) }; });
@@ -79,7 +79,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
   { const { ctx, p } = await open(360, 740);
     await p.evaluate(() => localStorage.setItem('tops_s4p_bestleg', JSON.stringify({ at: Date.now() - 3600e3, rows: [{ name: 'David Fraser', darts: 9 }, { name: 'Hayden', you: true, darts: 12 }] })));
     await career(p, { bank: 60 }); await p.evaluate(() => TOPS_RB.open('circuit')); await p.waitForTimeout(2500);
-    out.circ = await p.evaluate(() => { const b = [...document.querySelectorAll('#rbMain button')].find(x => /book it/i.test(x.textContent)); const nav = document.querySelector('#rbApp .rb-nav, #rbApp nav'); const bl = document.getElementById('s3Bl');
+    out.circ = await p.evaluate(() => { const b = [...document.querySelectorAll('#rbMain button')].find(x => /book it/i.test(x.textContent) || (x.matches('[data-s3book]') && /^\s*Enter/.test(x.textContent)));   /* the new Circuit says Enter */ const nav = document.querySelector('#rbApp .rb-nav, #rbApp nav'); const bl = document.getElementById('s3Bl');
       return { book: b ? Math.round(b.getBoundingClientRect().bottom) : null, nav: nav ? Math.round(nav.getBoundingClientRect().top) : null, bl: bl ? bl.textContent : null }; });
     if (out.circ.book == null || out.circ.book > out.circ.nav) fail.push('#11 BOOK IT under the tab bar ' + JSON.stringify(out.circ));
     if (!/David Fraser/.test(out.circ.bl || '') || !/Offline · the table as of/.test(out.circ.bl || '')) fail.push('best leg offline ' + JSON.stringify(out.circ.bl));
