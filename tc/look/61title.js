@@ -55,7 +55,9 @@
 
   /* the bare 3D board must never be what a player looks at outside a match (seen in the rig: sign-in hidden, title not open). If no screen at all is up for 1.2 s after the boot, the title opens. */
   const SCR = ['title', 'login', 'hub', 'rbApp', 'creator', 'friends', 'skills', 'intro', 'msg', 'credits', 'perks', 'lesson', 'loading', 'cardDraft', 's4Town', 's3Wel', 's4Rw'];
-  let bare = 0; setInterval(() => { try { if (document.hidden || !window.TOPS_BOOTEND || (typeof S !== 'undefined' && S && !S.done) || window.TOPS_RESETTING || window.__mgPending) { bare = 0; return; }
+  /* A match that has just ended is not a bare board: its result is on its way (The Run's comes 0.95 s after the last dart, and three looks at 0.4 s fit in that, which threw the player out of his run). Ten seconds, then the rule holds again. */
+  let endS = null, endAt = 0; const ending = () => { const s = typeof S !== 'undefined' && S && S.done ? S : null; if (s !== endS) { endS = s; endAt = performance.now(); } return !!s && performance.now() - endAt < 10000; };
+  let bare = 0; setInterval(() => { try { if (ending() || document.hidden || !window.TOPS_BOOTEND || (typeof S !== 'undefined' && S && !S.done) || window.TOPS_RESETTING || window.__mgPending) { bare = 0; return; }
       const L = $id('loading'); if (L && !L.classList.contains('gone')) { bare = 0; return; } const x = innerWidth / 2, y = innerHeight / 2, at = document.elementFromPoint(x, y), up = SCR.some(i => i !== 'loading' && vis($id(i))) || (at && at.tagName !== 'CANVAS' && at !== document.body && at !== document.documentElement && at.id !== 'app' && !/^(sceneBg|grade|grain|vig|nerve)$/.test(at.id));
       if (up) { bare = 0; return; } if (++bare >= 3) { bare = 0; try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log('look_bare_title', {}); } catch (e) {} showTitle(); } } catch (e) {} }, 400);
   setTimeout(run, 0); window.TOPS_LOOKTITLE = { run, title, login };
