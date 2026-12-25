@@ -1,4 +1,4 @@
-// THE OUTSIDE VIEW, houses 5-7 (Career; tc/s4outside.js on Director's exterior_stage5..7, 'baked'). One page, 390x844, ?s4=1. Hard cap 150 s.
+// (Season 5: this is the old house, drawn only with ?look=0) THE OUTSIDE VIEW, houses 5-7 (Career; tc/s4outside.js on Director's exterior_stage5..7, 'baked'). One page, 390x844, ?s4=1. Hard cap 150 s.
 //  - Lifestyle, Beach, Mansion: the hub's Outside picture is the composite (run-down at move-in), "Fix up outside 0/4", 4 outside jobs
 //  - each job swaps its own region: rundown, one fixed, all fixed all differ; the shared gate region stays run-down until BOTH its jobs are done
 //  - a fix through the sheet charges the job once and the picture changes; no page errors
@@ -18,7 +18,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'), shots = process.ar
   const home = async (p, o) => { await p.evaluate(o => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); const c = career(), k = c.circuit; Object.assign(k, o.k || {}); c.bank = o.bank; if (o.tier != null) c.home = { tier: o.tier }; save.tcWelSeen = 1; persist(); $('login').hidden = true; showHub(); }, o);
     await p.waitForTimeout(900); await p.evaluate(() => { document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); TOPS_RB.open('home'); }); await p.waitForFunction(() => document.querySelector('#rbApp .s4hh'), null, { timeout: 20000 }); await p.waitForTimeout(400); };
   try {
-    const p = await mk('?s4=1');
+    const p = await mk('?s4=1&look=0');
     for (const [t, sid] of [[4, 'lifestyle'], [5, 'beach'], [6, 'mansion']]) {
       await home(p, { bank: 999999, tier: t });   // a fresh move-in: the repair list is pending until the art is known (as buyHome leaves it)
       await p.evaluate(sid => { career().home.repair = { [sid]: { pending: 1, done: [] } }; persist(); TOPS_RB.open('home'); }, sid); await p.waitForFunction(() => document.querySelector('#rbApp .s4hh'), null, { timeout: 20000 }); await p.waitForTimeout(400);
