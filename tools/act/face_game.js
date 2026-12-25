@@ -4,6 +4,7 @@
 module.exports = async ({ p, scene, step, shot, throwAt, pull, let_go, waitFree, log, out }) => {
   const fs = require('fs'), path = require('path'), probe = who => p.evaluate(who => { const f = who ? TOPS_DBG.opp() : TOPS_LP.figs.me; return f ? f.userData.ck + ': ' + TOPS_FACE.probe(f) : 'no figure'; }, who), note = async (l, who) => { log.push(l + ' | ' + await probe(who || 0)); };
   await p.evaluate(() => { window.__fe = []; window.addEventListener('tops:feel', e => window.__fe.push(Object.assign({ t: Math.round(performance.now()) }, e.detail))); });
+  log.push('gate over time: ' + await p.evaluate(() => JSON.stringify(window.__gate || 'none')));
   if (scene === 'faces' || scene === 'facewin') { const WIN = scene === 'facewin'; await note('before the first throw'); log.push('   faces ready at (page ms) ' + await p.evaluate(() => JSON.stringify(TOPS_FACE.ready) + ' stages ' + JSON.stringify(TOPS_FACE.when) + ' ' + JSON.stringify(TOPS_FACE.stat) + ' match state cur ' + S.cur + ' busy ' + S.busy + ' bull ' + !!S.bull + ' now ' + Math.round(performance.now())));
     const events = async l => log.push('   events: ' + await p.evaluate(() => { const s = window.__fe.map(e => e.kind + (e.mood ? ' ' + e.mood : '') + (e.score != null ? ' ' + e.score : '')).join(', '); window.__fe.length = 0; return s; }));
     // run to the reaction the game itself starts, then look at it at three moments
