@@ -37,7 +37,7 @@
   const black = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, T.RGBAFormat); black.needsUpdate = true;
   const mid = new T.DataTexture(new Uint8Array([0, 200, 0, 255]), 1, 1, T.RGBAFormat); mid.needsUpdate = true;
   const U = { uSH: { value: Array.from({ length: 9 }, () => v3(0, 0, 0)) }, uEnv: { value: white }, uEnvG: { value: 1 }, uKeyD: { value: v3(-.5, .7, .5) }, uKeyC: { value: v3(1, 1, 1) }, uRimD: { value: v3(.7, .5, -.5) }, uRimC: { value: v3(1, 1, 1) },
-    uFilD: { value: v3(.8, .1, .6) }, uFilC: { value: v3(0, 0, 0) }, uRm2D: { value: v3(-.7, .5, -.5) }, uRm2C: { value: v3(0, 0, 0) }, uExp: { value: 1 }, uHaze: { value: new T.Vector4(0, 0, 0, 0) }, uShK: { value: white }, uShT: { value: white }, uMK: { value: new T.Matrix4() }, uMT: { value: new T.Matrix4() }, uShOn: { value: 0 },
+    uFilD: { value: v3(.8, .1, .6) }, uFilC: { value: v3(0, 0, 0) }, uRm2D: { value: v3(-.7, .5, -.5) }, uRm2C: { value: v3(0, 0, 0) }, uExp: { value: 1 }, uHaze: { value: new T.Vector4(0, 0, 0, 0) }, uShK: { value: white }, uShT: { value: white }, uMK: { value: new T.Matrix4() }, uMT: { value: new T.Matrix4() }, uShOn: { value: 0 }, uFull: { value: 0 },
     uBg: { value: white }, uBgA: { value: new T.Vector4(1, 1, 0, 0) }, uBgR: { value: new T.Vector4(0, 0, 1, 1) }, uWrap: { value: 0 }, uAl: { value: 0 }, uFade: { value: 1 } };
 
   const VS = `
@@ -77,9 +77,10 @@ float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h
 vec3 irr(vec3 n){return max(vec3(0.),uSH[0]*.886227+2.*.511664*(uSH[1]*n.y+uSH[2]*n.z+uSH[3]*n.x)+2.*.429043*(uSH[4]*n.x*n.y+uSH[5]*n.y*n.z+uSH[7]*n.x*n.z)+uSH[6]*(.743125*n.z*n.z-.247708)+uSH[8]*.429043*(n.x*n.x-n.y*n.y));}
 vec3 envS(vec3 d,float lod){vec2 u=vec2(atan(d.x,-d.z)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);vec3 c=texture2DLodEXT(uEnv,u,lod).rgb;c=c*c*(c*.3+.7);float l=lum(c);return c*(1.+2.5*l*l);}
 float dep(sampler2D s,vec2 u){vec4 v=texture2D(s,u);return dot(v,vec4(.9961089/16777216.*1.,.9961089/65536.,.9961089/256.,.9961089));}
-float pcf(sampler2D s,vec3 c,float r,float soft,float a){if(c.x<.01||c.x>.99||c.y<.01||c.y>.99)return 1.;float k=0.;for(int i=0;i<24;i++){float f=float(i)+.5,q=sqrt(f/24.)*r,t=f*2.3999632+a;k+=sat((dep(s,c.xy+vec2(cos(t),sin(t))*q)-c.z)/soft+1.);}return smoothstep(0.,1.,k/24.);}
+/* 25 Dec (look-perf): four taps on the rim first; where they agree the point is plainly lit or plainly dark and the other 20 are skipped. Only the soft edge pays for all of them */
+uniform float uFull; float pcf(sampler2D s,vec3 c,float r,float soft,float a){if(c.x<.01||c.x>.99||c.y<.01||c.y>.99)return 1.;float k=0.;if(uFull<.5){for(int i=0;i<4;i++){float t=float(i)*1.5708+a;k+=sat((dep(s,c.xy+vec2(cos(t),sin(t))*r*.95)-c.z)/soft+1.);}if(k<.001)return 0.;if(k>3.999)return 1.;k=0.;}for(int i=0;i<24;i++){float f=float(i)+.5,q=sqrt(f/24.)*r,t=f*2.3999632+a;k+=sat((dep(s,c.xy+vec2(cos(t),sin(t))*q)-c.z)/soft+1.);}return smoothstep(0.,1.,k/24.);}
 /* from above: the nearer the thing overhead, the darker; a head half a metre up barely dims the belt */
-float pct(sampler2D s,vec3 c,float r,float a){if(c.x<.01||c.x>.99||c.y<.01||c.y>.99)return 1.;float k=0.;for(int i=0;i<16;i++){float f=float(i)+.5,q=sqrt(f/16.)*r,t=f*2.3999632+a,z=c.z-dep(s,c.xy+vec2(cos(t),sin(t))*q);k+=max(sat(1.-z/.022),sat(z*3.5/1.15-.10));}return k/16.;}
+float pct(sampler2D s,vec3 c,float r,float a){if(c.x<.01||c.x>.99||c.y<.01||c.y>.99)return 1.;float k=0.;if(uFull<.5){for(int i=0;i<4;i++){float t=float(i)*1.5708+a,z=c.z-dep(s,c.xy+vec2(cos(t),sin(t))*r*.9);k+=max(sat(1.-z/.022),sat(z*3.5/1.15-.10));}if(k>3.999)return 1.;k=0.;}for(int i=0;i<16;i++){float f=float(i)+.5,q=sqrt(f/16.)*r,t=f*2.3999632+a,z=c.z-dep(s,c.xy+vec2(cos(t),sin(t))*q);k+=max(sat(1.-z/.022),sat(z*3.5/1.15-.10));}return k/16.;}
 float ggx(vec3 N,vec3 V,vec3 L,float r){vec3 H=normalize(V+L);float nh=sat(dot(N,H)),nv=sat(dot(N,V))+1e-3,nl=sat(dot(N,L)),a=r*r,a2=a*a,d=nh*nh*(a2-1.)+1.;float vis=.5/mix(2.*nl*nv,nl+nv,a);return a2/(PI*d*d)*vis*nl;}
 vec3 perturb(vec3 N,vec2 m){vec3 q0=dFdx(vP),q1=dFdy(vP);vec2 s0=dFdx(vUv),s1=dFdy(vUv);vec3 a=cross(q1,N),b=cross(N,q0);vec3 t=a*s0.x+b*s1.x,bt=a*s0.y+b*s1.y;float dt=max(dot(t,t),dot(bt,bt));float s=dt==0.?0.:inversesqrt(dt);return normalize(t*(m.x*s)+bt*(m.y*s)+N);}
 void main(){
@@ -149,7 +150,7 @@ void main(){
   const DF = `precision highp float; void main(){float v=gl_FragCoord.z*.9999; vec4 r=vec4(fract(v*vec3(16777216.,65536.,256.)),v); r.yzw-=r.xyz*(1./256.); gl_FragColor=r*(256./255.);}`;
   const dm = new T.ShaderMaterial({ vertexShader: DV, fragmentShader: DF, skinning: true, side: T.DoubleSide, fog: false, toneMapped: false }); dm.name = 'lk depth';
   const mkRT = n => { const r = new T.WebGLRenderTarget(n, n, { minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthBuffer: true, stencilBuffer: false }); r.texture.generateMipmaps = false; return r; };
-let shN = 1024, rtK = null, rtT = null; const cK = new T.OrthographicCamera(-1.06, 1.06, 1.06, -1.06, .1, 5.1), cT = new T.OrthographicCamera(-.95, .95, .95, -.95, .1, 3.6); cK.layers.set(6); cT.layers.set(6);
+let shEvery = 1, skip = false, shN = 1024, rtK = null, rtT = null; const cK = new T.OrthographicCamera(-1.06, 1.06, 1.06, -1.06, .1, 5.1), cT = new T.OrthographicCamera(-.95, .95, .95, -.95, .1, 3.6); cK.layers.set(6); cT.layers.set(6);
   const BIAS = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1), _c = v3(0, 0, 0), _d = v3(0, 0, 0), _ccol = new T.Color(), STAT = { frames: 0, calls: 0, tris: 0, sh: 0, last: null };
   const raw = R.render; let inPre = false, tick = 0, lastFig = null, lastCam = null;   /* raw = the game's own wrapped render (counters, program pinning) */
   const SV = [];
@@ -157,7 +158,7 @@ let shN = 1024, rtK = null, rtT = null; const cK = new T.OrthographicCamera(-1.0
     R.setRenderTarget(rt); try { raw(fig, cam); STAT.sh++; } finally { for (let i = 0; i < M.length; i++) M[i].material = SV[i]; } }
   function shadows(fig, cam, both) { /* key and overhead alternate frame by frame (one extra pass a frame); a new figure or camera draws both */
     if (!rtK) { rtK = mkRT(shN); rtT = mkRT(shN / 2); U.uShK.value = rtK.texture; U.uShT.value = rtT.texture; }
-    const fresh = both || fig !== lastFig || cam !== lastCam; lastFig = fig; lastCam = cam; tick++;
+    const st_ = !both && CX.S && CX.S(), idle = shEvery > 1 && !both && st_ && !st_.busy && !st_.pulling, fresh = both || fig !== lastFig || cam !== lastCam; lastFig = fig; lastCam = cam; if (idle && !fresh && (skip = !skip)) return; tick++;   /* standing still between darts, every second frame keeps the last shadow */
     const rt0 = R.getRenderTarget(), sc = R.getScissorTest(), ac = R.autoClear, ca = R.getClearAlpha(); R.getClearColor(_ccol); R.setScissorTest(false); R.autoClear = true; R.setClearColor(0xffffff, 1);
     try { fig.updateMatrixWorld(true); _c.setFromMatrixPosition(fig.matrixWorld); _c.y += .95;
       if (fresh || (tick & 1)) { _d.copy(U.uKeyD.value).transformDirection(cam.matrixWorld); cK.position.copy(_c).addScaledVector(_d, 2.6); cK.lookAt(_c); cK.updateMatrixWorld(true); depthPass(fig, cK, rtK); U.uMK.value.multiplyMatrices(BIAS, cK.projectionMatrix).multiply(cK.matrixWorldInverse); }
@@ -330,20 +331,20 @@ void main(){vec2 q=vQ-.5; float r2=dot(q,q); vec2 ca=q*smoothstep(.16,.5,r2)*uPx
   if(uK>.001) c=sqrt(c*c+texture2D(uBl,vQ).rgb*uK);
   vec2 e=(vQ-vec2(.5,.56))*vec2(1.,.9); float a=smoothstep(.10,.62,dot(e,e)*2.)*uV.x,f=1.-smoothstep(uV.z,uV.z+uV.w,vQ.y); c*=(1.-a)*(1.-f*f*uV.y);
   c=texture(uL,clamp(c,0.,1.)*(15./16.)+.5/16.).rgb; float l=dot(c,vec3(.3,.6,.1)); float g=h2(gl_FragCoord.xy+vec2(floor(mod(uTm*24.,97.))*17.,3.))-.5; c+=g*(.020*(1.-l*.6)); gl_FragColor=vec4(c,1.);}`);
-  let rtF = null, rB1 = null, rB2 = null, fin = 0, bloomOn = true; const _bs = new T.Vector2();
-  function finRT(w, h) { if (!rtF) { rtF = new T.WebGLMultisampleRenderTarget(w, h, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: true, stencilBuffer: false, encoding: R.outputEncoding }); rtF.samples = 4; const o = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false, stencilBuffer: false }; rB1 = new T.WebGLRenderTarget(w >> 2, h >> 2, o); rB2 = new T.WebGLRenderTarget(w >> 2, h >> 2, o); }
+  let rtF = null, rB1 = null, rB2 = null, fin = 0, bloomOn = true, paneR = 9, ms = 4, lutOn = true; const _bs = new T.Vector2();
+  function finRT(w, h) { if (!rtF) { rtF = new T.WebGLMultisampleRenderTarget(w, h, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: true, stencilBuffer: false, encoding: R.outputEncoding }); rtF.samples = ms; const o = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false, stencilBuffer: false }; rB1 = new T.WebGLRenderTarget(w >> 2, h >> 2, o); rB2 = new T.WebGLRenderTarget(w >> 2, h >> 2, o); }
     if (rtF.width !== w || rtF.height !== h) { rtF.setSize(w, h); rB1.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2)); rB2.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2)); } }
   const pass = (q, rt) => { R.setRenderTarget(rt); raw(q, oC); };
-  function finish(s, c) { const w = Math.round(_vp.z), h = Math.round(_vp.w); finRT(w, h); U.uBgR.value.set(0, 0, w, h); U.uAl.value = 1; try { R.setRenderTarget(rtF); raw(s, c); if (window.TOPS_DEBUGHOOKS) snap(); } finally { U.uAl.value = 0; }
+  function finish(s, c) { const ps = Math.min(1, paneR / R.getPixelRatio()), w = Math.round(_vp.z * ps), h = Math.round(_vp.w * ps); finRT(w, h); U.uBgR.value.set(0, 0, w, h); U.uAl.value = 1; try { R.setRenderTarget(rtF); raw(s, c); if (window.TOPS_DEBUGHOOKS) snap(); } finally { U.uAl.value = 0; }
     if (bloomOn) { BU.uS.value = rtF.texture; BU.uPx.value.set(1 / w, 1 / h); pass(qD, rB1); GU.uS.value = rB1.texture; GU.uPx.value.set(2 / rB1.width, 0); pass(qG, rB2); GU.uS.value = rB2.texture; GU.uPx.value.set(0, 2 / rB1.height); pass(qG, rB1); }
     FU2.uS.value = rtF.texture; FU2.uBl.value = rB1.texture; FU2.uK.value = bloomOn ? .55 : 0; FU2.uPx.value.set(1 / w, 1 / h); R.setRenderTarget(null); raw(qF, oC); }
   const snap = () => { const i = R.info.render; STAT.last = { calls: i.calls, tris: i.triangles, dpr: R.getPixelRatio(), px: [Math.round(_vp.z), Math.round(_vp.w)], bloom: bloomOn, sh: rtK && rtK.width }; STAT.frames++; };
-  R.render = function (s, c) { if (s !== CX.scene || inPre) return raw(s, c); inPre = true; let r; fin = 0; hidB = false; try { pre(c); } catch (e) { err('pre', e); fin = 0; } try { if (fin && R.getRenderTarget() === null && _vp.z > 8 && _vp.w > 8) { try { finish(s, c); } catch (e) { err('final', e); R.setRenderTarget(null); r = raw(s, c); } } else r = raw(s, c); } finally { inPre = false; if (hidB) { CX.board.visible = bvis; CX.surround.visible = svis; if (b5) b5.visible = b5v; } } return r; };
+  R.render = function (s, c) { if (s !== CX.scene || inPre) return raw(s, c); inPre = true; let r; fin = 0; hidB = false; try { pre(c); } catch (e) { err('pre', e); fin = 0; } try { if (fin && lutOn && R.getRenderTarget() === null && _vp.z > 8 && _vp.w > 8) { try { finish(s, c); } catch (e) { err('final', e); R.setRenderTarget(null); r = raw(s, c); } } else r = raw(s, c); } finally { inPre = false; if (hidB) { CX.board.visible = bvis; CX.surround.visible = svis; if (b5) b5.visible = b5v; } } return r; };
 
   /* ---------- render scale and quality: 2.25 device px per CSS px asked for on a phone; look-perf's governor (tc/look/03quality.js) caps it and says when bloom, dust, parallax and shadow size go ---------- */
   const phone = innerWidth <= 700, Q = window.TOPS_QUALITY; let fxP = true, fxD = true;
   if (phone && !(window.TOPS_q20has && TOPS_q20has('dpr1'))) { R.setPixelRatio(Math.min(2.25, devicePixelRatio || 1)); CX.resize(); }
-  function quality(l, fx) { bloomOn = fx.bloom !== false; fxD = fx.particles !== false; fxP = fx.parallax !== false; const n = fx.shadow >= 1 ? 1024 : 640; if (rtK && rtK.width !== n) { rtK.setSize(n, n); rtT.setSize(n / 2, n / 2); lastFig = null; } shN = n; }
+  function quality(l, fx) { bloomOn = fx.bloom !== false; fxD = fx.particles !== false; fxP = fx.parallax !== false; const n = fx.shadow >= 1 ? 1024 : 640; if (rtK && rtK.width !== n) { rtK.setSize(n, n); rtT.setSize(n / 2, n / 2); lastFig = null; } shN = n; shEvery = l >= 1 ? 2 : 1; paneR = fx.pane || 9; }
   if (Q && Q.on) Q.on(quality);
 
   /* ---------- portraits, hero, home still: a studio with the same shader; returns a canvas (transparent unless bg) ---------- */
@@ -355,6 +356,6 @@ void main(){vec2 q=vQ-.5; float r2=dot(q,q); vec2 ca=q*smoothstep(.16,.5,r2)*uPx
     const c0 = document.createElement('canvas'); c0.width = w; c0.height = h; const x0 = c0.getContext('2d'), id = x0.createImageData(w, h); for (let y = 0; y < h; y++) id.data.set(buf.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); x0.putImageData(id, 0, 0);
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); if (bg) { const g = x.createRadialGradient(W * .42, H * .38, W * .05, W * .5, H * .5, W * .75); g.addColorStop(0, '#3a3d44'); g.addColorStop(.55, '#1b1d22'); g.addColorStop(1, '#0b0c0e'); x.fillStyle = g; x.fillRect(0, 0, W, H); } x.imageSmoothingQuality = 'high'; x.drawImage(c0, 0, 0, W, H); return c; }
 
-  window.TOPS_LIT = { on: true, fig, shot, quality, use: v => use(v), load, U, DEF, STUDIO, stat: () => Object.assign({}, STAT, { err: window.TOPS_LIT_ERR || [], ven: cur && { n: cur.n, own: cur.own, env: !!cur.envOwn, done: cur.done }, tier: curT, room: TOPS_ROOM.state() }), has: t => { const v = VEN[clampT(t)]; return !!(v && (v.tex.walk || v.tex.pane || v.tex.oche)); }, ready: t => load(t).p };
+  window.TOPS_LIT = { on: true, fig, shot, quality, tune(o) { if ('pane' in o) paneR = o.pane; if ('every' in o) shEvery = o.every; if ('full' in o) U.uFull.value = o.full; if ('ms' in o && o.ms !== ms) { ms = o.ms; if (rtF) { rtF.dispose(); rtF = null; } } if ('bloom' in o) bloomOn = o.bloom; if ('final' in o) lutOn = o.final; }, use: v => use(v), load, U, DEF, STUDIO, stat: () => Object.assign({}, STAT, { err: window.TOPS_LIT_ERR || [], ven: cur && { n: cur.n, own: cur.own, env: !!cur.envOwn, done: cur.done }, tier: curT, room: TOPS_ROOM.state() }), has: t => { const v = VEN[clampT(t)]; return !!(v && (v.tex.walk || v.tex.pane || v.tex.oche)); }, ready: t => load(t).p };
   try { CX.figs().forEach(f => { if (f && f._trMats) fig(f); }); } catch (e) { err('figs', e); }
 })();

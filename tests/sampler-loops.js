@@ -13,7 +13,7 @@ await p.waitForFunction(()=>typeof S!=='undefined'&&typeof beginMatch==='functio
 await p.evaluate(()=>{save.authSeen=true;save.name='Lee';$('login').hidden=true;newCareer();V.walkOn=()=>{};beginMatch({mode:'career',tier:1,p0:'Lee',oppKey:'deano',oppName:'Deano Marsh',oppAvg:60,legs:3,start:501});});
 await p.waitForTimeout(1500);
 const rate=async()=>{const a=await p.evaluate(()=>[__raf,__fr]);await p.waitForTimeout(2500);const z=await p.evaluate(()=>[__raf,__fr]);return +((z[0]-a[0])/Math.max(1,z[1]-a[1])).toFixed(2);};
-const r0=await rate();
+/* 25 Dec: a loop that starts late (figures and rooms load after the match is up) made the first reading half a loop short; wait until two readings agree, then start counting */let r0=await rate();for(let i=0;i<8;i++){const q=await rate();const same=Math.abs(q-r0)<.06;r0=q;if(same)break;}
 // iOS pauses animation frames while the app is in the background, so the sampler's pending frame survives until it comes back:
 // model that by going hidden and visible again before that frame can run (same task)
 for(let i=0;i<5;i++){await p.evaluate(()=>{window.__hid=true;document.dispatchEvent(new Event('visibilitychange'));window.__hid=false;document.dispatchEvent(new Event('visibilitychange'));});await p.waitForTimeout(300);}
