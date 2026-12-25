@@ -1,3 +1,9 @@
-perf passes 0 3
-board 0,6
-tests look-sw,sampler-loops
+match 0
+match 6
+menus
+moments win,event,title,loss,lv5,promo
+online pair
+online modes
+cards
+rest pop
+feel match
