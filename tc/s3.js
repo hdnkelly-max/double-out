@@ -70,11 +70,12 @@
   function play(){if(!on())return false;const k=circ();if(!k||!k.live)return false;try{window.playNext();}catch(e){return false;}return true;}
   function playNow(){if(!on())return false;const k=circ();if(!k||!k.live)return false;const o=C().nextOpp(k),e=C().eventOf(k.live.id),nm=oppName(k);
     beginMatch({mode:'career',tier:o.tier!=null?o.tier:k.level,p0:save.name||'You',oppKey:nm,oppName:nm,oppAvg:o.avg,legs:o.legs,purse:0,fee:0,circuit:true});
-    if(SS()){S.s3={id:e.id,round:o.round,level:k.level,recovery:k.live&&k.live.recovery?1:0,rot:k.live&&k.live.rot||null};}L('s3_match',{id:e.id,round:o.round,opp:o.avg,legs:o.legs});return true;}
-  /* INTERRUPTED MATCH (25 Dec): which event and round a kept match belongs to, checked against the career as it is now. The same booking (rot), event, round and level, or nothing. A match kept by 7.11 carries no s3: it is
-     taken only when the live event was booked before it was kept and its opponent is the next one there. */
+    if(SS()){S.s3={id:e.id,round:o.round,level:k.level,recovery:k.live&&k.live.recovery?1:0,rot:k.live&&k.live.rot||null};keep();}L('s3_match',{id:e.id,round:o.round,opp:o.avg,legs:o.legs});return true;}
+  /* INTERRUPTED MATCH (25 Dec): which event and round a kept match belongs to, checked against the career as it is now. The same booking (rot), event, round and level, or nothing. A match kept by 7.11
+     carries no s3, so nothing proves which booking it was: it is refused. The match is kept again as soon as its event is known, because the first turn starts inside beginMatch. */
+  const keep=()=>{try{if(typeof sgLive==='function')sgLive();}catch(e){}};
   function liveOf(rec){if(!on()||!rec||!rec.opts)return null;const k=circ();if(!k||!k.live)return null;const o=C().nextOpp(k);if(!o||rec.opts.oppName!==oppName(k))return null;const t=rec.s3,now={id:k.live.id,round:o.round,level:k.level,recovery:k.live.recovery?1:0,rot:k.live.rot||null};
-    if(t)return t.id===now.id&&t.round===now.round&&t.level===now.level&&(t.rot||null)===now.rot?now:null;/* no s3: this event must have been booked before the match was kept; one booked later on another phone is not it */return now.rot&&rec.t>=now.rot?now:null;}
+    if(t)return t.id===now.id&&t.round===now.round&&t.level===now.level&&(t.rot||null)===now.rot?now:null;return null;}
   function retag(rec){const x=liveOf(rec);if(!x||!SS())return false;S.s3=x;L('s3_match',{id:x.id,round:x.round,opp:rec.opts.oppAvg,legs:rec.opts.legs,resume:1});return true;}
   function restWeek(){if(!on())return {ok:false,why:'Season 3 is off'};const k=circ();if(!k)return {ok:false,why:'No career'};const r=sync(k=>C().restWeek(k));if(r&&r.ok){persist();L('s3_rest',Object.assign({from:r.from,to:r.to,level:k.level},r.fallback?{fallback:1,fromLevel:r.fromLevel}:{}));}else if(r&&r.error)L('s3_rest_none',{week:k.week,level:k.level});return r;}
   function recover(id){if(!on())return {ok:false,why:'Season 3 is off'};const k=circ();if(!k)return {ok:false,why:'No career'};const r=sync(k=>C().recoveryEntry(k,id));if(r&&r.ok){persist();L('s3_recover',{id:r.id,cost:r.cost,debt:r.debt,level:k.level});}return r;}
