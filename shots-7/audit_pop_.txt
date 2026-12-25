@@ -1,0 +1,59 @@
+== 01_moment_sugar
+
+
+== 01_moment_kebab
+
+
+== 01_moment_telly
+
+
+== 01_moment_fridge
+
+
+== 01_moment_mow
+
+
+== 01_moment_cone
+
+
+== 02_keep
+
+
+== 03_move
+SMALL 7.5082 B#. "HAYDEN’S PLACE"
+
+== 04_moneymatch
+EMOJI BUTTON#.xbtn "✕"
+
+== 05_exhibition
+EMOJI BUTTON#.tc-x.xbtn "✕"
+
+== 06_promo
+SMALL 9 SMALL#. "Level 4 of 7"
+FONT Inter SPAN#.p45-tag.p45-red "Next venue"
+FONT Inter SMALL#.p45-ev "DPNZ Tour"
+FONT Inter SMALL#. "Milestone"
+
+== 07_newlook
+
+
+== 08_welcome
+
+
+== 09_cards_here
+FONT Inter SMALL#. "Takes about 20 seconds"
+EMOJI BUTTON#.tc-x "✕"
+
+== 10_toast
+SMALL 7.5082 B#. "HAYDEN’S PLACE"
+
+== 10_toast_360
+SMALL 6.93005 B#. "HAYDEN’S PLACE"
+
+== 10_toast_430
+SMALL 8.27855 B#. "HAYDEN’S PLACE"
+
+== 11_menu
+
+
+== 12_reset_house

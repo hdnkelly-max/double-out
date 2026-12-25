@@ -1,0 +1,182 @@
+   4.4s  == entry and records
+   9.5s  == host
+  ok    a room opens
+  13.1s  == join by link, a phone that never had the game
+  ok    the link lands in the room with no other tap
+  17.2s  lobby after 3004
+  ok    no name question for a signed in mate
+  ok    joining by link writes no account into the save
+  ok    and the room knows who he is
+  ok    he is his own figure on his own phone
+  20.0s  machine: gpu-process 10.6s 240MB, renderer 6.4s 584MB, renderer 6.2s 599MB, main 0.8s 144MB | free 13610MB, swap used 0MB, 4 cores
+  ok    the host can start as soon as a mate is in
+  ok    host starts
+  22.6s  == in the match
+  ok    both phones are in the match
+  ok    each sees the other as his own figure
+  ok    David throws his own set on my phone
+  27.3s  profile hayden
+    500 ms  (program)@:-1:-1 < (root)@:-1:-1
+    43 ms  fxTick@app-game-89a69173.js:0:767583 < fxTick@app-game-89a69173.js:0:821956 < tick@app-game-89a69173.js:0:834034 < (root)@:-1:-1
+    21 ms  step@app-look-183a3b93.js:28:3941 < tick@app-look-183a3b93.js:26:13015 < throwPose@app-look-183a3b93.js:36:802 < L.pose@app-look-183a3b93.js:36:9309 < lkPose@app-game-89a69173.js:0:457448 < poseDarts@app-game-89a69173.js:0:457919 < poseRigged@app-game-89a69173.js:0:424518 < frame@app-game-89a69173.js:0:583047 < V.<computed>@app-game-89a69173.js:0:644816
+    20 ms  trackEv@app-game-89a69173.js:0:899861 < trackEv@app-career2-e9e0d6dc.js:4:10263 < release@app-game-89a69173.js:0:900460 < release@app-career-d27f9167.js:22:11270 < release@app-career-d27f9167.js:44:1616 < release@app-look-183a3b93.js:54:15875 < release@app-look-183a3b93.js:62:6431 < anon@:0:302 < (root)@:-1:-1
+    20 ms  lkRects@app-game-89a69173.js:0:578612 < boardMmPerPx@app-game-89a69173.js:0:110141 < feelReticle@app-game-89a69173.js:0:110998 < frame@app-game-89a69173.js:0:583047 < V.<computed>@app-game-89a69173.js:0:644816 < V.frame@app-career-d27f9167.js:2:4222 < V.frame@app-career2-e9e0d6dc.js:4:7840 < V.frame@app-career2-e9e0d6dc.js:6:29081 < V.frame@app-look-183a3b93.js:54:24885
+    20 ms  getProgramInfoLog@:-1:-1 < Jr@app-three-9274bbce.js:5:266660 < acquireProgram@app-three-9274bbce.js:5:282804 < Pt@app-three-9274bbce.js:5:346118 < It@app-three-9274bbce.js:5:348164 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722 < Rt@app-three-9274bbce.js:5:345352 < render@app-three-9274bbce.js:5:351650
+    20 ms  bindTexture@:-1:-1 < bindTexture@app-three-9274bbce.js:5:303075 < V@app-three-9274bbce.js:5:307667 < safeSetTexture2D@app-three-9274bbce.js:5:319099 < ir@app-three-9274bbce.js:5:259414 < Cr.upload@app-three-9274bbce.js:5:263463 < It@app-three-9274bbce.js:5:348164 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722
+  27.3s  bull hayden ok
+  30.1s  profile david
+    314 ms  (program)@:-1:-1 < (root)@:-1:-1
+    23 ms  fxTick@app-game-89a69173.js:0:767583 < fxTick@app-game-89a69173.js:0:821956 < tick@app-game-89a69173.js:0:834034 < (root)@:-1:-1
+    20 ms  updateWorldMatrix@app-three-9274bbce.js:5:63631 < updateWorldMatrix@app-three-9274bbce.js:5:63631 < updateWorldMatrix@app-three-9274bbce.js:5:63631 < updateWorldMatrix@app-three-9274bbce.js:5:63631 < updateWorldMatrix@app-three-9274bbce.js:5:63631 < updateWorldMatrix@app-three-9274bbce.js:5:63631 < updateWorldMatrix@app-three-9274bbce.js:5:63631 < updateWorldMatrix@app-three-9274bbce.js:5:63631 < updateWorldMatrix@app-three-9274bbce.js:5:63631
+    20 ms  ev@app-look-183a3b93.js:24:6556 < hands@app-look-183a3b93.js:24:37909 < solve@app-look-183a3b93.js:24:38327 < tick@app-look-183a3b93.js:26:13015 < throwPose@app-look-183a3b93.js:36:802 < L.pose@app-look-183a3b93.js:36:9309 < lkPose@app-game-89a69173.js:0:457448 < poseDarts@app-game-89a69173.js:0:457919 < poseRigged@app-game-89a69173.js:0:424518
+    20 ms  (garbage collector)@:-1:-1 < (root)@:-1:-1
+    20 ms  enableVertexAttribArray@:-1:-1 < f@app-three-9274bbce.js:5:242929 < m@app-three-9274bbce.js:5:242908 < anon@app-three-9274bbce.js:5:244504 < setup@app-three-9274bbce.js:5:243585 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722 < Rt@app-three-9274bbce.js:5:345352 < render@app-three-9274bbce.js:5:351650
+    4 ms  step@app-look-183a3b93.js:28:3941 < tick@app-look-183a3b93.js:26:13015 < loop@app-look-183a3b93.js:26:18749 < (root)@:-1:-1
+  30.3s  bull david ok
+  ok    the closest dart throws first
+  33.0s  == first visits
+  ok    his dart lands on my screen
+  ok    the turn passes to the mate
+  ok    after one visit: same board on every phone
+  40.0s  machine: gpu-process 14.6s 494MB, renderer 10.6s 690MB, renderer 10.2s 745MB, main 1.5s 144MB | free 13380MB, swap used 0MB, 4 cores
+  ok    nobody snatches the turn back
+  45.2s  == words
+  ok    his words show on my phone
+  45.7s  == second visit
+  48.2s  profile hayden
+    334 ms  (program)@:-1:-1 < (root)@:-1:-1
+    100 ms  feelPadWindow@app-game-89a69173.js:0:807241 < feelPadTick@app-game-89a69173.js:0:808077 < tick@app-game-89a69173.js:0:834034 < (root)@:-1:-1
+    40 ms  lkRects@app-game-89a69173.js:0:578612 < frame@app-game-89a69173.js:0:583047 < V.<computed>@app-game-89a69173.js:0:644816 < V.frame@app-career-d27f9167.js:2:4222 < V.frame@app-career2-e9e0d6dc.js:4:7840 < V.frame@app-career2-e9e0d6dc.js:6:29081 < V.frame@app-look-183a3b93.js:54:24885 < frameSafe@app-game-89a69173.js:0:833884 < tick@app-game-89a69173.js:0:834034
+    40 ms  lkRects@app-game-89a69173.js:0:578612 < boardMmPerPx@app-game-89a69173.js:0:110141 < feelReticle@app-game-89a69173.js:0:110998 < frame@app-game-89a69173.js:0:583047 < V.<computed>@app-game-89a69173.js:0:644816 < V.frame@app-career-d27f9167.js:2:4222 < V.frame@app-career2-e9e0d6dc.js:4:7840 < V.frame@app-career2-e9e0d6dc.js:6:29081 < V.frame@app-look-183a3b93.js:54:24885
+    38 ms  anon@app-three-9274bbce.js:5:243894 < setup@app-three-9274bbce.js:5:243585 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722 < Rt@app-three-9274bbce.js:5:345352 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < w@app-career2-e9e0d6dc.js:4:2604 < finish@app-look-183a3b93.js:14:48965
+    25 ms  tick@app-game-89a69173.js:0:834034 < (root)@:-1:-1
+    21 ms  Cr.setValue@app-three-9274bbce.js:5:263296 < It@app-three-9274bbce.js:5:348164 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722 < Rt@app-three-9274bbce.js:5:345352 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < w@app-career2-e9e0d6dc.js:4:2604 < finish@app-look-183a3b93.js:14:48965
+  48.2s  ok,ok,ok
+  ok    the turn comes back
+  ok    after two visits: same board on every phone
+  50.8s  == the thrower loses his link mid visit and keeps throwing
+  ok    the other phone says who dropped
+  57.2s  offline: ok
+  60.0s  machine: gpu-process 11.9s 492MB, renderer 8.8s 687MB, renderer 7.9s 746MB, main 0.4s 143MB | free 13467MB, swap used 0MB, 4 cores
+  ok    the link comes back by itself
+  63.4s  link back after 1218
+  ok    after a drop: same board on every phone
+  ok    the dropped card goes away
+  70.7s  ok
+  ok    the match carries on
+  ok    after the visit is finished: same board on every phone
+  73.0s  == the waiting phone is killed and reopened
+  ok    a reopened app goes straight back to the match
+  77.5s  back in after 2781
+  ok    david comes back to a finished room
+  ok    no match-up page on the way back in
+  80.0s  machine: gpu-process 13.5s 468MB, renderer 13.1s 696MB, renderer 8.5s 728MB, main 0.7s 143MB | free 13506MB, swap used 0MB, 4 cores
+  ok    after a reload: same board on every phone
+  84.0s  == the thrower is killed mid visit
+  ok    the thrower is back in too
+  ok    hayden comes back to a finished room
+  ok    on the same dart
+  ok    after the thrower reloads: same board on every phone
+  93.6s  ok
+  ok    and the turn passes
+  94.3s  == finish the match
+  98.4s  david on 101: T17,BULL ok,ok
+ 100.0s  machine: renderer 14.3s 792MB, gpu-process 11.9s 506MB, renderer 9.6s 754MB, main 1.7s 144MB | free 13401MB, swap used 0MB, 4 cores
+ 106.1s  hayden on 170: T20,T20,BULL ok,ok,ok
+ 113.2s  david on 170: T20,T20,BULL ok,ok,ok
+  ok    the result shows on both phones
+ 120.0s  machine: renderer 13.5s 789MB, renderer 9.5s 878MB, gpu-process 8.8s 523MB, main 0.4s 144MB | free 13273MB, swap used 0MB, 4 cores
+  ok    one match is saved, twice at most (readers count it once)
+ 124.3s  {"created_at":"2026-12-25T06:22:18.774Z","room":"LDRB","fmt":{"legs":3,"start":170,"din":false,"level":1,"venue":0,"mode":0,"mid":"LDRB-my2lqfh9-z4vk","sn":4},"winner":"u:00000002-0000-4000-8000-000000000002","players":[{"pid":"u:00000001-0000-4000-8000-000000000001","name":"Hayden Kelly","pro":"shane","fig":"hayden","legs":1,"avg":79.7,"hf":170,"t180":0,"coA":1,"coH":1,"bl":3},{"pid":"u:00000002-0000-4000-8000-000000000002","name":"David Marsh","pro":"shane","fig":"tdavid","legs":2,"avg":92.7,"hf":170,"t180":0,"coA":2,"coH":2,"bl":3}]}
+ 124.3s  == rematch
+  ok    both tapped Rematch: the next match starts by itself
+ 127.3s  == mate quits
+ 131.5s  profile hayden
+    310 ms  (program)@:-1:-1 < (root)@:-1:-1
+    20 ms  (garbage collector)@:-1:-1 < (root)@:-1:-1
+    20 ms  feelPadWindow@app-game-89a69173.js:0:807241 < feelPadTick@app-game-89a69173.js:0:808077 < tick@app-game-89a69173.js:0:834034 < (root)@:-1:-1
+    20 ms  updateMatrixWorld@app-three-9274bbce.js:5:63291 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < w@app-career2-e9e0d6dc.js:4:2604 < R.render@app-look-183a3b93.js:14:49766 < frame@app-game-89a69173.js:0:583047 < V.<computed>@app-game-89a69173.js:0:644816
+    20 ms  multiplyMatrices@app-three-9274bbce.js:5:49646 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < w@app-career2-e9e0d6dc.js:4:2604 < finish@app-look-183a3b93.js:14:48965 < R.render@app-look-183a3b93.js:14:49766
+    20 ms  cr@app-three-9274bbce.js:5:260069 < Cr.upload@app-three-9274bbce.js:5:263463 < It@app-three-9274bbce.js:5:348164 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722 < Rt@app-three-9274bbce.js:5:345352 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < w@app-career2-e9e0d6dc.js:4:2604
+    20 ms  held@app-look-183a3b93.js:62:442 < room@app-look-183a3b93.js:62:11263 < safe@app-look-183a3b93.js:62:243 < anon@app-look-183a3b93.js:62:12045 < (root)@:-1:-1
+ 131.5s  bull hayden ok
+ 134.2s  profile david
+    190 ms  (program)@:-1:-1 < (root)@:-1:-1
+    64 ms  fxTick@app-game-89a69173.js:0:767583 < fxTick@app-game-89a69173.js:0:821956 < tick@app-game-89a69173.js:0:834034 < (root)@:-1:-1
+    28 ms  tick@app-game-89a69173.js:0:834034 < (root)@:-1:-1
+    20 ms  activeTexture@:-1:-1 < W@app-three-9274bbce.js:5:301835 < V@app-three-9274bbce.js:5:307667 < safeSetTexture2D@app-three-9274bbce.js:5:319099 < ir@app-three-9274bbce.js:5:259414 < Cr.upload@app-three-9274bbce.js:5:263463 < It@app-three-9274bbce.js:5:348164 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722
+    20 ms  toArray@app-three-9274bbce.js:5:34516 < Oi@app-three-9274bbce.js:5:256817 < cr@app-three-9274bbce.js:5:260069 < Cr.upload@app-three-9274bbce.js:5:263463 < It@app-three-9274bbce.js:5:348164 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722 < Rt@app-three-9274bbce.js:5:345352 < render@app-three-9274bbce.js:5:351650
+    20 ms  lkRects@app-game-89a69173.js:0:578612 < frame@app-game-89a69173.js:0:583047 < V.<computed>@app-game-89a69173.js:0:644816 < V.frame@app-career-d27f9167.js:2:4222 < V.frame@app-career2-e9e0d6dc.js:4:7840 < V.frame@app-career2-e9e0d6dc.js:6:29081 < V.frame@app-look-183a3b93.js:54:24885 < frameSafe@app-game-89a69173.js:0:833884 < tick@app-game-89a69173.js:0:834034
+    20 ms  anon@app-look-183a3b93.js:66:7175 < (root)@:-1:-1
+ 134.2s  bull david ok
+  ok    the closest dart throws first
+ 140.0s  machine: gpu-process 8.2s 510MB, renderer 8.1s 759MB, renderer 7.5s 805MB, main 0.4s 143MB | free 13316MB, swap used 0MB, 4 cores
+  ok    the other phone gets the win at once
+  ok    the quitter is out of the room
+ 149.7s  == dropped for good, then back
+  ok    back in by code
+ 157.2s  profile hayden
+    273 ms  (program)@:-1:-1 < (root)@:-1:-1
+    40 ms  fxTick@app-game-89a69173.js:0:767583 < fxTick@app-game-89a69173.js:0:821956 < tick@app-game-89a69173.js:0:834034 < (root)@:-1:-1
+    20 ms  V.<computed>@app-game-89a69173.js:0:644816 < V.frame@app-career-d27f9167.js:2:4222 < V.frame@app-career2-e9e0d6dc.js:4:7840 < V.frame@app-career2-e9e0d6dc.js:6:29081 < V.frame@app-look-183a3b93.js:54:24885 < frameSafe@app-game-89a69173.js:0:833884 < tick@app-game-89a69173.js:0:834034 < (root)@:-1:-1
+    20 ms  lkRects@app-game-89a69173.js:0:578612 < frame@app-game-89a69173.js:0:583047 < V.<computed>@app-game-89a69173.js:0:644816 < V.frame@app-career-d27f9167.js:2:4222 < V.frame@app-career2-e9e0d6dc.js:4:7840 < V.frame@app-career2-e9e0d6dc.js:6:29081 < V.frame@app-look-183a3b93.js:54:24885 < frameSafe@app-game-89a69173.js:0:833884 < tick@app-game-89a69173.js:0:834034
+    20 ms  feelPadTick@app-game-89a69173.js:0:808077 < tick@app-game-89a69173.js:0:834034 < (root)@:-1:-1
+    10 ms  anon@app-three-9274bbce.js:5:243894 < setup@app-three-9274bbce.js:5:243585 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722 < Rt@app-three-9274bbce.js:5:345352 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < w@app-career2-e9e0d6dc.js:4:2604 < finish@app-look-183a3b93.js:14:48965
+ 157.2s  bull hayden ok
+ 159.8s  profile david
+    182 ms  (program)@:-1:-1 < (root)@:-1:-1
+    20 ms  ir@app-three-9274bbce.js:5:259414 < Cr.upload@app-three-9274bbce.js:5:263463 < It@app-three-9274bbce.js:5:348164 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722 < Rt@app-three-9274bbce.js:5:345352 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < w@app-career2-e9e0d6dc.js:4:2604
+    20 ms  db@app-look-183a3b93.js:56:68 < play@app-look-183a3b93.js:56:8609 < P@app-look-183a3b93.js:62:3392 < anon@app-look-183a3b93.js:62:7529 < release@app-game-89a69173.js:0:654848 < release@app-game-89a69173.js:0:900460 < release@app-career-d27f9167.js:22:11270 < release@app-career-d27f9167.js:44:1616 < release@app-look-183a3b93.js:54:15875
+    20 ms  cr@app-three-9274bbce.js:5:260069 < Cr.upload@app-three-9274bbce.js:5:263463 < It@app-three-9274bbce.js:5:348164 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722 < Rt@app-three-9274bbce.js:5:345352 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < w@app-career2-e9e0d6dc.js:4:2604
+    20 ms  stepSparks@app-game-89a69173.js:0:497061 < frame@app-game-89a69173.js:0:583047 < V.<computed>@app-game-89a69173.js:0:644816 < V.frame@app-career-d27f9167.js:2:4222 < V.frame@app-career2-e9e0d6dc.js:4:7840 < V.frame@app-career2-e9e0d6dc.js:6:29081 < V.frame@app-look-183a3b93.js:54:24885 < frameSafe@app-game-89a69173.js:0:833884 < tick@app-game-89a69173.js:0:834034
+    20 ms  Wi@app-three-9274bbce.js:5:257589 < Cr.upload@app-three-9274bbce.js:5:263463 < It@app-three-9274bbce.js:5:348164 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722 < Rt@app-three-9274bbce.js:5:345352 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < w@app-career2-e9e0d6dc.js:4:2604
+    20 ms  querySelector@:-1:-1 < anon@app-rules-166e1ef4.js:6:12982 < (root)@:-1:-1
+ 159.8s  bull david ok
+ 160.0s  machine: gpu-process 9.1s 542MB, renderer 8.7s 888MB, renderer 7.8s 823MB, main 0.4s 144MB | free 13299MB, swap used 0MB, 4 cores
+  ok    the closest dart throws first
+ 180.0s  machine: gpu-process 12.2s 505MB, renderer 7.9s 801MB, renderer 7.2s 867MB, main 0.3s 144MB | free 13316MB, swap used 0MB, 4 cores
+  ok    take the win is offered
+  ok    and ends it
+ 200.0s  machine: gpu-process 12.2s 521MB, renderer 7.3s 804MB, renderer 5.3s 899MB, main 0.4s 144MB | free 13659MB, swap used 0MB, 4 cores
+ 202.7s  profile david
+    350 ms  (program)@:-1:-1 < (root)@:-1:-1
+    40 ms  texImage2D@:-1:-1 < texImage2D@app-three-9274bbce.js:5:303507 < Z@app-three-9274bbce.js:5:311108 < V@app-three-9274bbce.js:5:307667 < safeSetTexture2D@app-three-9274bbce.js:5:319099 < ir@app-three-9274bbce.js:5:259414 < Cr.upload@app-three-9274bbce.js:5:263463 < It@app-three-9274bbce.js:5:348164 < renderBufferDirect@app-three-9274bbce.js:5:342794
+    36 ms  fxTick@app-game-89a69173.js:0:767583 < fxTick@app-game-89a69173.js:0:821956 < tick@app-game-89a69173.js:0:834034 < (root)@:-1:-1
+    32 ms  anon@app-three-9274bbce.js:5:243894 < setup@app-three-9274bbce.js:5:243585 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722 < Rt@app-three-9274bbce.js:5:345352 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < w@app-career2-e9e0d6dc.js:4:2604 < R.render@app-look-183a3b93.js:14:49766
+    20 ms  bindVertexArray@:-1:-1 < setup@app-three-9274bbce.js:5:243585 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722 < Rt@app-three-9274bbce.js:5:345352 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < finish@app-look-183a3b93.js:14:48965 < R.render@app-look-183a3b93.js:14:49766
+    20 ms  trackEv@app-game-89a69173.js:0:899861 < trackEv@app-career2-e9e0d6dc.js:4:10263 < ev@app-look-183a3b93.js:82:537 < fresh@app-look-183a3b93.js:82:9250 < (root)@:-1:-1
+    20 ms  updateMatrixWorld@app-three-9274bbce.js:5:63291 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < updateMatrixWorld@app-three-9274bbce.js:5:63291
+ 202.7s  profile hayden
+    337 ms  (program)@:-1:-1 < (root)@:-1:-1
+    47 ms  anon@app-three-9274bbce.js:5:243894 < setup@app-three-9274bbce.js:5:243585 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722 < Rt@app-three-9274bbce.js:5:345352 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < w@app-career2-e9e0d6dc.js:4:2604 < R.render@app-look-183a3b93.js:14:49766
+    24 ms  invert@app-three-9274bbce.js:5:51118 < updateMatrixWorld@app-three-9274bbce.js:5:368077 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < updateMatrixWorld@app-three-9274bbce.js:5:63291 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < w@app-career2-e9e0d6dc.js:4:2604
+    21 ms  loop@app-look-183a3b93.js:26:18749 < (root)@:-1:-1
+    20 ms  At@app-three-9274bbce.js:5:344288 < At@app-three-9274bbce.js:5:344288 < At@app-three-9274bbce.js:5:344288 < At@app-three-9274bbce.js:5:344288 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < w@app-career2-e9e0d6dc.js:4:2604 < R.render@app-look-183a3b93.js:14:49766 < frame@app-game-89a69173.js:0:583047
+    20 ms  At@app-three-9274bbce.js:5:344288 < At@app-three-9274bbce.js:5:344288 < At@app-three-9274bbce.js:5:344288 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < w@app-career2-e9e0d6dc.js:4:2604 < R.render@app-look-183a3b93.js:14:49766 < frame@app-game-89a69173.js:0:583047 < V.<computed>@app-game-89a69173.js:0:644816
+    20 ms  z@app-three-9274bbce.js:5:300233 < setTest@app-three-9274bbce.js:5:298495 < setMaterial@app-three-9274bbce.js:5:302279 < renderBufferDirect@app-three-9274bbce.js:5:342794 < Ct@app-three-9274bbce.js:5:345722 < Rt@app-three-9274bbce.js:5:345352 < render@app-three-9274bbce.js:5:351650 < renderer.render@app-game-89a69173.js:0:89272 < w@app-career2-e9e0d6dc.js:4:2604
+  ok    the one who dropped is told how it ended
+ 202.7s  told after 2577
+ 202.7s  david line: 0.1 up/joined/false/5/false/ | 15.9 lost/errored/true/5/false/ | 33.5 lost/joining/true/5/false/ | 33.7 up/joined/false/5/false/ | 33.8 up/joined/false/6/false/ | 35.1 up/joined/false/6/true/
+ 202.7s  hayden line: 0.1 up/joined/false/5/false/ | 2.9 up/joined/false/5/false/drop | 7.9 lost/joining/true/5/false/drop | 8.0 up/joined/false/5/false/drop | 30.9 up/joined/false/6/false/ | 32.2 up/joined/false/6/true/
+ 204.2s  == sign-in, late lines and old pages
+  ok    out of the room, the save layer signs him in to his own slot
+  ok    a sign-in that has run out is not used: he is asked for a name
+  ok    and plays as a guest
+  ok    with no account on him
+  ok    Start can be pressed
+  ok    no start with an old page, and it says who
+  ok    a late reconnect does not touch the next room
+ 220.0s  machine: gpu-process 10s 535MB, renderer 5.6s 904MB, renderer 4.3s 593MB, main 0.6s 146MB | free 13692MB, swap used 0MB, 4 cores
+  ok    cancelled while joining: in no room
+  ok    hayden: no page errors
+ 224.1s  hayden warnings: ["Failed to load resource: the server responded with a status of 404 (Not Found)","Service Worker registration blocked by Playwright","tc srv {message: no function}"]
+  ok    david: no page errors
+ 224.1s  david warnings: ["Failed to load resource: the server responded with a status of 404 (Not Found)","Service Worker registration blocked by Playwright","The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu","Failed to load resource: net::ERR_INTERNET_DISCONNECTED","tc srv {message: no function}","tc srv {message: TypeError: Failed to fetch, details: TypeError: Failed to fetch\n    at window.fetch (ht…base-js@2.49.1/dist/umd/supabase.min.js:1:107355), hint: , code: }"]
+  ok    lee: no page errors
+ 224.1s  lee warnings: ["Failed to load resource: the server responded with a status of 404 (Not Found)","Service Worker registration blocked by Playwright","Failed to load resource: the server responded with a status of 400 (Bad Request)","The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu","AuthApiError: Invalid Refresh Token: Refresh Token Not Found\n    at M (https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js:1:6601)\n    at async B.h.headers (https://cdn."]
+  ok    no request to any host we do not fake
+ 224.1s  messages {"lq":124,"start":15,"live":942,"dart":36,"chat":1,"lg":4,"ach":10,"cf":3,"syncreq":2,"vreq":1}
+ 224.1s  rest {"/rpc/tops_season_now":13,"/tops_saves_s4":5,"/rpc/tops_s3_mine":2,"/rpc/tops_init4":2,"/tops_mp_results":16,"/tops_players_s4":10,"/rpc/tc_state":85,"/rpc/tops_save4_put":32,"/realtime/v1/api/broadcast":12,"/tops_perf":7,"/tops_log":19,"/auth/v1/token":1}
+
+57/57 ok; faults:
+

@@ -1,0 +1,1 @@
+console A bad HTTP response code (404) was received when fetching the script.

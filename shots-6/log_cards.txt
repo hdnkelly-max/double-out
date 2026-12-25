@@ -1,0 +1,2 @@
+console A bad HTTP response code (404) was received when fetching the script.
+room: page.evaluate: TypeError: Cannot read properties of null (reading 'click')

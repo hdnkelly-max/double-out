@@ -1,0 +1,81 @@
+  10.7s  == run
+  ok    runS shows start
+  18.4s  shot m01_run_start
+  ok    runS shows draft
+  20.0s  machine: gpu-process 46.8s 321MB, renderer 6.6s 577MB, main 1s 137MB, utility 0.3s 113MB | free 14029MB, swap used 0MB, 4 cores
+  21.3s  shot m02_run_first_card
+  ok    runS shows route
+  26.7s  shot m03_run_pick
+  ok    the match starts from the pick
+  33.5s  == run win
+  40.0s  machine: gpu-process 64.3s 472MB, renderer 4.4s 671MB, main 0.7s 137MB, utility 0.2s 85MB | free 13875MB, swap used 0MB, 4 cores
+  58.9s  win dart ok
+  60.0s  machine: gpu-process 64.2s 464MB, renderer 4.9s 733MB, utility 0.2s 85MB, main 0.1s 139MB | free 13804MB, swap used 0MB, 4 cores
+  ok    runS shows result
+  68.5s  shot m04_run_win
+  ok    runS shows draft
+  74.2s  shot m05_run_draft
+  ok    runS shows route
+  76.4s  == run boss, cleared
+  80.0s  machine: gpu-process 70.5s 487MB, renderer 3.2s 784MB, main 0.8s 138MB, utility 0.2s 85MB | free 13789MB, swap used 0MB, 4 cores
+  83.2s  shot m06_run_boss
+ 100.0s  machine: gpu-process 68.7s 494MB, renderer 4.1s 761MB, main 0.6s 139MB, utility 0.2s 85MB | free 13810MB, swap used 0MB, 4 cores
+ 102.2s  win dart ok
+  ok    runS shows result
+  ok    runS shows clear
+ 112.5s  shot m07_run_cleared
+  ok    runS shows draft
+  ok    runS shows route
+ 116.5s  == run over
+ 120.0s  machine: gpu-process 68.8s 474MB, renderer 4.9s 904MB, main 0.6s 144MB, utility 0.1s 123MB | free 13725MB, swap used 0MB, 4 cores
+  ok    runS shows result
+ 137.1s  shot m08_run_lost
+  ok    runS shows end
+ 140.0s  machine: gpu-process 64.6s 528MB, renderer 5.8s 948MB, main 0.6s 143MB, utility 0.2s 85MB | free 13716MB, swap used 0MB, 4 cores
+ 144.4s  shot m09_run_end
+  ok    the run is closed
+  ok    back at the title
+ 146.5s  == run quit costs a life
+  ok    runS shows draft
+  ok    runS shows route
+  ok    runS shows route
+  ok    one life gone
+ 157.6s  == practice
+ 160.0s  machine: gpu-process 63.3s 526MB, renderer 7.6s 953MB, main 0.6s 144MB, utility 0.2s 85MB | free 13710MB, swap used 0MB, 4 cores
+  ok    prS shows list
+ 164.9s  shot m10_practice
+ 167.6s  shot m11_drill_brief
+ 180.0s  machine: gpu-process 68.2s 503MB, renderer 4.6s 997MB, main 0.6s 144MB, utility 0.2s 85MB | free 13710MB, swap used 0MB, 4 cores
+ 180.9s  shot m12_drill
+ 200.0s  machine: gpu-process 72.4s 504MB, renderer 2.9s 959MB, main 0.5s 143MB, utility 0.1s 123MB | free 13726MB, swap used 0MB, 4 cores
+ 220.0s  machine: gpu-process 71.9s 505MB, renderer 2.8s 951MB, main 0.1s 143MB, utility 0.1s 85MB | free 14108MB, swap used 0MB, 4 cores
+ 240.0s  machine: gpu-process 73.8s 507MB, renderer 2.6s 968MB, main 0.1s 144MB, utility 0.1s 85MB | free 14112MB, swap used 0MB, 4 cores
+ 241.2s  shot m13_drill_on
+  ok    prS shows result
+ 252.1s  shot m14_drill_result
+ 252.1s  == new drills
+ 252.8s  shot m15_builder
+ 260.0s  machine: gpu-process 62.9s 509MB, renderer 5.6s 1030MB, main 0.8s 146MB, utility 0.1s 123MB | free 14007MB, swap used 0MB, 4 cores
+ 280.0s  machine: gpu-process 71.2s 511MB, renderer 2.8s 1029MB, main 0.1s 144MB, utility 0.1s 85MB | free 14054MB, swap used 0MB, 4 cores
+ 283.0s  shot m16_builder
+ 283.6s  builder {"id":"builder","n":3,"max":30,"darts":3,"timings":[0.5,0.5,0.5],"noXP":false,"rewarded":true,"_i":1,"i":2,"k":0,"left":50,"hit":[1,1]}
+ 285.8s  shot m15_bobs
+ 300.0s  machine: gpu-process 70s 511MB, renderer 4.1s 1058MB, main 0.7s 146MB, utility 0.1s 124MB | free 14039MB, swap used 0MB, 4 cores
+ 320.0s  machine: gpu-process 73.7s 510MB, renderer 2.6s 1048MB, main 0.1s 144MB, utility 0.1s 124MB | free 14042MB, swap used 0MB, 4 cores
+ 321.5s  shot m16_bobs
+ 322.2s  bobs {"id":"bobs","n":4,"max":63,"darts":4,"timings":[0.5,0.5,0.5,0.5],"noXP":false,"rewarded":true,"_i":1,"r":2,"k":1,"pts":29,"h":0,"tot":1}
+ 324.4s  shot m15_clock
+ 340.0s  machine: gpu-process 68.8s 512MB, renderer 3.8s 1080MB, main 0.8s 144MB, utility 0.1s 124MB | free 14031MB, swap used 0MB, 4 cores
+ 355.1s  shot m16_clock
+ 355.7s  clock {"id":"clock","n":3,"max":60,"darts":3,"timings":[0.5,0.5,0.5],"noXP":false,"rewarded":true,"_i":1,"at":4}
+ 357.7s  shot m17_double_pick
+ 360.0s  machine: gpu-process 70.1s 530MB, renderer 3.9s 1133MB, main 0.7s 145MB, utility 0.1s 126MB | free 13993MB, swap used 0MB, 4 cores
+ 375.8s  shot m18_free
+  ok    hayden: no page errors
+ 375.8s  hayden warnings: ["Failed to load resource: the server responded with a status of 404 (Not Found)","Service Worker registration blocked by Playwright","tc srv {message: no function}"]
+  ok    no request to any host we do not fake
+ 375.8s  messages {}
+ 375.8s  rest {"/rpc/tops_season_now":7,"/tops_saves_s4":1,"/rpc/tops_s3_mine":1,"/rpc/tops_init4":1,"/rpc/tc_state":86,"/rpc/tops_save4_put":34,"/tops_bestleg_s3":9,"/tops_log":8,"/tops_perf":5,"/tops_players_s4":4}
+
+23/23 ok; faults:
+
