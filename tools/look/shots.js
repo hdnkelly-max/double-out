@@ -1,4 +1,4 @@
-// Look-dev stills. usage: node tools/look/shots.js "<group>" <outdir>     groups: home[ 390|360|430|d] (Your Place, start to finish) | menus | desktop | result | features | match <tier 0-6> | ui <360|390|430|d>  (every sub-screen and sheet of Circuit, Mates, Shop, Locker, Money, Calendar, Menu, with an audit per screen in audit_<w>.txt) | board <tier 0-6[,tier...]> (board close-ups at DPR 3)
+// Look-dev stills. usage: node tools/look/shots.js "<group>" <outdir>     groups: home[ 390|360|430|d] (Your Place, start to finish) | menus | desktop | title [all] | result | features | match <tier 0-6> | ui <360|390|430|d>  (every sub-screen and sheet of Circuit, Mates, Shop, Locker, Money, Calendar, Menu, with an audit per screen in audit_<w>.txt) | board <tier 0-6[,tier...]> (board close-ups at DPR 3)
 // Serves the built page over http, blocks every live service, seeds a mid-career save, and writes real screenshots (390x844 @2 unless said).
 if (/^perf\b/.test(process.argv[2] || '')) return void require('./perf.js');   /* perf static | slow | fast | gpu | soak: speed and weight against budget.json */
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
@@ -106,6 +106,20 @@ if (grp === 'feel') { srv.close(); const w = (process.argv[2] || '').replace(/^f
     await p.evaluate(() => { const m = document.getElementById('rbMenuSheet'); if (m) m.remove(); const n = nextOpponent(); beginMatch({ mode: 'career', tier: 3, p0: 'Hayden', oppKey: n.oppKey, oppName: n.oppName, oppAvg: 50, legs: 3, start: 501 }); }); await p.waitForTimeout(2500);
     for (let i = 0; i < 25; i++) { const more = await p.evaluate(() => { const g = document.querySelector('.go'); if (g && g.offsetParent) { g.click(); return true; } const it = document.getElementById('intro'); if (it && it.classList.contains('show')) { it.click(); return true; } return false; }); if (!more && i > 6) break; await p.waitForTimeout(700); }
     await p.touchscreen.tap(195, 567).catch(() => {}); await p.waitForTimeout(5000); await p.evaluate(() => { const b = document.getElementById('btnMenu'); if (b) b.click(); }); await p.waitForTimeout(900); await shot(p, 'snd_2_match_menu');
+  }
+  /* the first ten seconds (branch look-title): loader, sign-in (offline), new player, returning player, confirm, credits, at every shape. "title" = the three that matter most, "title all" = the rest too */
+  if (grp === 'title') {
+    const V6 = [['390', 390, 844, 2, true], ['360', 360, 640, 2, true], ['1568', 1568, 778, 1, false]].concat(arg === 'all' ? [['430', 430, 932, 3, true], ['land', 844, 390, 2, true], ['1280', 1280, 800, 1, false]] : []);
+    for (const [n, w, h, d, m] of V6) await safe('title ' + n, async () => { const p = await open(w, h, d, m);
+      const nav = p.goto(url, { waitUntil: 'commit', timeout: 240000 }).catch(() => {}); await nav; for (const t of [150, 1500]) { await p.waitForTimeout(t); await shot(p, `t_${n}_0_loader_${t}`); }
+      await boot(p); await p.evaluate(() => { const L = document.getElementById('loading'); L.style.transition = 'none'; L.classList.remove('gone', 'ld-done'); L.style.setProperty('--p', '.62'); $('ldBar').style.width = '62%'; $('ldTip').textContent = 'Getting the players ready\u2026'; }); await p.waitForTimeout(700); await shot(p, `t_${n}_0_loader`); await p.evaluate(() => { document.getElementById('loading').classList.add('gone'); });
+      await p.waitForTimeout(5000); await shot(p, `t_${n}_1_signin`);
+      await p.evaluate(() => { save.authSeen = true; save.name = ''; save.career = null; $('login').hidden = true; showTitle(); }); await p.waitForTimeout(5500); await shot(p, `t_${n}_2_new`);
+      await seed(p); await p.evaluate(() => { showTitle(); }); await p.waitForTimeout(5500); await shot(p, `t_${n}_3_title`);
+      log.push(n + ' stage ' + JSON.stringify(await p.evaluate(() => window.TOPS_STAGE && TOPS_STAGE.state())) + ' wide ' + JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('#title *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('.lkt-stage') && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1); }).map(e => e.id || e.className).slice(0, 6))));
+      if (n === '390' || arg === 'all') { await p.evaluate(() => $('btnCredits').click()); await p.waitForTimeout(900); await shot(p, `t_${n}_4_credits`); await p.evaluate(() => $('btnCreditsClose').click());
+        await p.evaluate(() => { career().wins = 5; persist(); $('btnNewCareer').click(); }); await p.waitForTimeout(900); await shot(p, `t_${n}_5_confirm`); }
+      await p.context().close(); });
   }
   if (grp === 'match' || grp === 'result') {
     const tier = grp === 'match' ? +(arg || 0) : 1; const p = await open(390, 844, grp === 'match' && process.env.DSF ? +process.env.DSF : 2, true); await boot(p); await seed(p); await boot(p); await p.waitForFunction(() => V._qa && V._qa.rigReady && V._qa.rigReady(), null, { timeout: 240000 }).catch(() => log.push('rig not ready'));
