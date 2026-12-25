@@ -1,5 +1,3 @@
-rel s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-pull-adopt-b.js
-rel s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v2-server-behind.js s4-v2-guards.js
-auto s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-quiet-save.js
-five s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-name-adopt.js s4-quiet-save.js
-sql s5-pick.js s5-launch-old.js s5-launch-rollover.js s5-launch-conflict.js
+head s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js
+head s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js s5-launch-e2e.js
+head s5-launch-save2.js s5-launch-save2.js
