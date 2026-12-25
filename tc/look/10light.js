@@ -314,7 +314,7 @@ void main(){float a=ign(gl_FragCoord.xy)*.8; float k=occ(uShK,vK.xyz,.04,a)*.55,
     { const k = 1 + (puls(0) + puls(1)) * .55; U.uRimC.value.copy(RIM0).multiplyScalar(k); }   /* when the room flashes, the player's edge flashes with it */
     if (st && st.aim) aimX += (Math.max(-1, Math.min(1, st.aim.x / 170)) - aimX) * .05;
     if (face || walk) { fin = face ? 1 : 2; FU2.uV.value.set(face ? .55 : .42, face ? .22 : .30, H, face ? .04 : .12); dust.visible = !RM && fxD; MU.uC.value.copy(U.uKeyC.value).multiplyScalar(.30); MU.uPx.value = R.getPixelRatio(); }
-    if (f !== fadeF) { fadeF = f; fadeT = performance.now(); if (f && f.userData._seen) fadeT = -1e9; if (f) f.userData._seen = 1; } U.uFade.value = RM ? 1 : Math.min(1, (performance.now() - fadeT) / 350 + .02);
+    if (f !== fadeF) { fadeF = f; fadeT = performance.now(); if (f && f.userData._seen) fadeT = -1e9; if (f) f.userData._seen = 1; } U.uFade.value = 1;   /* players change on a straight cut: the dotted dissolve looked like a fault (critic, 25 Dec) */
     if (f && f.userData.lk) { faceDir(f, _f2, face); _f2.transformDirection(c.matrixWorldInverse); aimKey(Math.atan2(_f2.x, _f2.z), false); if (!face) U.uKeyC.value.set(1.20, 1.10, .985);   /* the follow spot: on every walk-on the same clean 5000 K beam, so a lit cheek lands near (205,165,140) whatever the room does */
       shadows(f, c, false); if (!face && f === me) { flo.visible = true; flo.position.set(f.position.x, .004, f.position.z); foot(FU.uF1, f, 'Left'); foot(FU.uF2, f, 'Right'); const s = v.D.shadow; FU.uC.value.set(s.color[0] * .3, s.color[1] * .3, s.color[2] * .3, Math.min(.95, .35 + s.opacity * .95)); } } else U.uShOn.value = 0; }
   const HIDE = m => { m.visible = false; };

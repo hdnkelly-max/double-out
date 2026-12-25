@@ -119,7 +119,8 @@
 
   /* ---------- step inside: the camera goes in, then the room itself, its people and what it is for ---------- */
   const open = t => { try { TOPS_RB.open(t); } catch (e) {} };
-  const ACT = { oche: [['Practise', () => open('practice')]], bar: [], cards: [['Open the binder', () => TC_API.binder()]], trophy: [['Open the cabinet', () => TC_API.cabinet()]],
+  const ACT = { oche: [['Practise', () => open('practice')]], bar: [], cards: [['Open the binder', () => TC_API.binder()], ['See your Card Room', () => { if (!TOPS_S4CR.open(view().style || 'shed')) TC_API.binder(); }, () => !!window.TOPS_S4CR]],   /* the Card Room screen (tc/s4cardroom.js): the old home's arrow led there, and nothing on this one did (25 Dec) */
+     trophy: [['Open the cabinet', () => TC_API.cabinet()]],
     workshop: [['Set up your darts', () => { open('shop'); setTimeout(() => { const e = $('[data-sub="setup"]'); e && e.click(); }, 120); }], ['Flight studio', () => window.TOPS_FLIGHT && TOPS_FLIGHT.open(), () => !!(window.TOPS_FLIGHT && TOPS_FLIGHT.open && window.TOPS_SPINE && TOPS_SPINE.opened('flights'))]],
     stage: [['Rehearse your walk-on', () => TOPS_STUDIO.open(), () => !!(window.TOPS_STUDIO && TOPS_STUDIO.open && window.TOPS_SPINE && TOPS_SPINE.opened('walkon'))]], lounge: [['Sponsors', () => { open('circuit'); setTimeout(() => { const e = $('[data-sp]'); e && e.click(); }, 160); }]], up: [['Your wardrobe', () => open('locker')]], yard: [] };
   function inside(r) { const v = view(), q = v.rooms.find(x => x.id === r), st = v.style || 'shed', b = $('#rbApp .ypl-box'), rm = b && b.parentNode; if (!q || !q.level || !rm || BUSY) return; LOG('s5_home_room', { r }); const f = HS.cells[r].f, cx = (f[0][0] + f[1][0]) / 2, cy = (f[0][1] + f[2][1]) / 2, z = Math.min(3.2, .96 / (f[1][0] - f[0][0]));
