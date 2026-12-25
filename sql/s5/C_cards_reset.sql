@@ -13,15 +13,15 @@ do $$ declare
   catalogue text[] := array['tc_cards','tc_card_sets','tc_drop_tables'];
   t text; a bigint; b bigint; ha text; hb text; unknown text; seen jsonb := '{}';
 begin
+  if to_regclass('public.tops_s5_undone') is not null then raise exception 'Season 5 C: this launch was undone. A second launch needs a new, reviewed set of files (docs/look/SEASON5.md)'; end if;
+  foreach t in array known loop   -- the tables before the season row, in the order a card write takes them
+    if to_regclass('public.' || t) is not null then execute format('lock table public.%I in access exclusive mode', t); end if;
+  end loop;
   if (select state from public.tops_season where id = 1 for update) is distinct from 'S5_MAINTENANCE' then raise exception 'Season 5 C runs only between migration A and the opening (state must be S5_MAINTENANCE)'; end if;
   if exists (select 1 from public.tops_s5_steps where step = 'C') then raise exception 'Season 5 C has run already'; end if;
   select string_agg(c.relname, ', ') into unknown from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname like 'tc\_%' and c.relname not like '%\_s4\_final' and c.relname not like '%\_undone\_%' and not (c.relname = any (known || catalogue));
   if unknown is not null then raise exception 'Season 5 C: card tables this file does not know: %', unknown; end if;
-  foreach t in array known loop
-    if to_regclass('public.' || t) is null then continue; end if;
-    execute format('lock table public.%I in access exclusive mode', t);
-  end loop;
   foreach t in array known loop
     if to_regclass('public.' || t) is null then continue; end if;
     if to_regclass('public.' || t || '_s4_final') is null then raise exception 'Season 5 C: % has no copy. Run C0_cards_copy.sql first', t; end if;

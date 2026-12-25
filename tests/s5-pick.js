@@ -2,7 +2,7 @@
 //   1 live before file B: Season 4 as today, no error on screen, saves land; 2 after B: the same; 3 closed (after A): still Season 4, a save refused is kept, no Season 5
 //   4 opened while a match is on: nothing moves until it ends; then the page loads as Season 5: fresh career, the Season 4 progress it never sent in the late box, the final table there
 //   5 paused: stays Season 5; offline: stays; 6 a new phone after the opening lands in Season 5 and sees no opening; 7 a phone that can't store the mark never loads for ever
-//   8 the undo: the same page goes back to the Season 4 career it had, photos and all, with no release; then a second launch takes it forward again
+//   8 the undo: the same page goes back to the Season 4 career it had, photos and all, with no release
 // usage: TOPS_PG=postgres://... node tests/s5-pick.js [dir]
 const path = require('path'); const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..'));
 (async () => {
@@ -31,7 +31,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     // 8
     await own.query(`set tops.undo = 'bring back season 4'`); await own.query(H.sql5('U_undo_s5.sql')); await own.query('reset tops.undo'); await p.evaluate(() => { showTitle(); document.querySelectorAll('#soOpen').forEach(e => e.remove()); TOPS_SEASONPICK.ask(); }); const w0 = await p.evaluate(() => TOPS_SEASONPICK.state()); await p.waitForFunction(() => window.TOPS_GO5 === false && window.TC_API && typeof netSignedIn === 'function', null, { timeout: 120000 }).catch(() => {}); await p.waitForTimeout(800); await H.fake(p); const s8 = await H.signIn(p, U.u1); await H.settle(p); a = await st(p); const w8 = await p.evaluate(() => localStorage.getItem('tops_s4_wall'));
     ok(!a.five && s8.ready && a.bank === 470 && (await s4()).data.career.bank === 470 && /AA/.test(w8 || ''), '8 the undo: back on the Season 4 career, with what it had never sent, and its photos', { five: a.five, bank: a.bank, sv: (await s4()).data.career.bank, w8, w0 });
-    await p.evaluate(() => sessionStorage.removeItem('tops_season_moves')); for (const f of ['B_s5_namespace.sql', 'A_close_s4.sql', 'C0_cards_copy.sql', 'C_cards_reset.sql']) await own.query(H.sql5(f)); await own.query(`select public.tops_season_set('S5_ACTIVE', 'again')`); await p.evaluate(() => { showTitle(); TOPS_SEASONPICK.ask(); }); await p.waitForFunction(() => window.TOPS_GO5 === true && window.TC_API, null, { timeout: 120000 }).catch(() => {}); ok(await p.evaluate(() => TOPS_GO5), '8 a second launch takes it forward');
+    await p.evaluate(() => TOPS_SEASONPICK.ask()); await p.waitForTimeout(2500); ok(!(await p.evaluate(() => TOPS_GO5)), '8 and it stays there');
   } catch (e) { return H.crash(e); }
   return H.done('the release can go live at any point: Season 4 as today until the server opens Season 5, then the page moves over by itself, never in a match; paused or offline changes nothing; a new phone starts in Season 5; no endless loading; the undo takes phones back without a release');
 })();

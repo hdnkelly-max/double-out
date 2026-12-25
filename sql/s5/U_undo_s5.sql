@@ -2,7 +2,7 @@
 -- For a client bug use the pause and a fix instead: this ends Season 5. NOTHING IS DELETED: anything played in Season 5 is set aside under *_undone_<time>.
 -- Works from any Season 5 state, before or after the opening, with or without migration C. ONE transaction. It asks for the word on purpose: set tops.undo = 'bring back season 4';
 -- After it: put the last Season 4 release back on the site (git tag in the runbook). Phones then open their Season 4 career, from the server or their own slot.
--- To launch Season 5 again later: a new release with the next generation letter first (runbook, "Launching again"), then migration B (it makes fresh empty tables), A, C0, C.
+-- To launch Season 5 again later: NOT with these files. The undo leaves a mark (tops_s5_undone) and B, A, C0, C and the opening refuse from then on: phones still hold careers of this launch, so a second one needs its own names and its own review.
 
 begin;
 set local lock_timeout = '5s'; set local statement_timeout = '120s';   -- never waits long on a table somebody is using: it stops, changes nothing, and can be run again
@@ -12,6 +12,8 @@ do $$ declare
   cards text[] := array['tc_reward_events','tc_picks','tc_pick_options','tc_owned','tc_ach_awards','tc_ach_progress','tc_pick_state','tc_unlocks','tc_loadouts','tc_trophies','tc_trades','tc_trade_items'];   -- parents before children
 begin
   if coalesce(current_setting('tops.undo', true), '') <> 'bring back season 4' then raise exception 'Season 5 undo: not confirmed'; end if;
+  foreach t in array cards loop if to_regclass('public.' || t) is not null then execute format('lock table public.%I in share row exclusive mode', t); end if; end loop;   -- tables before the season row, as everywhere
+  if to_regclass('public.tops_mp_results') is not null then lock table public.tops_mp_results in share row exclusive mode; end if;
   select state into st from public.tops_season where id = 1 for update;
   if st is null or st not like 'S5\_%' then raise exception 'Season 5 undo: the season is % (nothing to undo)', st; end if;
   if to_regclass('public.tops_saves_s4_final') is null then raise exception 'Season 5 undo: no Season 4 archive'; end if;
@@ -24,8 +26,7 @@ begin
   drop trigger if exists tops_saves_s4_closed on public.tops_saves_s4; drop trigger if exists tops_saves_s4_closed_t on public.tops_saves_s4;
   drop trigger if exists tops_players_s4_closed on public.tops_players_s4; drop trigger if exists tops_players_s4_closed_t on public.tops_players_s4;
 
-  -- cards back, if migration C ran. The season gate comes off first
-  foreach t in array cards loop if to_regclass('public.' || t) is not null then execute format('drop trigger if exists tops_card_gate on public.%I', t); end if; end loop;
+  -- cards back, if migration C ran. The season gate stays on: a Season 5 tab left open can't write into the Season 4 cards
   if exists (select 1 from public.tops_s5_steps where step = 'C') then
     for i in reverse array_length(cards, 1)..1 loop t := cards[i]; if to_regclass('public.' || t) is not null then
       execute format('create table public.%I as select * from public.%I', t || '_undone_' || ts, t); execute format('alter table public.%I enable row level security', t || '_undone_' || ts);
@@ -33,7 +34,7 @@ begin
     foreach t in array cards loop if to_regclass('public.' || t || '_s4_final') is not null then
       execute format('insert into public.%I select * from public.%I', t, t || '_s4_final');
       seq := case when exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = t and c.column_name = 'id') then pg_get_serial_sequence('public.' || t, 'id') end;
-      if seq is not null then execute format('select setval(%L, greatest((select coalesce(max(id), 1) from public.%I), (select coalesce(max(id), 1) from public.%I)))', seq, t, t || '_undone_' || ts); end if;   -- ids go on from the highest ever used
+      if seq is not null then execute format('select setval(%L, greatest((select coalesce(max(id), 1) from public.%I), (select coalesce(max(id), 1) from public.%I), (select last_value from %s)))', seq, t, t || '_undone_' || ts, seq); end if;   -- ids go on from the highest ever given out, also when that row is gone
       execute format('alter table public.%I rename to %I', t || '_s4_final', t || '_s4_final_undone_' || ts); end if; end loop;
   else   -- only copied (C0), never emptied: the live tables are the newest, the copies are set aside
     foreach t in array cards loop if to_regclass('public.' || t || '_s4_final') is not null then execute format('alter table public.%I rename to %I', t || '_s4_final', t || '_s4_final_undone_' || ts); end if; end loop;
@@ -69,6 +70,7 @@ do $$ declare ts text := to_char(clock_timestamp(), 'YYYYMMDDHH24MISS'); t text;
   delete from public.tops_archive_meta where season = 4;   -- hashes only; they are worked out again when Season 4 next closes
   select state into st from public.tops_season where id = 1;
   update public.tops_season set state = back, changed_at = now(), note = 'Season 5 undone' where id = 1;
+  create table public.tops_s5_undone (at timestamptz not null default now(), suffix text); insert into public.tops_s5_undone (suffix) values (ts); alter table public.tops_s5_undone enable row level security; revoke all on public.tops_s5_undone from anon, authenticated;
   insert into public.tops_season_log (from_state, to_state, note) values (st, back, 'Season 5 undone; set aside as *_undone_' || ts);
 end $$;
 

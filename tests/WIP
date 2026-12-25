@@ -1,0 +1,2 @@
+auto s5-launch-sql.js s5-launch-runbook.js s4-pull-adopt-e.js s5-pick.js
+off s4-pull-adopt-e.js

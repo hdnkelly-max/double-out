@@ -14,12 +14,14 @@ begin;
 set local lock_timeout = '5s'; set local statement_timeout = '120s';   -- never waits long on a table somebody is using: it stops, changes nothing, and can be run again
 
 do $$ begin
+  if to_regclass('public.tops_s5_undone') is not null then raise exception 'Season 5 A: this launch was undone. A second launch needs a new, reviewed set of files (docs/look/SEASON5.md)'; end if;
   if to_regprocedure('public.tops_s4_standings(regclass, regclass)') is null then raise exception 'Season 5 A needs migration B first'; end if;
   if coalesce((select state from public.tops_season where id = 1), '?') not in ('S4_ACTIVE', 'S4_PAUSED') then raise exception 'Season 5 A: Season 4 is not open (state %)', (select state from public.tops_season where id = 1); end if;
   if (select count(*) from public.tops_saves_s5) > 0 then raise exception 'Season 5 A: Season 5 already has saves'; end if;
 end $$;
 
--- 1
+-- 1 (the results table first: a phone sending a result holds that table while it asks for the season, so taking them in the same order never locks up)
+do $$ begin if to_regclass('public.tops_mp_results') is not null then lock table public.tops_mp_results in share row exclusive mode; end if; end $$;
 select state from public.tops_season where id = 1 for update;
 lock table public.tops_saves_s4, public.tops_players_s4 in exclusive mode;
 -- what was there before, for the undo: the season's state, and the wall's own definition, options and rights exactly as they are on this server

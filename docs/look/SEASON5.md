@@ -34,7 +34,7 @@ Steps 1 to 6 change nothing for the players. Step 7 puts the release out; it pla
 |---|---|---|
 | Careers, leaderboard, best legs | Nobody clears them. File A closes the Season 4 tables and copies them; the Season 5 tables from file B are empty | From step 13 |
 | Cards, picks, unlocks, trades | The server, file C, after file C0 copied them and block CC checked the copies | Step 12 |
-| Mates' head-to-heads | Nobody. Each result says which season its page plays; file A marks the old ones Season 4. Season 5 counts from 0 | Step 8 |
+| Mates' head-to-heads | Nobody. Each match carries the season it was made in; file A marks the old ones Season 4. Season 5 counts from 0 | Step 8 |
 | The career on a phone | Each phone, when it hears Season 5 is open: it uses a new slot, `doubleout_s5`. The old slot stays on the phone, untouched | Its next open after step 13 |
 | Trophy photos (they only ever lived on the phone) | Nobody. Put aside and shown on the wall, Season 4 | The same moment |
 | Little notes on a phone (last match, best leg notice, a match half set up) | Each phone, once | The same moment |
@@ -162,6 +162,7 @@ TOPS 0 runs every step.
 ## If something breaks
 | What you see | Do |
 |---|---|
+| A card or friend match problem | Block X. It stops cards, loadouts and friend results too; phones keep them and send them after block Z |
 | A crash, a blank screen, a match that won't start | Block X. If the page itself is broken, Delivery QA puts the maintenance build on main: practice on the old Season 3 archive, a "Season 5 is paused" bar, no Season 5 save read or written. Fix, release, block Z |
 | Only the new look is broken | Open with `?look=0` on that phone while you fix it. It lasts for that open only |
 | A save going backwards, someone else's data, a missing career | Block X at once. Then look at `tops_s5_conflict` and `tops_s4_late` |
@@ -189,11 +190,9 @@ For ending Season 5, not for a bug. Tested before and after the opening.
 4. Look in `tops_s4_late_undone_<time>`: Season 4 progress from phones that had been offline. The phones still hold it too and send it themselves.
 
 ### Launching again
-After an undo, phones still hold careers from the undone Season 5. So a second launch needs a new generation first:
-1. In `tc/s5/launch.js` make `const GEN = '';` say `'b'` (then `'c'`). The phone's slot and notes get a new name. Release that build and check the version on a phone.
-2. Then the whole order again from step 1: P, B, N, S, D, E, A, V1, K, C0, CC, C, VC, KC, V2.
+**Not with these files.** After an undo, B, A, C0, C and the opening refuse by themselves (`tops_s5_undone`). Phones still hold careers of the undone launch, and a save from one of those could fit a new one by its number. A second launch needs its own table and function names on the server, `GEN` in `tc/s5/launch.js` set to `'b'`, and a review of its own.
 
-**Never:** drop or empty a `_final` table, restore a backup over the live database, copy an archived save into a live table by hand, or run C on its own.
+**Never:** delete a player's account while Season 4 is closed (its locked tables refuse, so the delete fails), drop or empty a `_final` table, restore a backup over the live database, copy an archived save into a live table by hand, or run C on its own.
 
 ## SQL blocks
 Read only unless marked WRITE. `tests/s5-launch-runbook.js` runs these exact blocks in this order on a throwaway Postgres.
@@ -205,7 +204,12 @@ select count(*) as saves, md5(string_agg(user_id::text || sv::text || data::text
 select count(*) as players, md5(string_agg(t::text, '|' order by t::text)) from public.tops_players_s4 t;
 select string_agg(column_name, ',' order by ordinal_position) as wall_columns from information_schema.columns where table_schema = 'public' and table_name = 'tops_history';   -- who,season,name,tier,title,best_avg,best_leg,matches,titles,worlds,t180,hf,mixed,pid
 select string_agg(c.relname, ',' order by c.relname) as card_tables from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and c.relname like 'tc\_%';   -- the 15 in C_cards_reset.sql, or C will stop
-select to_regclass('public.tops_saves_s4_final') as must_be_null, to_regclass('public.tops_hof_s4') as must_be_null_too, (select count(*) from pg_trigger where tgname = 'tops_card_gate') as must_be_0;
+select to_regclass('public.tops_saves_s4_final') as must_be_null, to_regclass('public.tops_hof_s4') as must_be_null_too, (select count(*) from pg_trigger where tgname = 'tops_card_gate') as must_be_0, to_regclass('public.tops_s5_undone') as must_be_null_3;
+select 'foreign key' as what, k.conrelid::regclass::text as from_what, k.confrelid::regclass::text as to_what from pg_constraint k join pg_class t on t.oid = k.confrelid join pg_namespace tn on tn.oid = t.relnamespace join pg_class f on f.oid = k.conrelid join pg_namespace fn on fn.oid = f.relnamespace
+  where k.contype = 'f' and tn.nspname = 'public' and t.relname ~ '^(tc_|tops_)' and not (fn.nspname = 'public' and f.relname ~ '^(tc_|tops_)')
+union all select 'trigger', g.tgname::text, g.tgrelid::regclass::text from pg_trigger g join pg_class t on t.oid = g.tgrelid join pg_namespace tn on tn.oid = t.relnamespace where not g.tgisinternal and tn.nspname = 'public' and t.relname ~ '^tc_' and g.tgname <> 'tops_card_gate'
+union all select distinct 'view', r.ev_class::regclass::text, d.refobjid::regclass::text from pg_depend d join pg_rewrite r on r.oid = d.objid join pg_class t on t.oid = d.refobjid join pg_namespace tn on tn.oid = t.relnamespace where d.classid = 'pg_rewrite'::regclass and d.refclassid = 'pg_class'::regclass and tn.nspname = 'public' and t.relname ~ '^tc_' and r.ev_class <> d.refobjid;   -- NO ROWS. A row is something outside TOPS that would feel the card reset: STOP
+select count(*) as friend_matches, count(*) filter (where nullif(fmt ->> 'mid', '') is null) as without_a_number, count(*) - count(distinct coalesce(nullif(fmt ->> 'mid', ''), 'row ' || t.ctid::text)) as already_there_twice from public.tops_mp_results t;   -- for the record. Old doubles stay as they are; only new ones are dropped
 ```
 ### N: does the server see which page is asking? (after B, from any computer; not SQL)
 Changes nothing. The key is the public one in `game4.js` (`const LB={url,key}`). The first line must answer `4`, the second `5`.
