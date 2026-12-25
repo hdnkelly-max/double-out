@@ -11,7 +11,7 @@ def shazza():
     backbar(W, 2.5, -1.7, 1.7, rows=4); [pendant(W, x, 1.7, 2.9, 2.02, 95, .15) for x in (-.62, .75)]; light('AREA', (0, 1.2, 2.5), 30, kelvin(2900), 2., (0, 2.4, 1.2)); go(W, F, 'pub', 1.24, az=5)
 @card
 def tama():
-    W = new(); F = Fig('ttama', .14, .15, -34, skin=((150, 96, 70), .7, 1.35), shirt='#17181c', outfit=dict(kind='panel', c2='#7a1822', c3='#d8d2c4')); F.stance(.02); F.lean(-10); F.arm('R', .04, .12, .44, elbow=(1, -.4, .3), fwd=(.0, .0, 1), axis=(0, .8, -.4), curl=OPEN); F.arm('L', .20, -.30, .14, elbow=(.8, -.3, -.6)); F.look(14, 1, 3); F.settle(); t = F.tip('R', 'Middle'); hdart(W, (t.x - .24, t.y - .16, t.z + .19), (-.80, -.55, .10), '#d1161f', k=1.7); pub(W, 2.3, brd=None); go(W, F, 'pub', 1.30, az=4, f=2.4, dx=-.16)
+    W = new(); F = Fig('ttama', .14, .15, -34, skin=((150, 96, 70), .7, 1.35), shirt='#17181c', outfit=dict(kind='panel', c2='#7a1822', c3='#d8d2c4')); F.stance(.02); F.lean(-10); F.arm('R', .10, .03, .46, elbow=(1, -.4, .3), fwd=(.0, .1, 1), axis=(0, .8, -.4), curl=SOFT); F.arm('L', .20, -.30, .14, elbow=(.8, -.3, -.6)); F.look(14, 1, 3); F.settle(); t = F.tip('R', 'Middle'); hdart(W, (t.x - .24, t.y - .16, t.z + .19), (-.80, -.55, .10), '#d1161f', k=1.7); pub(W, 2.3, brd=None); go(W, F, 'pub', 1.36, az=4, f=2.4, dx=-.13)
 @card
 def kev():
     W = new(); F = Fig('tbenrobb', 0, 0, 18, shirt='#6a1c22', hair=('#a8a49c', .95, 1.6)); F.stance(.01); F.arm('R', .24, -.28, .0, elbow=(1, -.1, -.5), fwd=(-.8, -.4, .3), curl=FIST); F.arm('L', .13, -.10, .26, elbow=(.8, -.7, -.2), fwd=(-.5, .5, .6), axis=(-.2, 0, 1), curl=FLAT); F.look(-12, 2, -4); F.settle(); cig(W, F)

@@ -22,6 +22,8 @@ module.exports = async ({ arg, args, open, boot, shot, safe, log, out, url, root
         if (e.tagName === 'IMG' && e.currentSrc && !/^(data|blob):/.test(e.currentSrc)) { const k = (e.naturalWidth ? 'ART ' : 'BROKEN ') + e.currentSrc.replace(/^https?:\/\/[^/]+\//, '').split('?')[0]; if (!/^ART s4\/look\//.test(k) && !seen.has(k)) { seen.add(k); o.push(k); } } }
       for (const e of document.querySelectorAll('button,[role=button],a[href],input')) { if (!vis(e) || !top(e)) continue; const r = e.getBoundingClientRect(); if (r.height < 43 || r.width < 43) { const k = 'TAP ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' ' + cl(e); if (!seen.has(k)) { seen.add(k); o.push(k); } } }
       return o.slice(0, 40); }).catch(e => ['audit failed ' + e.message]); audit.push('== ' + n + '\n' + r.join('\n')); };
+  if (part === 'tests') { /* this branch's own browser tests, their words kept as a file: "rest tests look-creator s3-creator look-sw" */
+    for (const t of args.slice(1)) { const r = require('child_process').spawnSync('node', [path.join(root, 'tests', t + '.js'), root], { cwd: root, encoding: 'utf8', timeout: 540000 }); fs.writeFileSync(path.join(out, `test_${t}.txt`), `exit ${r.status}\n${r.stdout || ''}\n${String(r.stderr || '').slice(-3000)}`); log.push(`${t}: exit ${r.status}`); } return; }
   const p = await open(W, H, mob ? 2 : 1, mob);
   const cap = async (n, keep) => { if (!keep) await p.evaluate(() => document.querySelectorAll('#s4Hm,.s4sp-note').forEach(e => e.remove())); await shot(p, pre + n); await safe('audit ' + n, () => check(p, n)); };
   const step = (n, f, wait, keep) => safe(n, async () => { const r = await f(); if (r === false) { log.push(pre + n + ': no control'); return; } await p.waitForTimeout(wait || 1500); await cap(n, keep); });
@@ -69,6 +71,7 @@ module.exports = async ({ arg, args, open, boot, shot, safe, log, out, url, root
     await step('08_welcome', async () => { await ev(() => { TOPS_RB.close(); try { localStorage.removeItem('tops_s3_welcome'); } catch (e) {} save.totThrows = 400; persist(); showTitle(); }); }, 5000);
     await step('09_cards_here', () => ev(() => { document.querySelectorAll('#s3Wel').forEach(e => e.remove()); localStorage.setItem('tops_s3_welcome', '1'); TC_API.st().welPend = { picks: 3 }; showHub('play'); }), 4500);
     await clear(); await step('10_toast', () => ev(() => { TOPS_S4HOUSE.toast('Saved to the cloud'); try { achToast && achToast({ id: 'x', n: 'Ton club', d: 'First visit of 100 or more', t: 'R' }); } catch (e) {} }), 700);
+    for (const [w, h] of [[360, 640], [430, 932]]) { await p.setViewportSize({ width: w, height: h }); await step('10_toast_' + w, () => ev(() => { document.querySelectorAll('.ach-t').forEach(e => e.remove()); achToast({ id: 'x', n: 'Ton club', d: 'First visit of 100 or more', t: 'R' }); }), 900); } await p.setViewportSize({ width: 390, height: 844 });
     await step('11_menu', async () => { await tab('home'); await p.waitForTimeout(500); return click('#rbMenu'); }, 900); await step('12_reset_house', () => click('[data-hreset],#s4hhReset,.s4r-row:last-of-type'), 900);
   }
   if (part === 'deal') {

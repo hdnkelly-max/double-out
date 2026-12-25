@@ -10,7 +10,7 @@
   const IC = window.TOPS_ICON, ART = window.TOPS_ART;
   /* a level's picture: the new venue card when it is in the build, else the shipped plate */
   const VK = [['pub', 'kauri', 'kauri-arms', '0', 't0'], ['club', 'rsa', '1', 't1'], ['opens', 'regional', 'hall', '2', 't2'], ['dpnz', '3', 't3'], ['tt', 'tasman', 'transtasman', 'trans-tasman', '4', 't4'], ['tour', 'tc', 'protour', 'floor', '5', 't5'], ['palace', 'allypally', 'ally', '6', 't6']];
-  const venue = i => { i = Math.max(0, Math.min(6, i | 0)); for (const k of VK[i]) if (ART.has('venues/' + k + '_card.webp')) return ART('venues/' + k + '_card.webp'); return ART('ui/lv_' + i + '.webp', `s3/assets/rb/venue_t${i}.jpg`); };
+  const venue = i => { i = Math.max(0, Math.min(6, i | 0)); for (const k of VK[i]) if (ART.has('venues/' + k + '_card.webp')) return ART('venues/' + k + '_card.webp'); return `s3/assets/rb/venue_t${i}.jpg`; };
   /* the same room, cut to one thing you can read at 48 px wide (road), and the view from the oche for tonight's card (night) */
   const own = (n, i) => { i = Math.max(0, Math.min(6, i | 0)); return ART.has(`career/${n}_${i}.webp`) ? ART(`career/${n}_${i}.webp`) : ''; }, slice = i => own('road', i) || venue(i), night = i => own('night', i);
   const LV = ['Pub', 'Club', 'Opens', 'DPNZ', 'Tasman', 'Tour', 'Palace'];

@@ -33,7 +33,7 @@ def shot(look, size, az=0, el=4, lens=75, f=2., roll=0, focus=None, up=0.):
 def boxfront(kind):
     """the living-miniature front for epic and legendary cards: a real moulding with depth, seen in the camera's own frame, and an engraved-label plate at the base (the game writes the name on it)"""
     from mathutils import Matrix
-    cam = bpy.context.scene.camera; Z = CAM['size']; vf = 17. / cam.data.lens; d = CAM['fd'] - .34 * Z; hh = d * vf; hw = hh * 750 / 1050; W = K.World(9); L = kind == 'legendary'
+    bpy.context.view_layer.update(); cam = bpy.context.scene.camera; Z = CAM['size']; vf = 17. / cam.data.lens; d = CAM['fd'] - .34 * Z; hh = d * vf; hw = hh * 750 / 1050; W = K.World(9); L = kind == 'legendary'
     K.wood('wd_box', '#1c0d06', '#4a2712', '#7a4824', rough=(.12, .28), coat=1., wear=.35, dirt=.3, tone=.1); K.simple('lac_box', '#0b0c0f', .16, coat=1., bump=.05, var=.1); K.metal('gold_box', '#dba843', .15, '#6e4a14', .3); K.metal('br_box', '#c99a45', .20, '#5a3a12', .4)
     s = hh / .64      # moulding sizes were drawn for a bust card (half height .64 m)
     x0, x1, y0, y1, R = -hw * .925, hw * .925, -hh * .585, hh * .945, hw * .09; per = []

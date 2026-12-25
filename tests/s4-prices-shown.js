@@ -1,4 +1,4 @@
-// SHOWN PRICE = CHARGED PRICE (Producer 30 Nov 20:52: Q&D saw 'Renovate · $60' charge $500). Through the real buttons, ?s4=1, 390x844:
+// (Season 5: this is the old house, drawn only with ?look=0) SHOWN PRICE = CHARGED PRICE (Producer 30 Nov 20:52: Q&D saw 'Renovate · $60' charge $500). Through the real buttons, ?s4=1, 390x844:
 //  every RENOVATE (shack -> ... -> beach, and the mansion for a World Champion), every inside REPAIR and every outside REPAIR (Fix · $X),
 //  inside and outside ITEM BUYS (Buy · $X, Fix + buy · $X, a fence that replaces the broken one): the bank moves by exactly the $ on the
 //  button that was tapped, once. Hard cap 280 s.
@@ -26,7 +26,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'), shots = process.ar
   const sheet = async (p, tab) => { await p.evaluate(() => { const s = document.querySelector('#rbApp .s4hs-sh:not(.s4xo-sh)'); if (s) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); const x = document.querySelector('#rbApp .s4xo-sh [data-x]'); if (x) x.click(); }); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('#rbApp .s4hh-strip [data-hh="renovate"]').click()); await p.waitForTimeout(700);
     if (tab) { await p.evaluate(tb => { const b = document.querySelector('#rbApp .s4hs-sh [data-tb="' + tb + '"]'); if (b) b.click(); }, tab); await p.waitForTimeout(400); } };
   try {
-    const p = await mk('?s4=1');
+    const p = await mk('?s4=1&look=0');
     // ---------- RENOVATE: every stage ----------
     for (let t = 0; t < 6; t++) { await p.evaluate(() => { const s = document.querySelector('#rbApp .s4hs-sh:not(.s4xo-sh)'); if (s) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); const x = document.querySelector('#rbApp .s4xo-sh [data-x]'); if (x) x.click(); }); await p.waitForTimeout(200); await home(p, { bank: 2000000 }); await p.evaluate(t => { const c = career(); c.home = { tier: t, stage: t, rv: 1, repair: {}, log: [], owned: [], equipped: {}, styles: ['classic'], style: 'classic' };
         if (t === 5) c.circuit.history.push({ id: 'worlds', fin: 'W', level: 6, week: 1 }); TOPS_RB.open('home'); }, t); await p.waitForTimeout(700);

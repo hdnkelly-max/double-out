@@ -95,7 +95,7 @@
   function loginFix() { const l = document.getElementById('login'); if (!l || l.hidden || !l.classList.contains('s4r')) return;
     const bg = document.getElementById('loginBg'), want = 's3/plates/pub_walk.webp'; if (window.TOPS_LOOK) { if (bg && bg.hasAttribute('src')) { bg.removeAttribute('src'); bg.hidden = true; } }   /* the look's stage is the picture */ else if (bg && (bg.getAttribute('src') || '').indexOf(want) < 0) { bg.src = asset2(want); bg.hidden = false; }
     if (!l.dataset.s4p) { l.dataset.s4p = '1'; l.classList.add('s4p-lgn');
-      const w = l.querySelector('.lgn-wrap'); if (w && !l.querySelector('.s4p-tag')) l.insertAdjacentHTML('afterbegin', `<span class="s4p-tag">Season ${(window.TOPS_LAUNCH && TOPS_LAUNCH.season) || 4}</span>`);
+      const w = l.querySelector('.lgn-wrap'); if (w && !l.querySelector('.s4p-tag')) l.insertAdjacentHTML('afterbegin', '<span class="s4p-tag">Season ' + ((window.TOPS_LAUNCH && TOPS_LAUNCH.season) || 4) + '</span>');
       const p = l.querySelector('.s4r-p'); if (p) p.remove(); const pk = l.querySelector('.s4r-perks'); if (pk) pk.remove(); const v = l.querySelector('.lgn-venue'); if (v) v.hidden = true;
       const h = l.querySelector('.s4r-h'); if (h && !h.querySelector('em')) h.innerHTML = 'Start at the local.<br><em>Aim for the Palace.</em>';
       const g = document.getElementById('btnGoogle'); if (g) { if (inApp()) showHint(l, 'iab');
