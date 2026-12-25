@@ -6,13 +6,13 @@ R = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); D = os
 src = sys.argv[1]; only = next((a[5:].split(',') for a in sys.argv[2:] if a.startswith('only=')), None); F = os.path.join(R, 'tc/look/09castdata.js'); quad = {}
 if os.path.exists(F): m = re.search(r'"quad":(\{.*?\})', open(F).read()); quad = json.loads(m.group(1)) if m else {}
 for f in sorted(glob.glob(src + '/**/*', recursive=True)):
-    b = os.path.basename(f); m = re.match(r'([a-z]+)(?:_(bust|hero|win|face)(_shirt|_shadow)?)?\.(webp|json)$', b)
+    b = os.path.basename(f); m = re.match(r'([a-z]+)(?:_(bust|hero|win|face|joy|roar|gut)(_shirt|_shadow)?)?\.(webp|json)$', b)
     if not m or (only and m.group(1) not in only): continue
     if b.endswith('.json'): quad.update(json.load(open(f)))
     elif m.group(2): shutil.copy(f, os.path.join(D, b))
 keys, h, tot = {}, hashlib.md5(), 0
 for f in sorted(os.listdir(D)):
-    m = re.match(r'([a-z]+)_(bust|hero|win|face)(_shirt)?\.webp$', f); p = os.path.join(D, f); h.update(open(p, 'rb').read()); tot += os.path.getsize(p)
+    m = re.match(r'([a-z]+)_(bust|hero|win|face|joy|roar|gut)(_shirt)?\.webp$', f); p = os.path.join(D, f); h.update(open(p, 'rb').read()); tot += os.path.getsize(p)
     if m: keys.setdefault(m.group(1), set()).add('s' if m.group(3) else m.group(2)[0])
 job = open(os.path.join(R, 'blender/jobs/cast.py')).read(); c = re.search(r'CURVE = dict\((.*?)\)', job).group(1); curve = {k.strip(): float(v) for k, v in (x.split('=') for x in c.split(','))}; lm = float(re.search(r'LMAX = ([\d.]+)', job).group(1))
 data = dict(v=h.hexdigest()[:8], keys={k: ''.join(sorted(v)) for k, v in sorted(keys.items())}, quad={k: v for k, v in sorted(quad.items()) if k.split('_')[0] in keys}, curve=curve, lmax=lm)

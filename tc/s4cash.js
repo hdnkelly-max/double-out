@@ -44,7 +44,7 @@
     const bankEl = pl ? pl.querySelector('b') : hdr, bump = pl || hdr; const app = $id('rbApp');
     const bankFrom = Math.max(0, bankTo - amt);
     const cell = cashEl.closest('.rbw-cash') || cashEl;
-    const setCash = v => { cashEl.textContent = '+' + money(v); }, setBank = v => { if (bankEl) bankEl.textContent = money(v); if (pl && hdr) hdr.textContent = money(v); };
+    cashEl.classList.remove('s4c-pend'); const setCash = v => { cashEl.textContent = '+' + money(v); }, setBank = v => { if (bankEl) bankEl.textContent = money(v); if (pl && hdr) hdr.textContent = money(v); };
     S.on = true; document.documentElement.classList.add('s4cash'); cell.classList.add('s4c-cell');
     let done = false, raf = 0, timers = [], layer = null;
     const finish = how => { if (done) return; done = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
@@ -101,7 +101,7 @@
     const amt = num(c.textContent); seen = c; if (!(amt > 0)) return;
     const to = bankNow();
     // start from nothing straight away (no flash of the full prize before the count), unless reduced motion shows the end at once
-    if (!RM()) { c.textContent = '+$–'; const be = $id('rbBank'); if (be) be.textContent = money(Math.max(0, to - amt)); }   // ChatGPT P1: a dash, not $0, until the count starts
+    if (!RM()) { c.textContent = '+$–'; c.classList.add('s4c-pend'); setTimeout(() => c.classList.remove('s4c-pend'), 2500);   /* S5 look hides the dash (60moments.css) */ const be = $id('rbBank'); if (be) be.textContent = money(Math.max(0, to - amt)); }   // ChatGPT P1: a dash, not $0, until the count starts
     clearTimeout(pend); pend = setTimeout(() => { pend = 0; if ($id('rbRCash') === c && c.isConnected) run(c, amt, to); else { c.textContent = '+' + money(amt); const be = $id('rbBank'); if (be) be.textContent = money(to); done0(); } }, 350);
   } catch (e) { console.warn('s4 cash', e); } }
   let pend = 0; const done0 = () => { try { window.dispatchEvent(new CustomEvent('s4cash:done', { detail: { amt: 0 } })); } catch (e) {} };

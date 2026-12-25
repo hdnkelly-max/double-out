@@ -33,7 +33,7 @@ html.look:not(#_) .tc-load .tc-load-stage>:not(.lk-fig){position:relative;z-inde
 html.look:not(#_) .tc-load .lk-fig{position:absolute;inset:-20px calc(-1*var(--lk-gut)) 0;overflow:hidden}
 html.look:not(#_) .tc-load .lk-fig>i{position:absolute;inset:0;background:50% 30%/cover no-repeat;filter:brightness(.8)}
 html.look:not(#_) .tc-load .lk-fig::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,12,14,.35),rgba(11,12,14,0) 22%,rgba(11,12,14,0) 52%,rgba(11,12,14,.8) 84%,var(--lk-canvas))}
-html.look:not(#_) .tc-load .lk-fig img{position:absolute;left:66%;bottom:-38%;height:135%;width:auto;transform:translateX(-50%);filter:drop-shadow(0 18px 18px rgba(0,0,0,.6))}html.look:not(#_) .tc-load .lk-fig img.cast{bottom:-54%;height:160%;left:67%}
+html.look:not(#_) .tc-load .lk-fig img{position:absolute;left:66%;bottom:-38%;height:135%;width:auto;transform:translateX(-50%);filter:drop-shadow(0 18px 18px rgba(0,0,0,.6))}html.look:not(#_) .tc-load .lk-fig img.cast{bottom:-6%;height:101%;left:67%}
 html.look:not(#_) .tc-load .tc-lrow[hidden]{display:none!important}
 html.look:not(#_) .tc-load .lk-shut{display:flex;gap:10px;order:9;margin:0;padding:18px 0;border-top:1px solid var(--lk-line);font:500 14px/1.45 var(--lk-body);color:var(--lk-muted)}html.look:not(#_) .tc-load .lk-shut .lk-ic{flex:none;width:20px;height:20px}
 @media (min-width:1000px){html.look:not(#_) .tc-load .tc-load-stage{height:58vh}}

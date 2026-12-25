@@ -26,6 +26,8 @@ let src = [rawPage].concat(parts.map(f => { const r = roots.find(r => fs.existsS
 // window.TOPS_S3_HAVE (build.js, Season 3): a list of KEYS, the assets/ paths that have a redo at 's3/' + path, not files the page
 // asks for. Check each key's s3/ copy instead and take the list out of the literal scan (a new S3-only image has no assets/ original).
 let have = []; src = src.replace(/window\.TOPS_S3_HAVE\s*=\s*(\[[^\]]*\])/, (m, arr) => { try { have = JSON.parse(arr); } catch (e) { have = null; } return 'window.TOPS_S3_HAVE=[]'; });
+// window.TOPS_LOOK_FILES (build.js, the new look): names relative to s4/look/, not site paths. Every one must exist there; the list is then taken out of the literal scan (25 Dec: "ui/lv_0.webp" was read as a file at the site root).
+let look = []; src = src.replace(/window\.TOPS_LOOK_FILES\s*=\s*(\[[^\]]*\])/, (m, arr) => { try { look = JSON.parse(arr); } catch (e) { look = null; } return 'window.TOPS_LOOK_FILES=[]'; });
 const exists = p => roots.some(r => { try { return fs.statSync(path.join(r, p)).isFile(); } catch (e) { return false; } });
 // s3/manifest.json ships WITH the page, so it is read from the root the built page sits in first (the branch in ci.yml, the build
 // in release.yml), then the other roots. Reading the live site's first made every new Season 3 file fail CI until it was live
@@ -55,6 +57,7 @@ let opt0 = []; for (const r of mroots) { try { opt0 = JSON.parse(fs.readFileSync
 const missing = [...lit].filter(([p]) => !exists(p) && !opt0.includes(p));
 const fails = missing.map(([p, i]) => `missing ${p}   (named at: …${snip(i)}…)`);
 fails.push(...partFails); if (have === null) fails.push('window.TOPS_S3_HAVE is not a JSON list of paths');
+if (look === null) fails.push('window.TOPS_LOOK_FILES is not a JSON list'); for (const k of look || []) if (!exists('s4/look/' + k)) fails.push(`missing s4/look/${k}   (TOPS_LOOK_FILES)`);
 for (const k of have || []) if (!exists('s3/' + k)) fails.push(`missing s3/${k}   (TOPS_S3_HAVE says ${k} has a Season 3 redo)`);
 // Season 3 manifest
 const s3lit = [...lit.keys()].filter(p => p.startsWith('s3/')), s3dyn = [...dyn.keys()].filter(p => p.startsWith('s3/'));
@@ -71,7 +74,9 @@ if (manifest) {
   for (const d of s3dyn) if (!files.some(f => f.startsWith(d))) fails.push(`dynamic prefix ${d} has no file in s3/manifest.json`);
   // the manifest must be complete: every file shipped under s3/ is listed (an art file left out of it is unchecked)
   const walk = (r, d) => { let o = []; try { for (const e of fs.readdirSync(path.join(r, d), { withFileTypes: true })) { const q = d + '/' + e.name; if (e.isDirectory()) o = o.concat(walk(r, q)); else o.push(q); } } catch (e) {} return o; };
-  for (const r of roots) for (const f of walk(r, 's3')) if (f !== 's3/manifest.json' && !files.includes(f)) fails.push(`${f} is shipped but not listed in s3/manifest.json`);
+  // 25 Dec: judged on the build's own folder. The other root is the site as it is live now, and the release replaces its s3/ whole (release.yml: 'a file removed from src's s3/ is removed from main and Pages too'),
+  // so a picture this build dropped is not shipped; reading it there failed every build that deleted one, and would have stopped the release itself.
+  for (const r of own ? [own] : roots) for (const f of walk(r, 's3')) if (f !== 's3/manifest.json' && !files.includes(f)) fails.push(`${f} is shipped but not listed in s3/manifest.json`);
 }
 console.log(`asset-refs: manifest from ${mroots.find(r => fs.existsSync(path.join(r, 's3/manifest.json'))) || 'none'}; ${lit.size} literal paths (${lit.size - missing.length} present), ${have && have.length ? `TOPS_S3_HAVE ${have.length} redos, ` : ''}${dyn.size} run-time prefixes${manifest ? `, s3/manifest.json ${manifest.files.length} files` : ''}`);
 if (dyn.size) console.log('  run-time prefixes (not checkable statically; tests/launch-cost.js catches their 404s at run time): ' + [...dyn.keys()].join(' '));
