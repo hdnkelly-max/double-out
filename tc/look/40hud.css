@@ -377,11 +377,15 @@ html.look #s4Intro .stk{display:flex;align-items:baseline;gap:8px;white-space:no
 html.look:not(#_) #s4Intro .fact,html.look:not(#_) #s4Intro .rule{margin:0;text-align:left;font:500 15px/1.3 var(--hu-b);color:var(--hu-mut)}html.look:not(#_) #s4Intro .rule{color:var(--hu-ink)}
 html.look:not(#_) #s4Intro .go{display:block;padding:6px 0 0}
 html.look:not(#_) #s4Intro .go span{display:flex;align-items:center;justify-content:center;min-height:58px;padding:3px 20px 0;border-radius:10px;background:var(--hu-red);color:#fff;font:400 26px/1 var(--hu-d);letter-spacing:.04em;box-sizing:border-box;box-shadow:none;opacity:1;animation:none!important;transition:none}
+html.look:not(#_) #s4Intro .pl.op .pt-n{animation-delay:calc(.24s + var(--fo-op,0ms))}
+/* an owned walk-on effect: its light is on the man as well as behind him */
+html.look:not(#_) #s4Intro .fo>#tcFx.fo-fx{position:absolute!important;inset:0!important;z-index:0!important}html.look:not(#_) #s4Intro .fo>#tcFx.low{transform:translateY(-34%)}
+html.look:not(#_) #s4Intro .pl.fxon .ph img{animation:foLit 1s ease-out both}@keyframes foLit{0%{filter:none}7%{filter:brightness(1.55)}15%{filter:brightness(1.02)}24%{filter:brightness(1.4)}100%{filter:brightness(1)}}
 /* in: the room settles, the title drops, they step in from their own sides, the names and the button land. All done by 0.66 s */
 html.look #s4Intro .fo-bg{animation:foBg .66s cubic-bezier(.2,.7,.2,1) both}@keyframes foBg{from{transform:scale(1.07)}}
 html.look #s4Intro .hdr{animation:foT .36s .04s cubic-bezier(.2,.8,.2,1) both}@keyframes foT{from{opacity:0;transform:translateY(-14px)}}
 html.look #s4Intro .pl.me .ph{animation:foL .44s .08s cubic-bezier(.2,.9,.2,1) both}@keyframes foL{from{opacity:0;transform:translateX(-46%)}}
-html.look #s4Intro .pl.op .ph{animation:foR .44s .13s cubic-bezier(.2,.9,.2,1) both}@keyframes foR{from{opacity:0;transform:translateX(46%)}}
+html.look #s4Intro .pl.op .ph{animation:foR .44s calc(.13s + var(--fo-op,0ms)) cubic-bezier(.2,.9,.2,1) both}@keyframes foR{from{opacity:0;transform:translateX(46%)}}
 html.look #s4Intro .pt-n{animation:foU .34s .24s cubic-bezier(.2,.9,.2,1) both}html.look #s4Intro .fo-ft{animation:foU .34s .32s cubic-bezier(.2,.9,.2,1) both}@keyframes foU{from{opacity:0;transform:translateY(18px)}}
 @media (max-width:370px),(max-height:700px){html.look:not(#_) #s4Intro .fo{--px:16px;padding-top:calc(env(safe-area-inset-top,0px) + 14px)}html.look:not(#_) #s4Intro .go span{min-height:52px}html.look #s4Intro .fo-ft{gap:8px;padding-top:12px}html.look #s4Intro .fo-row{padding-top:11px}}
 @media (min-width:800px),(orientation:landscape){html.look:not(#_) #s4Intro .fo{--px:32px;--mid:clamp(230px,27vw,380px)}html.look:not(#_) #s4Intro .fo-bg{background-position:50% 42%}

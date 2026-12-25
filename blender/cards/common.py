@@ -18,8 +18,8 @@ def up2(F, s='LR', x=.30, z=.40, f=.05, curl=FIST, elbow=(1, .0, .15), j=.0):
     for q in s: F.arm(q, x, z, f, elbow=elbow, fwd=(-.10, 1, 0), axis=(-1, 0, .25), curl=curl)
 def facepalm(F, s='LR'):
     for q in s: F.arm(q, .16, .36, .19, elbow=(1, .1, .5), fwd=(-.45, .85, -.15), axis=(-.8, .1, .5), curl=dict(Index=(14, 22, 12), Middle=(12, 20, 12), Ring=(14, 22, 12), Pinky=(18, 24, 14)))
-def headhold(F, s='LR', z=.44):
-    for q in s: F.arm(q, .27, z, .05, elbow=(1, .15, .35), fwd=(-.55, .80, -.05), axis=(-.2, .1, 1), curl=dict(Index=(20, 30, 18), Middle=(20, 30, 18), Ring=(22, 32, 18), Pinky=(24, 34, 20)))
+def headhold(F, s='LR', z=.47):
+    for q in s: F.arm(q, .20, z, .07, elbow=(1, .15, .35), fwd=(-.55, .80, -.05), axis=(-.2, .1, 1), curl=dict(Index=(20, 30, 18), Middle=(20, 30, 18), Ring=(22, 32, 18), Pinky=(24, 34, 20)))
 def darthand(W, F, s='R', n=1, fl='#d1161f', d=None, sc=1.25, barrel='tung', roll=.3):
     """dart(s) between finger and thumb, tip toward d"""
     p = (F.tip(s, 'Index') + F.tip(s, 'Thumb')) / 2; d = d or F.d(0, .05, 1)

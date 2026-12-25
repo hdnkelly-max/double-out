@@ -1,0 +1,8 @@
+# the sheet the critic judges eyes by: the same head open and shut at one size, every stage of a blink from three sides, wince, smirk, and all of it at phone size:  python3 tools/act/eye_open_shut.py <key> <out.jpg>
+import sys, os, numpy as np; R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, R + '/blender/lib'); import faceshape as F; from PIL import Image, ImageDraw
+k = sys.argv[1]; s = F.Face(k).build(); at = [s.L[1][0], (s.L[F.REU][:, 1].mean() + s.L[F.LEU][:, 1].mean()) / 2, .1]; B = lambda a: dict(blinkL=a, blinkR=a); lab = lambda a, t: (lambda i: (ImageDraw.Draw(i).text((8, 6), t, fill=(235, 235, 235)), np.asarray(i))[1])(Image.fromarray(a)); W = 1600; fov = 3.5 * s.q; rows = []
+for y, n in ((0, 'front'), (40, '3/4')): rows.append(np.hstack([lab(s.shot(B(a), 800, 380, at=at, fov=fov, yaw=y), f'{k} {n} {t}') for a, t in ((0, 'open'), (1, 'shut'))]))
+for y, n in ((0, 'front'), (40, '3/4'), (78, 'side')): rows.append(np.hstack([lab(s.shot(B(a), 400, 200, at=at, fov=3.9 * s.q, yaw=y), f'{n} {int(a * 100)}%') for a in (.25, .5, .75, 1)]))
+ex = ('neutral', 'blink', 'wince', 'pleased', 'grin', 'shout', 'focus', 'gutted'); big = [s.shot(F.EXPR[e], 800, 960) for e in ex]; sm = lambda a, w, h: Image.fromarray(a).resize((w, h), Image.LANCZOS)
+for r in (big[:4], big[4:]): rows.append(np.hstack([lab(np.asarray(sm(a, 400, 480)), e) for a, e in zip(r, ex[:4] if r is big[:4] or r[0] is big[0] else ex[4:])]))
+ph = Image.new('RGB', (W, 180), (11, 12, 14)); [ph.paste(sm(a, 125, 150), (20 + i * 195, 15)) for i, a in enumerate(big)]; rows.append(np.asarray(ph)); Image.fromarray(np.vstack(rows)).save(sys.argv[2], quality=92)

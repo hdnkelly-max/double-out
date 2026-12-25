@@ -243,7 +243,7 @@ def cap(W, F, col='#16181d', brim=None, back=False, z=None, logo=None, tilt=0., 
             for k in range(6): a = k * pi / 3 + .52; W.tube(n, [(rx * 1.004 * (max(0, 1 - v ** 2.2)) ** (1 / 2.2) * math.cos(a), ry * 1.004 * (max(0, 1 - v ** 2.2)) ** (1 / 2.2) * math.sin(a), rx * .742 * v) for v in np.linspace(0, .99, 14)], .0009, 4)
             if logo and not back: W.text('lg_w' if simple('lg_w', '#f4f0e8', .8) or 1 else '', logo, .030, (0, -ry * .985, rx * .30), (-.35, 0, 0), BB, ex=.002)
 def bucket(W, F, col='#20262b', trim='#3f7f4a', z=None, tilt=0.):
-    z = z if z is not None else F.tucked; cx, cy, rx, ry = F.ring(z, .006, 90); n, t = 'bk_' + col[1:], 'bk_' + trim[1:]; cloth(n, col, None, 700., sheen=.2); cloth(t, trim, None, 700., sheen=.2)
+    z = z if z is not None else F.tucked; cx, cy, rx, ry = F.ring(z, .013, 90); n, t = 'bk_' + col[1:], 'bk_' + trim[1:]; cloth(n, col, None, 700., sheen=.2); cloth(t, trim, None, 700., sheen=.2)
     with W.m4(F.head()):
         with W.at(cx, cy, z, 0, tilt):
             R = lambda v: 1.0 - .13 * v; W.grid(n, lambda u, v: (rx * R(v) * math.cos(2 * pi * u), ry * R(v) * math.sin(2 * pi * u), rx * .72 * v), 49, 8); W.grid(n, lambda u, v: (rx * .87 * v * math.cos(2 * pi * u), ry * .87 * v * math.sin(2 * pi * u), rx * .72 + .006 * (1 - v ** 4)), 49, 6)

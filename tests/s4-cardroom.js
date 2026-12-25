@@ -1,5 +1,6 @@
 // Card Room screen (new homes): the arrow opens it, the plate loads, your best cards sit in the wall frames (rarity first), the Back button is 44px and on screen, the binders and the door sit on screen,
 // Escape/door close it, the binders open the collection. Embedded boxes match Director's cardroom.json. usage: node tests/s4-cardroom.js [dir]  (SHOTS=<folder> saves screenshots)
+// 25 Dec: the screen is checked from the old home (?look=0), which has its arrow; the way in from Your Place is checked by a tap in tests/s5-yourplace.js (9)
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')); const SH = process.env.SHOTS;
 const DATA = JSON.parse(fs.readFileSync(path.join(dir, 's3/town/art/home/home_new.json'), 'utf8')).homes;
@@ -14,7 +15,7 @@ const DATA = JSON.parse(fs.readFileSync(path.join(dir, 's3/town/art/home/home_ne
     await p.addInitScript(() => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); localStorage.setItem('tops_s4hh_v', '9'); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} });
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co|youtube/, r => r.abort());
     try {
-      await p.goto(base + '?s4=1&homenew=1', { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_HSLOT && window.TOPS_S4HOUSE, null, { timeout: 240000 }); await p.waitForTimeout(500);
+      await p.goto(base + '?s4=1&homenew=1&look=0', { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TOPS_HSLOT && window.TOPS_S4HOUSE, null, { timeout: 240000 }); await p.waitForTimeout(500);
       await p.evaluate(() => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; career().bank = 3000; persist(); $('login').hidden = true; showHub(); }); await p.waitForTimeout(800);
       const gone = () => p.waitForFunction(() => !document.querySelector('.s4cr'), null, { timeout: 5000 }).catch(() => {});   /* the room fades out for 170 ms: a slow runner needs longer than a fixed wait */
       const J = JSON.parse(fs.readFileSync(path.join(dir, 's3/s4home/cardroom/cardroom.json'), 'utf8')); const EM = await p.evaluate(() => TOPS_S4CR.CR);
