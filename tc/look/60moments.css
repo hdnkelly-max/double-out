@@ -324,3 +324,8 @@ html.look:not(#_) .tcpk__rays{background:radial-gradient(closest-side,rgba(255,2
 html.look:not(#_) .tcpk__row .tc.is-missed .tc__tag,html.look:not(#_) .tcpk__row .tc.is-behind .tc__tag{display:none!important}
 html.look:not(#_) #s3Sheet.s5promo .p45-img{background:var(--vn,none) 50% 50%/cover no-repeat!important}html.look:not(#_) #s3Sheet.s5promo .p45-img>*{display:none}
 html.look:not(#_) #s3Sheet.s5promo.mo-up .lkv{display:none!important}
+/* the pleased portrait is head, collar and raised fist: it ends in the dark above the low hand, and that edge always lies behind the words, the rewards or the plinth */
+html.look:not(#_) .mo-fig.joy .in{-webkit-mask:linear-gradient(#000 43%,transparent 48.5%);mask:linear-gradient(#000 43%,transparent 48.5%)}
+html.look:not(#_) #rbApp .mo-won .mo-fig.joy.cast .in{height:190%;bottom:-66%}html.look:not(#_) #rbApp .mo-won.mo-open .mo-fig.joy.cast .in{height:138%;bottom:-48%}
+html.look:not(#_) #s4Lvl.mo-lv .mo-fig.joy.full .in{height:142%;bottom:-52%}
+html.look:not(#_) #s3Sheet.mo-up .mo-fig.joy.cast .in{height:200%;bottom:-97%}
