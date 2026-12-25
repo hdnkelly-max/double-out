@@ -1,0 +1,3 @@
+PASS: Try again shows with the offline message, one tap is one boot, a double tap does not start two, and an answer clears it
+
+exit 0

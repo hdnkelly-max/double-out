@@ -1,0 +1,4 @@
+{"360":{"card":true,"cardOnce":true,"creep":[20,27.3],"label":"Loading the venue…","noBack":true,"jump":61.4,"capped":69.9,"safe":{"footBottom":612,"logoTop":14,"H":640,"W":360,"side":16},"pct":"60%","full":100,"gone":true,"pctReal":"60%","gonePath":{"pctMid":"40%","barMid":45.1,"bar":"100%","pct":"100%"}},"390":{"card":true,"cardOnce":true,"creep":[20,27.3],"label":"Loading the venue…","noBack":true,"jump":61.4,"capped":69.9,"safe":{"footBottom":816,"logoTop":14,"H":844,"W":390,"side":16},"pct":"60%","full":100,"gone":true,"pctReal":"60%","gonePath":{"pctMid":"40%","barMid":45.1,"bar":"100%","pct":"100%"}}}
+ld-screen PASS (390 + 360)
+
+exit 0

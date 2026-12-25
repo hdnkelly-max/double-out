@@ -1,0 +1,67 @@
+0s open / {"width":390,"height":844}
+3s ok   new 390: the title never offered New career
+5s ok   new 390: a tap where New career first appeared starts a career and opens the hub
+8s ok   new 390: Play tonight can be tapped
+8s ok   new 390: the match is live
+8s ok   new 390: page errors
+9s open / {"width":390,"height":844}
+18s ok   still 390: the red button moved
+18s ok   still 390: the first point now hits btnNewCareer
+18s ok   season: the title and loader say Season 4, From the Kauri to the Palace, on that season's save
+18s open / {"width":360,"height":640}
+22s ok   new 360: the title never offered New career
+24s ok   new 360: a tap where New career first appeared starts a career and opens the hub
+27s ok   new 360: Play tonight can be tapped
+28s ok   new 360: the match is live
+28s ok   new 360: page errors
+28s open / {"width":360,"height":640}
+37s ok   still 360: the red button moved
+37s ok   still 360: the first point now hits btnNewCareer
+37s open ?firstdart=0 390
+41s ok   creator: the title offers New career
+44s ok   creator: New career opens the creator
+44s ok   creator: That's me can be tapped
+44s ok   creator: a career and the hub
+48s ok   creator: Play tonight can be tapped
+49s ok   creator: the match is live
+49s open / {"width":390,"height":844}
+57s ok   cont 390: Continue opens the hub on the same career
+57s ok   cont 390: the red button jumped 10 px while it could be tapped (its own entrance is 14)
+57s ok   cont 390: page errors
+60s ok   cont 390: Play tonight can be tapped
+63s ok   cont 390: the match is live
+63s open / {"width":360,"height":640}
+71s ok   cont 360: Continue opens the hub on the same career
+71s ok   cont 360: the red button jumped 0 px while it could be tapped (its own entrance is 14)
+71s ok   cont 360: page errors
+74s ok   cont 360: Play tonight can be tapped
+75s ok   cont 360: the match is live
+75s open / {"width":390,"height":844}
+85s ok   cont 390: Continue opens the hub on the same career
+85s ok   cont 390: the red button jumped 7 px while it could be tapped (its own entrance is 14)
+85s ok   cont 390: page errors
+87s ok   cont 390: Play tonight can be tapped
+88s ok   cont 390: the match is live
+88s open / 390
+93s ok   five new: the title never offered New career
+93s ok   five new: the title and loader say Season 5, The Great Hall, on that season's save
+94s ok   five new: a tap on New career starts a career and opens the hub
+97s ok   five new: Play tonight can be tapped
+98s ok   five new: the match is live
+98s ok   five new: page errors
+98s open / {"width":390,"height":844}
+107s ok   five cont: Continue opens the hub on the same career
+108s ok   five cont: the red button jumped 10 px while it could be tapped (its own entrance is 14)
+108s ok   five cont: the title and loader say Season 5, The Great Hall, on that season's save
+108s ok   five cont: page errors
+111s ok   five cont: Play tonight can be tapped
+111s ok   five cont: the match is live
+111s open / 390
+118s ok   signin: the title offers sign in
+118s ok   signin: the sign-in screen opens
+120s ok   signin: the Google button can be tapped
+122s ok   signin: Google is asked for
+{"new 390":{"career":true,"name":"You","bank":60,"msg":false,"title":false,"creator":false,"hub":true,"login":false,"match":false},"still 390":{"frames":172,"moved":14,"firstY":626,"lastY":612},"season":{"sw":4,"key":"doubleout_s4:guest","title":"Season 4 From the Kauri to the Palace","loader":"\"Season 4  From the Kauri to the Palace\""},"new 360":{"career":true,"name":"You","bank":60,"msg":false,"title":false,"creator":false,"hub":true,"login":false,"match":false},"still 360":{"frames":238,"moved":14,"firstY":449,"lastY":435},"creator":{"career":true,"name":"You","bank":60,"msg":false,"title":false,"creator":false,"hub":true,"login":false,"match":false},"cont 390":{"career":true,"name":"Tester","bank":777,"msg":false,"title":false,"creator":false,"hub":true,"login":false,"match":false},"cont 360":{"career":true,"name":"Tester","bank":777,"msg":false,"title":false,"creator":false,"hub":true,"login":false,"match":false},"five new":{"sw":5,"key":"doubleout_s5:guest","title":"Season 5 The Great Hall","loader":"\"Season 5  The Great Hall\""},"five cont":{"sw":5,"key":"doubleout_s5:guest","title":"Season 5 The Great Hall","loader":"\"Season 5  The Great Hall\""},"signin":"google"}
+title-taps PASS
+
+exit 0

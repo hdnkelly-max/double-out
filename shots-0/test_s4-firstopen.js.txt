@@ -1,0 +1,3 @@
+s4-firstopen PASS (slow phone: no old screen paints, S4 loader from the first frame, S4 welcome; works with storage blocked; S4 sign-in; Open in Safari in an app browser; ?s4=0 untouched)
+
+exit 0

@@ -1,0 +1,4 @@
+console A bad HTTP response code (404) was received when fetching the script.
+390 stage {"ready":true,"gl":true,"o":{"scene":"palace","who":"hayden","name":"Hayden"},"f":"tall","dpr":0.6,"frames":243} wide []
+360 stage {"ready":true,"gl":true,"o":{"scene":"palace","who":"hayden","name":"Hayden"},"f":"tall","dpr":0.6,"frames":400} wide []
+1568 stage {"ready":true,"gl":true,"o":{"scene":"palace","who":"hayden","name":"Hayden"},"f":"wide","dpr":0.6,"frames":297} wide []
