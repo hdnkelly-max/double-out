@@ -105,6 +105,73 @@ begin
 end $$;
 revoke all on function public.tops_season_set(text, text) from public, anon, authenticated;
 
+-- ---------- the Season 5 save ----------
+create table if not exists public.tops_saves_s5 (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  data jsonb not null,
+  sv bigint not null check (sv >= 1),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now());
+alter table public.tops_saves_s5 enable row level security;
+drop policy if exists tops_saves_s5_own_select on public.tops_saves_s5;
+create policy tops_saves_s5_own_select on public.tops_saves_s5 for select using ((select auth.uid()) = user_id);
+revoke all on public.tops_saves_s5 from anon, authenticated;
+grant select on public.tops_saves_s5 to authenticated;      -- read your own (RLS); every write goes through the functions
+
+create table if not exists public.tops_s5_conflict (
+  id bigserial primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  at timestamptz not null default now(),
+  reason text,
+  server_sv bigint,
+  data jsonb not null,
+  resolved_at timestamptz);
+alter table public.tops_s5_conflict enable row level security;
+drop policy if exists tops_s5_conflict_own_select on public.tops_s5_conflict;
+create policy tops_s5_conflict_own_select on public.tops_s5_conflict for select using ((select auth.uid()) = user_id);
+revoke all on public.tops_s5_conflict from anon, authenticated;
+grant select on public.tops_s5_conflict to authenticated;
+revoke all on sequence public.tops_s5_conflict_id_seq from anon, authenticated;
+
+-- Season 4 progress that never reached the server (a phone that was offline when the season closed). For a person to look at; nothing reads it.
+create table if not exists public.tops_s4_late (
+  id bigserial primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  at timestamptz not null default now(),
+  data jsonb not null);
+alter table public.tops_s4_late enable row level security;
+revoke all on public.tops_s4_late from anon, authenticated;
+revoke all on sequence public.tops_s4_late_id_seq from anon, authenticated;
+
+-- ---------- Season 4, summed up ----------
+-- the career in a save: a Run in progress (slot 'run') parks it in slots.career
+create or replace function public.tops_s4_career(d jsonb) returns jsonb language sql immutable set search_path = '' as $$
+  select case when d ->> 'slot' = 'run' then d #> '{slots,career,career}' else d -> 'career' end $$;
+create or replace function public.tops_fin_rank(f text) returns int language sql immutable set search_path = '' as $$
+  select coalesce(array_position(array['G','L128','L64','L32','L16','QF','SF','F','W'], f), 0) $$;
+-- a whole number out of a save, whatever is in the field (a save is the player's own data: junk in it never stops the archive)
+create or replace function public.tops_int(x text) returns int language sql immutable set search_path = '' as $$
+  select case when x ~ '^-?[0-9]{1,9}(\.[0-9]+)?$' then trunc(x::numeric)::int end $$;
+create or replace function public.tops_s4_summary(d jsonb) returns jsonb language sql immutable set search_path = '' as $$
+  with c as (select public.tops_s4_career(d) as car), k as (select car, car -> 'circuit' as c from c),
+  hist as (select h from k, jsonb_array_elements(case when jsonb_typeof(k.c -> 'history') = 'array' then k.c -> 'history' else '[]'::jsonb end) h where jsonb_typeof(h) = 'object'),
+  tit as (select t from k, jsonb_array_elements(case when jsonb_typeof(k.c -> 'titles') = 'array' then k.c -> 'titles' else '[]'::jsonb end) t where jsonb_typeof(t) = 'object'),
+  wf as (select f from (select h ->> 'fin' as f from hist where h ->> 'id' = 'worlds' union all select t ->> 'finish' from tit where t ->> 'ev' = 'worlds') x
+         where public.tops_fin_rank(f) > 0 order by public.tops_fin_rank(f) desc limit 1)
+  select jsonb_strip_nulls(jsonb_build_object(
+    'name', case when jsonb_typeof(d -> 'name') = 'string' then d ->> 'name' end,
+    'level', least(greatest(coalesce(public.tops_int(k.c ->> 'level'), 0), 0), 6),
+    'titles', (select count(*) from tit where t ->> 'finish' = 'W'),
+    'worldsWon', (select count(*) from tit where t ->> 'finish' = 'W' and t ->> 'ev' = 'worlds'),
+    'bestLeg', (select case when public.tops_int(k.car #>> '{best,leg}') between 9 and 98 then public.tops_int(k.car #>> '{best,leg}') end),
+    'n180', coalesce(public.tops_int(k.car ->> 't180'), 0),
+    'hf', nullif(coalesce(public.tops_int(k.car #>> '{best,hf}'), 0), 0),
+    'wins', coalesce(public.tops_int(k.car ->> 'wins'), 0),
+    'matches', coalesce(public.tops_int(k.car ->> 'wins'), 0) + coalesce(public.tops_int(k.car ->> 'losses'), 0),
+    'worldsFurthest', (select f from wf),
+    'events', (select count(*) from hist))) from k $$;
+revoke all on function public.tops_s4_career(jsonb), public.tops_fin_rank(text), public.tops_int(text), public.tops_s4_summary(jsonb) from public, anon, authenticated;
+
 -- THE STANDINGS, one rule used by the preview (live tables) and the archive (frozen tables). One row per player: everyone with a save that was played, joined to their
 -- leaderboard row by the save's own leaderboard id, plus anyone on the leaderboard with no save. The SAVE decides level, titles, Worlds and matches; the leaderboard
 -- row supplies averages (face = the player model they picked, so the wall can draw them), high checkout, trophies and the best leg it kept across careers. Missing = null, never 0. 'You' (the placeholder) is never a name.
