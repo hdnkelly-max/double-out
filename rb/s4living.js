@@ -10,6 +10,7 @@
 (function () {
   'use strict';
   const UI = window.TOPS_S3UI, LIV = () => window.TOPS_LIVING; if (!window.TOPS_S4FLAG || !UI) return;
+  const SN = (window.TOPS_LAUNCH && TOPS_LAUNCH.season) || 4, LAST = SN - 1;   // the season in play and the one that just finished
   const $id = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const f1 = x => x == null || !isFinite(x) ? '–' : (Math.round(x * 10) / 10).toFixed(1);
@@ -106,23 +107,23 @@
       loadHof().then(reHof, reHof); return `<div class="s4l-wall" aria-busy="true"><h2>HALL OF FAME</h2><p class="s4l-note" role="status">Loading the wall…</p></div>`; }
     if (Date.now() - HOFAT > 120000) loadHof().then(reHof, () => {});
     const sn = f === 'all' ? null : +f.slice(1);
-    const ms = HOF.mates.filter(m => sn == null || m.seasons.some(s => s.s === sn)).sort((a, b) => (b.you ? 1 : 0) - (a.you ? 1 : 0) || FR[a.frame] - FR[b.frame] || b.seasons.length - a.seasons.length);
-    const seg = ['s1', 's2', 's3', 's4', 'all'].map(x => `<button type="button" aria-pressed="${x === f}" data-s4l="hof" data-a="${x}" data-replace="1">${x === 'all' ? 'All' : x.toUpperCase()}</button>`).join('');
+    const ms = HOF.mates.filter(m => sn == null ? SN < 5 || m.seasons.length : m.seasons.some(s => s.s === sn)).sort((a, b) => (b.you ? 1 : 0) - (a.you ? 1 : 0) || FR[a.frame] - FR[b.frame] || b.seasons.length - a.seasons.length);
+    const seg = Array.from({ length: SN }, (_, i) => 's' + (i + 1)).concat('all').map(x => `<button type="button" aria-pressed="${x === f}" data-s4l="hof" data-a="${x}" data-replace="1">${x === 'all' ? 'All' : x.toUpperCase()}</button>`).join('');
     const recs = HOF.records.filter(r => sn == null || r.season === sn);
     let table = '';
-    if (sn === 3) { const rows = ms.map(m => ({ m, s: m.seasons.find(x => x.s === 3) })).filter(x => x.s && x.s.wins != null);
-      if (rows.length) table = `<div class="s4l-box"><div class="s4l-pad s4l-sp"><span class="s4h-k gold">Season 3 · final standings</span><span class="s4h-k">${rows.length} played</span></div><div class="s4l-tw"><table class="seas"><thead><tr><th>Player</th><th>Reached</th><th>W–L</th><th>Avg</th><th>Leg</th><th>180s</th><th>High</th></tr></thead><tbody>
-        ${rows.sort((a, b) => (b.s.level || 0) - (a.s.level || 0) || (b.s.wins || 0) - (a.s.wins || 0)).map(({ m, s }) => `<tr><td><b>${esc(first(m.name))}</b></td><td>${s.level === 6 ? '<b>Palace</b>' : LVN[s.level] || '–'}</td><td>${s.wins}–${Math.max(0, (s.matches || 0) - s.wins)}</td><td>${f1(s.avg)}</td><td>${s.bestLeg || '–'}</td><td>${s.n180 != null ? s.n180 : '–'}</td><td>${s.hiCheckout || '–'}</td></tr>`).join('')}</tbody></table></div></div>`; }
+    if (sn && sn < SN) { const rows = ms.map(m => ({ m, s: m.seasons.find(x => x.s === sn) })).filter(x => x.s && x.s.wins != null);
+      if (rows.length) table = `<div class="s4l-box"><div class="s4l-pad s4l-sp"><span class="s4h-k gold">Season ${sn} · final standings</span><span class="s4h-k">${rows.length} played</span></div><div class="s4l-tw"><table class="seas"><thead><tr><th>Player</th><th>Reached</th><th>W–L</th><th>Avg</th><th>Leg</th><th>180s</th><th>High</th></tr></thead><tbody>
+        ${rows.sort((a, b) => (a.s.rank || 99) - (b.s.rank || 99) || (b.s.level || 0) - (a.s.level || 0) || (b.s.wins || 0) - (a.s.wins || 0)).map(({ m, s }) => `<tr><td><b>${esc(first(m.name))}</b></td><td>${s.level === 6 ? '<b>Palace</b>' : LVN[s.level] || '–'}</td><td>${s.wins}–${Math.max(0, (s.matches || 0) - s.wins)}</td><td>${f1(s.avg)}</td><td>${s.bestLeg || '–'}</td><td>${s.n180 != null ? s.n180 : '–'}</td><td>${s.hiCheckout || '–'}</td></tr>`).join('')}</tbody></table></div></div>`; }
     return `<div class="s4l-wall"><h2>HALL OF FAME</h2><div class="s4l-seg" role="group" aria-label="Season">${seg}</div>
-      ${ms.length ? `<div class="frames${ms.length <= 2 ? ' two' : ''}">${ms.map(m => { const s = sn == null ? null : m.seasons.find(x => x.s === sn); return `<button type="button" class="fr ${m.frame || 'bronze'}" data-s4l="plaque" data-a="${esc(m.id)}">${m.you ? '<span class="you">YOU</span>' : ''}${head(m.name, '', 1)}<span class="pl"><b>${esc(first(m.name))}</b><small>${esc(plateLine(m, s))}</small></span></button>`; }).join('')}</div>` : `<p class="s4l-note">Nobody on the wall for Season ${sn} yet.</p>`}</div>
+      ${ms.length ? `<div class="frames${ms.length <= 2 ? ' two' : ''}">${ms.map(m => { const s = sn == null ? null : m.seasons.find(x => x.s === sn); return `<button type="button" class="fr ${m.frame || 'bronze'}" data-s4l="plaque" data-a="${esc(m.id)}">${m.you ? '<span class="you">YOU</span>' : ''}${head(m.name, '', 1)}<span class="pl"><b>${esc(first(m.name))}</b><small>${esc(plateLine(m, s))}</small></span></button>`; }).join('')}</div>` : `<p class="s4l-note">${sn === SN && SN > 4 ? `Season ${sn} is being played now. It goes on the wall when it finishes.` : `Nobody on the wall for Season ${sn} yet.`}</p>`}</div>
       ${table}
       ${recs.length ? `<div class="s4l-box">${recs.map(r => `<div class="rec">${head(r.holder, '', 1)}<span><small>${esc(r.label)}</small><b>${esc(first(r.holder))} · Season ${r.season}</b></span><span class="v">${esc(r.value)}</span></div>`).join('')}</div>` : ''}
       <p class="s4l-foot">Bronze for every career. Silver for a record or a Worlds final. Gold for a world champion.</p>`; }
   function plaque(id) { const m = HOF && HOF.mates.find(x => x.id === id); if (!m) return hofView();
-    const w = wcSeasons(m), titles = m.seasons.filter(s => s.title).length, s3 = m.seasons.find(s => s.s === 3 && s.wins != null);
+    const w = wcSeasons(m), titles = m.seasons.filter(s => s.title).length, s3 = m.seasons.filter(s => s.s < SN && s.wins != null).slice(-1)[0];
     return `<div class="s4l-who">${`<div class="fr ${m.frame || 'bronze'} solo">${m.you ? '<span class="you">YOU</span>' : ''}${head(m.name, '', 1)}<span class="pl"><b>${esc(first(m.name))}</b><small>${esc(plateLine(m))}</small></span></div>`}
       <div>${w.length ? `<span class="s4l-wc">WORLD CHAMPION · SEASON${w.length > 1 ? 'S' : ''} ${w.join(' & ')}</span>` : ''}<b>${esc(m.name)}</b><small>${m.seasons.length} season${m.seasons.length === 1 ? '' : 's'} · ${titles} title${titles === 1 ? '' : 's'}</small></div></div>
-      ${s3 ? `<div class="s4l-box s4l-pad"><span class="s4h-k gold">Season 3</span><div class="s4l-kv three"><div><small>W–L</small><b>${s3.wins}–${Math.max(0, (s3.matches || 0) - s3.wins)}</b></div><div><small>Average</small><b>${f1(s3.avg)}</b></div><div><small>Best match</small><b>${f1(s3.bestAvg)}</b></div><div><small>Best leg</small><b>${s3.bestLeg || '–'}</b></div><div><small>180s</small><b>${s3.n180 != null ? s3.n180 : '–'}</b></div><div><small>High out</small><b>${s3.hiCheckout || '–'}</b></div></div></div>` : ''}
+      ${s3 ? `<div class="s4l-box s4l-pad"><span class="s4h-k gold">Season ${s3.s}</span><div class="s4l-kv three"><div><small>W–L</small><b>${s3.wins}–${Math.max(0, (s3.matches || 0) - s3.wins)}</b></div><div><small>Average</small><b>${f1(s3.avg)}</b></div><div><small>Best match</small><b>${f1(s3.bestAvg)}</b></div><div><small>Best leg</small><b>${s3.bestLeg || '–'}</b></div><div><small>180s</small><b>${s3.n180 != null ? s3.n180 : '–'}</b></div><div><small>High out</small><b>${s3.hiCheckout || '–'}</b></div></div></div>` : ''}
       <div class="s4l-box s4l-pad"><div class="s4l-tw"><table class="seas"><thead><tr><th>Season</th><th>Reached</th><th>Title</th><th>Best leg</th><th>Matches</th></tr></thead><tbody>
         ${m.seasons.map(s => `<tr><td>S${s.s}</td><td>${s.level === 6 ? '<b>Palace</b>' : s.level == null ? '–' : LVN[s.level]}</td><td>${s.title ? '<b>' + esc(s.title) + '</b>' : '–'}</td><td>${s.bestLeg || '–'}</td><td>${s.matches != null ? s.matches : '–'}</td></tr>`).join('')}</tbody></table></div></div>`; }
   const VIEWS = { gazette, story, rivals, profile, hof: hofView, plaque };
@@ -133,7 +134,7 @@
     const top = KINDS.find(([k]) => R[k]);
     return `<section class="s4l-ent" aria-label="The living circuit">${card}<div class="s4l-rows">
       <button type="button" class="s4l-row" data-s4l="rivals"><span class="ic">⚔</span><span><b>Rivals</b><small>${n ? `${n} made from your results${top ? ' · ' + esc(R[top[0]].oppId) : ''}` : 'Nobody yet. Made from your results'}</small></span><i>›</i></button>
-      <button type="button" class="s4l-row" data-s4l="hof"><span class="ic">★</span><span><b>Hall of Fame</b><small>The mates’ wall, Seasons 1 to 4</small></span><i>›</i></button></div></section>`; }
+      <button type="button" class="s4l-row" data-s4l="hof"><span class="ic">★</span><span><b>Hall of Fame</b><small>The mates’ wall, Seasons 1 to ${SN}</small></span><i>›</i></button></div></section>`; }
   const _view = UI.view;
   UI.view = function (tab) { const h = _view.apply(this, arguments); if (tab !== 'circuit') return h;
     try { const c = window.TOPS_S3 && TOPS_S3._circ ? TOPS_S3._circ() : null; if (!c || c.live || !L()) return h; const x = entries(); if (!x) return h;
@@ -144,13 +145,14 @@
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && stack.length && !document.querySelector('.s4l-first')) back(); });
 
   /* ---------- 1 first night back (once per account) ---------- */
-  function firstNight() { const l = L(); if (!l || document.querySelector('.s4l-first')) return; let f = null; try { f = l.first(); } catch (e) {} if (!f || !f.show) return;
+  function firstNight() { const l = L(); if (!l || document.querySelector('.s4l-first')) return; if (window.TOPS_S5OPEN) return;   /* the season's opening (tc/look/65season.js) says this and more; this plaque is what ?look=0 shows */
+    let f = null; try { f = l.first(); } catch (e) {} if (!f || !f.show) return;
     const s = l.summary(); if (!s) return; const app = $id('rbApp'); if (!app || app.hidden) return;
     const bits = [s.worldsFurthest === 'W' ? 'World Champion' : null, s.titles + ' title' + (s.titles === 1 ? '' : 's'), s.bestLeg ? 'best leg ' + s.bestLeg : null, s.n180 ? s.n180 + ' × 180' : null, s.events ? s.events + ' events' : null].filter(Boolean).join(' · ');
     const nm = s.name || myName(), d = document.createElement('div'); d.className = 's4l-first'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 's4lFirstH');
-    d.innerHTML = `<div class="bg"></div><span class="tag4">SEASON 4</span><div class="low"><span class="s4h-k">Welcome back, ${esc(first(nm))}</span><h1 id="s4lFirstH">YOUR SEASON 3<br><em>GOES ON THE WALL.</em></h1>
-      <div class="plaque">${head(nm)}<div><small>Hall of Fame · Season 3</small><b>${esc(first(nm))} · ${esc(s.levelName || '')}</b><span>${esc(bits)}</span></div></div>
-      <p>Same look, same darts. Everyone starts again at the pub.</p><button type="button" class="s4l-go" data-s4lfirst>INTO TŪĪ DOWNS<small>League night at the Kauri Arms</small></button></div>`;
+    d.innerHTML = `<div class="bg"></div><span class="tag4">SEASON ${SN}</span><div class="low"><span class="s4h-k">Welcome back, ${esc(first(nm))}</span><h1 id="s4lFirstH">YOUR SEASON ${LAST}<br><em>GOES ON THE WALL.</em></h1>
+      <div class="plaque">${head(nm)}<div><small>Hall of Fame · Season ${LAST}</small><b>${esc(first(nm))} · ${esc(s.levelName || '')}</b><span>${esc(bits)}</span></div></div>
+      <p>${SN > 4 ? 'Same player.' : 'Same look, same darts.'} Everyone starts again at the pub.</p><button type="button" class="s4l-go" data-s4lfirst>INTO TŪĪ DOWNS<small>League night at the Kauri Arms</small></button></div>`;
     const others = [...app.children].filter(x => x !== d && !x.inert); others.forEach(x => { x.inert = true; }); app.appendChild(d); try { d.querySelector('[data-s4lfirst]').focus({ preventScroll: true }); } catch (e) {}
     d.querySelector('[data-s4lfirst]').addEventListener('click', () => { try { l.markFirst(); } catch (e) {} others.forEach(x => { x.inert = false; }); d.remove(); try { if (window.TOPS_TOWNVIEW && TOPS_TOWNVIEW.open) TOPS_TOWNVIEW.open('first'); } catch (e) {} }); }
   const _wire = UI.wire; UI.wire = function () { const r = _wire.apply(this, arguments); try { const p = document.querySelector('#rbApp .s4l-pane'), sel = document.querySelector('#rbTabs [aria-selected="true"]'), t = sel ? sel.dataset.t : '';

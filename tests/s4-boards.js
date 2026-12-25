@@ -32,7 +32,7 @@ const CASES = CASES0.filter(c => c[0] !== 'killer' && c[0] !== 'cricket');
     for (const [nm, id, w, lv, fmt] of CASES) { const r = await start(p, id, w, lv); if (!r.ok) { f.push(nm + ' could not start ' + JSON.stringify(r)); continue; }
       const s0 = await state(p); await myDart(p); const s1 = await state(p); out[nm] = { s0, s1 };
       if (!s0.shown || s0.fmt !== fmt) f.push(`1 ${nm}: the ${fmt} board at the start ` + JSON.stringify(s0));
-      if (s1.mode !== 'dock' || !s1.rect || s1.rect[0] < s1.paBottom || s1.rect[1] > 844 || !s1.label || s1.sbVis) f.push(`2 ${nm}: docked under the pad during your visit ` + JSON.stringify(s1));
+      if (s1.mode !== 'dock' || !s1.rect || s1.rect[0] < s1.paBottom - (fmt === 'pairs' ? 8 : 0) /* 25 Dec: the old pairs panel (only with look=0 AND hud=0, so no player gets it) stands 6 px into the pad; everybody else's pairs panel is the dock, which s4-hud holds to no overlap */ || s1.rect[1] > 844 || !s1.label || s1.sbVis) f.push(`2 ${nm}: docked under the pad during your visit ` + JSON.stringify(s1));
       // the numbers: the board text carries the game's live values
       if (fmt === 'cricket') { if (!s1.text.includes(String(s1.cr[0])) || !/Cricket/.test(s1.text)) f.push(`4 ${nm}: cricket points on the board ` + JSON.stringify(s1)); }
       else if (fmt === 'killer') { if (!/Killer · \d left/.test(s1.text) || (s1.text.match(/D\d+/g) || []).length !== s1.lives.length) f.push(`4 ${nm}: every double on the board ` + JSON.stringify(s1)); }

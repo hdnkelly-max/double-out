@@ -134,23 +134,24 @@
       $id('s4LdBar').style.width = p + '%'; $id('s4LdPct').textContent = Math.round(p) + '%'; } catch (e) { clearInterval(tick); } }, 150);
   })();
 
+  const SNO = (window.TOPS_LAUNCH && TOPS_LAUNCH.season) || 4;
   /* ---------- 3 Season welcome (the game's #s3Wel, shown once per device) in the Season 4 words and look ---------- */
   function welcomeShape(d) {
     if (!d || d.dataset.s4w) return; d.dataset.s4w = '1'; d.classList.add('s4w');
     const art = d.querySelector('.s3-welart'); if (art) art.style.backgroundImage = `url(${asset((window.TOPS_MBP || (u => u))('s3/plates/palace_walk.webp'))})`;
     const box = d.querySelector('.s3-welbox'), go = d.querySelector('#s3WelGo'); if (!box || !go) return;
     const k = box.querySelector('.s3-welk'), h = box.querySelector('h2'), ul = box.querySelector('ul');
-    if (k) { k.textContent = 'Season 4'; d.appendChild(k); } if (h) h.innerHTML = 'A new season.<br><em>A new career.</em>';
-    if (ul) ul.innerHTML = [['1', 'Everyone starts again at the pub.'], ['7', 'Career levels, from the pub to the Palace.'], ['★', 'Your Seasons 1 to 3 records stay on the board.']].map(([b, t]) => `<li><i>${b}</i><span>${t}</span></li>`).join('');
-    go.innerHTML = '<b>Start your career</b><small>Season 4 · The Kauri Arms</small>';
+    if (k) { k.textContent = 'Season ' + SNO; d.appendChild(k); } if (h) h.innerHTML = 'A new season.<br><em>A new career.</em>';
+    if (ul) ul.innerHTML = [['1', 'Everyone starts again at the pub.'], ['7', 'Career levels, from the pub to the Palace.'], ['★', 'Your Seasons 1 to ' + (SNO - 1) + ' records stay on the board.']].map(([b, t]) => `<li><i>${b}</i><span>${t}</span></li>`).join('');
+    go.innerHTML = '<b>Start your career</b><small>Season ' + SNO + ' · The Kauri Arms</small>';
   }
   /* ---------- 4 New look card (the game's #s3V3New, once per account) in the Season 4 look ---------- */
   function newLookShape(d) {
     if (!d || d.dataset.s4n || d.id !== 's3V3New') return; const box = d.querySelector('.s3-v3nlbox'); if (!box) return; d.dataset.s4n = '1'; d.classList.add('s4n');
-    d.insertAdjacentHTML('afterbegin', `<div class="s4n-art" style="background-image:url(${asset('s3/plates/pub_walk.webp')})"></div><span class="s4n-tag">Season 4</span>`);
+    d.insertAdjacentHTML('afterbegin', `<div class="s4n-art" style="background-image:url(${asset('s3/plates/pub_walk.webp')})"></div><span class="s4n-tag">Season ${SNO}</span>`);
     const h = box.querySelector('h2'), ps = box.querySelectorAll('p'), nm = box.querySelector('.s3-v3nlname');
     if (nm) nm.textContent = 'You'; if (h) h.innerHTML = 'New look.<br><em>Same you.</em>';
-    if (ps[0]) ps[0].textContent = 'We’ve rebuilt every player and opponent: new faces, new hair, more personality. Your name and your Seasons 1 to 3 records come with you.'; if (ps[1]) ps[1].remove();
+    if (ps[0]) ps[0].textContent = 'We’ve rebuilt every player and opponent: new faces, new hair, more personality. Your name and your Seasons 1 to ' + (SNO - 1) + ' records come with you.'; if (ps[1]) ps[1].remove();
     const fig = box.querySelector('.s3-v3nlfig'); if (fig) d.insertBefore(fig, box);
   }
   new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType !== 1) continue; try { if (n.id === 's3Wel') welcomeShape(n); else if (n.id === 's3V3New') newLookShape(n); } catch (e) { console.warn('s4 set4 overlay', e); } } })

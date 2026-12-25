@@ -48,9 +48,10 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     let g = out.me = await at(p, 900); if (SH) await p.screenshot({ path: SH + '_180_slam.png' });
     if (!g) throw new Error('180 moment gone before it could be measured (runner too slow even with the hold)');
     if (!g || !/rgba\(0, 0, 0, 0\)|transparent/.test(g.bg) || g.bgi !== 'none') fail.push('180 overlay has a painted background ' + JSON.stringify(g && [g.bg, g.bgi]));
-    clear('your 180', g, ['nm', 'lab']); if (g.hr == null || g.pad == null) fail.push('HUD not found ' + JSON.stringify([g.hr, g.pad]));
+    clear('your 180', g, ['nm', 'lab']); /* the look's dock has no HR chip and lights the room itself (.m-room) where the old page lit a frame round the camera; its straps stand on the line between board and camera (tc/look/40hud.css) */
+    const LK = out.look = await p.evaluate(() => document.documentElement.classList.contains('look')); if ((!LK && g.hr == null) || g.pad == null) fail.push('HUD not found ' + JSON.stringify([g.hr, g.pad]));
     if (g.callout !== 'hidden') fail.push('the game\'s 180 callout still shows');
-    g = out.meBeat = await at(p, 800); if (SH) await p.screenshot({ path: SH + '_180_beat.png' }); if (!(g.pfOp > .9)) fail.push('camera frame not lit for the beat ' + g.pfOp);
+    g = out.meBeat = await at(p, 800); if (SH) await p.screenshot({ path: SH + '_180_beat.png' }); if (LK) { const rm = await p.evaluate(() => { const e = document.querySelector('.s4max .m-room'); return e ? +getComputedStyle(e).opacity : null; }); if (!(rm > .15)) fail.push('the room is not lit for the beat ' + rm); } else if (!(g.pfOp > .9)) fail.push('camera frame not lit for the beat ' + g.pfOp);
     await p.evaluate(() => { window.__s4maxHold = 0; const m = document.querySelector('.s4max'); m && m.getAnimations({ subtree: true }).forEach(a => a.play()); }); await p.waitForTimeout(2200);
     out.cel = await p.evaluate(() => __cel.slice()); if (out.cel.join() !== 'punch:1000,180ev,180:me,ev:180') fail.push('celebrate hook ' + JSON.stringify(out.cel));
     out.after = await p.evaluate(async () => { const t0 = performance.now(); while (!document.querySelector('.ach-t') && performance.now() - t0 < 3000) await new Promise(r => setTimeout(r, 50)); return { toast: !!document.querySelector('.ach-t'), hr: document.querySelectorAll('.mx-hide').length }; });
@@ -62,7 +63,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
     // the rival's 180: a banner in its own space
     await p.evaluate(() => { window.__vib = []; achVisit(1, { tot: 180, bust: false, won: false, labels: ['T20', 'T20', 'T20'] }, 501); });
     g = out.opp = await at(p, 500); if (SH) await p.screenshot({ path: SH + '_180_rival.png' });
-    if (!g || !g.bn || g.nm) fail.push('rival 180 is not a banner ' + JSON.stringify(g)); else { clear('rival 180', g, ['bn']); const cy = (g.bn[1] + g.bn[3]) / 2; if (cy > (g.pad[1] + 0) * .45) fail.push('rival banner sits too low ' + JSON.stringify(g.bn)); }
+    if (!g || !g.bn || g.nm) fail.push('rival 180 is not a banner ' + JSON.stringify(g)); else { clear('rival 180', g, ['bn']); const cy = (g.bn[1] + g.bn[3]) / 2; if (LK ? g.bn[3] > g.pad[1] + 2 : cy > (g.pad[1] + 0) * .45) fail.push('rival banner sits too low ' + JSON.stringify(g.bn)); }
     if ((await p.evaluate(() => (window.__vib || []).length))) fail.push('rival 180 vibrated');
     await rel(p);
     // a 100+ checkout, not match-winning

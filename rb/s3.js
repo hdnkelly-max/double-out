@@ -18,13 +18,14 @@
   const q = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+  const S5 = !!(window.TOPS_LAUNCH && TOPS_LAUNCH.season >= 5), SN = S5 ? TOPS_LAUNCH.season : 3, PAST = S5 ? `Seasons 1 to ${SN - 1}` : 'Seasons 1 & 2';   /* the season in play and the finished ones, for every word a player reads (tc/s5/launch.js). Before Season 5 is switched on: the words and tables of today's game */
   const ON = !!window.TOPS_S3FLAG;   /* the one Season 3 flag (Career, top of game4.js; Overseer 08:08) */
 
   /* ---------- hidden tester switch: 5 taps on the title's version label within 3 s (works with S3 on or off) ---------- */
   (function hidden() {
     let n = 0, t0 = 0;
     document.addEventListener('click', e => {
-      const v = e.target && e.target.closest && e.target.closest('#tlVer'); if (!v) return;
+      const v = e.target && e.target.closest && e.target.closest('#tlVer'); if (!v || S5) return;   /* the season is decided by the launch: this tester switch does nothing now */
       const now = Date.now(); if (now - t0 > 3000) n = 0; t0 = now; n++;
       if (n < 5) return; n = 0;
       lsSet('tops_s3', ON ? '0' : '1');   /* Career's key: '1' on, '0' the sticky opt-out */
@@ -287,14 +288,14 @@
     return h;
   }
   function blCard() {
-    if (blRows === 'err') { blAt = Date.now() - 45000; return `<div class="rb-card" id="s3Bl"><span class="rb-t2">Best leg · Season 3</span><span class="rb-sub">Can't load the table right now. It comes back when you're online.</span></div>`; }   /* retry in 15 s */
+    if (blRows === 'err') { blAt = Date.now() - 45000; return `<div class="rb-card" id="s3Bl"><span class="rb-t2">Best leg · Season ${SN}</span><span class="rb-sub">Can't load the table right now. It comes back when you're online.</span></div>`; }   /* retry in 15 s */
     const rows = (blRows || []).slice(0, 8), mine = (blRows || []).find(r => r.you);
     const list = rows.length ? `<ol class="s3-tbl">${rows.map((r, i) => `<li class="${r.you ? 's3-you' : ''}"><span>${i + 1}</span><span>${esc(r.you ? 'You' : r.name)}</span><b>${r.darts} darts</b></li>`).join('')}</ol>`
       : `<span class="rb-sub">${blRows ? 'Nobody has a best leg yet this season. Win a 501 leg in the Circuit to set one.' : 'Loading the table…'}</span>`;
-    return `<div class="rb-card" id="s3Bl"><div class="s3-row"><span class="rb-t2">Best leg · Season 3</span><span class="rb-sub">${mine ? 'Yours: ' + mine.darts + ' darts' : ''}</span></div>${list}</div>`;
+    return `<div class="rb-card" id="s3Bl"><div class="s3-row"><span class="rb-t2">Best leg · Season ${SN}</span><span class="rb-sub">${mine ? 'Yours: ' + mine.darts + ' darts' : ''}</span></div>${list}</div>`;
   }
   // a player's best across both seasons: furthest level, highest average, fewest darts in a won leg
-  const hist = r => { const ss = [r.s1, r.s2].filter(Boolean), f = ss.map(x => x.furthest).filter(Boolean).sort((a, b) => b.level - a.level)[0] || null;
+  const hist = r => { const ss = Array.from({ length: SN - 1 }, (_, i) => r['s' + (i + 1)]).filter(Boolean), f = ss.map(x => x.furthest).filter(Boolean).sort((a, b) => b.level - a.level)[0] || null;
     const av = ss.map(x => x.bestAvg).filter(x => x != null), lg = ss.map(x => x.bestLeg).filter(x => x != null);
     return { name: r.name, you: r.you, furthest: f, bestAvg: av.length ? Math.max(...av) : null, bestLeg: lg.length ? Math.min(...lg) : null }; };
   function histCard() {
@@ -303,13 +304,13 @@
     const r = hiRows.map(hist), top = (k, lo) => r.filter(x => x[k] != null).sort((a, b) => k === 'furthest' ? b.furthest.level - a.furthest.level : lo ? a[k] - b[k] : b[k] - a[k])[0];
     const f = top('furthest'), a = top('bestAvg'), n = top('bestLeg', true);
     const line = (lab, w, txt) => `<li><span class="s3-lab">${lab}</span><span>${w ? esc(w.you ? 'You' : w.name) : 'No data'}</span><b>${w ? txt(w) : ''}</b></li>`;
-    return `<button class="rb-card s3-hist" type="button" id="s3Hi" data-s3="hist"><div class="s3-row"><span class="rb-t2">Seasons 1 & 2 · the records</span><span class="rb-sub">All ›</span></div>
+    return `<button class="rb-card s3-hist" type="button" id="s3Hi" data-s3="hist"><div class="s3-row"><span class="rb-t2">${PAST} · the records</span><span class="rb-sub">All ›</span></div>
       <ol class="s3-tbl s3-h3">${line('Furthest', f, w => esc(w.furthest.n || ''))}${line('Highest average', a, w => (+w.bestAvg).toFixed(1))}${line('Closest to a 9-darter', n, w => w.bestLeg + ' darts')}</ol></button>`;
   }
   function histSheet() {
     const r = (Array.isArray(hiRows) ? hiRows : []).map(hist);
     const row = x => `<li class="${x.you ? 's3-you' : ''}"><span>${esc(x.you ? 'You' : x.name)}</span><span>${x.furthest ? esc(x.furthest.n) : 'No data'}</span><span>${x.bestAvg != null ? (+x.bestAvg).toFixed(1) : '–'}</span><span>${x.bestLeg != null ? x.bestLeg : '–'}</span></li>`;
-    sheet(`<span class="rb-kick">Seasons 1 & 2</span><span class="rb-t1">The records</span><span class="rb-sub">Kept from before the reset: furthest level, best match average, fewest darts in a won 501 leg.</span>
+    sheet(`<span class="rb-kick">${PAST}</span><span class="rb-t1">The records</span><span class="rb-sub">${S5 ? 'Every finished season' : 'Kept from before the reset'}: furthest level, best match average, fewest darts in a won 501 leg.</span>
       <ol class="s3-tbl s3-h4"><li class="s3-thd"><span>Player</span><span>Furthest</span><span>Avg</span><span>Darts</span></li>${r.map(row).join('')}</ol>`, 'Done');
   }
 
@@ -376,12 +377,12 @@
   window.addEventListener('tops:bestleg', e => { const d = e.detail || {}; try { lsSet('tops_s3_bl', JSON.stringify(d)); } catch (x) {}
     /* in the match: a banner that doesn't block the throw (no taps, gone in 4 s); the full moment comes on the next Circuit screen */
     try { const old = $id('s3Rec'); if (old) old.remove(); const b = document.createElement('div'); b.id = 's3Rec'; b.className = 's3-rec'; b.setAttribute('role', 'status');
-      b.innerHTML = `<small>${d.kind === 'equal' ? 'Equals the Season 3 record' : 'New Season 3 record'}</small><b>${+d.darts || ''} darts</b>`; document.body.appendChild(b);
+      b.innerHTML = `<small>${d.kind === 'equal' ? 'Equals the Season ' + SN + ' record' : 'New Season ' + SN + ' record'}</small><b>${+d.darts || ''} darts</b>`; document.body.appendChild(b);
       setTimeout(() => b.classList.add('s3-out'), 3600); setTimeout(() => b.remove(), 4200); } catch (x) {} });
   function bestLeg() {
     if ($id('s3Sheet')) return; let d = null; try { d = JSON.parse(lsGet('tops_s3_bl') || 'null'); } catch (e) {} if (!d || !d.darts) return; if (titleNight()) { lsSet('tops_s3_bl', null); blAt = 0; return; }   /* the title page already says New best, and the Circuit table keeps it */
     const eq = d.kind === 'equal';
-    sheet(`<span class="rb-kick">${eq ? 'Equals the Season 3 record' : 'New Season 3 record'}</span><span class="s3-recn">${d.darts}<small>darts</small></span><span class="rb-sub">${eq ? `Level with the best leg this season (${d.prev} darts).` : d.prev ? `The best leg this season was ${d.prev} darts.` : 'The first best leg of the season.'} It's on the Circuit table now.</span>`, 'See the table', () => { lsSet('tops_s3_bl', null); blAt = 0; render(); setTimeout(() => { const t = $id('s3Bl'); if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 50); }, 's3-win s3-recm');
+    sheet(`<span class="rb-kick">${eq ? 'Equals the Season ' + SN + ' record' : 'New Season ' + SN + ' record'}</span><span class="s3-recn">${d.darts}<small>darts</small></span><span class="rb-sub">${eq ? `Level with the best leg this season (${d.prev} darts).` : d.prev ? `The best leg this season was ${d.prev} darts.` : 'The first best leg of the season.'} It's on the Circuit table now.</span>`, 'See the table', () => { lsSet('tops_s3_bl', null); blAt = 0; render(); setTimeout(() => { const t = $id('s3Bl'); if (t) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 50); }, 's3-win s3-recm');
   }
 
   /* ---------- after a Circuit match: the new-look Result over the game's Match result screen (rb.js TOPS_RB_S3RESULT) ---------- */
@@ -391,9 +392,9 @@
       if (id === 'result' && typeof S !== 'undefined' && S && S.s3 && window.TOPS_RB_S3RESULT) setTimeout(() => { if (!$id('result').hidden) TOPS_RB_S3RESULT(); }, 0); } catch (e) {} return r; }; }
 
   /* ---------- Season 3 wording on the old screens ---------- */
-  const words = () => { try { document.querySelectorAll('#login .lgn-help').forEach(e => { if (/^Season 1\./.test(e.textContent)) e.textContent = e.textContent.replace(/^Season 1\./, 'Season 3.'); }); } catch (e) {} };
+  const words = () => { try { document.querySelectorAll('#login .lgn-help').forEach(e => { if (/^Season 1\./.test(e.textContent)) e.textContent = e.textContent.replace(/^Season 1\./, 'Season ' + SN + '.'); }); } catch (e) {} };
   words(); document.addEventListener('DOMContentLoaded', words);
-  if (typeof showTitle === 'function') { const _st = showTitle; showTitle = function () { const r = _st.apply(this, arguments); try { const v = $id('tlVer'); if (v) v.textContent = v.textContent.replace(/Season \d+/, 'Season 3'); } catch (e) {} return r; }; }
+  if (typeof showTitle === 'function') { const _st = showTitle; showTitle = function () { const r = _st.apply(this, arguments); try { const v = $id('tlVer'); if (v) v.textContent = v.textContent.replace(/Season \d+/, 'Season ' + SN); } catch (e) {} return r; }; }
   /* the match intro and event strip name the Circuit event and round, not the old tier ("PUB LEAGUE") */
   /* the match intro and event strip name the Circuit event and round, not the old tier ("PUB LEAGUE"); Career sets S.s3 right after beginMatch */
   const s3Head = () => { try { if (typeof S === 'undefined' || !S || !S.s3 || !CI()) return; const e = CI().eventOf(S.s3.id), t = (e ? e.n + ' · ' : '') + roundName(S.s3.round);
@@ -415,13 +416,13 @@
     if (lsGet(WELK) || $id('s3Wel')) return;
     const d = document.createElement('div'); d.id = 's3Wel'; d.className = 's3-wel'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 's3WelH');
     d.innerHTML = `<div class="s3-welart" style="background-image:url(img/splash.jpg)"></div><div class="s3-welsh"></div>
-      <div class="s3-welbox"><span class="s3-welk">Season 3</span><h2 id="s3WelH">A new season.<br>A new career.</h2>
+      <div class="s3-welbox"><span class="s3-welk">Season ${SN}</span><h2 id="s3WelH">A new season.<br>A new career.</h2>
         <ul>
           <li><b>Everyone starts again at the Pub.</b> New career, new bank.</li>
           <li><b>The Circuit.</b> Book your events, pay your way, climb seven levels to the Palace.</li>
           <li><b>New players and venues.</b> Pick your player, then make them yours.</li>
           <li><b>Best leg.</b> Fewest darts in a leg this season holds the record. Beat it.</li>
-          <li><b>Seasons 1 and 2 are kept.</b> The records board on the Circuit shows who went furthest.</li>
+          <li><b>${PAST.replace('&', 'and')} are kept.</b> The records board on the Circuit shows who went furthest.</li>
         </ul>
         <button type="button" id="s3WelGo">Start your career</button></div>`;
     document.body.appendChild(d);
@@ -623,8 +624,8 @@
          as its own line and never in place of yours. */
       const b = c && c.best, leg = b && typeof b.leg === 'number' && b.leg > 0 && b.leg < 99 ? b.leg : null, at = b && b.legAt && b.legAt.d === leg ? b.legAt : null;
       const B = window.TOPS_BESTLEG; if (B && B.table) blAt = fetchOnce(() => B.table(), blAt, r => { blRows = r; }, () => { const el = $id('s3TrBl'); if (el) el.outerHTML = blLine(leg); });
-      const bl = leg ? `<div class="s3-trbl"><b>${leg}<small>darts</small></b><div><span class="s3-trbll">Your best leg · Season 3</span><span>${at ? `${esc(at.ev)}${at.week ? ' · week ' + at.week : ''}` : 'Fewest darts in a won leg'}</span>${blLine(leg)}</div></div>`
-        : `<div class="s3-trbl s3-tre"><b>–</b><div><span class="s3-trbll">Your best leg · Season 3</span><span>Win a 501 leg in the Circuit to set one</span>${blLine(null)}</div></div>`;
+      const bl = leg ? `<div class="s3-trbl"><b>${leg}<small>darts</small></b><div><span class="s3-trbll">Your best leg · Season ${SN}</span><span>${at ? `${esc(at.ev)}${at.week ? ' · week ' + at.week : ''}` : 'Fewest darts in a won leg'}</span>${blLine(leg)}</div></div>`
+        : `<div class="s3-trbl s3-tre"><b>–</b><div><span class="s3-trbll">Your best leg · Season ${SN}</span><span>Win a 501 leg in the Circuit to set one</span>${blLine(null)}</div></div>`;
       const empty = d.empty && d.complete ? `<div class="rb-card s3-tremp"><span class="rb-t2">Your shelf is empty</span><span class="rb-sub">Win an event, or reach a final, and the trophy goes here. ${esc(lv.events[0].n)} pays ${money(C.prizeFor(C.eventOf(lv.events[0].id), 'W'))} to the winner.</span></div>` : '';
       let n = 0;
       const lvRow = i => { const L = C.LEVELS[i], up = i < d.level, left = d.leftAt(i);
@@ -646,19 +647,19 @@
   /* the Season 3 record line under your best leg: the board's top row (Career's tops_bestleg_s3), a separate value from yours */
   function blLine(leg) {
     const rec = Array.isArray(blRows) && blRows[0] && typeof blRows[0].darts === 'number' ? blRows[0] : null; if (!rec) return `<small id="s3TrBl"></small>`;
-    const t = rec.you ? (leg === rec.darts ? 'You hold the Season 3 record' : `Season 3 record: ${rec.darts} darts · you`) : `Season 3 record: ${rec.darts} darts · ${esc(rec.name)}`;
+    const t = rec.you ? (leg === rec.darts ? 'You hold the Season ' + SN + ' record' : `Season ${SN} record: ${rec.darts} darts · you`) : `Season ${SN} record: ${rec.darts} darts · ${esc(rec.name)}`;
     return `<small id="s3TrBl">${t}</small>`;
   }
   /* Seasons 1 & 2 card: your old records (Career's tops_history) and the link to the old 3D trophy cabinet, which is how the cabinet stays
      reachable under s3x (Producer 22 Nov 06:51: link it from this card, don't retire it). The link shows whenever the cabinet exists, records
      or not, so a player whose history hasn't loaded (or is offline) still gets there. */
   function oldSeasons() {
-    const me = Array.isArray(shelfHi) ? shelfHi.find(r => r.you) : null, rec = !!(me && (me.s1 || me.s2));
+    const me = Array.isArray(shelfHi) ? shelfHi.find(r => r.you) : null, rec = !!(me && Array.from({ length: SN - 1 }, (_, i) => me['s' + (i + 1)]).some(Boolean));
     const cabOK = !!(window.TC_API && TC_API.cabinet); if (!rec && !cabOK) return `<div id="s3TrHi"></div>`;
     const one = (s, lab) => s ? `<li><span class="s3-lab">${lab}</span><span>${s.furthest ? esc(s.furthest.n) : '–'}</span><span>${s.bestAvg != null ? (+s.bestAvg).toFixed(1) + ' avg' : '–'}</span><span>${s.bestLeg != null ? s.bestLeg + ' darts' : '–'}</span></li>` : '';
     let nT = 0; try { const t = TC_API.st(); nT = t && Array.isArray(t.troph) ? t.troph.length : 0; } catch (e) {}
-    const cab = cabOK ? `<button type="button" class="s3-trcab" id="rbCab" data-s3cab="1">${CUP(nT ? 'W' : 'F', 's3cupcab')}<span><b>Trophy cabinet</b><small>${nT ? `${nT} troph${nT > 1 ? 'ies' : 'y'} on the shelves` : 'The 3D cabinet from Seasons 1 & 2'}</small></span><i aria-hidden="true">›</i></button>` : '';
-    return `<div class="rb-card s3-trhi" id="s3TrHi"><span class="rb-t2">Seasons 1 & 2 · yours</span>${rec ? `<ol class="s3-tbl s3-trold">${one(me.s1, 'Season 1')}${one(me.s2, 'Season 2')}</ol><span class="rb-sub">Furthest level, best match average, fewest darts in a won leg. Kept from before the reset.</span>` : ''}${cab}</div>`;
+    const cab = cabOK ? `<button type="button" class="s3-trcab" id="rbCab" data-s3cab="1">${CUP(nT ? 'W' : 'F', 's3cupcab')}<span><b>Trophy cabinet</b><small>${nT ? `${nT} troph${nT > 1 ? 'ies' : 'y'} on the shelves` : 'The 3D cabinet' + (S5 ? '' : ' from Seasons 1 & 2')}</small></span><i aria-hidden="true">›</i></button>` : '';
+    return `<div class="rb-card s3-trhi" id="s3TrHi"><span class="rb-t2">${PAST} · yours</span>${rec ? `<ol class="s3-tbl s3-trold">${Array.from({ length: SN - 1 }, (_, i) => one(me['s' + (i + 1)], 'Season ' + (i + 1))).join('')}</ol><span class="rb-sub">Furthest level, best match average, fewest darts in a won leg. ${S5 ? 'Every finished season' : 'Kept from before the reset'}.</span>` : ''}${cab}</div>`;
   }
   /* the cabinet link is wired here (not only by the shell's render) because the card is redrawn in place when the history arrives */
   function cabWire() { document.querySelectorAll('#rbApp [data-s3cab]').forEach(b => b.onclick = () => { try { TC_API.cabinet(); } catch (e) { console.warn('s3 cabinet', e); } }); }
@@ -674,6 +675,7 @@
   function v3NewLook(n) {
     try {
       if (!window.TOPS_V3FLAG || !window.TOPS_S3FLAG || typeof save === 'undefined' || save.v3NewLook || $id('s3V3New')) return;
+      if (window.TOPS_S5OPEN) return;   /* old news since Season 5: the season's opening (tc/look/65season.js) says it, once. Only the old look (?look=0) still has this card */
       if (window.__s4NotePending) { if ((n || 0) < 40) setTimeout(() => v3NewLook((n || 0) + 1), 400); return; }   /* the guest-kept note goes first: never two overlays at once */
       const c = typeof career === 'function' ? career() : null; if (!c || c.run) return;   // existing Season 3 players; the Run and a fresh account skip it
       /* over the title only: it fades in, so wait for it (every 400 ms, about 5 s) rather than giving up on the first look */

@@ -121,5 +121,6 @@ window.TC_FX = (function () {
       window.crowdCheer && crowdCheer(1);
     } catch (e) {}
   }
-  return { run, MAP, play, kick };
+  function stop() { parts = []; beams = []; flashes = []; if (cx) cx.clearRect(0, 0, innerWidth, innerHeight); }   /* ends whatever is playing: the match-up poster gives an effect a second and is skippable */
+  return { run, MAP, play, kick, stop, node: () => { ensure(); return cv; } };
 })();
