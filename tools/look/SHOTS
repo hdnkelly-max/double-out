@@ -1,2 +1,9 @@
-test title-taps.js,title-stress-tmp.js
-title s5
+match 0
+match 6
+menus
+moments win,event,title,loss,lv5,promo
+online pair
+online modes
+cards
+rest pop
+feel match
