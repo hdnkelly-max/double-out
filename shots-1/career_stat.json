@@ -1,0 +1,28 @@
+{
+ "log": [
+  "16s s_hub tapped nothing"
+ ],
+ "rows": [],
+ "texts": [
+  {
+   "f": "000_s_hub_0",
+   "top": "lkc-box",
+   "t": "Hayden | DPNZ · Week 20 | 1 | Trans-Tasman route: 400 points to go | 3 rungs below the Palace | Calendar | HAYDEN’S PLACE | 0 of 26 built · the sponsor pays | The big build | Your whole place, done up. Pick the style | Choose | Tonight | DPNZ Tour · Auckland | Win | $5,040 | XP | +320 | Points | +400 pts | Play tonight · $180 | Bank after entry: $3,820 | Warm up | View Circuit"
+  },
+  {
+   "f": "001_toast",
+   "top": "lkc-box",
+   "t": "Hayden | DPNZ · Week 20 | 1 | Trans-Tasman route: 400 points to go | 3 rungs below the Palace | Calendar | HAYDEN’S PLACE | 0 of 26 built · the sponsor pays | The big build | Your whole place, done up. Pick the style | Choose | Tonight | DPNZ Tour · Auckland | Win | $5,040 | XP | +320 | Points | +400 pts | Play tonight · $180 | Bank after entry: $3,820 | Warm up | View Circuit"
+  },
+  {
+   "f": "002_points",
+   "top": "fm-tap",
+   "t": "12 | stat points to spend | Tap a stat to add a point. Lower stats gain more. You can undo until you leave. | Scoring | +6 | +6 = tighter groups on trebles and singles | NOW | AFTER | 26 | / 68 | Finishing | +6 | +6 = tighter groups on doubles and the bull | NOW | AFTER | 26 | / 68 | Control | +6 | +6 = less sway while you aim | NOW | AFTER | 26 | / 68 | Rhythm | +6 | +6 = a bigger window for a perfect release | NOW | AFTER | 26 | / 68 | Composure | +6 | +6 = pressure gets to you less | Save for later"
+  },
+  {
+   "f": "003_points_one",
+   "top": "fm-vn",
+   "t": "stat points to spend | Tap a stat to add a point. Lower stats gain more. You can undo until you leave. | Scoring | +6 | +6 = tighter groups on trebles and singles | NOW | AFTER | 32 | / 68 | Added +6 | Undo | Finishing | +6 | +6 = tighter groups on doubles and the bull | NOW | AFTER | 26 | / 68 | Control | +6 | +6 = less sway while you aim | NOW | AFTER | 26 | / 68 | Rhythm | +6 | +6 = a bigger window for a perfect release | NOW | AFTER | 26 | / 68 | Composure | +6 | Done · save the rest"
+  }
+ ]
+}
