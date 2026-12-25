@@ -1,0 +1,98 @@
+   3s 390x844 COLD {"tti":2957.2999999999884,"cover":2952.7999999999884,"rig":2819,"ctl":"s4r-ib \"\"","fcp":105,"dcl":2584,"load":2593,"boot":2891,"covered":false,"longN":4,"longMax":1975,"longSum":2334,"screens":"title"} net {"n":40,"bytes":8463220,"miss":0}
+   4s 390x844 mem {"tag":"cold","gen":1,"heapMB":8.6,"rssMB":748,"nodes":1729,"lis":398,"geo":6,"tex":1}
+   4s 390x844 layout first_screen (info) no sideways scroll ok 4 controls
+   6s 390x844 first-run flow nc > hub
+   6s 390x844 hubMs 6159
+   6s 390x844 firstRunMs 2718
+   8s 390x844 mem {"tag":"hub1","gen":1,"heapMB":12.2,"rssMB":1203,"nodes":3337,"lis":517,"geo":10,"tex":8}
+   8s 390x844 layout hub_home (main) no sideways scroll ok 26 controls
+DIAG tap 0 true 5124 ms {"t":6155,"S":{"done":false,"view":0,"bull":true,"busy":false},"cls":"split feel-phone hubsettle hubtk st2on lk-phone lk-match s4m s4m-L1","intro":true,"up":"loading","at":"pt-n","long":[["click",7821],[7847,1021],[8909,3790]]}
+DIAG 1343 ms getProgramInfoLog :0:-1 < Jr app-three-9274bbce.js:6:266660 < acquireProgram app-three-9274bbce.js:6:282804 < Pt app-three-9274bbce.js:6:346118 < It app-three-9274bbce.js:6:348164 < renderBufferDirect app-three-9274bbce.js:6:342794 < Ct app-three-9274bbce.js:6:345722 < Rt app-three-9274bbce.js:6:345352
+DIAG 657 ms getProgramInfoLog :0:-1 < Jr app-three-9274bbce.js:6:266660 < acquireProgram app-three-9274bbce.js:6:282804 < Pt app-three-9274bbce.js:6:346118 < It app-three-9274bbce.js:6:348164 < renderBufferDirect app-three-9274bbce.js:6:342794 < Ct app-three-9274bbce.js:6:345722 < Rt app-three-9274bbce.js:6:345352
+DIAG 405 ms drawImage :0:-1 < thumbShot app-career2-e9e0d6dc.js:7:28009 < frameTick app-career2-e9e0d6dc.js:7:18900 < V.frame app-career2-e9e0d6dc.js:7:29081 < V.frame app-look-efb0d8c1.js:55:24885 < V.frame app-look-efb0d8c1.js:31:24963 < frameSafe app-game-41db86fc.js:1:833365 < tick app-game-41db86fc.js:1:833515
+DIAG 378 ms texImage2D :0:-1 < texImage2D app-three-9274bbce.js:6:303507 < Z app-three-9274bbce.js:6:311108 < V app-three-9274bbce.js:6:307667 < safeSetTexture2D app-three-9274bbce.js:6:319099 < ir app-three-9274bbce.js:6:259414 < Cr.upload app-three-9274bbce.js:6:263463 < It app-three-9274bbce.js:6:348164
+DIAG 123 ms jn app-three-9274bbce.js:6:107817 < raycast app-three-9274bbce.js:6:106119 < $c app-three-9274bbce.js:6:511043 < intersectObject app-three-9274bbce.js:6:596609 < s3BuildV3 app-game-41db86fc.js:1:275552 < s3DressI app-game-41db86fc.js:1:366014 < s3Dress app-game-41db86fc.js:1:365895 < s3Rigged app-game-41db86fc.js:1:414743
+DIAG 116 ms getProgramInfoLog :0:-1 < Jr app-three-9274bbce.js:6:266660 < acquireProgram app-three-9274bbce.js:6:282804 < Pt app-three-9274bbce.js:6:346118 < It app-three-9274bbce.js:6:348164 < renderBufferDirect app-three-9274bbce.js:6:342794 < Ct app-three-9274bbce.js:6:345722 < Rt app-three-9274bbce.js:6:345352
+DIAG 87 ms getProgramInfoLog :0:-1 < Jr app-three-9274bbce.js:6:266660 < acquireProgram app-three-9274bbce.js:6:282804 < Pt app-three-9274bbce.js:6:346118 < (anon) app-three-9274bbce.js:6:344092 < traverse app-three-9274bbce.js:6:62871 < traverse app-three-9274bbce.js:6:62871 < traverse app-three-9274bbce.js:6:62871
+DIAG 83 ms (garbage collector) :0:-1 < (root) :0:-1
+DIAG 68 ms texImage2D :0:-1 < texImage2D app-three-9274bbce.js:6:303507 < Z app-three-9274bbce.js:6:311108 < V app-three-9274bbce.js:6:307667 < safeSetTexture2D app-three-9274bbce.js:6:319099 < ir app-three-9274bbce.js:6:259414 < Cr.upload app-three-9274bbce.js:6:263463 < It app-three-9274bbce.js:6:348164
+DIAG 68 ms getProgramInfoLog :0:-1 < Jr app-three-9274bbce.js:6:266660 < acquireProgram app-three-9274bbce.js:6:282804 < Pt app-three-9274bbce.js:6:346118 < It app-three-9274bbce.js:6:348164 < renderBufferDirect app-three-9274bbce.js:6:342794 < Ct app-three-9274bbce.js:6:345722 < Rt app-three-9274bbce.js:6:345352
+DIAG 62 ms getProgramInfoLog :0:-1 < Jr app-three-9274bbce.js:6:266660 < acquireProgram app-three-9274bbce.js:6:282804 < Pt app-three-9274bbce.js:6:346118 < (anon) app-three-9274bbce.js:6:344092 < traverse app-three-9274bbce.js:6:62871 < traverse app-three-9274bbce.js:6:62871 < traverse app-three-9274bbce.js:6:62871
+DIAG 60 ms jn app-three-9274bbce.js:6:107817 < raycast app-three-9274bbce.js:6:106119 < intersectObject app-three-9274bbce.js:6:596609 < s3BuildV3 app-game-41db86fc.js:1:275552 < s3DressI app-game-41db86fc.js:1:366014 < s3Dress app-game-41db86fc.js:1:365895 < s3Rigged app-game-41db86fc.js:1:414743 < makeRigged app-game-41db86fc.js:1:418201
+DIAG 43 ms raycast app-three-9274bbce.js:6:106119 < $c app-three-9274bbce.js:6:511043 < intersectObject app-three-9274bbce.js:6:596609 < s3BuildV3 app-game-41db86fc.js:1:275552 < s3DressI app-game-41db86fc.js:1:366014 < s3Dress app-game-41db86fc.js:1:365895 < s3Rigged app-game-41db86fc.js:1:414743 < makeRigged app-game-41db86fc.js:1:418201
+DIAG 41 ms v3Stubble67 app-game-41db86fc.js:1:260652 < v3SkinPaint app-game-41db86fc.js:1:262825 < (anon) app-game-41db86fc.js:1:263418 < v2cv app-game-41db86fc.js:1:216638 < v3HeadMaps app-game-41db86fc.js:1:263173 < v3Head app-game-41db86fc.js:1:268952 < s3BuildV3 app-game-41db86fc.js:1:275552 < s3DressI app-game-41db86fc.js:1:366014
+  18s 390x844 m1StartMs 10093
+  22s 390x844 m1FirstAimMs 14546
+  24s 390x844 mem {"tag":"match1_live","gen":1,"heapMB":22.5,"rssMB":1571,"nodes":2908,"lis":506,"geo":35,"tex":47}
+  24s 390x844 layout match_play (main) no sideways scroll ok 2 controls
+  33s 390x844 m1PlayMs 15097
+  33s 390x844 match 1 end done won=true
+  34s 390x844 layout recap_m1 (info) no sideways scroll ok 1 controls
+  35s 390x844 layout level_m1 (info) no sideways scroll ok 5 controls
+  37s 390x844 layout cards_m1 (info) no sideways scroll ok 2 controls
+  57s 390x844 m1AfterMs 23559
+  57s 390x844 after match 1: saw recap > level > cards; no reload
+  57s 390x844 mem {"tag":"hub_after1","gen":1,"heapMB":21.6,"rssMB":1805,"nodes":3707,"lis":516,"geo":39,"tex":50}
+  57s 390x844 layout hub_return_1 (main) no sideways scroll ok 30 controls
+DIAG tap 0 true 127 ms {"t":63,"S":null,"cls":"split feel-phone hubsettle hubtk st2on lk-phone s4m s4m-L1 lk-tut feel-hold s4m-seen tips-off tops-covered","intro":false,"up":"hub+rbApp+loading","at":"ld-bg","long":[["click",57169],["click",57169]]}
+DIAG 10 ms getClientRects :0:-1 < (anon) :1:335 < (anon) :1:0 < evaluate :228:10 < (anon) :1:1 < (root) :0:-1
+DIAG 5 ms query :3447:20 < (anon) :3445:112 < _cached :3228:9 < _queryCSS :3444:11 < _querySimple :3323:14 < (anon) :3266:116 < _cached :3228:9 < query :3262:7
+  67s 390x844 m2StartMs 10182
+  76s 390x844 m2FirstAimMs 19260
+  78s 390x844 mem {"tag":"match2_live","gen":2,"heapMB":21,"rssMB":1599,"nodes":2941,"lis":471,"geo":67,"tex":44}
+  78s 390x844 layout match_play (main) no sideways scroll ok 2 controls
+  88s 390x844 m2PlayMs 20456
+  88s 390x844 match 2 end done won=true
+  89s 390x844 layout recap_m2 (info) no sideways scroll ok 1 controls
+  90s 390x844 layout level_m2 (info) no sideways scroll ok 4 controls
+  93s 390x844 layout cards_m2 (info) no sideways scroll ok 1 controls
+ 110s 390x844 m2AfterMs 21123
+ 110s 390x844 after match 2: saw recap > level > cards; no reload
+ 110s 390x844 mem {"tag":"hub_after2","gen":2,"heapMB":21,"rssMB":1770,"nodes":3511,"lis":497,"geo":69,"tex":50}
+ 110s 390x844 layout hub_return_2 (main) no sideways scroll ok 30 controls
+ 113s 390x844 layout hub_shop (main) no sideways scroll ok 27 controls
+ 113s 390x844 mem {"tag":"tab_shop","gen":2,"heapMB":20.8,"rssMB":1806,"nodes":3935,"lis":527,"geo":111,"tex":88}
+ 115s 390x844 layout hub_locker (main) no sideways scroll ok 27 controls
+ 116s 390x844 mem {"tag":"tab_locker","gen":2,"heapMB":20.9,"rssMB":1826,"nodes":3663,"lis":508,"geo":111,"tex":88}
+ 118s 390x844 layout hub_home (main) no sideways scroll ok 30 controls
+ 118s 390x844 mem {"tag":"hub_end","gen":2,"heapMB":21,"rssMB":1855,"nodes":3590,"lis":498,"geo":111,"tex":88}
+
+=== ACCEPTANCE REPORT (ceilings: {"ttiS":100,"heapGrowMB":100,"heapPeakMB":300,"nodesGrow":5000,"lisGrow":500,"rssPeakMB":3500,"rssGrowMB":1200,"totalS":540}, timers 0.2x after the cold start) ===
+
+[390x844] cold: first paint 0.1s, cover lifted 3s, FIRST INTERACTIVE 3s (s4r-ib ""), rig ready 2.8s, game boot 2.9s, DCL 2.6s, load 2.6s; long tasks before it: 4 (max 1975 ms, sum 2334 ms); first screen title
+[390x844] session: hub 6.2s after navigation, first-run flow 2.7s, match 1 start 10.1s first aim 14.5s play 15.1s after 23.6s, fresh start: the game's own reset -, new page interactive after -, match 2 start 10.2s first aim 19.3s play 20.5s after 21.1s, total 118s
+[390x844] heap/nodes/listeners/geo/tex after GC (gen = page load number):
+   gen 1 cold           heap    8.6 MB  rss   748 MB  nodes   1729  listeners   398  geo 6  tex 1
+   gen 1 hub1           heap   12.2 MB  rss  1203 MB  nodes   3337  listeners   517  geo 10  tex 8
+   gen 1 match1_live    heap   22.5 MB  rss  1571 MB  nodes   2908  listeners   506  geo 35  tex 47
+   gen 1 hub_after1     heap   21.6 MB  rss  1805 MB  nodes   3707  listeners   516  geo 39  tex 50
+   gen 2 match2_live    heap     21 MB  rss  1599 MB  nodes   2941  listeners   471  geo 67  tex 44
+   gen 2 hub_after2     heap     21 MB  rss  1770 MB  nodes   3511  listeners   497  geo 69  tex 50
+   gen 2 tab_shop       heap   20.8 MB  rss  1806 MB  nodes   3935  listeners   527  geo 111  tex 88
+   gen 2 tab_locker     heap   20.9 MB  rss  1826 MB  nodes   3663  listeners   508  geo 111  tex 88
+   gen 2 hub_end        heap     21 MB  rss  1855 MB  nodes   3590  listeners   498  geo 111  tex 88
+   growth in page 1 (cold -> hub_after1): heap +13 MB, browser rss +1057 MB, nodes +1978, listeners +118, geometries 33, textures 49; peak heap 22.5 MB, peak browser rss 1855 MB
+   growth in page 2 (match2_live -> hub_end): heap +0 MB, browser rss +256 MB, nodes +649, listeners +27, geometries 44, textures 44; peak heap 22.5 MB, peak browser rss 1855 MB
+[390x844] network (local server, per phase): cold 46 req 8.8 MB | firstrun 84 req 7.9 MB | match1 52 req 3.4 MB | after1 88 req 4.7 MB | match2 162 req 15.2 MB | after2 56 req 4 MB | tabs 40 req 1.1 MB
+[390x844] errors: {"pageErrors":0,"consoleErrors":0,"failedLocal":0,"requestFailed":0,"abortedByNavigation":2,"externalBlocked":14,"externalHosts":{"thyirfwoqkshsaqowdpe.supabase.co":14}}
+[390x844] layout first_screen     info ok (4 controls)
+[390x844] layout hub_home         MAIN ok (26 controls)
+[390x844] layout match_play       MAIN ok (2 controls)
+[390x844] layout recap_m1         info ok (1 controls)
+[390x844] layout level_m1         info ok (5 controls)
+[390x844] layout cards_m1         info ok (2 controls)
+[390x844] layout hub_return_1     MAIN ok (30 controls)
+[390x844] layout match_play       MAIN ok (2 controls)
+[390x844] layout recap_m2         info ok (1 controls)
+[390x844] layout level_m2         info ok (4 controls)
+[390x844] layout cards_m2         info ok (1 controls)
+[390x844] layout hub_return_2     MAIN ok (30 controls)
+[390x844] layout hub_shop         MAIN ok (27 controls)
+[390x844] layout hub_locker       MAIN ok (27 controls)
+[390x844] layout hub_home         MAIN ok (30 controls)
+[390x844] note: console warnings (info): 2x Service Worker registration blocked by Playwright || 2x [.WebGL-0x316404d10700]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels || 2x board bake TypeError: Cannot read properties of undefined (reading 'parent')
+    at ws.render (http://127.0.0.1:33809/assets/ui/app-three-92 || 1x [GroupMarkerNotSet(crbug.com/242999)!:A0301C00241A0000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-uns || 1x [.WebGL-0x316400132300]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels || 1x [GroupMarkerNotSet(crbug.com/242999)!:A0704502241A0000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-uns || 1x [GroupMarkerNotSet(crbug.com/242999)!:A0A04502241A0000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-uns || 1x [.WebGL-0x316404d10700]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no lo
+NUM 390x844 tti_ms=2957 cover_ms=2953 rig_ms=2819 hub_ms=6159 m1_first_aim_ms=14546 reset_game_ms= reset_page_tti_ms= peak_heap_mb=22.5 peak_rss_mb=1855 g1_heap_mb=13 g1_nodes=1978 g1_lis=118 g1_rss_mb=1057 g2_heap_mb=0 g2_nodes=649 g2_lis=27 g2_rss_mb=256 long_max_ms=1975
+PASS acceptance-session: 390x844 tti 3s heap 23 rss 1855MB, 118s
+
+exit 0
