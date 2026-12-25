@@ -1,9 +1,2 @@
-match 0
-match 6
-menus
-moments win,event,title,loss,lv5,promo
-online pair
-online modes
-cards
-rest pop
-feel match
+test throw-safe.js,look-feel.js
+test dart-arc.js,dart-landing.js,dart-free.js,s4-throwanim.js,cine-still-plays.js,s4-decider.js
