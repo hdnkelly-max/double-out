@@ -47,7 +47,7 @@ function split(page, opt) {
     if (/THREE\.EXRLoader\s*=/.test(code) && /fflate/.test(code)) { lazy.exr = put('exr', 'js', strip(code)); continue; }
     if (/^window\.RIG_URL=/.test(code)) { flush(); seq.push({ html: `<script>${code}</script>\n`, n: 1 }); continue; }   /* release.yml reads this literal in index.html */
     const wh = code.match(/^\/\*@when (.*?)\*\/\n/);
-    if (wh) { flush(); const min = strip(code.slice(wh[0].length)); const f = put(name('opt' + group), 'js', shape(code) === 'own' ? min : `try{${min}\n}catch(e){__terr(e)}`); seq.push({ html: `<script>try{if(${wh[1]})document.write('<script src="${f}"><\\/script>')}catch(e){}</script>\n`, n: 1 }); continue; }
+    if (wh) { flush(); const min = strip(code.slice(wh[0].length)); const f = put(name('opt' + group), 'js', shape(code) === 'own' ? min : `try{${min}\n}catch(e){__terr(e)}`); seq.push({ html: `<script>try{if(${wh[1]})document.write('<script src="${f}" onerror="TOPS_CF(this)"><\\/script>')}catch(e){}</script>\n`, n: 1 }); continue; }
     const how = shape(code), min = strip(code);
     if (how === 'own') { flush(); if (min.length < 2500) seq.push({ html: `<script>${min}</script>\n`, n: min.length }); else seq.push({ js: put(name(group), 'js', min), n: min.length }); }
     else js.push(`try{${min}\n}catch(e){__terr(e)}`); }

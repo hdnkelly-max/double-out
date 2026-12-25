@@ -62,7 +62,7 @@
   const TK = id => root.TOPS_CARD && root.TOPS_CARD.on ? root.TOPS_CARD : null;   /* the real card, frame and all, on the wall */
   function html(id, cards) {
     const C = CR[id], CE = CELLS[id] || { box: C.frames, ch: .88 }, G = CR.grid, f = C.frames, hit = (k, b, label, txt) => `<button type="button" class="s4cr-hit" data-cr="${k}" aria-label="${esc(label)}" style="left:${pc(b[0])};top:${pc(b[1])};width:${pc(b[2] - b[0])};height:${pc(b[3] - b[1])}">${txt ? `<span>${esc(txt)}</span>` : ''}</button>`;
-    const cell = i => { const c = cards[i]; return `<span class="s4cr-ce">${c ? `<i class="s4cr-c${TK(c.id) ? ' has-tk' : ''}" data-cr="card" data-card="${esc(c.id)}" data-r="${esc(c.r)}" data-n="${esc(c.n)}" role="button" tabindex="0" aria-label="${esc(c.n)}, ${esc(c.r)}. Tap to see it" ${TK(c.id) ? '>' + TK(c.id).html(c.id) : `style="background-image:url(${asset('assets/cards/art/' + c.id + '.webp')})">`}</i>` : ''}</span>`; };
+    const cell = i => { const c = cards[i]; return `<span class="s4cr-ce">${c ? `<i class="s4cr-c${TK(c.id) ? ' has-tk' : ''}" data-cr="card" data-card="${esc(c.id)}" data-r="${esc(c.r)}" data-n="${esc(c.n)}" role="button" tabindex="${i ? -1 : 0}" aria-label="${esc(c.n)}, ${esc(c.r)}. Tap to see it" ${TK(c.id) ? '>' + TK(c.id).html(c.id) : `style="background-image:url(${asset('assets/cards/art/' + c.id + '.webp')})">`}</i>` : ''}</span>`; };
     const n = G.cols * G.rows;
     return `<div class="s4cr-top"><button type="button" class="s4cr-back" data-cr="back" aria-label="Back to the house"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>Back</button>
       <div class="s4cr-ti"><b>Card Room</b><small>${cards.length ? cards.length + ' of your best on the wall' : 'Your wall is empty'}</small></div></div>
@@ -85,8 +85,11 @@
     try { if (!CR[id] || open_) return !!open_; const app = $id('rbApp'); if (!app) return false; inject();
       const cards = best(CR.grid.cols * CR.grid.rows), d = document.createElement('div'); d.className = 's4cr'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Card Room'); d.dataset.home = id; d.innerHTML = html(id, cards);
       const prev = document.activeElement; app.appendChild(d);
-      const key = ev => { if (ev.key === 'Escape') { if (d.querySelector('.s4cr-zm')) return; ev.preventDefault(); close(d, prev); return; }
-        if (ev.key === 'Tab') { const f = [...d.querySelectorAll('button')].filter(b => b.offsetParent !== null); if (!f.length) return; const i = f.indexOf(document.activeElement);   /* a modal keeps Tab inside it */
+      const key = ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && ev.target.classList.contains('s4cr-c') && d.contains(ev.target)) { ev.preventDefault(); zoom(d, ev.target); return; }   /* a card is a button: the keyboard opens it as a tap does */
+        if (/^Arrow/.test(ev.key) && ev.target.classList && ev.target.classList.contains('s4cr-c') && d.contains(ev.target)) { const L = [...d.querySelectorAll('.s4cr-c')], i = L.indexOf(ev.target), n = i + ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -CR.grid.cols, ArrowDown: CR.grid.cols }[ev.key] || 0);
+          ev.preventDefault(); if (n !== i && L[n]) { L[i].tabIndex = -1; L[n].tabIndex = 0; L[n].focus(); } return; }   /* the wall is one stop for Tab; the arrows walk along it, so the binders and the door are never twelve presses away */
+        if (ev.key === 'Escape') { if (d.querySelector('.s4cr-zm')) return; ev.preventDefault(); close(d, prev); return; }
+        if (ev.key === 'Tab') { const z = d.querySelector('.s4cr-zm'), f = [...(z || d).querySelectorAll(z ? 'button' : 'button,.s4cr-c[tabindex="0"]')].filter(b => b.getClientRects().length);   /* the cards on the wall take the focus too; an open card keeps it */ if (!f.length) return; const i = f.indexOf(document.activeElement);   /* a modal keeps Tab inside it */
           if (i < 0 || (ev.shiftKey && i === 0) || (!ev.shiftKey && i === f.length - 1)) { ev.preventDefault(); f[ev.shiftKey ? f.length - 1 : 0].focus(); } } }, rs = () => fit(d, id);
       open_ = { key, rs }; document.addEventListener('keydown', key, true); addEventListener('resize', rs);
       const pl = d.querySelector('.s4cr-pl'); pl.addEventListener('error', () => { /* the plate did not load: never leave a blank room, go to the collection */ close(d, prev); try { root.TC_API.binder(); } catch (e) {} });
