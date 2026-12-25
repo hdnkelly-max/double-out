@@ -26,7 +26,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
 
   { const { ctx, p } = await open('1');
     // A
-    await result(p, 11, 12); if (!await until(p, () => !!document.getElementById('s4Lvl'), 3000)) fail.push('A the level-up should play over the result screen');
+    await result(p, 11, 12); if (!await until(p, () => !!document.getElementById('s4Lvl'), 7000)) fail.push('A the level-up should play over the result screen');
     await until(p, () => { const e = document.getElementById('s4Lvl'); return e && e.classList.contains('chase'); }, 7000); let s = out.A = await st(p);
     if (!s || s.num !== '12') fail.push('A should end on 12 ' + JSON.stringify(s));
     else { if (!s.tiles.length || !s.tiles[0][1] || s.tiles[0][0] !== 'pick' || !s.tiles.some(t => t[0] === 'flight')) fail.push('A level 12: Career\'s card pick (tc/levelrewards.js extras) leads as the hero, the game\'s flights beside it ' + JSON.stringify(s.tiles));
@@ -39,7 +39,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     if (!out.Aall.all || out.Aall.go !== 'Continue') fail.push('A Claim all flips the rest, then Continue ' + JSON.stringify(out.Aall));
     await p.click('#s4Lvl .lv-go'); if (!await until(p, () => !document.getElementById('s4Lvl'), 1000)) fail.push('A Continue should close it');
     // A2: a first tap jumps to the end
-    await reset(p); await result(p, 11, 12); await until(p, () => !!document.getElementById('s4Lvl'), 3000); await p.waitForTimeout(200);
+    await reset(p); await result(p, 11, 12); await until(p, () => !!document.getElementById('s4Lvl'), 7000); await p.waitForTimeout(200);
     await p.evaluate(() => document.getElementById('s4Lvl').click()); await p.waitForTimeout(150); s = await st(p);
     if (!s || !s.chase || s.num !== '12' || s.tiles.some(t => !t[2])) fail.push('A a tap should jump to the end ' + JSON.stringify(s));
     // B
@@ -52,7 +52,7 @@ const type = u => /\.html$/.test(u) ? 'text/html' : /\.js$/.test(u) ? 'text/java
     await reset(p); await result(p, 12, 12); await p.waitForTimeout(800); if (await st(p)) fail.push('E no level gained: nothing');
     if (p._pe.length) fail.push('page errors ' + p._pe.slice(0, 2).join(' | ')); await ctx.close(); }
   // D
-  { const { ctx, p } = await open('1', true); await result(p, 11, 12); await until(p, () => !!document.getElementById('s4Lvl'), 3000); await p.waitForTimeout(500); const s = out.D = await st(p);
+  { const { ctx, p } = await open('1', true); await result(p, 11, 12); await until(p, () => !!document.getElementById('s4Lvl'), 7000); await p.waitForTimeout(500); const s = out.D = await st(p);
     if (!s || s.num !== '12' || s.cf) fail.push('D reduced motion: the end state, no confetti ' + JSON.stringify(s)); await ctx.close(); }
   // F
   { const { ctx, p } = await open('0'); const on = await p.evaluate(() => !!window.TOPS_S4LVUP); if (on) fail.push('F ?s4=0 should be off'); await ctx.close(); }

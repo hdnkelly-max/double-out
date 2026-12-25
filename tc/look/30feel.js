@@ -82,6 +82,14 @@
   F.flight = f => { f.warp = f.dur > 1000 ? SLOW : f.dur > 500 ? LEAN : null; if (f.who === 0 || !cur() || !cur().online) snd(() => { if (f.dur > 1000) riser(); else noiseBurst({ dur: .13, freq: 1500, q: .7, gain: f.who === 0 ? .07 : .03, delay: Math.max(0, f.dur / 1000 - .2) }); }); };
   const riser = () => { sfxSwell(.22, 1.3, 520, 1.1, 0); thump(52, .14, .42, .1); thump(47, .12, .3, .27); thump(52, .14, .42, .85); thump(47, .12, .3, 1.02); };
 
+  /* the same dart seen from the side. The true path climbs 20 degrees and more out of a low hand, because it has to come down into the board; from the side that looks thrown at the ceiling.
+     In the player's pane alone it leaves 7 degrees up at the speed of a real throw and is out of the picture in three frames. The flight that lands (board pane, tip, timing) is not touched: every pose is put back */
+  const PF = { deg: 7, v: 13, far: 1.3 }, pq = new T.Quaternion(), pn = new T.Vector3(), pd = new T.Vector3(), pt = new T.Vector3(), saved = [];
+  F.paneFlight = (t, on) => { if (!on) { for (const s of saved) { s.d.position.copy(s.p); s.d.quaternion.copy(s.q); s.d.visible = s.v; } saved.length = 0; return; }
+    for (const f of X.flights) { const d = f.d, s = Math.max(0, t - f.t0) / 1000, r = PF.v * s; saved.push({ d, p: d.position.clone(), q: d.quaternion.clone(), v: d.visible }); if (r > PF.far) { d.visible = false; continue; } d.visible = true;
+      const tan = Math.tan(PF.deg * Math.PI / 180); pd.set(f.to.x - f.from.x, 0, f.to.z - f.from.z).normalize(); pt.copy(f.from).addScaledVector(pd, r); pt.y += r * tan - 4.9 * s * s; pd.y = tan - 9.8 * s / PF.v; pd.normalize();
+      pn.set(0, 0, -1).applyQuaternion(d.quaternion); d.quaternion.premultiply(pq.setFromUnitVectors(pn, pd)); d.position.copy(pt).sub(pn.set(0, 0, d.userData.tipZ || -.07).applyQuaternion(d.quaternion)); } };
+
   /* the follow camera for a 171+ visit, a ton-plus out and the match dart: it rides just behind and above the dart with the board growing ahead of it, then climbs over the
      shoulder of the dart as it goes in, so the point and the bed it is in are both on screen. (The old one looked past the dart: 2.4 s of slow motion with no dart in it.) */
   let ch = null; const vA = new T.Vector3(), vB = new T.Vector3(), O0 = new T.Vector3(.02, .062, .33), O1 = new T.Vector3(.05, .165, .28);

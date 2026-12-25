@@ -6,7 +6,7 @@ layer,frame,who,H,S=sys.argv[1],sys.argv[2],sys.argv[3],int(sys.argv[4]),int(sys
 CAMZ=1.0; DIST=2.7; CAMX=.36
 # every frame shares one camera position, so layers register: (width, top z, bottom z, centre x) in metres on the hero's plane
 FR={'tall':(1.12,2.24,-.19,.03),'wide':(3.45,2.06,.0,-.80),'hero':(1.20,1.95,-.05,-.06),'four':(2.6,1.98,-.05,.02)}
-def camera(fr,focus=DIST,f=1.05):
+def camera(fr,focus=DIST,f=2.4):
     w,t,b,cx=FR[fr]; h=t-b; sc=bpy.context.scene; sc.render.resolution_y=H; sc.render.resolution_x=int(round(H*w/h/2)*2); return cam((CAMX,-DIST,CAMZ),36*DIST/h,(cx-CAMX)/h,((t+b)/2-CAMZ)/h,focus,f)
 sc=reset(S,100,H,transparent=layer in('hero','rim','group','grim')); world((.05,.07,.12),.12)
 def hidden(o): o.visible_camera=False; return o
@@ -58,17 +58,18 @@ def build_set():
     for k in range(-6,7):
         if abs(k)<2: continue
         x=k*1.45; hh=6.6-abs(abs(k)-2)*.45; box('fin',(x,back,1.2+hh/2),(.5,.22,hh),mat('fin',(.05,.006,.008),.35,.2)); box('finl',(x+.29*(1 if k<0 else -1),back-.12,1.2+hh/2),(.055,.05,hh),ledg if k%2 else ledr)
-    box('arch',(0,back-.05,4.6),(3.9,.3,6.6),mat('arch',(.03,.004,.006),.4)); 
+    box('arch',(0,back-.05,4.6),(3.9,.3,6.6),mat('arch',(.010,.002,.003),.55)); 
     for s in(-1,1): box('al',(s*1.98,back-.25,4.6),(.09,.08,6.7),ledg)
+    bigtext('THE GREAT HALL',(0,back-.30,7.1),.74,emat('hallt',(1,.66,.26),3.4)); bigtext('SEASON 5',(0,back-.30,6.45),.40,emat('hallt2',(1,.93,.80),2.2))
     box('at',(0,back-.25,7.95),(4.05,.08,.09),ledg)
     bw=mat('bw',(.72,.66,.52),.8); bk=mat('bk',(.012,.012,.012),.8); br=mat('brd',(.55,.012,.016),.7); bg=mat('bgn',(.01,.22,.07),.7); q=lathe('surr',[(.0001,0),(1.02,0),(1.02,.10)],mat('sur',(.02,.02,.022),.5),64); q.rotation_euler=(math.pi/2,0,0); q.location=(0,back-.24,3.7)
     for k in range(20):
         a0=2*math.pi*(k-.5)/20; a1=2*math.pi*(k+.5)/20
         for r0,r1,m in((.05,.42,bk if k%2==0 else bw),(.42,.46,br if k%2==0 else bg),(.46,.70,bk if k%2==0 else bw),(.70,.74,br if k%2==0 else bg)):
             v=[(r*math.sin(a0+(a1-a0)*u/3),0,r*math.cos(a0+(a1-a0)*u/3)) for r in(r0,r1) for u in range(4)]; mesh('bs',v,[(u,u+1,u+5,u+4) for u in range(3)],m).location=(0,back-.40,3.7)
-    q=lathe('hal',[(1.10,0),(1.15,0)],emat('hal',(1,.95,.86),9),64); q.rotation_euler=(math.pi/2,0,0); q.location=(0,back-.3,3.7)
+    q=lathe('hal',[(.99,0),(1.015,0)],emat('hal',(1,.93,.80),5),64); q.rotation_euler=(math.pi/2,0,0); q.location=(0,back-.3,3.7)
     for s in(-1,1):
-        box('scr',(s*7.6,STAGEY+1.5,6.1),(5.2,.2,3.2),emat('scr',(.50,.006,.010),1.5)); box('scr2',(s*7.6,STAGEY+1.38,6.1),(3.4,.02,1.5),emat('scrg',(1,.72,.3),3.2)); box('scf',(s*7.6,STAGEY+1.6,6.1),(5.5,.2,3.5),blk)
+        box('scr',(s*7.6,STAGEY+1.5,6.1),(5.2,.2,3.2),emat('scr',(.50,.006,.010),1.5)); bigtext('TOPS',(s*7.6,STAGEY+1.36,5.85),1.75,emat('scrg',(1,.86,.62),2.4)); box('scr3',(s*7.6,STAGEY+1.37,7.05),(3.1,.02,.34),emat('scrr',(1,.03,.04),3.2)); box('scf',(s*7.6,STAGEY+1.6,6.1),(5.5,.2,3.5),blk)
     # truss with lamps
     for z,y in((9.2,STAGEY-.5),(10.6,STAGEY+3)):
         for dy,dz in((0,0),(.5,0),(0,.5),(.5,.5)): box('tr',(0,y+dy,z+dz),(24,.07,.07),iron)
@@ -120,7 +121,7 @@ def finish_set():
     # stage light on everything
     area('back1',(-6,STAGEY-1,8.6),(-3,4,1),800,3,(1,.93,.85),spread=110); area('back2',(6,STAGEY-1,8.6),(3,4,1),800,3,(1,.93,.85),spread=110)
     area('backR',(-9,10,7),(-4,6,1.2),700,2.5,(1,.20,.14)); area('backG',(9,10,7),(4,6,1.2),700,2.5,(1,.66,.34)); area('house',(0,-1,12),(0,8,0),160,14,(.35,.5,1))
-    area('roofl',(0,20,7),(0,26,20),1500,10,(.35,.5,1)); area('deckl',(0,STAGEY+2,8.8),(0,back,3),900,5,(1,.85,.7)); spot('brd',(0,STAGEY+1,8.5),(0,back,3.6),900,22)
+    area('roofl',(0,20,7),(0,26,20),1500,10,(.35,.5,1)); area('deckl',(0,STAGEY+2,8.8),(0,back,3),900,5,(1,.85,.7)); spot('brd',(0,STAGEY+1,8.5),(0,back,3.7),2200,17)
 def fans(me):
     """grey club polos become fancy dress and team shirts: every copy takes its own colour, on the cloth only"""
     for s in me.material_slots:
@@ -133,6 +134,8 @@ def fans(me):
             while len(E)<len(cs): E.new(len(E)/len(cs))
             for k,c in enumerate(cs): E[k].position=k/len(cs); E[k].color=(*c,1)
             L.new(oi.outputs['Random'],r.inputs[0]); x=N.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.clamp_result=False; L.new(m.outputs[0],x.inputs[0]); L.new(src,x.inputs[6]); L.new(r.outputs[0],x.inputs[7]); L.new(x.outputs[2],b.inputs['Base Color'])
+def bigtext(t,p,size,m):
+    f=[x for x in bpy.data.fonts if 'ebas' in x.name]; cu=bpy.data.curves.new('bt','FONT'); cu.body=t; cu.size=size; cu.align_x='CENTER'; cu.align_y='CENTER'; cu.font=f[0] if f else bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../fonts/bebas.ttf')); cu.materials.append(m); o=link(bpy.data.objects.new('bt',cu)); o.location=p; o.rotation_euler=(math.pi/2,0,0); return o
 def crowd():
     names=['tshazza','tbigmal','ttama','tfallon'] if quick else ['tshazza','tbigmal','ttama','tfallon','tbenrobb','tblair','tcody','tgaz','thaupai','thone','tjonny','tjosh','tkane','tkayden','tmaree','tpita','trangi','tscott','tpete']
     poses=[((-.35,-.25,.9),(-.1,-.3,.95),(.35,-.25,.9),(.1,-.3,.95)),((-.45,-.5,.74),(.12,-.35,.93),(.45,.05,-.88),(.2,-.4,-.85)),((-.4,.05,-.9),(-.1,-.7,-.2),(.4,-.5,.76),(-.1,-.3,.94)),((-.6,-.5,.3),(.55,-.6,.6),(.6,-.5,.3),(-.55,-.6,.6))]
