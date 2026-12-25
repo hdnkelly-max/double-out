@@ -55,7 +55,7 @@
     lad.slice(nowI + 1).forEach(x => at(520, () => x.classList.remove('s4pm-off')));
     const slamAt = 520 + (nowI + 1) * 90 + 120;
     at(slamAt, () => { d.classList.add('s4pm-slam'); SFX.slam(); buzz([45, 50, 90]); confetti(d); });
-    if (grantB && gAmt) at(slamAt + 350, () => { const t0 = performance.now(), D = 600; const f = now => { if (done) return; const k = Math.max(0, Math.min(1, (now - t0) / D)); grantB.textContent = '+$' + Math.round(gAmt * (1 - Math.pow(1 - k, 3))).toLocaleString('en-NZ'); if ((k * 10 | 0) % 2) SFX.tick(); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    if (grantB && gAmt) at(slamAt + 350, () => { const t0 = performance.now(), D = 600; const f = now => { if (done) return; const k = Math.min(1, (now - t0) / D); grantB.textContent = '+$' + Math.round(gAmt * (1 - Math.pow(1 - k, 3))).toLocaleString('en-NZ'); if ((k * 10 | 0) % 2) SFX.tick(); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
     at(slamAt + 1100, () => end('end'));
   }
   // set 5 shapes the sheet as it's added; dress it right after
