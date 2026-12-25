@@ -1,0 +1,6 @@
+david_opp: picked "David", body tdavid OK
+david_opp: 5 of 5 stills
+lee_opp: picked "Lee", body tlee OK
+lee_opp: 5 of 5 stills
+gene_opp: picked "Gene", body tgene OK
+gene_opp: 5 of 5 stills
