@@ -64,7 +64,7 @@
   /* 'stored': it is there (also when it was there already: unique rule 23505). 'closed': the server will never take it, the season is over. 'later': anything else */
   const verdict = er => !er ? 'stored' : String(er.code) === '23505' ? 'stored' : /season closed/i.test([er.message, er.details, er.hint].join(' ')) ? 'closed' : 'later';
   async function sendQueue(q, ms) { ms = ms || 8000; const P = q.get(); if (!P.length) return { sent: 0, closed: 0, left: 0 }; const gone = new Set(); let sent = 0, closed = 0; const drop = () => { const L = q.get(), k = L.filter(r => midOf(r) && !gone.has(midOf(r))); if (k.length !== L.length) q.set(k); return k.length; };
-    try { const have = await within(q.have(), ms); for (const r of P) { const id = midOf(r); if (!id || have.has(id)) { if (id) gone.add(id); continue; } let v = 'later'; try { v = verdict((await within(q.put(r), ms)).error); } catch (e) {} if (v === 'stored') { sent++; gone.add(id); } if (v === 'closed') { closed++; gone.add(id); } drop(); } } finally { drop(); }
+    try { const have = await within(q.have(), ms); for (const r0 of P) { const id = midOf(r0); if (!id || have.has(id)) { if (id) gone.add(id); continue; } const r = q.get().find(x => midOf(x) === id); if (!r) continue; /* put right, or taken out, while the ones before it were being sent */ let v = 'later'; try { v = verdict((await within(q.put(r), ms)).error); } catch (e) {} if (v === 'stored') { sent++; gone.add(id); } if (v === 'closed') { closed++; gone.add(id); } drop(); } } finally { drop(); }
     return { sent, closed, left: q.get().length }; }
 
   /* ---------- records: made from the saved result rows ---------- */

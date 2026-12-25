@@ -34,6 +34,8 @@ jobs:
           bash tests/setup.sh
           [ -d assets_new ] && cp -r assets_new/. assets/ || true
           node tools/look/shots.js "${{ matrix.group }}" shots_out
+      - if: always() && startsWith(matrix.group, 'film')
+        run: bash tools/look/film.sh shots_out
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'shots-${{ strategy.job-index }}', path: shots_out/, retention-days: 14 }

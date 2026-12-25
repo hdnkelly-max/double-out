@@ -461,7 +461,7 @@
       c.home.repair = c.home.repair && typeof c.home.repair === 'object' ? c.home.repair : {}; c.home.repair[sid] = { pending: 1, done: [] };
       const n = (H.repairs(c) || []).length; try { persist(); } catch (e) {} LOG('s4_house_reset', { stage: sid, jobs: n });
       try { if (window.TOPS_RB && TOPS_RB.render) TOPS_RB.render(); } catch (e) {} return n; } catch (e) { return false; } }
-  function add(tries) { const m = document.getElementById('rbMenuSheet'); if (!m || m.querySelector('[data-s4reset]')) return;
+  function add(tries) { if (window.TOPS_LOOKHOME) return; /* Your Place has no repairs to put back: the row said '6 repairs to do' about a house nobody can see (25 Dec) */ const m = document.getElementById('rbMenuSheet'); if (!m || m.querySelector('[data-s4reset]')) return;
     const rows = m.querySelector('.s4r-rows'); if (!rows && (tries | 0) < 8) { setTimeout(() => add((tries | 0) + 1), 50); return; }
     let nm = 'your house'; try { nm = (window.TOPS_S4HOUSE && TOPS_S4HOUSE.STAGE && TOPS_S4HOUSE.STAGE[TOPS_HOME.view(career()).tier]) || nm; } catch (e) {}
     const b = document.createElement('button'); b.type = 'button'; b.dataset.s4reset = '1'; b.className = rows ? 's4r-row' : '';
