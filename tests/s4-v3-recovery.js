@@ -111,9 +111,10 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     await p.evaluate(async b => { await TOPS_S4SAVE.pull(); netSignedIn({ id: b, user_metadata: {} }); }, U.u6); await H.quiet(p, 800); L = await H.local(p);
     ok(H.putsFor(U.u5) === pa2 && L.st.uid === U.u6 && !srv.puts.slice(pb).some(x => x.uid === U.u6 && x.bank === 8890), '8 the push scheduled by the recovery of A never ran against B', [H.putsFor(U.u5) - pa2, L.st.uid]);
 
+    await p.evaluate(() => { const f0 = persist; window.__who = []; window.persist = persist = function () { const u0 = !!save.unsent, o = JSON.parse(localStorage.getItem(TOPS_SAVE_NS.key) || '{}'), k = x => Object.keys(x || {}), d = k(save).filter(q => JSON.stringify(save[q]) !== JSON.stringify(o[q])).concat(k(save.career).filter(q => JSON.stringify(save.career[q]) !== JSON.stringify((o.career || {})[q])).map(q => 'career.' + q)), r = f0.apply(this, arguments); if (!u0 && save.unsent) window.__who.push([d.join(), String(new Error().stack).split('\n').slice(2, 7).map(x => x.trim().replace(/\(?(file|http).*\//, '')).join(' < ')]); return r; }; }); const who = () => p.evaluate(() => window.__who.slice(-5));
     // ---- 9 a CLEAN device that was behind follows a higher sv (nothing unsent to lose; its own copy is stored first) ----
     L = await H.upTo(p, U.u9, 5); const B9 = L.base, K9 = L.bank; H.rollBack(U.u9, 3, 300); await H.pull(p); await H.quiet(p, 200); L = await H.local(p);
-    ok(L.st.behind && L.st.behind.kind === 'older' && !L.unsent, '9 setup: clean and SERVER-BEHIND (older)', [L.st.behind, L.unsent]);
+    ok(L.st.behind && L.st.behind.kind === 'older' && !L.unsent, '9 setup: clean and SERVER-BEHIND (older)', [L.st.behind, L.unsent, await who()]);
     const hi9 = J(srv.rows[U.u9]); hi9.sv = B9 + 5; hi9.data.sv = B9 + 5; hi9.data.career.bank = 4242; srv.rows[U.u9] = hi9; const pu9 = H.putsFor(U.u9);
     await H.pull(p); await H.quiet(p, 300); L = await H.local(p);
     ok(!L.st.behind && L.base === B9 + 5 && L.bank === 4242 && H.putsFor(U.u9) === pu9, '9 a higher sv and nothing unsent: the other device\'s career is followed, the state ends, no write', [L.st.behind, L.base, L.bank]);
