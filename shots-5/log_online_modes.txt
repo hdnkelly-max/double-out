@@ -1,0 +1,62 @@
+   6.7s  == run
+  ok    runS shows start
+   9.4s  shot m01_run_start
+  ok    runS shows draft
+  11.6s  shot m02_run_first_card
+  ok    runS shows route
+  17.4s  shot m03_run_pick
+  ok    the match starts from the pick
+  22.2s  == run win
+  39.5s  win dart ok
+  ok    runS shows result
+  48.2s  shot m04_run_win
+  ok    runS shows draft
+  51.6s  shot m05_run_draft
+  ok    runS shows route
+  53.5s  == run boss, cleared
+  58.4s  shot m06_run_boss
+  73.7s  win dart ok
+  ok    runS shows result
+  ok    runS shows clear
+  81.6s  shot m07_run_cleared
+  ok    runS shows draft
+  ok    runS shows route
+  84.3s  == run over
+  ok    runS shows result
+ 100.3s  shot m08_run_lost
+  ok    runS shows end
+ 105.4s  shot m09_run_end
+  ok    the run is closed
+  ok    back at the title
+ 106.5s  == run quit costs a life
+  ok    runS shows draft
+  ok    runS shows route
+  ok    runS shows route
+  ok    one life gone
+ 115.5s  == practice
+  ok    prS shows list
+ 120.3s  shot m10_practice
+ 121.3s  shot m11_drill_brief
+ 131.9s  shot m12_drill
+ 167.3s  shot m13_drill_on
+  ok    prS shows result
+ 174.6s  shot m14_drill_result
+ 174.6s  == new drills
+ 175.2s  shot m15_builder
+ 195.8s  shot m16_builder
+ 196.1s  builder {"id":"builder","n":3,"max":30,"darts":3,"timings":[0.06620000000001162,0.0368000000000466,0.5],"noXP":false,"rewarded":true,"_i":1,"i":2,"k":0,"left":50,"hit":[1,1]}
+ 197.9s  shot m15_bobs
+ 222.5s  shot m16_bobs
+ 222.9s  bobs {"id":"bobs","n":4,"max":63,"darts":4,"timings":[0.5,0.5,0.07720000000001159,0.06839999999996504],"noXP":false,"rewarded":true,"_i":1,"r":2,"k":1,"pts":29,"h":0,"tot":1}
+ 224.7s  shot m15_clock
+ 244.9s  shot m16_clock
+ 245.3s  clock {"id":"clock","n":3,"max":60,"darts":3,"timings":[0.038000000000000006,0.0665999999999767,0.1451000000000349],"noXP":false,"rewarded":true,"_i":1,"at":4}
+ 246.9s  shot m17_double_pick
+ 260.7s  shot m18_free
+  ok    hayden: no page errors
+ 260.7s  hayden warnings: ["Failed to load resource: the server responded with a status of 404 (Not Found)","Service Worker registration blocked by Playwright","tc srv {message: no function}","board bake TypeError: Cannot read properties of undefined (reading 'parent')\n    at ws.render (http://127.0.0.1:41867/assets/ui/app-three-9274bbce.js:6:352175)\n    at renderer.render (http://127.0.0.1"]
+  ok    no request to any host we do not fake
+ 260.7s  messages {}
+ 260.7s  rest {"/rpc/tops_season_now":5,"/tops_saves_s4":1,"/rpc/tops_s3_mine":1,"/rpc/tops_init4":1,"/rpc/tc_state":63,"/rpc/tops_save4_put":32,"/tops_bestleg_s3":9,"/tops_log":7,"/tops_perf":4,"/tops_players_s4":2}
+
+23/23 ok; faults:
