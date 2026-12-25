@@ -24,7 +24,7 @@ html.look:not(#_) .ypl-m .cd.a{left:22%}html.look:not(#_) .ypl-m .cd.b{right:22%
 html.look:not(#_) .ypl-du{position:absolute;z-index:5;width:calc(var(--u)*5);height:calc(var(--u)*3.4);border-radius:50%;background:radial-gradient(closest-side,rgba(214,196,166,.8),rgba(214,196,166,0));pointer-events:none}
 html.look:not(#_) .ypl-sp{position:absolute;z-index:7;width:4px;height:4px;border-radius:50%;pointer-events:none}
 html.look:not(#_) .ypl-own{position:absolute;inset:0;pointer-events:none}
-html.look:not(#_) .ypl-t{position:absolute;display:block;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.65)) brightness(1.05)}
+html.look:not(#_) .ypl-t{position:absolute;display:block;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.65)) brightness(1.4)}
 html.look:not(#_) .ypl-c{position:absolute;display:block;background:center/cover no-repeat;border-radius:1px;box-shadow:0 0 0 .5px rgba(0,0,0,.5)}
 html.look:not(#_) :is(.ypl-m.cold,.ypl-box.dark .ypl-m:not(.lit):not(.sc)) .ypl-own{filter:brightness(.25)}
 /* rooms are the buttons */
@@ -138,6 +138,6 @@ html.look:not(#_) #rbApp.lkh .s4oh-cal{flex-direction:row;gap:6px;min-width:0;pa
   html.look:not(#_) #rbApp.lkh .s4hh>.ypl-nx{position:absolute;left:32px;bottom:84px;width:356px;margin:0;padding:12px 16px;box-sizing:border-box;border-radius:14px;background:#15171B}
   html.look:not(#_) #rbApp.lkh .s4hh>.s4oh{position:absolute;left:32px;bottom:22px;width:356px;margin:0!important;z-index:7}
   html.look:not(#_) .ypl-bg{left:-85%}
-  html.look:not(#_) .ypl-cap{left:420px}html.look:not(#_) .ypl-in{flex-direction:row}html.look:not(#_) .ypl-in .pc{flex:1 1 60%;height:auto;max-height:none;min-height:100%}html.look:not(#_) .ypl-in .rm{width:min(100%,calc(96vh*var(--ar,1.3)))}html.look:not(#_) .ypl-in .pc::after{inset:0 0 0 auto;width:30%;height:auto;background:linear-gradient(90deg,rgba(11,12,14,0),#0B0C0E)}html.look:not(#_) .ypl-in .tx{flex:0 0 420px;margin:0;padding:80px 40px 40px 12px;justify-content:center}
+  html.look:not(#_) .ypl-cap{left:420px}html.look:not(#_) .ypl-in{flex-direction:row}html.look:not(#_) .ypl-in .pc{flex:1 1 60%;height:auto;max-height:none;min-height:100%}html.look:not(#_) .ypl-in .rm{width:max(min(100%,calc(96vh*var(--ar,1.3))),calc(54vh*var(--ar,1.3)))}html.look:not(#_) .ypl-in .pc::after{inset:0 0 0 auto;width:30%;height:auto;background:linear-gradient(90deg,rgba(11,12,14,0),#0B0C0E)}html.look:not(#_) .ypl-in .tx{flex:0 0 420px;margin:0;padding:80px 40px 40px 12px;justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){html.look:not(#_) :is(.ypl-p img,.ypl-ck polygon.f,.ypl-in .rm,.ypl-m.fl>.off){animation:none}html.look:not(#_) :is(.ypl-box,.ypl-in,.ypl-cap){transition:none}}
