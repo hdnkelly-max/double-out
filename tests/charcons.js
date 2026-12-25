@@ -87,7 +87,7 @@ const MEASURE = async (p, only) => p.evaluate(only => {
   const greyOn = ['tmatt', 'taroha', 'tgraham', 'ttane', 'tpriya'].map(k => A.m[k].chest), greyOff = ['tmatt', 'taroha', 'tgraham', 'ttane', 'tpriya'].map(k => O.m[k].chest);
   console.log('grey polos chest on', greyOn.join(' '), 'off', greyOff.join(' '));
   ck(Math.min(...greyOff) > Math.max(...greyOn), 'the five grey polos are not darker with charcons on than off');
-  ck(!bad.length, 'request to supabase.co: ' + bad[0]);
+  { const b2 = bad.filter(u => !/\/rpc\/tops_season_now(\?|$)/.test(String(u))); ck(!b2.length, 'request to supabase.co: ' + b2[0]); }   // the page asks one word, which season is open (tc/s5/pick.js); blocked here like the rest
   await b.close(); srv.close();
   console.log(fail.length ? 'FAIL: ' + fail.length + ' problem(s)' : 'PASS charcons: 29 models normalised, kill switch works');
   process.exit(fail.length ? 1 : 0);

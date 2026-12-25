@@ -47,7 +47,7 @@
   function logMatch(k, m) {
     if (!k || !m) return null;
     const line = { wk: m.wk | 0, ev: m.ev, evn: m.evn || m.ev, lvl: m.lvl | 0, rd: m.rd || '', opp: m.opp || 'Opponent', oa: r1(m.oa), ma: r1(m.ma), lg: [m.lg[0] | 0, m.lg[1] | 0], won: m.won ? 1 : 0,
-      hc: m.hc > 0 ? m.hc | 0 : 0, co: m.co > 0 ? m.co | 0 : 0, bl: m.bl > 0 && m.bl < 99 ? m.bl | 0 : 0, t180: m.t180 | 0, fmt: m.fmt || 'x01' };
+      hc: m.hc > 0 && m.hc <= 170 ? m.hc | 0 : 0, co: m.co > 0 && m.co <= 170 ? m.co | 0 : 0, bl: m.bl > 0 && m.bl < 99 ? m.bl | 0 : 0, t180: m.t180 | 0, fmt: m.fmt || 'x01' };
     line.id = line.wk + ':' + line.ev + ':' + line.rd + ':' + (k.mlog || []).filter(x => x.wk === line.wk && x.ev === line.ev && x.rd === line.rd).length;   // a stable result id (group games repeat a round)
     if (m.mid && (k.mlog || []).some(x => x.mid === m.mid)) return null;   // the same match logged twice (a repeated callback, a reload): once only
     if (m.mid) line.mid = m.mid;

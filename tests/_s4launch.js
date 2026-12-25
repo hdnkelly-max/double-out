@@ -13,7 +13,7 @@ let H_MAINT_OK = false;
 module.exports = async function harness(dir, tag) {
   const f = [], allPages = [], ctxs = [], files = [];
   const ok = (c, m, d) => { if (process.env.DBG) console.error((c ? 'ok   ' : 'FAIL ') + m); if (!c) f.push(m + (d !== undefined ? ' ' + JSON.stringify(d).slice(0, 600) : '')); };
-  const G = require(path.join(dir, 'tools/launch/game4_launch.js')); let html = fs.readFileSync(path.join(dir, 'double-out.html'), 'utf8');
+  const G = require(path.join(dir, 'tools/launch/game4_launch.js')); let html = require(path.join(dir, 'tools/launch/season5.js')).built(dir, false);   /* the Season 4 page: the release carries both seasons' launch files, and these tests are about Season 4's */
   if (G.status(html) === 'none') html = G.apply(html);
   const stg = html.replace('const STAGING = false;', 'const STAGING = true;'), prod = stg.replace('const STAGING = true;', 'const STAGING = false;').replace('const LAUNCH_ON = false;', 'const LAUNCH_ON = true;');
   if (G.status(stg) !== 'applied' || !stg.includes('const STAGING = true;') || !prod.includes('const LAUNCH_ON = true;')) throw new Error('could not make the staging/production pages');

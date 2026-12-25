@@ -10,7 +10,7 @@ const root=path.resolve(__dirname,'..');const srv=http.createServer((q,s)=>{cons
  const run=async(holdHair)=>{const p=await b.newPage({viewport:{width:360,height:640}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.route(/jsdelivr|supabase\.co|googleapis|gstatic/,r=>r.abort());let hairReq=0,release=null;const gate=new Promise(r=>release=r);
   await p.route(/hair\.glb$/,async r=>{hairReq++;if(holdHair)await gate;r.continue();});
-  await p.goto(`http://localhost:${port}/double-out.html?look=0`);/* 25 Dec: the live-drawn portraits and library hair are the old look, which ?look=0 (our off switch) still has to show */await p.waitForFunction(()=>typeof V!=='undefined'&&V._qa&&V._qa.rigReady&&V._qa.rigReady(),null,{timeout:240000});
+  await p.goto(`http://localhost:${port}/double-out.html`);await p.waitForFunction(()=>typeof V!=='undefined'&&V._qa&&V._qa.rigReady&&V._qa.rigReady(),null,{timeout:240000});
   return {p,errs,hair:()=>hairReq,release};};
  // 1 the hub fetches hair.glb when the next fixture is Big Mal
  {const {p,errs,hair}=await run(false);

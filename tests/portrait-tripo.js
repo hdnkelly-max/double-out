@@ -11,7 +11,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   const p = await b.newPage({ viewport: { width: 390, height: 844 } }); const pe = []; p.on('pageerror', e => pe.push(e.message));
   await p.addInitScript(() => { window.TOPS_DEBUGHOOKS = true; });
   await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort());
-  await p.goto(base + (base.includes('?') ? '&' : '?') + 'look=0');   /* 25 Dec: these live-drawn portraits belong to the old look, which the off switch must still show; the new look's pictures are checked by look-cast.js */ await p.waitForFunction(() => window.TC_API && typeof S !== 'undefined' && window.C3 && window.TOPS_DBG, null, { timeout: 180000 }); await p.waitForTimeout(3000);
+  await p.goto(base); await p.waitForFunction(() => window.TC_API && typeof S !== 'undefined' && window.C3 && window.TOPS_DBG, null, { timeout: 180000 }); await p.waitForTimeout(3000);
   await p.evaluate(() => { save.authSeen = true; save.name = 'Hayden'; save.totThrows = 400; $('login').hidden = true; newCareer(); persist(); });
   await p.waitForTimeout(4000);
   const ids = ['hayden', 'tdavid', 'tlee', 'tgene', 'tmatt', 'taroha', 'tgraham', 'ttane', 'tpriya'];

@@ -38,7 +38,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await boot('?s3=1'); await p.evaluate(() => { localStorage.removeItem('tops_s3_seen'); newCareer(); const c = career(); c.stage = 'circuit'; persist(); }); await reload();
   out.on = await look(); await shot('1_circuit');
   if (out.on.tabs.join() !== 'home,circuit,mate,shop,locker') fail.push('tabs ' + out.on.tabs); if (out.on.sel !== 'home') fail.push('opens on ' + out.on.sel);
-  if (!/pub/i.test(out.on.me)) fail.push('not at the Pub: ' + out.on.me); if (out.on.wide) fail.push('page scrolls sideways');
+  if (!/pub|Kauri Arms/i.test(out.on.me)) fail.push('not at the Pub: ' + out.on.me); if (out.on.wide) fail.push('page scrolls sideways');
   await tab('circuit'); await until(() => document.querySelectorAll('#rbApp [data-s3book]').length > 0); out.phone = await look(); if (out.phone.book < 1) fail.push('Phone tab: no Book it');   /* Season 4's Phone lists events as cards, not .s3-post posters */
   // 3 book → live view; reload mid-booking keeps the live view, no result shown
   await tab('circuit'); await tap('#rbApp [data-s3book]'); await until(() => !!(window.career && career().circuit && career().circuit.live)); out.booked = await look(); if (!out.booked.live) fail.push('booking did not make the event live');
