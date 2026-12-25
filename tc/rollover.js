@@ -93,7 +93,9 @@
   const st = { uid: null, gen: 0, edits: 0, ready: false, inflight: null, again: false, paused: false, stopped: false, pendConflict: false, behind: null, retryT: null, why: null, q: Promise.resolve() };
   const writeLocal = () => lsSet(TOPS_SAVE_NS.key, JSON.stringify(save));
   // one at a time: sign-in, conflicts, coming back
-  const serial = fn => { const r = st.q.then(fn, fn); st.q = r.catch(() => {}); return r; };
+  let queued = 0; const serial = fn => { queued++; const r = st.q.then(fn, fn); st.q = r.catch(() => {}).then(() => { queued--; }); return r; };
+  /* MAY THE PAGE LOAD AGAIN NOW? The one answer, for whoever wants to reload (tc/s5/pick.js). Yes only when nothing here is half done: no sign-in, conflict or read in the queue, no save on its way, no question open, and what the player has is on the phone. */
+  const safe = () => !queued && !st.inflight && !st.pulling && !st.pendConflict && !st.guestRes && !st.asking && !st.stopped && (!(save && save.unsent) || writeLocal());
   const STALE = { stale: true };
   /* ?authguard=1: a cloud read that never answers must not hold the serial queue; it fails after 15 s and the normal retry runs it again. Guard off: the read is untouched. */
   const agRead = p => { if (!(typeof AUTHG !== 'undefined' && AUTHG.on)) return p; let t; return Promise.race([p, new Promise((_, j) => { t = setTimeout(() => j(new Error('read timeout')), 15000); })]).finally(() => clearTimeout(t)); };   // reads and writes of the save layer: a call that never answers fails after 15 s (timer cleared when it settles), so it cannot hold the serial queue
@@ -528,7 +530,7 @@
     }
   }
 
-  window.TOPS_S4SAVE = { active: () => st.ready, gen: () => st.gen, ready: () => !!(st.ready && NET.user && st.uid === NET.user.id), state: () => ({ ready: st.ready, uid: st.uid, who: L.who(), base: num(save.base), unsent: !!save.unsent, paused: st.paused, stopped: st.stopped, pendConflict: st.pendConflict, behind: st.behind ? { kind: st.behind.kind, server: st.behind.server, base: st.behind.base } : null, why: st.why, inflight: !!st.inflight }),
+  window.TOPS_S4SAVE = { safe, active: () => st.ready, gen: () => st.gen, ready: () => !!(st.ready && NET.user && st.uid === NET.user.id), state: () => ({ ready: st.ready, uid: st.uid, who: L.who(), base: num(save.base), unsent: !!save.unsent, paused: st.paused, stopped: st.stopped, pendConflict: st.pendConflict, behind: st.behind ? { kind: st.behind.kind, server: st.behind.server, base: st.behind.base } : null, why: st.why, inflight: !!st.inflight }),
     /* SIGNED_OUT from the sign-in library (token revoked, refresh failed, another tab): back to the guest slot, the account career first written to its own slot (switchSlot). 'wait' while the player is in a match or another away screen (the caller retries at the title or login); 'failed' shows the storage message and changes nothing. Called by game4.js's SIGNED_OUT listener after invalidate(); ?authguard=0 never calls it. */
     guestSwitch: () => { try { if (L.who() === 'guest') return 'noop'; if (NET.playerOn && NET.playerOn()) return 'wait'; const was = save.unsent; if (hasCareer(save)) save.unsent = true; /* the account career is left in its own slot as unsent: the next sign-in keeps it (resume or back up) and never adopts an older cloud copy over it */ if (!switchSlot('guest')) { save.unsent = was; st.why = 'signout'; showFail('switch'); ev('s4_signedout_switch_blocked', {}); return 'failed'; } st.behind = null; st.uid = null; st.ready = false; st.pendConflict = false; st.sw = null; clearTimeout(st.retryT); NET.signedOut = 0; notice(); ev('s4_signedout_guest', {}); return 'done'; } catch (e) { return 'failed'; } },
     invalidate: () => { ++st.gen; st.ready = false; st.pendConflict = false; st.sw = null; clearTimeout(st.retryT); clearTimeout(NET.pushT); },   /* an outside sign-out (token revoked, another tab) supersedes a sign-in still in flight */

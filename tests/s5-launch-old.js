@@ -32,7 +32,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     ok(sn.ready && row.sv >= 1 && c.name === 'Hayden' && c.look.hair === 'frost' && !c.look.wear && !c.lvl && !c.matches && c.sum && c.sum.level === 3 && c.born.from === 'archive' && !c.s4[0] && !c.s4[1] && c.first, '2 a brand-new career for the same player, with last season\'s summary', c);
     for (let i = 0; i < 40 && !(await q(`select 1 from public.tops_s4_late`)).length; i++) await W(250); await n.evaluate(() => TOPS_S4SAVE._lastSeason()); await W(500);
     const late = await q(`select user_id, data from public.tops_s4_late`); ok(late.length === 1 && late[0].user_id === U.u1 && late[0].data.career.bank === 777 && await S4() === arch, '2 the progress Season 4 never got is in the late box, once; the archive didn\'t move', late.length);
-    const keys = await n.evaluate(uid => ({ slot: !!localStorage.getItem('doubleout_s4:' + uid), live: localStorage.getItem('doubleout_s4:' + uid + ':live') }), U.u1); ok(keys.slot && !keys.live, '2 the old slot stays on the phone; its half-finished match is gone', keys);
+    const keys = await n.evaluate(uid => ({ slot: !!localStorage.getItem('doubleout_s4:' + uid), live: localStorage.getItem('doubleout_s4:' + uid + ':live') }), U.u1); ok(keys.slot && keys.live && !(await n.evaluate(() => localStorage.getItem(TOPS_SAVE_NS.key + ':live'))), '2 the old slot stays on the phone with everything in it; its half-finished match is not this season\'s', keys);
     await n.evaluate(() => { newCareer(); career().bank = 61; persist(); return TOPS_S4SAVE.pushNow(); }); await H.settle(n);
 
     // 3
