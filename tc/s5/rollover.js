@@ -326,7 +326,7 @@
     if (!k.sp && t && 'sp' in t) { t = Object.assign({}, t); delete t.sp; }
     return sig(t); } catch (e) { return String(Math.random()); } };   /* a key is removed, not blanked: a baseline without it and a save that has it must compare equal */
   const _persist = persist;
-  persist = function () { if (settling) { /* the game's own writes inside adopt() */ }
+  persist = function () { if (settling) { /* what the game itself writes while a career is being handed over */ }
     else if ((st.ready || NET.pullLate || NET.offline || (NET.signedOut && !NET.user && L.who() !== 'guest')) && !st.stopped) { save.unsent = true; st.edits++; }
     /* pull-adopt r2 (?pulladopt=0 off): the window between switchSlot (the account's career is in play) and the sign-in read's verdict. Anything the player changes there (money, equipment, stat points, the creator)
        is unsent progress: the verdict then keeps it first (resume or a kept copy) and never adopts the cloud copy over it. Only a real change counts: the sign-in's own housekeeping writes do not. */
