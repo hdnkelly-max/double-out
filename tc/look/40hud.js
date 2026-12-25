@@ -142,15 +142,16 @@
   const FXMS = 1000, FXAT = 160;
   function owned(el, opts) {
     const F = window.TC_FX, ps = S && S.p; if (!F || !F.stop || !F.node || !ps || ps.length < 2) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const at = i => { const L = i ? ps[i].look : save.look, k = L && L.cel && L.cel.walkon; return k && F.MAP[k] ? k : null; };
+    const at = i => { const L = i ? ps[i].look : save.look, k = L && L.cel && L.cel.walkon; return k && F.MAP[k] ? (k === 'walk_smoke' ? 'walk_lasers' : k) : null; };   /* smoke has no floor to rise from on a poster: its owner gets the lasers */
     const J = ps.map((p, i) => [i, at(i)]).filter(j => j[1]); if (!J.length) return;
     const card = el.querySelector('.fo'), vs = el.querySelector('.vs'), pl = [...el.querySelectorAll('.pl')], N = ps.length, wait = N === 2 && J.length === 2 ? FXMS - 260 : 0; if (!card || !vs) return;
     if (wait) el.style.setProperty('--fo-op', wait + 'ms');
-    let c = null, over = false; const home = () => { if (over) return; over = true; window.removeEventListener('s4intro:done', home); F.stop(); if (c) { c.classList.remove('fo-fx', 'low'); c.style.webkitMaskImage = c.style.maskImage = ''; if (c.parentNode !== document.body) document.body.appendChild(c); } };
+    let c = null, over = false; const home = () => { if (over) return; over = true; window.removeEventListener('s4intro:done', home); F.stop(); if (c) { c.classList.remove('fo-fx'); c.style.webkitMaskImage = c.style.maskImage = c.style.clipPath = ''; if (c.parentNode !== document.body) document.body.appendChild(c); } };
     window.addEventListener('s4intro:done', home);   /* the canvas belongs to the match: it goes back before the poster leaves the page */
-    J.forEach(([i, k], n) => setTimeout(() => { if (over || !el.isConnected) return home(); F.stop(); c = F.node(); if (c.parentNode !== card) card.insertBefore(c, vs); c.classList.add('fo-fx'); c.classList.toggle('low', k === 'walk_smoke');
+    J.forEach(([i, k], n) => setTimeout(() => { if (over || !el.isConnected) return home(); F.stop(); c = F.node(); if (c.parentNode !== card) card.insertBefore(c, vs); c.classList.add('fo-fx');
+      { const top = card.getBoundingClientRect(), nm = Math.min(...pl.map(q => { const e = q.querySelector('.pt-n'); return e ? e.getBoundingClientRect().top : top.bottom; })); c.style.clipPath = `inset(0 0 ${Math.max(0, Math.round(top.bottom - nm + 20))}px 0)`; }   /* the picture above the names, nothing lower */
       const a = i / N * 100, b = (i + 1) / N * 100, m = `linear-gradient(90deg,${i ? `transparent ${a - 14}%,#000 ${a + 14}%` : '#000 0'},${i < N - 1 ? `#000 ${b - 14}%,transparent ${b + 14}%` : '#000 100%'})`; c.style.webkitMaskImage = m; c.style.maskImage = m;
-      F.run(k, ''); const f = pl[i]; if (f) { f.classList.add('fxon'); setTimeout(() => f.classList.remove('fxon'), FXMS); } if (n === J.length - 1) setTimeout(home, FXMS); }, FXAT + n * (N === 2 ? wait : FXMS)));
+      F.run(k, ''); F.lines(); const f = pl[i]; if (f) { f.classList.add('fxon'); setTimeout(() => f.classList.remove('fxon'), FXMS); } if (n === J.length - 1) setTimeout(home, FXMS); }, FXAT + n * (N === 2 ? wait : FXMS)));
   }
   window.TOPS_FACEOFF = {
     fx: owned,
