@@ -1,1 +1,3 @@
 perf passes 0 3
+board 0,6
+tests look-sw,sampler-loops
