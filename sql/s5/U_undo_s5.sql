@@ -22,7 +22,7 @@ begin
   drop trigger if exists tops_players_s4_closed on public.tops_players_s4; drop trigger if exists tops_players_s4_closed_t on public.tops_players_s4;
 
   -- cards back, if migration C ran
-  if to_regclass('public.tc_owned_s4_final') is not null then
+  if to_regprocedure('public._tc_import_core(jsonb)') is not null and to_regclass('public.tc_owned_s4_final') is not null then
     for i in reverse array_length(cards, 1)..1 loop t := cards[i]; if to_regclass('public.' || t) is not null then
       execute format('create table public.%I as select * from public.%I', t || '_undone_' || ts, t); execute format('alter table public.%I enable row level security', t || '_undone_' || ts);
       execute format('revoke all on public.%I from anon, authenticated', t || '_undone_' || ts); execute format('delete from public.%I', t); end if; end loop;
@@ -33,6 +33,8 @@ begin
       execute format('alter table public.%I rename to %I', t || '_s4_final', t || '_s4_final_undone_' || ts); end if; end loop;
     if to_regprocedure('public._tc_import_core(jsonb)') is not null then
       drop function public.tc_import(jsonb); alter function public._tc_import_core(jsonb) rename to tc_import; grant execute on function public.tc_import(jsonb) to authenticated; end if;
+  else   -- only copied (C0), never emptied: the live tables are the newest, the copies are set aside
+    foreach t in array cards loop if to_regclass('public.' || t || '_s4_final') is not null then execute format('alter table public.%I rename to %I', t || '_s4_final', t || '_s4_final_undone_' || ts); end if; end loop;
   end if;
 
   -- friend results: played since the close stay on the board, as Season 4 matches

@@ -353,6 +353,10 @@ do $$ begin
   end if;
 end $$;
 
+-- ---------- which season is open: the one thing a page asks before it decides (tc/s5/pick.js). One word, no player data ----------
+create or replace function public.tops_season_now() returns text language sql stable security definer set search_path = '' as $$ select s.state from public.tops_season s where s.id = 1 $$;
+revoke all on function public.tops_season_now() from public, anon, authenticated; grant execute on function public.tops_season_now() to anon, authenticated;
+
 -- ---------- execute rights: nothing for public by default ----------
 revoke all on function public.tops_init5(jsonb), public.tops_save5_put(jsonb), public.tops_s5_conflict_put(jsonb, text, bigint), public.tops_s4_mine(), public.tops_s4_late_put(jsonb),
   public.tops_upsert5(jsonb) from public, anon, authenticated;

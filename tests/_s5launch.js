@@ -21,12 +21,12 @@ module.exports = async function harness(dir, tag) {
   // the MAINTENANCE build (TOPS_MAINT=1): the edit + MAINT on, never staging
   const maint = prod.replace('const LAUNCH_ON = true;', 'const LAUNCH_ON = false;').replace('const MAINT = false;', 'const MAINT = true;');
   H_MAINT_OK = maint.includes('const MAINT = true;');   // checked by the test that opens it
-  const PAGES = { normal: 'index_s5launch_' + tag + process.pid + '_n.html', staging: 'index_s5launch_' + tag + process.pid + '_s.html', prod: 'index_s5launch_' + tag + process.pid + '_p.html', maint: 'index_s5launch_' + tag + process.pid + '_m.html', old: 'index_s5launch_' + tag + process.pid + '_o.html', off: 'index_s5launch_' + tag + process.pid + '_f.html' };
+  const PAGES = { normal: 'index_s5launch_' + tag + process.pid + '_n.html', staging: 'index_s5launch_' + tag + process.pid + '_s.html', prod: 'index_s5launch_' + tag + process.pid + '_p.html', maint: 'index_s5launch_' + tag + process.pid + '_m.html', old: 'index_s5launch_' + tag + process.pid + '_o.html', auto: 'index_s5launch_' + tag + process.pid + '_a.html', off: 'index_s5launch_' + tag + process.pid + '_f.html' };
   // LAST SEASON'S GAME, as a phone with an old tab still runs it: the build with the Season 5 switch off, which is today's live game
-  const old = S5.built(dir, false); if (S5.is5(old) || !old.includes('const LAUNCH_ON = true;')) throw new Error('could not make the Season 4 page');
+  const old = S5.built(dir, false); if (S5.has5(old) || !old.includes('const LAUNCH_ON = true;')) throw new Error('could not make the Season 4 page');
   // the real artifact when given (TOPS_MAINT_ARTIFACT = a TOPS_MAINT=1 build's index.html), else derived the same way
   const maintSrc = process.env.TOPS_MAINT_ARTIFACT ? fs.readFileSync(process.env.TOPS_MAINT_ARTIFACT, 'utf8') : maint; if (process.env.TOPS_MAINT_ARTIFACT) H_MAINT_OK = /const MAINT = true;/.test(maintSrc);
-  fs.writeFileSync(path.join(dir, PAGES.staging), stg); fs.writeFileSync(path.join(dir, PAGES.prod), prod); fs.writeFileSync(path.join(dir, PAGES.maint), maintSrc); fs.writeFileSync(path.join(dir, PAGES.old), old); fs.writeFileSync(path.join(dir, PAGES.off), off); fs.writeFileSync(path.join(dir, PAGES.normal), html); files.push(PAGES.normal, PAGES.staging, PAGES.prod, PAGES.maint, PAGES.old, PAGES.off);
+  fs.writeFileSync(path.join(dir, PAGES.staging), stg); fs.writeFileSync(path.join(dir, PAGES.prod), prod); fs.writeFileSync(path.join(dir, PAGES.maint), maintSrc); fs.writeFileSync(path.join(dir, PAGES.old), old); fs.writeFileSync(path.join(dir, PAGES.off), off); fs.writeFileSync(path.join(dir, PAGES.normal), html); fs.writeFileSync(path.join(dir, PAGES.auto), S5.built(dir, 'auto')); files.push(PAGES.normal, PAGES.auto, PAGES.staging, PAGES.prod, PAGES.maint, PAGES.old, PAGES.off);
   process.on('exit', () => files.forEach(x => { try { fs.unlinkSync(path.join(dir, x)); } catch (e) {} }));
   const { chromium } = require('playwright'); const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
   let pg = null, admin = null, url = null, own = null, dbName = null;
@@ -53,7 +53,7 @@ module.exports = async function harness(dir, tag) {
       [p.id, p.token, p.name, p.tier, p.matches, p.wins || 0, p.avg || 0, p.best_avg || 0, p.best_leg || null, p.t180 || 0, p.hf || 0, p.title || '', p.trophies == null ? null : p.trophies]);
     if (before) await before(own);
     if (namespace !== false) await own.query(sql5('B_s5_namespace.sql'));
-    if (launch) { await own.query(sql5('A_close_s4.sql')); if (cards) await own.query(sql5('C_cards_reset.sql')); await own.query(`select public.tops_season_set('S5_ACTIVE', 'test')`); }
+    if (launch) { await own.query(sql5('A_close_s4.sql')); if (cards) { await own.query(sql5('C0_cards_copy.sql')); await own.query(sql5('C_cards_reset.sql')); } await own.query(`select public.tops_season_set('S5_ACTIVE', 'test')`); }
     return own;
   };
   H.as = async (uid, kind, name, a, opt) => { const c = new pg.Client({ connectionString: url }); await c.connect();
@@ -70,6 +70,7 @@ module.exports = async function harness(dir, tag) {
     p.on('pageerror', e => errs.push(e.message + ' @' + String(e.stack || '').split('\n').slice(1, 2).join(' ').slice(0, 160)));
     if (pg) await p.exposeFunction('__pg', H.as);
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort());
+    await p.route(/rpc\/tops_season_now/, async r => { const st = H.season ? await H.season() : null; if (st == null) return r.abort(); return r.fulfill(st === 404 ? { status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' } : { status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(st) }); });   // the release's one question (tc/s5/pick.js): H.season answers, else offline
     await p.addInitScript(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (window.__lsFail && window.__lsFail.test(k)) throw new Error('QuotaExceededError'); return set.call(this, k, v); }; });
     await p.addInitScript(init => { window.TOPS_TESTING = true; try { localStorage.setItem('tops_s3_welcome', '1'); for (const [k, v] of Object.entries(init || {})) if (localStorage.getItem(k) == null) localStorage.setItem(k, v); } catch (e) {} }, init || {});
     await p.goto('file://' + path.join(dir, PAGES[page] || page) + (qs || ''), { timeout: 180000 });

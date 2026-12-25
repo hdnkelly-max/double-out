@@ -1,2 +1,3 @@
-off s5-switch-off.js s5-launch-sql.js s5-launch-runbook.js s5-launch-rollover.js s5-launch-conflict.js s5-launch-old.js s5-launch-accounts.js s5-launch-guards.js s5-launch-pause.js
-five s5-opening.js s5-launch-build.js s5-launch-e2e.js s5-launch-rollback.js s5-launch-flag.js s5-launch-boot.js s5-launch-maint.js s5-launch-landing.js s4-push-nonce.js s4-offline.js
+auto s5-pick.js s5-launch-sql.js s5-launch-runbook.js s5-switch-off.js s5-launch-build.js s5-launch-old.js s5-launch-conflict.js s5-launch-accounts.js
+auto s5-opening.js s5-launch-guards.js s5-launch-rollover.js s5-launch-e2e.js s5-launch-rollback.js s5-launch-flag.js s5-launch-boot.js s5-launch-maint.js s5-launch-pause.js s5-launch-landing.js
+auto s3-welcome.js s4-firstopen.js s4-offline.js s4-pull-adopt-c.js s4-signedout.js save-net.js s3-screens.js look-split.js

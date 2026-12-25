@@ -22,7 +22,8 @@
 
   /* ---------- who sees it, and when ---------- */
   const key = () => L.pre + 'opening:' + L.who();
-  const played = () => { if (sum()) return true; try { for (let i = 0; i < localStorage.length; i++) if (/^doubleout(2|_s\d)?(:|$)/.test(localStorage.key(i) || '') && !(localStorage.key(i) || '').startsWith('doubleout_s' + N)) return true; } catch (e) {} return false; };
+  const had = k => { try { const d = JSON.parse(lsGet(k)); return !!(d && (d.career || d.matches > 0 || (d.slots && d.slots.career))); } catch (e) { return false; } };   // an older slot with a career in it: a new phone writes an empty Season 4 slot before it hears the season is open
+  const played = () => { if (sum()) return true; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) || ''; if (/^doubleout(2|_s\d)?(:[^:]+)?$/.test(k) && !k.startsWith('doubleout_s' + N) && had(k)) return true; } } catch (e) {} return false; };
   const seen = () => { try { return !!(lsGet(key()) || (save.s4 && save.s4['open' + N])); } catch (e) { return true; } };
   const fresh = () => { try { const c = career(); return !(c && c.circuit && ((c.circuit.history || []).length || c.circuit.live)); } catch (e) { return true; } };   // a career already under way here (a second phone): never interrupted
   const due = () => !seen() && played() && fresh();
