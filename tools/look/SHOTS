@@ -1,3 +1,9 @@
-# online: two and three phones on the local fake server (tools/look/online.js)
+match 0
+match 6
+menus
+moments win,event,title,loss,lv5,promo
 online pair
-online trio
+online modes
+cards
+rest pop
+feel match
