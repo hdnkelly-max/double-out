@@ -39,8 +39,8 @@ function midMatch(){try{if(document.visibilityState!=='visible'){document.addEve
  if(!live()||busy||off()||lastOnline||S.online||window.__noGL||(window.NET&&NET.room)||!S.s3)return;if(Date.now()-(+sessionStorage.getItem(LK)||0)<180000)return;
  const rec=typeof sgLiveRead==='function'&&sgLiveRead();if(!rec||!rec.s3||!(window.TOPS_S3&&TOPS_S3._liveOk&&TOPS_S3._liveOk(rec)))return;
  /* one uninterrupted step: nothing can land between the checks above, the save and the reload, so a winning dart is either settled before it (then live() is false) or thrown again from the kept turn. The save has to
-    read back from this phone at its own number, or the page stays. Nothing is earned inside a match, and a push the reload cuts off is sent again by the next page from this same save (sv decides). */
- persist();const back=JSON.parse(localStorage.getItem(TOPS_SAVE_NS.key)||'null');if(!back||(back.sv||0)!==(save.sv||0)){window.TOPS_LOG&&TOPS_LOG.log('gl_reload',{at:'match',no:'save'});return;}
+    read back from this phone word for word, or the page stays. Nothing is earned inside a match, and a push the reload cuts off is sent again by the next page from this same save (sv decides). */
+ persist();if(localStorage.getItem(TOPS_SAVE_NS.key)!==JSON.stringify(save)){window.TOPS_LOG&&TOPS_LOG.log('gl_reload',{at:'match',no:'save'});return;}
  sessionStorage.setItem(LK,String(Date.now()));busy=true;try{window.TOPS_LOG&&TOPS_LOG.log('gl_reload',{at:'match'});}catch(e){}location.reload();}catch(e){busy=false;console.warn('gl reload',e);}}
 setTimeout(()=>{try{const cv=V&&V._qa&&V._qa.canvas?V._qa.canvas():document.querySelector('canvas');if(cv)cv.addEventListener('webglcontextlost',onLost);}catch(e){try{const cv=document.querySelector('canvas');if(cv)cv.addEventListener('webglcontextlost',onLost);}catch(x){}}},0);
 const RS=window.TOPS_RESET={state:()=>({played:played&&(!QUIET||busy),/* what the hub's own pop-ups wait on: no reload is coming while the player is on it */owed:played,quiet:QUIET,busy,off:off(),pending:!!watchT}),progress:(p,t)=>bar(p,t),last:null};
