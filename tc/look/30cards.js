@@ -12,15 +12,14 @@
   const D = root.TC_DATA; if (!D) return;
   const BASE = 's4/look/cards/', BY = {}, FILE = { power: 'taylor', nuke: 'littler', green: 'mvg', kev_s4: 'kev' };
   D.CARDS.forEach(c => { BY[c.id] = c; });
-  /* the build lists every file under s4/look (TOPS_LOOK_FILES). A card not re-shot yet shows the new card back over its name plate, never its old picture (critic, 24 Dec) */
-  const BACK = 's4/look/props/misc/card_back.webp', OLDOK = !(root.TOPS_LOOK_FILES || []).includes('props/misc/card_back.webp');
+  /* the build lists every file under s4/look (TOPS_LOOK_FILES). A card with no new picture shows the card back in its frame, never the old toy art */
   const F = new Set((root.TOPS_LOOK_FILES || []).filter(f => /^cards\//.test(f))), at = (id, k) => 'cards/' + (k ? k + '/' : '') + id + '.webp';
   const has = id => !!BY[id] && F.has(at(id, 't'));
   /* pictures shot with the moulding and the brass plate already in them (epic and legendary finals); the others get a plate drawn over them */
   const BOXED = new Set([]), boxed = d => BOXED.has(d.id);
   const ver = f => { const h = (root.TOPS_LV || {})['s4/look/' + f]; return 's4/look/' + f + (h ? '?v=' + h : ''); };
   /* k: 't' thumb, '' full size (falls back to the thumb until the big one has landed), 'd' nearness mask or null */
-  const url = (id, k) => { if (!has(id)) return k === 'd' ? null : !OLDOK ? ver(BACK.slice(8)) : root.TOPS_S3_IMG ? root.TOPS_S3_IMG(BY[id].art) : BY[id].art; const f = at(id, k); return F.has(f) ? ver(f) : k === 'd' ? null : ver(at(id, 't')); };
+  const url = (id, k) => { if (!has(id)) return k === 'd' ? null : ver('props/misc/card_back.webp'); const f = at(id, k); return F.has(f) ? ver(f) : k === 'd' ? null : ver(at(id, 't')); };
   const RAR = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary' };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -45,15 +44,15 @@
       <div class="tc__plate"><i class="tk-em">${d ? stamp(c) : ''}</i><div class="tc__name">${d ? nameH(d) : ''}</div><div class="tc__meta"><span class="tc__set">${d ? setLine(d) : ''}</span><span class="tc__rar">${d ? RAR[d.rarity] : ''}</span></div></div>`;
   }
   const setLine = d => `No. ${String(d.no).padStart(3, '0')}<span class="tc__setname"> · ${esc(d.setName || d.set)}</span>`;
-  const mask = d => url(d.id, 'd'), vars = d => `--sc:${(SET[d.set] || SET.kit)[0]};--nk:${nameK(d.name)};--nks:${nameK(short(d))}${mask(d) ? `;--dm:url(${mask(d)})` : ''}`;
+  const mask = d => url(d.id, 'd'), vars = d => `--stock:${(SET[d.set] || SET.kit)[0]};--nk:${nameK(d.name)};--nks:${nameK(short(d))}${mask(d) ? `;--dm:url(${mask(d)})` : ''}`;
   function make(def, thumb) {
     const c = document.createElement('div'); c.className = 'tc tk'; c.dataset.r = def ? def.rarity : 'common';
     c.innerHTML = `<div class="tc__tag"></div><div class="tc__inner"><div class="tc__face tc__back"></div><div class="tc__face tc__front">${front(null)}</div></div>`;
     if (def) fill(c, def, thumb); hand(c); return c;
   }
   function fill(c, d, thumb) {
-    c.dataset.r = d.rarity; c.dataset.id = d.id; const f = c.querySelector('.tc__front'); f.innerHTML = front(d, thumb); const s = c.style; s.setProperty('--sc', (SET[d.set] || SET.kit)[0]); s.setProperty('--nk', nameK(d.name)); s.setProperty('--nks', nameK(short(d))); if (mask(d)) s.setProperty('--dm', `url(${mask(d)})`); else s.removeProperty('--dm'); c.classList.toggle('tk-boxed', boxed(d));
-    const im = f.querySelector('.tk-img'); if (im) im.addEventListener('error', () => { im.src = d.art; }, { once: true });
+    c.dataset.r = d.rarity; c.dataset.id = d.id; const f = c.querySelector('.tc__front'); f.innerHTML = front(d, thumb); const s = c.style; s.setProperty('--stock', (SET[d.set] || SET.kit)[0]); s.setProperty('--nk', nameK(d.name)); s.setProperty('--nks', nameK(short(d))); if (mask(d)) s.setProperty('--dm', `url(${mask(d)})`); else s.removeProperty('--dm'); c.classList.toggle('tk-boxed', boxed(d));
+    const im = f.querySelector('.tk-img'); if (im) im.addEventListener('error', () => { im.src = ver('props/misc/card_back.webp'); }, { once: true });
   }
   const html = (id, cls) => { const d = BY[id]; if (!d) return ''; return `<div class="tc tk is-flipped is-mini${boxed(d) ? ' tk-boxed' : ''} ${cls || ''}" data-r="${d.rarity}" data-id="${d.id}" style="${vars(d)}"><div class="tc__inner"><div class="tc__face tc__front">${front(d, true)}</div></div></div>`; };
 
@@ -127,6 +126,15 @@
   }
   /* every place that asks for a card picture by its old address gets the new one (small screens' wall frames, shelves, recaps) */
   const M = /^(?:s3\/(?:v3\/)?)?assets\/cards\/art\/([\w-]+)\.webp(?:\?.*)?$/;
-  root.TOPS_CARD_URL = p => { const m = M.exec(p); if (!m) return null; const id = FILE[m[1]] || m[1]; return has(id) ? url(id, 't') : BY[id] && !OLDOK ? ver(BACK.slice(8)) : null; };
-  root.TOPS_CARD = { on: true, render, html, make, fill, url, has, live, SET, stamp };
+  root.TOPS_CARD_URL = p => { const m = M.exec(p); if (!m) return null; const id = FILE[m[1]] || m[1]; return BY[id] ? url(id, 't') : null; };
+  /* the reward under a card, as a thing you can see: worn pieces are ours (cards/r), flights and barrels come from the props range, a title is a brass plate with your new name on it */
+  function reward(cos) {
+    const o = D.COS && D.COS[cos]; if (!o) return ''; const f = 'cards/r/' + cos + '.webp', P = root.TOPS_PROPS, im = u => u ? `<span class="tk-rw"><img src="${esc(u)}" alt="" decoding="async"></span>` : '';
+    if (F.has(f)) return im(ver(f));
+    if (o.kind === 'title') return `<span class="tk-rw tk-plate"><b>${esc(o.n)}</b></span>`;
+    if (P && o.flight) return im(P.url('flights', o.flight));
+    if (P && /^barrel_/.test(cos)) return im(P.url('parts', cos));
+    return '';
+  }
+  root.TOPS_CARD = { on: true, render, html, make, fill, url, has, live, reward, SET, stamp };
 })(window);
