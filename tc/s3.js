@@ -70,7 +70,12 @@
   function play(){if(!on())return false;const k=circ();if(!k||!k.live)return false;try{window.playNext();}catch(e){return false;}return true;}
   function playNow(){if(!on())return false;const k=circ();if(!k||!k.live)return false;const o=C().nextOpp(k),e=C().eventOf(k.live.id),nm=oppName(k);
     beginMatch({mode:'career',tier:o.tier!=null?o.tier:k.level,p0:save.name||'You',oppKey:nm,oppName:nm,oppAvg:o.avg,legs:o.legs,purse:0,fee:0,circuit:true});
-    if(SS()){S.s3={id:e.id,round:o.round,level:k.level,recovery:k.live&&k.live.recovery?1:0};}L('s3_match',{id:e.id,round:o.round,opp:o.avg,legs:o.legs});return true;}
+    if(SS()){S.s3={id:e.id,round:o.round,level:k.level,recovery:k.live&&k.live.recovery?1:0,rot:k.live&&k.live.rot||null};}L('s3_match',{id:e.id,round:o.round,opp:o.avg,legs:o.legs});return true;}
+  /* INTERRUPTED MATCH (25 Dec): which event and round a kept match belongs to, checked against the career as it is now. The same booking (rot), event, round and level, or nothing. A match kept by 7.11 carries no s3: it is
+     matched by its opponent, who is the next one in the live event. */
+  function liveOf(rec){if(!on()||!rec||!rec.opts)return null;const k=circ();if(!k||!k.live)return null;const o=C().nextOpp(k);if(!o||rec.opts.oppName!==oppName(k))return null;const t=rec.s3,now={id:k.live.id,round:o.round,level:k.level,recovery:k.live.recovery?1:0,rot:k.live.rot||null};
+    if(t)return t.id===now.id&&t.round===now.round&&t.level===now.level&&(t.rot||null)===now.rot?now:null;return now;}
+  function retag(rec){const x=liveOf(rec);if(!x||!SS())return false;S.s3=x;L('s3_match',{id:x.id,round:x.round,opp:rec.opts.oppAvg,legs:rec.opts.legs,resume:1});return true;}
   function restWeek(){if(!on())return {ok:false,why:'Season 3 is off'};const k=circ();if(!k)return {ok:false,why:'No career'};const r=sync(k=>C().restWeek(k));if(r&&r.ok){persist();L('s3_rest',Object.assign({from:r.from,to:r.to,level:k.level},r.fallback?{fallback:1,fromLevel:r.fromLevel}:{}));}else if(r&&r.error)L('s3_rest_none',{week:k.week,level:k.level});return r;}
   function recover(id){if(!on())return {ok:false,why:'Season 3 is off'};const k=circ();if(!k)return {ok:false,why:'No career'};const r=sync(k=>C().recoveryEntry(k,id));if(r&&r.ok){persist();L('s3_recover',{id:r.id,cost:r.cost,debt:r.debt,level:k.level});}return r;}
   function advance(){if(!on())return {ok:false,why:'Season 3 is off'};const r=sync(k=>C().advance(k));if(r&&r.ok){persist();L('s3_advance',{amt:r.amt});}return r;}
@@ -137,7 +142,7 @@
   /* CAR-OPP: v11's save migration re-shifts a queued opponent while the page loads, before this engine (and its Season 3 FIELD_CEN) is
      on the page, so it used the Season 2 centre. Re-derive it once now from its raw rating, the same rule as v11 (never the player). */
   try{const c=typeof career==='function'?career():null,n=c&&c.next;if(on()&&c&&c.circuit&&!c.run&&n&&n.oppRaw!=null&&!n.intro&&window.TOPS_OPP_SHIFT){const a=TOPS_OPP_SHIFT(n.oppRaw,c.tier)+(n.routeAdj||0);if(a!==n.oppAvg){n.oppAvg=a;persist();}}}catch(e){}
-  window.TOPS_S3={on,view,plays,_field:fieldFor,book,play,advance,rest:restWeek,recover,withdraw(){return {ok:false,why:'Not yet'};},_circ:circ,_playNow:playNow,_oppName:oppName};
+  window.TOPS_S3={on,view,plays,_field:fieldFor,book,play,advance,rest:restWeek,recover,withdraw(){return {ok:false,why:'Not yet'};},_circ:circ,_playNow:playNow,_retag:retag,_liveOk:rec=>!on()||!!liveOf(rec),_oppName:oppName};
   // ---- CAR-TUNE (Overseer 19:45, Hayden): per-tier perfect-window scale and near-miss ramp width, the same for every player at a tier.
   // Read once at game load from tops_tune (players can read it, only the Overseer's service role can write it); the values below are
   // the baked fallback. beginMatch freezes the values for that match, so a late read or a change applies from the next match.
