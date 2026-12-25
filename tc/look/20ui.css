@@ -194,10 +194,10 @@ html.look:not(#_) #rbApp{
   /* cards */
   .lk-pack{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;margin:0 calc(-1*var(--lk-gut));padding:12px var(--lk-gut) 4px;background:radial-gradient(ellipse 70% 52% at 50% 32%,#2d3139,var(--lk-canvas) 76%)}
   .lk-pack .fan{position:relative;width:240px;height:216px}
-  .lk-pack .fan i{position:absolute;left:50%;top:22px;width:124px;height:174px;margin-left:-62px;border-radius:9px;background:#13241f url(assets/cards/back.webp) 50%/cover no-repeat;box-shadow:0 14px 26px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.12);transform-origin:50% 100%}
+  .lk-pack .fan i{position:absolute;left:50%;top:22px;width:124px;height:174px;margin-left:-62px;border-radius:9px;background:#13241f url(s4/look/props/misc/card_back.webp) 50%/cover no-repeat;box-shadow:0 14px 26px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.12);transform-origin:50% 100%}
   .lk-pack .fan i:nth-child(1){transform:rotate(-14deg) translate(-22px,6px)}.lk-pack .fan i:nth-child(2){transform:rotate(14deg) translate(22px,6px)}
   .lk-pack .pk{height:250px;width:auto;margin:-4px 0 -6px;filter:drop-shadow(0 20px 18px rgba(0,0,0,.65))}
-  .lk-pack.none .fan{opacity:.45}
+  .lk-pack.none .pk{filter:brightness(.6) saturate(.8) drop-shadow(0 20px 18px rgba(0,0,0,.65))}
   .lk-pack h2{margin:0;font:400 44px/.9 var(--lk-disp);color:var(--lk-text)}.lk-pack p{margin:0 0 6px;font:500 15px/1.4 var(--lk-body);color:var(--lk-muted)}
   .lk-coll{display:flex;flex-direction:column;gap:10px}.lk-coll>b{font:400 44px/.85 var(--lk-disp);color:var(--lk-text)}.lk-coll small{font:400 24px/1 var(--lk-disp);color:var(--lk-muted)}
   .lk-best>button{flex-basis:116px;display:flex;flex-direction:column;gap:6px;border:0;padding:0;background:none;color:var(--lk-text);text-align:left}
@@ -217,7 +217,7 @@ html.look:not(#_) #rbApp{
   .lk-v .cup{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;border:0;padding:0;background:none;color:var(--lk-text);min-width:0}
   .lk-v .cup::before{content:"";position:absolute;left:0;right:0;top:0;bottom:80px;background:radial-gradient(ellipse 60% 70% at 50% 74%,rgba(255,196,120,.24),transparent 72%);opacity:0}
   .lk-v .cup.won::before{opacity:1}.lk-v .cup.cur::before{opacity:.4}
-  .lk-v .cup img{position:relative;width:auto;height:158px;max-width:104%;object-fit:contain;object-position:50% 100%;margin:0 -2% 36px;filter:brightness(.18) saturate(.4) drop-shadow(0 0 .8px rgba(255,232,196,.6))}
+  .lk-v .cup img{position:relative;width:auto;height:158px;max-width:104%;object-fit:contain;object-position:50% 100%;margin:0 -2% 36px;filter:brightness(.27) saturate(.45) drop-shadow(0 0 .8px rgba(255,232,196,.6))}
   .lk-v .cup.won img{filter:drop-shadow(0 7px 5px rgba(0,0,0,.65))}.lk-v .cup.cur img{filter:brightness(.42) saturate(.7) drop-shadow(0 0 .8px rgba(255,232,196,.7))}
   .lk-v .cup b{font:400 18px/1 var(--lk-disp);height:20px;white-space:nowrap}.lk-v .cup small{font:500 13px/1 var(--lk-body);color:var(--lk-muted);height:18px}.lk-v .cup.won small{color:var(--lk-gold)}.lk-v .cup.cur small{color:var(--lk-text)}
   /* ---------- money ---------- */
