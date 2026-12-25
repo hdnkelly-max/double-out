@@ -1,7 +1,7 @@
 /* TOPS LOOK · 40 YOUR PLACE: the cutaway is the Home tab. Everything hangs on #rbApp.lkh, set by 40home.js only while it is up. */
 html.look:not(#_) #rbApp.lkh .rb-hd{position:absolute!important;left:0;right:0;top:0;z-index:8;background:linear-gradient(180deg,rgba(14,8,5,.9),rgba(14,8,5,.55) 60%,rgba(14,8,5,0))!important;border:0!important;transition:background .2s;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 html.look:not(#_) #rbApp.lkh.lkh-sc .rb-hd{background:var(--lk-canvas)!important}
-html.look:not(#_) #rbApp.lkh .rb-scr{padding:0 0 8px!important;display:flex;flex-direction:column;gap:0}
+html.look:not(#_) #rbApp.lkh:not(.rb-resmode) .rb-scr{padding:0 0 8px!important;display:flex;flex-direction:column;gap:0}
 html.look:not(#_) #rbApp.lkh .rb-scr>.s4hh{flex:1 0 auto}
 html.look:not(#_) #rbApp.lkh .s4hh.ypl{position:relative;display:flex;flex-direction:column;gap:0;padding:0;min-height:100%;font-family:var(--lk-body);color:var(--lk-text)}
 html.look:not(#_) #rbApp.lkh .ypl-room{order:0!important;position:relative;flex:1 1 auto;height:auto!important;min-height:max(340px,92vw)!important;margin:0!important;border:0;border-radius:0;overflow:hidden;background:#1a0f09;container-type:normal}

@@ -9,6 +9,11 @@
   if (typeof achGridHTML === 'function') { const f = achGridHTML; window.achGridHTML = achGridHTML = function () { let i = 0; const A = ['L', 'E', 'R'].reduce((o, t) => o.concat(ACH.filter(a => a.t === t)), []).filter(a => !achHas(a.id)); return f.apply(this, arguments).replace(/<img class="ach-img lock"[^>]*>/g, () => { const a = A[i++] || {}; return medal(N[a.id] || String(a.n || 'W')[0], 'black', 'off'); }); }; }
   /* the tiers sheet: emblems become medals in the metal you have reached */
   R.on('.tc-sheet.tc-tiers', d => { const go = () => { const D = window.TC_DATA, em = d.querySelectorAll('.s4tr-em'); if (!D || !em.length || d.dataset.lk) return; d.dataset.lk = 1; d.classList.add('lkt'); let t = {}; try { t = TC_API.st().tiers || {}; } catch (e) {} em.forEach((e, i) => { const T = D.TIERS[i], lv = T ? Math.min(3, t[T.id] || 0) : 0; if (T) e.outerHTML = medal(N[T.id] || String(T.stat || 'W').slice(0, 3), lv ? ['bronze', 'silver', 'gold'][lv - 1] : 'black', lv ? '' : 'off'); }); }; go(); setTimeout(go, 60); });
+  /* an achievement never sits on the score: from the last dart to the end of the win page it waits, then it shows on the hub */
+  const LATE = []; let lt = 0;
+  const over = () => { try { const a = document.getElementById('rbApp'); return !!(a && !a.hidden && a.classList.contains('rb-resmode')) || !!(typeof S !== 'undefined' && S && S.done && !document.getElementById('hud').hidden); } catch (e) { return false; } };
+  const late = () => { if (over()) return; clearInterval(lt); lt = 0; const f = window.achToast; LATE.splice(0).forEach((a, i) => setTimeout(() => { try { f.apply(window, a); } catch (e) {} }, 700 + i * 400)); };
+  if (typeof achToast === 'function') { const _t = achToast; achToast = window.achToast = function () { if (!over()) return _t.apply(this, arguments); LATE.push(arguments); if (!lt) lt = setInterval(late, 500); }; }
   const BAD = /\b(undefined|NaN|null)\b/;
   const clean = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const t = w.currentNode; if (BAD.test(t.nodeValue)) { console.warn('look: bad word on screen', t.nodeValue.slice(0, 60)); t.nodeValue = t.nodeValue.replace(/\s*·\s*(undefined|NaN|null)\b/g, '').replace(/\b(undefined|NaN|null)\b\s?/g, ''); } } };
   R.on('.tc-sheet,.ach-toasts,.ach-t,.s3-sheet,.s4s5,.lk-sheet', clean);
