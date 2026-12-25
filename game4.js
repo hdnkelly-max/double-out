@@ -386,7 +386,7 @@ function callVisit(total,ctx){const st=S.tier.caller;
 let S=null,ui={mode:'career',tier:0,legs:5,venue:0};
 const SWEET=0.68,PULL_MS=1250;
 function newPlayer(name,ai,sigma,look){return {name,ai,sigma,look,score:501,legs:0,opened:false,pts:0,darts:0,f9pts:0,f9darts:0,t180:0,coAtt:0,coHit:0,hf:0,legDarts:0,busts:0,bestVisit:0,bestLeg:99,tons:0};}
-function beginMatch(opts){audioInit();const t=TIERS[opts.tier];ui.mode=opts.mode;ui.tier=opts.tier;
+function beginMatch(opts){audioInit();if(!TIERS[opts.tier])opts.tier=0;/* 25 Dec: an online start without a venue (a mate on an older build) left the match without its level, and every frame of the nerves sum failed on it */const t=TIERS[opts.tier];ui.mode=opts.mode;ui.tier=opts.tier;
  const p0=newPlayer(opts.p0,false,0,save.look);p0.score=opts.start||501;if(opts.pairs){p0.mate=newPlayer(opts.mateName||'Jonno',true,sigmaFor(opts.mateAvg||t.avg-3),lookFor(opts.mateName||'Jonno'));p0.mate.look.pint=false;p0.disp=p0.name+' & '+p0.mate.name;p0.team=opts.myTeam||'';}
  const p1=opts.mode==='career'?newPlayer(opts.oppName,true,sigmaFor(opts.oppAvg*(isRun()&&!opts.practice?(1-SK().opp):1)),opts.rival?RIVAL.look:Object.assign(lookFor(opts.oppName),{pint:opts.tier===0})):newPlayer(opts.p1,false,0,opts.oppLook||lookFor(opts.p1));p1.score=opts.start||501;if(opts.online){p1.ai=true;}if(p0.mate)p0.mate.score=opts.start||501;p1.rival=!!opts.rival;p1.disp=p1.name;p0.disp=p0.disp||p0.name;p1.team=opts.pairs?(opts.oppTeam||''):'';
  S={p:[p0,p1],cur:0,dart:1,visit:[],visitStart:501,legStarter:0,bestOf:opts.legs,log:[],aim:{x:0,y:-103},sway:{x:0,y:0},pull:0,pulling:false,over:false,busy:true,t0:performance.now(),barrel:barrel(),tier:t,done:false,form:0,myForm:(Math.random()-.5)*.12,
