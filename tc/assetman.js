@@ -54,7 +54,7 @@
 
   /* offline start (tools/split/sw.js): once this page has really started, tell the service worker which files it runs on. The old, empty worker ignores it. */
   window.addEventListener('load', () => setTimeout(() => { try { const c = navigator.serviceWorker; if (!c || !window.TOPS_APP || !window.TC_API || window.TOPS_CFAIL) return; c.ready.then(r => { const w = r.active, L = [...document.querySelectorAll('script[src*="assets/ui/app-"]')].map(e => e.src); const A = window.TOPS_APP; [A.dg, A.exr].concat(Object.values(A.env || {})).forEach(u => u && L.push(new URL(u, document.baseURI).href));
-    if (w) w.postMessage({ t: 'keep', page: r.scope + (/\/next\/(index\.html)?$/.test(location.pathname) ? 'next/' : ''), urls: [...new Set(L)] }); }).catch(() => {}); } catch (e) {} }, 6000));
+    if (w) w.postMessage({ t: 'keep', build: window.TOPS_BUILD, page: r.scope + (/\/next\/(index\.html)?$/.test(location.pathname) ? 'next/' : ''), urls: [...new Set(L)] }); }).catch(() => {}); } catch (e) {} }, 6000));
 
   /* ---- the big data that used to sit inside the page (tools/split/split.js): room lighting (EXR) and dart shapes. In the one-file build it is still inline and this hands it over the same way. ---- */
   const APP = window.TOPS_APP || {}, envs = {}, kinds = t => t <= 1 ? 'pub' : t <= 3 ? 'club' : 'stage';
