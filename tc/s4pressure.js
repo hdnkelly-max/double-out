@@ -95,7 +95,7 @@
     lub(cur); beatT = setTimeout(() => beat(k), BEAT_MS[cur]);
   }
   function guard(k) {
-    if (k !== tok) return; guardT = 0; if (cur < 1) return; sync(false); if (cur >= 1 && k === tok) guardT = setTimeout(() => guard(k), GUARD_MS);
+    if (k !== tok) return; guardT = 0; if (cur < 1) return; sync(false); if (cur >= 1 && k === tok && !guardT) guardT = setTimeout(() => guard(k), GUARD_MS);   /* sync has already started the next one: a second doubles them every time */
   }
   /* apply the state to the screen. fromLand = a dart just landed (so a drop to 0 is a release) */
   function sync(fromLand, prev) {
