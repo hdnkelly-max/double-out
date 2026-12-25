@@ -460,7 +460,7 @@
     // 3
     const pk = P + 'pending:' + uid; let seed = null; try { seed = JSON.parse(lsGet(pk) || 'null'); } catch (e) {}
     if (own) {   // always from the career as it is now (a seed kept from a failed try would be behind the player)
-      if (!save[F.born] || save[F.born].from !== 'offline') save[F.born] = { at: new Date().toISOString(), from: 'offline', v: 1 }; save[F.schema] = 1; if (!save.lb && mine.identity && mine.identity.lb) save.lb = mine.identity.lb; writeLocal(); s0 = wsig(save, n0); seed = strip(clone(save)); }   // s0 again: the birth stamp just set is this code's, not the player's
+      if (!save[F.born] || save[F.born].from !== 'offline') save[F.born] = { at: new Date().toISOString(), from: 'offline', v: 1 }; save[F.schema] = 1; if (mine.identity && mine.identity.lb) save.lb = mine.identity.lb;   /* the player's own board id, also when the title made a new one while the server was silent: two ids would be two people on the board */ writeLocal(); s0 = wsig(save, n0); seed = strip(clone(save)); }   // s0 again: the birth stamp just set is this code's, not the player's
     else if (seed && seed[F.born] && seed[F.born].from === 'guest') {   // kept from a try that failed: the guest career as it is now, still the one the player chose
       try { const g2 = JSON.parse(lsGet(L.slotOf('guest')) || 'null'); if (hasCareer(g2)) { seed = strip(Object.assign(clone(g2), { [F.schema]: 1, [F.born]: seed[F.born] })); if (!lsSet(pk, JSON.stringify(seed))) return { ok: false, why: 'storage' }; } } catch (e) {} }
     else if (!seed || !seed[F.born]) {
