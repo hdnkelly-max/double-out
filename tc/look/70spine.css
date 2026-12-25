@@ -101,3 +101,7 @@ html.look:not(#_) #perk.s4fm .fm-svg [stroke="#f3d77a"]{stroke:#F4F0E8}
 html.look:not(#_) #perk.s4fm .row2{position:sticky;bottom:0;margin:12px -20px 0;padding:10px 20px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(11,12,14,0),#0B0C0E 26%)}
 html.look:not(#_) #perk.s4fm #btnPerkLater{min-height:56px;border:0;border-radius:var(--lk-r);background:#1D2025;color:#F4F0E8;font:400 24px/1 var(--lk-disp)!important;letter-spacing:.02em}
 html.look:not(#_) #perk.s4fm #btnPerkLater[data-fm="go"]{background:#E2232A}
+
+/* achievements slid half off the left edge: the older centring (translateX) was still on under the new left and right */
+html.look:not(#_) #achToasts{transform:none;width:auto}
+html.look .sp .sp-tx .sp-go{margin-top:20px}
