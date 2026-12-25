@@ -4,7 +4,7 @@
 module.exports = async ({ p, scene, step, shot, throwAt, pull, let_go, waitFree, log, out }) => {
   const fs = require('fs'), path = require('path'), probe = who => p.evaluate(who => { const f = who ? TOPS_DBG.opp() : TOPS_LP.figs.me; return f ? f.userData.ck + ': ' + TOPS_FACE.probe(f) : 'no figure'; }, who), note = async (l, who) => { log.push(l + ' | ' + await probe(who || 0)); };
   await p.evaluate(() => { window.__fe = []; window.addEventListener('tops:feel', e => window.__fe.push(Object.assign({ t: Math.round(performance.now()) }, e.detail))); });
-  if (scene === 'faces' || scene === 'facewin') { const WIN = scene === 'facewin';
+  if (scene === 'faces' || scene === 'facewin') { const WIN = scene === 'facewin'; await note('before the first throw'); log.push('   faces ready at (page ms) ' + await p.evaluate(() => JSON.stringify(TOPS_FACE.ready) + ' now ' + Math.round(performance.now())));
     const events = async l => log.push('   events: ' + await p.evaluate(() => { const s = window.__fe.map(e => e.kind + (e.mood ? ' ' + e.mood : '') + (e.score != null ? ' ' + e.score : '')).join(', '); window.__fe.length = 0; return s; }));
     // run to the reaction the game itself starts, then look at it at three moments
     const react = async (tag, at) => { let ok = false; for (let i = 0; i < 160 && !ok; i++) { await step(33, i % 3 === 0); ok = await p.evaluate(() => window.__fe.some(e => e.kind === 'react')); } if (!ok) log.push(tag + ': the game started no reaction'); let t = 0; for (const x of at) { await step(x - t); t = x; await step(17); await shot(tag + ' +' + x); await note(tag + ' +' + x); } await events(); };

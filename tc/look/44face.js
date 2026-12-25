@@ -37,7 +37,7 @@ function tidy(w) { { const o = Math.max(0, Math.min(1, ((w.open || 0) - .45) / .
   const run = g => { let x; do x = g.next(); while (!x.done); return x.value; }, replay = (H, parts) => run(replayG(H, parts));
   const HAVE = new Set('hayden taroha tbenrobb tbigmal tblair tcody tdave tdavid tfallon tgaz tgene tgraham thaupai thone tjonny tjosh tkane tkayden tlee tmaree tmatt tpete tpita tpriya trangi tscott tshazza ttama ttane'.split(' ')); // heads with a face file (the page's own list holds pictures only); tools/act/face_fit.js checks it against the folder
   // heads whose closed eye the critic has passed in the game; every other head keeps its eyes open (a blink sent to it does nothing)
-  const SHUT = new Set('hayden tdavid tgene tlee tpita tgaz tbigmal'.split(' '));
+  const SHUT = new Set([...HAVE].filter(k => !/^(tmatt|tpriya|tshazza|ttama)$/.test(k)));   // these four wait for a game still of their fix
   const API = { HAVE, SHUT, EXPR, mix, tidy, open, replay };
   if (NODE) { module.exports = API; root.TOPS_FACE = API; return; }
 
@@ -110,5 +110,8 @@ function tidy(w) { { const o = Math.max(0, Math.min(1, ((w.open || 0) - .45) / .
   API.ready = {}; API.stat = { adopt: 0, refit: 0, freed: 0 }; API.quiet = quiet; API.count = () => ({ built: GEO.size, inUse: [...GEO.values()].filter(F => F.refs > 0).length, files: Object.keys(DATA).length });
   /* for the stills rig: is the face really the thing being drawn? */
   API.probe = fig => { const s = fig && fig.userData && fig.userData.face; if (!s) return 'no face'; let mv = 0; s.P.forEach((P, p) => { const P0 = s.P0[p]; for (let i = 0; i < P.length; i += 7) { const d = Math.abs(P[i] - P0[i]); if (d > mv) mv = d; } }); const on = o => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; }; return 'geometry ours ' + s.ms.map((m, p) => m.geometry === s.G[p] ? 1 : 0).join('') + ', parts drawn ' + s.ms.map(on).map(Number).join('') + ', moved ' + mv.toFixed(4) + ', mouth ' + s.mm.visible + ', lids ' + s.lm.visible + ', sent ' + Object.keys(s.kw || {}).filter(k => s.kw[k] > .02).map(k => k + ' ' + s.kw[k].toFixed(2)).join(' ') + ', ' + JSON.stringify(API.stat); }; API.prefetch = ks => { (ks || []).forEach(k => { if (HAVE.has(k)) get(k); }); };
+  /* a match is starting: ask for both players' faces while the card is up, before anybody may aim. The figures arrive in their own time, so look a few times a second until both have theirs, or for 40 s */
+  const early = () => { const t0 = now(); let id = setInterval(() => { try { const C = root.TOPS_LKCTX, L = []; if (C && C.scene) C.scene.traverse(o => { if (o.userData && o.userData.ck && HAVE.has(o.userData.ck)) L.push(o); }); L.forEach(f => { if (!f.userData.face && !f.userData.facing) fit(f); }); if (now() - t0 > 40000 || L.length > 1 && L.every(f => f.userData.face)) { clearInterval(id); id = 0; } } catch (e) { clearInterval(id); } }, 350); };
+  try { if (typeof beginMatch === 'function') { const b0 = beginMatch; beginMatch = function () { const r = b0.apply(this, arguments); early(); return r; }; } } catch (e) {}
   root.TOPS_FACE = Object.assign(API, { fit, set, has: f => !!(f && f.userData.face), load: get, rebuild: (H, ms) => run(rebuildG(H, ms)) });
 })(typeof window !== 'undefined' ? window : globalThis);
