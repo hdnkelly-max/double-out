@@ -81,10 +81,21 @@
      (again when the room changes), and kept as two pictures: the light that leaves each point, and how much of it each lamp gives. A frame shows the first and takes a dart's shadow out with the second. */
   const one = (s, a, b) => { if (s.split(a).length !== 2) throw new Error('board bake: ' + a); return s.replace(a, () => b); };
   const BAKE_F = one(one(one(one(FACE_F, 'void main(){', 'uniform float uOut;void main(){vec2 SH=vec2(0.);'), 'E+=uC[i]*(uL[i].w/d2*c*s);', 'vec3 lc=uC[i]*(uL[i].w/d2*c*s),lp=sp;E+=lc;'), '*(.2+.8*g));}', '*(.2+.8*g));float sh=dot(a*lc+(sp-lp)*(1.-h),vec3(1.));if(i==0)SH.x=sh;else SH.y=sh;}'),
-    'gl_FragColor=vec4(tone(a*E+sp*(1.-h))+(grit(gl_FragCoord.xy)-.5)*.006,1.);', 'vec3 o=a*E+sp*(1.-h);gl_FragColor=uOut<.5?vec4(sqrt(clamp(o*.5,0.,1.)),1.):vec4(SH/max(dot(o,vec3(1.)),1e-5),0.,1.);');
-  const FACE2_F = LIGHT + `uniform sampler2D tB,tB2;varying vec2 vUv,vD,vR;varying vec3 vP;void main(){vec3 x=texture2D(tB,vUv,-.5).rgb;x*=x*2.;
-    if(uDa[0].w>.5){vec2 p=vP.xy,s=texture2D(tB2,vUv).rg;vec3 a=uL[0].xyz-vP,b=uL[1].xyz-vP;float dim=0.;for(int i=0;i<${ND};i++){if(uDa[i].w<.5)break;if(uDa[i].z<3.)dim=max(dim,1.-smoothstep(.9,1.7,length(p-uDa[i].xy)));}
-      x*=((1.-s.x-s.y)*dartAO(p)+s.x*dartSh(p,a.xy/a.z)+s.y*dartSh(p,b.xy/b.z))*(1.-.8*dim);}
+    'gl_FragColor=vec4(tone(a*E+sp*(1.-h))+(grit(gl_FragCoord.xy)-.5)*.006,1.);', 'vec3 o=a*E+sp*(1.-h);gl_FragColor=uOut<.5?vec4(sqrt(clamp(o*.5,0.,1.)),1.):vec4(SH/max(dot(o,vec3(1.)),1e-5),m.b,1.);');
+  /* the kept picture is as sharp as the painted board but not as the sisal's fibres, which are four times finer. So the fibres are laid over it live: how each point differs, in colour, shade and slope, between the fibre
+     as this screen sees it and as the kept picture holds it, with the same sums as the full shader (1.21 and .321: the fibre's mip levels in a 2048 picture) */
+  const FACE2_F = LIGHT + `uniform sampler2D tB,tB2,tA,tD;uniform float uWear,uFade,uSat;varying vec2 vUv,vD,vR;varying vec3 vP;
+  vec3 alb(vec3 a,float lum,float g,float heat){a*=mix(1.,g,.62);a+=vec3(.017,.0148,.012)*smoothstep(1.1,1.6,g)*(1.-smoothstep(.02,.25,lum));a*=mix(.62,1.,smoothstep(.008,.06,lum));a=mix(vec3(dot(a,vec3(.3,.6,.1))),a,uSat);a=mix(a,a*vec3(.88,.77,.58)+vec3(.010,.008,.006),uFade);return mix(a,mix(a*1.05,vec3(.33,.25,.155),.6),uWear*heat*(.35+.65*smoothstep(.75,1.25,g))*.82);}
+  vec3 slope(vec2 t){t=t*2.-1.;return normalize(vec3(vec2(vR.x*t.x+vR.y*t.y,-vR.y*t.x+vR.x*t.y)*.85,1.));}
+  void main(){vec3 x=texture2D(tB,vUv,-.5).rgb;x*=x*2.;vec3 s=texture2D(tB2,vUv).rgb;vec2 p=vP.xy,w=vec2(vD.y,-vD.x)*.47+.31;vec3 A=uL[0].xyz-vP,C=uL[1].xyz-vP;
+    float l=log2(1024.*max(length(dFdx(vD)),length(dFdy(vD)))+1e-6);
+    vec3 d=texture2D(tD,vD,-.7).rbg*.62+texture2D(tD,w,-.5).rbg*.38,k=textureLod(tD,vD,max(1.21,l-.7)).rbg*.62+textureLod(tD,w,max(.321,l-1.589)).rbg*.38;
+    float g=d.b*2.,q=k.b*2.,heat=min(s.b*3.9,1.);if(s.b>.29)heat=.7;float hw=1.03-uWear*.52,hole=smoothstep(hw-.10,hw+.12,s.b)*.78;vec3 a=lin(texture2D(tA,vUv).rgb);float lum=dot(a,vec3(.3,.6,.1));
+    x*=mix(alb(a,lum,g,heat)/max(alb(a,lum,q,heat),vec3(1e-4)),vec3(1.),hole);
+    float oa=mix(1.,.55+.45*min(g,1.2),.7),ob=mix(1.,.55+.45*min(q,1.2),.7);vec3 N=slope(d.rg),M=slope(k.rg),La=normalize(A),Lb=normalize(C);
+    vec3 f=vec3(oa*oa/(ob*ob),vec2(max(dot(N,La)*.86+.14*La.z,0.)/max(dot(M,La)*.86+.14*La.z,.05),max(dot(N,Lb)*.86+.14*Lb.z,0.)/max(dot(M,Lb)*.86+.14*Lb.z,.05))*(1.+oa)/(1.+ob));float dim=0.;
+    if(uDa[0].w>.5){for(int i=0;i<${ND};i++){if(uDa[i].w<.5)break;if(uDa[i].z<3.)dim=max(dim,1.-smoothstep(.9,1.7,length(p-uDa[i].xy)));}f*=vec3(dartAO(p),dartSh(p,A.xy/A.z),dartSh(p,C.xy/C.z));}
+    x*=((1.-s.x-s.y)*f.x+s.x*f.y+s.y*f.z)*(1.-.8*dim);
     gl_FragColor=vec4(tone(x)+(grit(gl_FragCoord.xy)-.5)*.006,1.);}`;
   const mat = (v, f, o) => new T.ShaderMaterial(Object.assign({ uniforms: Object.assign({}, U), vertexShader: v, fragmentShader: f, toneMapped: false, fog: false }, o || {}));
 
