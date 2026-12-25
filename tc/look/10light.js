@@ -300,7 +300,7 @@ void main(){float a=ign(gl_FragCoord.xy)*.8; float k=occ(uShK,vK.xyz,.04,a)*.55,
     const sb = CX.back(), v = cur, face = c === CX.faceCam, brd = c === CX.boardCam; back.visible = card.visible = dust.visible = flo.visible = false; lay_ = null; fin = 0; const old = !!(sb && CX.oldHas()); if (sb) sb.visible = old;
     CX.blobs().forEach(HIDE);
     if (face && CX.board) { bvis = CX.board.visible; svis = CX.surround.visible; CX.board.visible = CX.surround.visible = false; hidB = true; if (!b5) b5 = CX.scene.children.find(q => q.children.some(m => m.name === 'board5 face')) || null; if (b5) { b5v = b5.visible; b5.visible = false; } }   /* side on, the real board would stand edge-on in the picture */
-    if (brd) { const t = v.tex.oche || v.tex.pane; if (t) { plate(t, c.aspect, 0, 1, .5, .6, 4, .42); back.visible = true; if (sb) sb.visible = false; } return; }
+    if (brd) { const t = v.tex.oche || v.tex.pane; if (t && window.TOPS_BOARD5 && TOPS_BOARD5.fills && TOPS_BOARD5.fills(c)) { if (sb) sb.visible = false; } else if (t) { plate(t, c.aspect, 0, 1, .5, .6, 4, .42); back.visible = true; if (sb) sb.visible = false; } return; }
     let f = null; const op = CX.opp(), fp = CX.fp(), me = CX.me(); if (face) f = op && op.visible && !op.userData.waiting ? op : fp && fp.visible ? fp : op && op.visible ? op : null; else f = me && me.visible ? me : op && op.visible ? op : null;
     R.getCurrentViewport(_vp); const H = face ? CX.hid() : 0;
     if (face && v.wU) { v.wU = false; if (v.tex.walk && t0_(v)) v.tex.walk.dispose(); }   /* the walk-on picture leaves the GPU once the match is on */

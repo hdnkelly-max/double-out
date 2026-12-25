@@ -22,7 +22,7 @@
   /* 0.8 s at a time: bad when over a third of the frames missed 60 a second. Two bad ones in a row = one step down, so a struggling phone is helped within 2 s; never while he pulls or his dart is on its way */
   let last = 0, n = 0, slow = 0, sum = 0, bad = 0, good = 0, from = 0, test = 0, threw = 0; const clear = () => { n = slow = sum = 0; last = 0; };
   const vf = V.frame; V.frame = function (now, s) {
-    const live = s && !s.done; if (live && s.pulling) threw = now; if (!live || document.hidden) clear(); else if (want !== Q.level) { if (!s.pulling && now - threw > 900) { apply(want, test ? 'test' : 'pace'); clear(); } } else { const d = last ? now - last : 0; last = now; if (d > 0 && d < 250) { n++; sum += d; if (d > 21) slow++; if (sum >= 800 && n >= 8) judge(); } }
+    const live = s && !s.done; if (live && s.pulling) threw = now; if (!live || document.hidden) clear(); else if (want !== Q.level) { if (!s.pulling && now - threw > 900) { apply(want, test ? 'test' : 'pace'); clear(); } } else { const d = last ? now - last : 0; last = now; if (d > 0 && d < 2000) { n++; sum += d; if (d > 21) slow++; if (sum >= 800 && n >= 3) judge(); }/* a phone at 3 frames a second counts too: frames over 250 ms used to be thrown away, so the slowest phones were never helped */ }
     return vf.apply(this, arguments); };
   let upTo = -1;
   function judge() { const avg = sum / n, share = slow / n; Q.stats.avg = +avg.toFixed(1); Q.stats.slow = +share.toFixed(2); Q.stats.n++; clear();

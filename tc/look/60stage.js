@@ -102,7 +102,7 @@ precision mediump float;in float a;out vec4 o;void main(){vec2 c=gl_PointCoord-.
       try { await document.fonts.load("400 100px 'Bebas Neue'", 'TOPS'); } catch (e) {}
       if (g !== gen || !gl) return; const px = (() => { const c = document.createElement('canvas'); c.width = c.height = 2; return c; })();
       setTex('B', 0, B, true); setTex('F', 1, F || px); setTex('H', 2, H || px, !!H); setTex('R', 3, R || px); setTex('N', 4, lettering(o.name), true); T.has = !!H; T.fx = !!F; size(); ready = true; t0 = performance.now(); lit = o.lit || 0; wake(); } catch (e) { console.warn('title stage art', e); } }
-  function draw(now) { raf = requestAnimationFrame(draw); if (!ready || !gl || !o || !el.isConnected) return; if (now - last < 31) return; const dt = Math.min(.1, (now - last) / 1000); last = now; if (!el.offsetParent && !el.getClientRects().length) return stop();
+  function draw(now) { raf = requestAnimationFrame(draw); if (!el.isConnected) return stop();/* taken off the page: this used to run on, all match long, after a trip to the background */ if (!ready || !gl || !o) return; if (now - last < 31) return; const dt = Math.min(.1, (now - last) / 1000); last = now; if (!el.offsetParent && !el.getClientRects().length) return stop();
     /* step the resolution down once if this phone can't hold it */ if (++frames > 20 && frames < 200) { slow += dt > .055 ? 1 : 0; if (slow > 60 && dpr > .6) { dpr = .6; slow = 0; size(); } }
     const t = (now - t0) / 1000 + 20; lit = Math.min(1, lit + dt / 1.5); const e = lit * lit * (3 - 2 * lit), g = geo.v, K = o.scene === 'kauri';
     const ta = [Math.sin(t * .21) * .055 + aim[0] * .05, Math.sin(t * .17 + 1) * .012 + aim[1] * .015]; par[0] += (ta[0] - par[0]) * Math.min(1, dt * 2.5); par[1] += (ta[1] - par[1]) * Math.min(1, dt * 2.5);
@@ -113,7 +113,7 @@ precision mediump float;in float a;out vec4 o;void main(){vec2 c=gl_PointCoord-.
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(Q); gl.bindBuffer(gl.ARRAY_BUFFER, dust); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.uniform4f(UQ.uV, ...g); gl.uniform2f(UQ.uP, par[0], par[1]); gl.uniform1f(UQ.uT, t); gl.uniform1f(UQ.uD, cv.width / geo.W); gl.drawArrays(gl.POINTS, 0, dust.n);
     if (cv.style.opacity !== '1') cv.style.opacity = 1; }
-  function wake() { if (!raf && ready && o && !document.hidden) { last = 0; raf = requestAnimationFrame(draw); } }
+  function wake() { if (!raf && ready && o && el.isConnected && !document.hidden) { last = 0; raf = requestAnimationFrame(draw); } }
   function stop() { cancelAnimationFrame(raf); raf = 0; }
   const same = (a, b) => a && b && ['scene', 'who', 'name', 'k', 'at'].every(k => a[k] === b[k]);
   window.TOPS_STAGE = { WHO, show(host, opt) { make(); opt = Object.assign({ scene: 'palace', who: null, name: 'TOPS' }, opt); if (opt.who && FIG.indexOf(opt.who) < 0) opt.who = 'group';

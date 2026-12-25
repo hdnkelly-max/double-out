@@ -5,6 +5,8 @@
      TOPS_AM.art(path, {pri, as})  -> as get(), for pictures and models under s4/look: kept on the phone by content (a repaint is a new address), within the limits below
      TOPS_AM.settled               -> a promise: the loading screen has gone, or a match is starting. Art for later screens waits on it, so the first screen has the line to itself
      TOPS_AM.tier()                -> 'low' | 'mid' | 'high': what this phone can hold; TOPS_AM.maxTex() = longest side worth keeping for a texture on it
+   Deadlines: a file that sends nothing for 12 s (a script or picture tag: 30 s in all) is dropped and asked for again, so a stalled line can never hold the queue. The last place in the line is
+   kept for pri 0, the files a match needs now.
    Rules: at most 4 at a time, 2 on a slow line; idle work waits while a match is live, the page is hidden, data saver is on, or anything more urgent is waiting; a failed file is
    tried 3 times. Nothing here touches the save, sign-in or the throw. */
 (function () {
@@ -13,13 +15,19 @@
   const conn = () => navigator.connection || {}, slow = () => { const c = conn(); return !!(c.saveData || /2g|3g/.test(c.effectiveType || '')); };
   const mayRun = q => q.pri === 0 || (!pulling() && (q.pri === 1 || (!live() && document.visibilityState === 'visible' && !conn().saveData && !busy)));
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const once = (url, as) => as === 'script' ? new Promise((ok, no) => { const s = document.createElement('script'); s.src = url; s.async = true; s.onload = () => ok(true); s.onerror = () => { s.remove(); no(new Error('script ' + url)); }; document.head.appendChild(s); })
-    : as === 'image' ? new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(() => ok(i), () => ok(i)); i.onerror = () => no(new Error('image ' + url)); i.src = url; })
-    : location.protocol === 'file:' ? new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = as === 'text' ? 'text' : as === 'blob' ? 'blob' : 'arraybuffer'; x.onload = () => x.response ? ok(x.response) : no(new Error('file ' + url)); x.onerror = () => no(new Error('file ' + url)); x.send(); })
-    : fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return as === 'text' ? r.text() : as === 'blob' ? r.blob() : r.arrayBuffer(); });
+  const STALL = 12000, WHOLE = 30000, late = (p, ms, url, stop) => new Promise((ok, no) => { const t = setTimeout(() => { no(new Error('timed out ' + url)); try { stop && stop(); } catch (e) {} }, ms); p.then(v => { clearTimeout(t); ok(v); }, e => { clearTimeout(t); no(e); }); });
+  /* read piece by piece: a big file on a slow line may take as long as it likes, as long as something keeps coming */
+  const pull = async (url, as) => { const A = window.AbortController ? new AbortController() : null, stop = () => A && A.abort(), r = await late(fetch(url, A ? { signal: A.signal } : {}), STALL, url, stop); if (!r.ok) { stop(); throw new Error(url + ' ' + r.status); }
+    if (!r.body || !r.body.getReader) return late(as === 'text' ? r.text() : as === 'blob' ? r.blob() : r.arrayBuffer(), WHOLE * 2, url, stop); const rd = r.body.getReader(), L = []; for (;;) { const x = await late(rd.read(), STALL, url, stop); if (x.done) break; L.push(x.value); }
+    const b = new Blob(L, { type: r.headers.get('content-type') || '' }); return as === 'text' ? b.text() : as === 'blob' ? b : b.arrayBuffer(); };
+  const once = (url, as) => as === 'script' ? tag(url, 'script') : as === 'image' ? tag(url, 'image') : location.protocol === 'file:' ? raw(url, as) : pull(url, as);
+  const tag = (url, as) => { let el; return late(raw(url, as, x => { el = x; }), WHOLE, url, () => { if (el) { el.onload = el.onerror = null; if (as === 'script') el.remove(); else el.src = ''; } }); };
+  const raw = (url, as, own) => as === 'script' ? new Promise((ok, no) => { const s = document.createElement('script'); own && own(s); s.src = url; s.async = true; s.onload = () => ok(true); s.onerror = () => { s.remove(); no(new Error('script ' + url)); }; document.head.appendChild(s); })
+    : as === 'image' ? new Promise((ok, no) => { const i = new Image(); own && own(i); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode() : Promise.resolve()).then(() => ok(i), () => ok(i)); i.onerror = () => no(new Error('image ' + url)); i.src = url; })
+    : new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = as === 'text' ? 'text' : as === 'blob' ? 'blob' : 'arraybuffer'; x.onload = () => x.response ? ok(x.response) : no(new Error('file ' + url)); x.onerror = () => no(new Error('file ' + url)); x.send(); });
   async function run(q) { busy++; const t0 = performance.now(); let err; for (let k = 0; k < 3; k++) { try { const v = await once(q.url, q.as); if (log.length < 200) log.push([q.url, q.pri, Math.round(performance.now() - t0)]); busy--; q.ok(v); return pump(); } catch (e) { err = e; if (k < 2) await wait(500 * (k + 1)); } }
     busy--; P.delete(q.key); q.no(err); pump(); }
-  function pump() { clearTimeout(t); t = 0; if (!Q.length) return; Q.sort((a, b) => a.pri - b.pri || a.n - b.n); const max = slow() ? 2 : 4; for (let i = 0; i < Q.length && busy < max;) { if (mayRun(Q[i])) run(Q.splice(i, 1)[0]); else i++; } if (Q.length) t = setTimeout(pump, 700); }
+  function pump() { clearTimeout(t); t = 0; if (!Q.length) return; Q.sort((a, b) => a.pri - b.pri || a.n - b.n); const max = slow() ? 2 : 4; for (let i = 0; i < Q.length && busy < max;) { if ((Q[i].pri === 0 || busy < max - 1) && mayRun(Q[i])) run(Q.splice(i, 1)[0]); else i++; } if (Q.length) t = setTimeout(pump, 700); }
   const AM = window.TOPS_AM = { next: {}, log,
     get(url, o) { o = o || {}; const as = o.as || 'buffer', pri = o.pri == null ? 0 : o.pri, key = as + '|' + url; const h = P.get(key); if (h) { const w = Q.find(q => q.key === key); if (w && pri < w.pri) { w.pri = pri; pump(); } return h; }
       const p = new Promise((ok, no) => { Q.push({ url, as, pri, key, ok, no, n: seq++ }); }); P.set(key, p); p.catch(() => {}); if (as !== 'script') p.then(() => { if (!o.keep) P.delete(key); }, () => {}); pump(); return p; },
@@ -46,7 +54,7 @@
 
   /* offline start (tools/split/sw.js): once this page has really started, tell the service worker which files it runs on. The old, empty worker ignores it. */
   window.addEventListener('load', () => setTimeout(() => { try { const c = navigator.serviceWorker; if (!c || !window.TOPS_APP || !window.TC_API || window.TOPS_CFAIL) return; c.ready.then(r => { const w = r.active, L = [...document.querySelectorAll('script[src*="assets/ui/app-"]')].map(e => e.src); const A = window.TOPS_APP; [A.dg, A.exr].concat(Object.values(A.env || {})).forEach(u => u && L.push(new URL(u, document.baseURI).href));
-    if (w) w.postMessage({ t: 'keep', page: r.scope + (/\/next\/(index\.html)?$/.test(location.pathname) ? 'next/' : ''), urls: [...new Set(L)] }); }).catch(() => {}); } catch (e) {} }, 6000));
+    if (w) w.postMessage({ t: 'keep', build: window.TOPS_BUILD, page: r.scope + (/\/next\/(index\.html)?$/.test(location.pathname) ? 'next/' : ''), urls: [...new Set(L)] }); }).catch(() => {}); } catch (e) {} }, 6000));
 
   /* ---- the big data that used to sit inside the page (tools/split/split.js): room lighting (EXR) and dart shapes. In the one-file build it is still inline and this hands it over the same way. ---- */
   const APP = window.TOPS_APP || {}, envs = {}, kinds = t => t <= 1 ? 'pub' : t <= 3 ? 'club' : 'stage';
