@@ -113,6 +113,7 @@
     if (mine && hasCareer(mine) && (mine.unsent || w.who === 'guest') && !(o && sig(o) === sig(mine))) { if (lsSet(tabPre(w.who) + TAB, w.raw)) ev('s5_tab_lost', { base: mine.base }); else say('Two tabs open', 'Close the other TOPS tab: this phone couldn’t store both.'); } wrote = null; };
   function confirmSlot(raw) { if (wrote && wrote.key !== TOPS_SAVE_NS.key) keepMine(); wrote = { key: TOPS_SAVE_NS.key, who: L.who(), raw }; clearTimeout(confT);
     confT = setTimeout(() => { const f = () => { try { keepMine(); } catch (e) {} }; try { if (navigator.locks && navigator.locks.request) { navigator.locks.request(P + 'slot', f).catch(f); return; } } catch (e) {} f(); }, 150); }
+  addEventListener('storage', e => { try { if (wrote && e.key === wrote.key) keepMine(); } catch (x) {} });   // the browser tells this tab when another one writes the slot, however much later
   addEventListener('pagehide', () => { try { keepMine(); } catch (e) {} });
   const writeLocal = () => { if (!claim()) return false; const raw = JSON.stringify(save); if (!lsSet(TOPS_SAVE_NS.key, raw)) return false; confirmSlot(raw); return true; };
   // the copies other tabs left, for this account: to the server's conflict box, then gone. Not reached: they stay for the next sign-in
