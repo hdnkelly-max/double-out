@@ -2418,7 +2418,7 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
   if(!TR){try{s3Dress(fig,B,L);}catch(e){console.warn('s3 dress',e);}}try{const K=!TR&&window.TOPS_FACEKIT&&(L.pro?TOPS_FACEKIT.prosHS&&TOPS_FACEKIT.prosHS[L.pro]:(s4FK(L._nm)||{}).headScale);if(K&&B.Head)B.Head.scale.set(K[0],K[1],K[0]);}catch(e){}/* dir-s4-faces: head width/height per recipe (the lab scaled the Head bone the same way) */
   if(!B.RightEye&&B.Head){fig.updateMatrixWorld(true);[['RightEye',-1],['LeftEye',1]].forEach(([n,sx])=>{const e=new T.Object3D();e.name=ck+'_'+n;B.Head.add(e);e.position.set(sx*.032,.1,.085);B[n]=e;});}
   const dt=meFig?myDart(save.flight):oppDart(name);fig.add(dt);dt.matrixAutoUpdate=true;
-  const v2s=fig.userData.s3v2;[0,1].forEach(k=>{const d=oppDart(name);d.scale.setScalar(v2s?S3_DART*V2DARTK:1/1.78*3.78*.85*S3_DART);/* v2: the same size as the dart in the throwing hand (the v1 spares were drawn 1.8x, 37 cm on the toy) */
+  const v2s=fig.userData.s3v2;[0,1].forEach(k=>{const d=meFig?myDart(save.flight):oppDart(name);/* all three are his own set */d.scale.setScalar(v2s?S3_DART*V2DARTK:1/1.78*3.78*.85*S3_DART);/* v2: the same size as the dart in the throwing hand (the v1 spares were drawn 1.8x, 37 cm on the toy) */
    if(v2s){/* P1 4.05 (Hayden: 'the darts are in his arm'): the v1 spares lay along the hand toward the wrist and ran up the toy forearm. In v2 they
       sit across the closed fist (V2SPARE, hand-bone space): barrels in the curled fingers, points out past the little finger, flights out past
       the thumb, square to the forearm in every pose; v2Grip keeps the fingers closed round them */const q=V2SPARE;d.position.set(q.p[0],q.p[1]+k*q.gap[1],q.p[2]+k*q.gap[2]);d.rotation.set(q.rot[0],q.rot[1]+k*q.fan,q.rot[2]);}
@@ -2442,7 +2442,7 @@ window.TOPS_S3DARTCLEAR=s3DartClear;window.TOPS_S3DARTHAIR=s3DartHair;
   fig.scale.set(wide,1,wide*.98);
   // dart in the right hand (placed in world space each frame), spares in the left
   const dt=(name&&save.name&&name.toUpperCase()===String(save.name).toUpperCase())?myDart(save.flight):oppDart(name);fig.add(dt);dt.matrixAutoUpdate=true;
-  [0,1].forEach(k=>{const d=oppDart(name);d.scale.setScalar(1/1.78*3.78*.85);d.position.set(-.01+k*.03,.09,.0);d.rotation.set(1.6,0,0);d.userData.spare=1;B.LeftHand.add(d);});
+  [0,1].forEach(k=>{const d=(name&&save.name&&name.toUpperCase()===String(save.name).toUpperCase())?myDart(save.flight):oppDart(name);d.scale.setScalar(1/1.78*3.78*.85);d.position.set(-.01+k*.03,.09,.0);d.rotation.set(1.6,0,0);d.userData.spare=1;B.LeftHand.add(d);});
   fig.userData={rigged:true,B,dt,hand:B.RightHand,hips:[],ck,stand:isRemy,noSp:!!(NV&&NV.girth)};if(window.TOPS_S3FLAG&&!isRemy)try{vinylFig(fig,B);}catch(e){console.warn('s3 vinyl',e);}/* wider build: the left arm rests further out and the spares poke into the oche view, so none are shown */return fig;}
  // aim a bone so the direction to its child matches dirWorld, preserving the rest roll
  const _tq=new T.Quaternion(),_tq2=new T.Quaternion(),_tv=new T.Vector3(),_tv2=new T.Vector3();
