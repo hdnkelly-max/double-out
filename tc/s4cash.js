@@ -87,7 +87,7 @@
       }, at)); }
     // the numbers: the prize counts up, the bank follows the coins (it reaches the total as the last coin lands)
     const t0 = performance.now();
-    const step = t => { if (done) return; const p = Math.min(1, (t - t0) / dur), e = ease(p);
+    const step = t => { if (done) return; const p = Math.max(0, Math.min(1, (t - t0) / dur)) /* a frame can be stamped before the count began: "+$-6" */, e = ease(p);
       setCash(amt * Math.min(1, e * 1.08)); setBank(bankFrom + amt * Math.max(0, Math.min(1, (p * dur - 520) / Math.max(1, fly)) ));
       if (p >= 1) { finish('end'); return; } raf = requestAnimationFrame(step); };
     raf = requestAnimationFrame(step);

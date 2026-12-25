@@ -164,7 +164,7 @@
     const claimed = () => el.querySelectorAll('.lv-tile.flip').length;
     function claim(i, quiet) { const b = el.querySelector(`.lv-tile[data-i="${i}"]`); if (!b || b.classList.contains('flip')) return; b.classList.add('in', 'flip'); const t = T[i];
       if (!quiet) { if (t && t.hero) { SFX.reveal(); buzz([18, 30, 18]); } else { SFX.pop(i + 2); buzz(12); } }
-      if (t && t.cash) { const nb = b.querySelector('.lv-tx b'); if (!quiet) SFX.cash(); const s0 = performance.now(), d = quiet ? 0 : t.cash >= 500 ? 450 : 260; const cnt = now => { const kk = d ? Math.min(1, (now - s0) / d) : 1; nb.textContent = money(t.cash * kk); if (kk < 1 && b.isConnected) requestAnimationFrame(cnt); }; requestAnimationFrame(cnt); }
+      if (t && t.cash) { const nb = b.querySelector('.lv-tx b'); if (!quiet) SFX.cash(); const s0 = performance.now(), d = quiet ? 0 : t.cash >= 500 ? 450 : 260; const cnt = now => { const kk = d ? Math.max(0, Math.min(1, (now - s0) / d)) : 1; nb.textContent = money(t.cash * kk); if (kk < 1 && b.isConnected) requestAnimationFrame(cnt); }; requestAnimationFrame(cnt); }
       if (claimed() >= T.length) { go.textContent = 'Continue'; el.classList.add('all'); } }
     /* the button changes at the first tap: it said 'Claim all' over tiles already marked Claimed for up to 5 s on a big run */
     const claimAll = () => { go.textContent = 'Continue'; const left = T.map((_, i) => i).filter(i => !el.querySelector(`.lv-tile[data-i="${i}"]`).classList.contains('flip')); left.forEach((i, j) => setTimeout(() => claim(i, j > 4), RM() ? 0 : j * Math.min(160, 900 / left.length))); };
