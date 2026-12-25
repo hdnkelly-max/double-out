@@ -3,20 +3,27 @@
 Written 24 and 25 Dec 2026 by the season agent. Nothing in here has been run on the live database. TOPS 0 runs it. Hayden, 25 Dec 12:08 NZ, passed on by TOPS 0: "Do the season at the same time", so Season 5 goes out in the same release as the new look. A second review comes before any step marked WRITE.
 
 ## The order, on one page
+Steps 1 to 6 change nothing for the players. Step 7 puts the release out; it plays Season 4. Steps 8 to 13 are one sitting, the same day.
+
 | # | Step | Kind | Stop if |
 |---|---|---|---|
 | 1 | Block P: count and checksum what is there | reads | anything isn't what the block says |
-| 2 | File B: the empty Season 5 tables and the one question a phone may ask | adds | an error (then nothing changed) |
-| 3 | Block P again, block S: the final table, for Hayden to sign | reads | a checksum moved with nobody playing, a wrong name or number |
-| 4 | Release the build with the switch on. It plays Season 4, exactly as today, until step 11 | the site | the version isn't on a phone, or the phone shows anything but its Season 4 career |
-| 5 | Block E: every raw save, downloaded off the server | reads | it has fewer saves than P |
-| 6 | File A: close Season 4, copy every save and board row, write the final table and trophies to the wall | adds, and closes Season 4 for writing | an error. A compares each copy with its table inside the one transaction and undoes itself if one row differs |
-| 7 | Blocks V1 and K: counts and checksums, checked again from outside | reads | a `differs` isn't 0, or a `verdict` isn't `SAME`. Then run the undo: Season 4 goes on |
-| 8 | File C0: copy the card tables | adds | an error (then nothing changed) |
-| 9 | Block CC: the card copies, counted and checksummed | reads | a `verdict` isn't `SAME` |
-| 10 | **File C: empty the card tables. The only step that empties anything, on its own, the last before the opening.** It compares every copy with its table once more and refuses if one row differs | empties | an error (then nothing changed) |
-| 11 | Blocks VC and KC, then block V2: open Season 5 | reads, then flips the switch | a `live` isn't 0, or V2 doesn't answer ok |
+| 2 | File B: the empty Season 5 tables, the season check, and the one question a phone may ask | adds | an error (then nothing changed) |
+| 3 | Block P again. Block N: does the server see which page is asking? | reads | a checksum moved with nobody playing, or N says anything but 4 and 5 |
+| 4 | Block S: the final table, and block D: one person twice? | reads | a wrong name or number, or D lists somebody and Hayden hasn't said which is theirs |
+| 5 | Hayden signs the table | Hayden | he doesn't |
+| 6 | Block E: everything a player has, downloaded off the server | reads | a line has fewer rows than the server, or E2 names a table |
+| 7 | Release the build with the switch on. It plays Season 4. Check it on live | the site | the version isn't on a phone, or a phone shows anything but its Season 4 career and Saved |
+| 8 | Block E once more (people may have played), then file A: close Season 4, copy every save and board row, write the final table to the wall | adds, and closes Season 4 for writing | an error. A compares each copy with its table inside the one transaction and undoes itself if one row differs |
+| 9 | Blocks V1 and K: counts and checksums, checked again from outside | reads | a `differs` isn't 0, or a `verdict` isn't `SAME`. Then run the undo: Season 4 goes on |
+| 10 | File C0: close the cards to old pages and copy the card tables | adds | an error (then nothing changed) |
+| 11 | Block CC: the card copies, counted and checksummed | reads | a `verdict` isn't `SAME` |
+| 12 | **File C: empty the card tables. The only step that empties anything, on its own, the last before the opening.** It compares every copy with its table once more and refuses if one row differs | empties | an error (then nothing changed) |
+| 13 | Blocks VC and KC, then block V2: open Season 5 | reads, then flips the switch | a `live` isn't 0, or V2 doesn't answer ok. V2 checks A, C, the locks and every copy itself and stays closed if one thing is off |
 
+- **Every file stops by itself** if it waits 5 seconds for a table or runs 2 minutes. Nothing has changed then: run it again.
+- **Between step 7 and step 8 people play Season 4 under the new game's career rules.** Keep it to hours, not days. The table Hayden signs is from before the release; run block S again just before step 8 and tell him if a line moved.
+- This database also holds Hayden's other projects. The files name TOPS objects only (`tops_`, `tc_`); `tests/s5-launch-sql.js` part 8 proves everything else is the same afterwards.
 - **The release can go live at any point.** The page asks the server one question, "which season is open?" (`tops_season_now`), and plays Season 4 until the answer is Season 5. No table yet, no answer, offline or closed for the change-over: Season 4, no error. When it opens, each phone moves over by itself: on its next open, or within a minute if the game is open, never in the middle of a match (`tests/s5-pick.js`).
 - C can't come after the opening: it would empty Season 5 cards. It refuses to run then.
 
@@ -25,17 +32,17 @@ Written 24 and 25 Dec 2026 by the season agent. Nothing in here has been run on 
 
 | What | Who | When |
 |---|---|---|
-| Careers, leaderboard, best legs | Nobody clears them. File A closes the Season 4 tables and copies them; the Season 5 tables from file B are empty | From step 11 |
-| Cards, picks, unlocks, trades | The server, file C, after file C0 copied them and block CC checked the copies | Step 10 |
-| Mates' head-to-heads | Nobody. File A marks the old results Season 4 and Season 5 counts from 0 | Step 6 |
-| The career on a phone | Each phone, when it hears Season 5 is open: it uses a new slot, `doubleout_s5`. The old slot stays on the phone, untouched | Its next open after step 11 |
+| Careers, leaderboard, best legs | Nobody clears them. File A closes the Season 4 tables and copies them; the Season 5 tables from file B are empty | From step 13 |
+| Cards, picks, unlocks, trades | The server, file C, after file C0 copied them and block CC checked the copies | Step 12 |
+| Mates' head-to-heads | Nobody. Each result says which season its page plays; file A marks the old ones Season 4. Season 5 counts from 0 | Step 8 |
+| The career on a phone | Each phone, when it hears Season 5 is open: it uses a new slot, `doubleout_s5`. The old slot stays on the phone, untouched | Its next open after step 13 |
 | Trophy photos (they only ever lived on the phone) | Nobody. Put aside and shown on the wall, Season 4 | The same moment |
 | Little notes on a phone (last match, best leg notice, a match half set up) | Each phone, once | The same moment |
 
 | A phone that... | What happens |
 |---|---|
 | has the new release open when Season 4 closes | Its next save is refused. It says "Season 4 is paused for a fix" once and keeps the progress on the phone. When Season 5 opens it moves over by itself, after the match |
-| still runs the old version (7.10 or earlier), open or cached | The same message, for as long as it stays on the old version. It can't change Season 4 or Season 5. Closing the game and opening it again gets the new one |
+| still runs the old version (7.10 or earlier), open or cached | The same message, for as long as it stays on the old version. It can't change Season 4 or Season 5: its saves and board posts go to closed tables, its cards are refused, and a friend match it finishes is kept as a Season 4 match. Closing the game and opening it again gets the new one |
 | is offline | It plays on with what it has, in the season it was in. Back online it moves over: a fresh career, and the Season 4 progress it never sent goes once to `tops_s4_late` for a person to look at. It is not added to the final table |
 | is a guest (never signed in) | Its career stays on the phone in the old slot. The new game starts a fresh one with the same name and player. If the guest signs in later they are asked which Season 5 career to keep. A guest's Season 4 career was never on the server, so it is not in the backup or on the wall |
 | loses its connection in the middle of the first save | The first save lands once. Its own reply getting lost is recognised, and nothing played since is dropped |
@@ -45,8 +52,8 @@ Written 24 and 25 Dec 2026 by the season agent. Nothing in here has been run on 
 Two locks, and both must be open before anybody plays Season 5: the line `const SEASON5_ON=true;` in `build.js`, and the season being open on the server (block V2).
 
 - The release is built with the line **on**. Until V2 it is Season 4.
-- **One-line off:** make it `false` and release. The build then carries only today's Season 4 launch and save files (`tc/launch.js`, `tc/rollover.js`), byte for byte, with the new look (`tests/s5-switch-off.js`). Before step 6 that is all it takes.
-- After step 6 the season on the server is closed or changed over, so use the undo file. Phones on the new release then go back to Season 4 by themselves; no release needed.
+- **One-line off:** make it `false` and release. The build then carries only today's Season 4 launch and save files (`tc/launch.js`, `tc/rollover.js`), byte for byte, with the new look (`tests/s5-switch-off.js`). Before step 8 that is all it takes.
+- After step 8 the season on the server is closed or changed over, so use the undo file. Phones on the new release then go back to Season 4 by themselves; no release needed.
 
 ## The short version
 1. Season 4's saves and leaderboard are closed, copied and never deleted. The wall gets Season 4 with its real champion.
@@ -75,7 +82,7 @@ About 10 minutes from the first closing step to Hayden's first match.
 | Best leg record | In the standings | Empty: `tops_bestleg_s5` |
 | Friend results and head-to-heads | `tops_mp_results_s4_final`; the rows stay, marked Season 4 | Start at 0-0 |
 | Cards, picks, unlocks, loadouts, trades | One full copy per table: `tc_*_s4_final` | Empty. The catalogue and odds don't change |
-| Conflict copies (`tops_s4_conflict`) | Kept where they are | Not used |
+| Conflict copies (`tops_s4_conflict`) | Kept where they are, and in the export | Not used |
 | Career on the phone | The Season 4 slot stays on the phone, untouched | New slot `doubleout_s5:<account>` |
 | Trophy photos on the phone | Put aside under `tops_s4_wall:s4` | Empty |
 | Dart telemetry, logs, tuning | Not touched | Goes on |
@@ -95,6 +102,10 @@ About 10 minutes from the first closing step to Hayden's first match.
 | A save lands while Season 4 closes | It finishes first and is archived, or it is refused. Never accepted and lost | s5-launch-sql 2 |
 | An old tab, or a phone that was offline | Its save is refused, it says so, progress stays on the phone. When that phone opens Season 5, the unsent progress goes once to `tops_s4_late` for a person to look at | s5-launch-old 1 to 3 |
 | An old page sends a Season 4 save to Season 5 | Refused by its stamps, even re-stamped | s5-launch-sql 4 |
+| An old page earns, picks, wins, wears or trades a card | Refused on the card tables themselves, whichever function it calls | s5-launch-sql 3 and 4, s5-launch-save2 9 |
+| Two tabs of the game on one phone | Each puts the other's unsent career aside before it writes. The next sign-in sends the copy to `tops_s5_conflict` | s5-launch-save2 3 |
+| Two phones on the first night, one only looked around | The career started on the other one goes up | s5-launch-save2 8 |
+| A cloud save is gone | The phone keeps its career and says so. "Keep my local career" puts it back | s5-launch-save2 5 |
 | Two phones open Season 5 at once | One save, both on it | s5-launch-old 4 |
 | Two phones save at the same moment | One wins. The other keeps a copy of its session, on the phone and the server, and carries on from the winner | s5-launch-conflict 1 |
 | The connection drops after a save landed, then the player buys something and comes back | Nothing is lost or doubled, no copy set aside | s5-launch-conflict 2 and 3 |
@@ -118,25 +129,27 @@ About 10 minutes from the first closing step to Hayden's first match.
 4. The opening uses the newest room pictures in the build. When `s4/look/diorama/palace_r000.webp` and on are there (branch `look-diorama`), the hall reveal plays them by itself.
 
 ## Before the window
-(The same day is fine. Steps 1 to 4 can run while people play.)
-1. **CI green** on the pinned commit, with every `s5-launch-*` test, `s5-opening`, `s4-launch-sql` and the save tests in the run. ChatGPT review of `sql/s5/` and `tc/s5/rollover.js` (project rule: saves get a second opinion).
+(Steps 1 to 6. They can run while people play.)
+1. **CI green** on the pinned commit, with every `s5-*` test, `s4-launch-sql` and the save tests in the run. Second review of `sql/s5/`, `tc/s5/rollover.js` and `tc/s5/pick.js` (project rule: saves get a second opinion).
 2. **Block P** (read only). Anything unexpected stops here: it means live differs from what the files were tested on.
-3. **WRITE: `sql/s5/B_s5_namespace.sql`.** Adds the empty Season 5 tables. Season 4 plays on. Run block P again: the hashes don't move unless someone played.
-4. **Block S**: the standings as they would be. Send them to Hayden. Wrong name or number: fix the cause before the window, never the archive after it.
-5. **Cards** (file C). His word was "clear all saves and results" and his rule is that nothing carries over between seasons, so C is in. If he wants cards kept, leave C0, CC, C, VC and KC out: everything else works without them.
+3. **WRITE: `sql/s5/B_s5_namespace.sql`.** Adds the empty Season 5 tables. Season 4 plays on. Block P again: the hashes don't move unless someone played. **Block N**, from any computer: it must say 4, then 5. Season 5 cards and friend matches depend on it.
+4. **Block S and block D**: the standings as they would be, and anyone who may be in them twice. Send both to Hayden. Two entries with the same name show once on the wall, with the better career. Wrong name or number: fix the cause now, never the archive after it.
+5. **Block E**, saved off the server and off the repo.
 6. Delivery QA builds the release and `TOPS_MAINT=1 node build.js` (the maintenance build) from the pinned launch commit (switch on). Keep the maintenance build ready to copy to main.
 7. Note the current live tag (24 Dec: `rel-7.10`). That, or the same head with the switch off, is the release to go back to.
+
+Cards start again too: his word was "clear all saves and results", and his rule is that nothing carries over between seasons. The opening asks for file C. If he wants cards kept, that is a change to the files, not a step to skip.
 
 ## Launch window
 | When | Step | Go on only if |
 |---|---|---|
-| any time before | Release the pinned commit (step 4) | Hayden's phone shows the new look and his Season 4 career, and saves |
+| the same day, first | Release the pinned commit (step 7) | Hayden's phone shows the new look and his Season 4 career, and saves. A second phone too |
 | T-30 min | Post: "Season 4 closes at <time>. Finish your match and wait for Saved." | Everyone answers |
-| T-10 | Block P. Then block E: download the result, keep it off the repo | The export has as many saves as P counted |
+| T-10 | Blocks P, S and E again | P counts what E holds. S is what Hayden signed, or he knows what moved |
 | T0 | **WRITE: `sql/s5/A_close_s4.sql`** (first `set tops.commit = '<sha>';`) | It returns without an error |
 | T+2 | Blocks V1 and K | Every line of V1 is as written. K says `SAME` twice, and its `saves` count and checksum are the ones block P gave at T-10. **Anything else: stop, run the undo, Season 4 goes on** |
 | T+4 | **WRITE: `sql/s5/C0_cards_copy.sql`**. Then block CC | Twelve times `SAME` |
-| T+6 | **WRITE: `sql/s5/C_cards_reset.sql`**. Then blocks VC and KC | Everything `left_over` is 0. In KC every `live` is 0 |
+| T+6 | **WRITE: `sql/s5/C_cards_reset.sql`**. Then blocks VC and KC | Everything `left_over` is 0, `gates` is 12. In KC every `live` is 0 |
 | T+8 | **WRITE: block V2** (open Season 5) | Returns ok |
 | T+9 | Hayden opens the game. The opening shows, the champion is crowned, one tap into the pub. Play a match to the end. Buy something. Close, reopen: all there. Circuit, the wall, Season 4: the final table | Block W: his row, `sv` going up, no `s4_init_fail` |
 | after | The others, one at a time. Block W after each | |
@@ -160,11 +173,11 @@ The pause waits for any save already running. Phones keep unsent progress and se
 ### How to undo each step
 | Step done | To undo it | What it costs |
 |---|---|---|
-| B | Nothing to do. It added empty tables; Season 4 can't see them | Nothing |
+| B | Nothing to do. It added empty tables; Season 4 can't see them. New friend matches get a season number, which Season 4 ignores | Nothing |
 | A | The undo file, below. Works before the opening too | Nothing: nobody could play since A |
 | C | The same undo file puts every card back. There is no separate undo for C alone | Nothing |
 | The release | `SEASON5_ON=false` and release, or release the tag from "Before the window" step 7. After A it needs the undo file, and then no release | Nothing |
-| C0 | Nothing to do: it only made copies. The undo file puts them aside | Nothing |
+| C0 | The undo file: cards open again for Season 4, the copies are put aside | Nothing |
 | V2, nobody has played | Block X, then the undo file | Nothing |
 | V2, people have played | Block X, then the undo file | Season 5 careers are set aside, not deleted. Phones that played need the step 4 below |
 
@@ -172,8 +185,13 @@ The pause waits for any save already running. Phones keep unsent progress and se
 For ending Season 5, not for a bug. Tested before and after the opening.
 1. TOPS 0, WRITE: `set tops.undo = 'bring back season 4';` then `sql/s5/U_undo_s5.sql`, in one session.
 2. No release is needed: phones on the new release hear that Season 4 is open again and go back to it, on their next open or within a minute of coming back to the game. (Or make `SEASON5_ON` false and release.)
-3. Season 4 is open with every save, card and board row as it was at the close. Season 5 is set aside under `*_undone_<time>`, not deleted.
-4. To launch again later: B, A, C0, C, V2. A phone that played the first Season 5 will say its cloud save is missing and keep its career on hold until the player starts a new one.
+3. Season 4 is open with every save, card and board row as it was at the close. The wall's definition and rights are the old ones, from what file A wrote down. Season 5 (saves, board, cards, friend matches, the late box) is set aside under `*_undone_<time>`, not deleted, and never counted as Season 4. If the season was paused when it closed, it is paused again: `select public.tops_season_set('S4_ACTIVE', 'back');`
+4. Look in `tops_s4_late_undone_<time>`: Season 4 progress from phones that had been offline. The phones still hold it too and send it themselves.
+
+### Launching again
+After an undo, phones still hold careers from the undone Season 5. So a second launch needs a new generation first:
+1. In `tc/s5/launch.js` make `const GEN = '';` say `'b'` (then `'c'`). The phone's slot and notes get a new name. Release that build and check the version on a phone.
+2. Then the whole order again from step 1: P, B, N, S, D, E, A, V1, K, C0, CC, C, VC, KC, V2.
 
 **Never:** drop or empty a `_final` table, restore a backup over the live database, copy an archived save into a live table by hand, or run C on its own.
 
@@ -187,21 +205,62 @@ select count(*) as saves, md5(string_agg(user_id::text || sv::text || data::text
 select count(*) as players, md5(string_agg(t::text, '|' order by t::text)) from public.tops_players_s4 t;
 select string_agg(column_name, ',' order by ordinal_position) as wall_columns from information_schema.columns where table_schema = 'public' and table_name = 'tops_history';   -- who,season,name,tier,title,best_avg,best_leg,matches,titles,worlds,t180,hf,mixed,pid
 select string_agg(c.relname, ',' order by c.relname) as card_tables from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and c.relname like 'tc\_%';   -- the 15 in C_cards_reset.sql, or C will stop
-select to_regclass('public.tops_saves_s4_final') as must_be_null, to_regclass('public.tops_hof_s4') as must_be_null_too, to_regprocedure('public.tc_import(jsonb)') as card_import;
+select to_regclass('public.tops_saves_s4_final') as must_be_null, to_regclass('public.tops_hof_s4') as must_be_null_too, (select count(*) from pg_trigger where tgname = 'tops_card_gate') as must_be_0;
+```
+### N: does the server see which page is asking? (after B, from any computer; not SQL)
+Changes nothing. The key is the public one in `game4.js` (`const LB={url,key}`). The first line must answer `4`, the second `5`.
+```sh
+curl -s "$URL/rest/v1/rpc/tops_page_season" -X POST -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'
+curl -s "$URL/rest/v1/rpc/tops_page_season" -X POST -H "apikey: $KEY" -H "Content-Type: application/json" -H "x-client-info: tops-s5" -d '{}'
 ```
 ### S: the standings for Hayden to sign (after B)
 ```sql
 select rank, name, tier, titles, worlds, worlds_won, trophies, avg, best_avg, best_leg, matches, wins, t180, hf from public.tops_s4_standings('public.tops_saves_s4', 'public.tops_players_s4') order by rank;
 ```
-### E: the export
+### D: one person twice? (after B)
+No rows is good. `same name`: the wall shows that person once, with the better career. `same first name`: two people, or one person under two names; ask. Fix it before A, by asking the player which career is theirs.
 ```sql
-select jsonb_build_object('at', now(), 'saves', (select jsonb_agg(to_jsonb(s) order by s.user_id) from public.tops_saves_s4 s), 'players', (select jsonb_agg(to_jsonb(p) order by p.id) from public.tops_players_s4 p),
-  'cards', (select jsonb_agg(to_jsonb(o) order by o.id) from public.tc_owned o), 'unlocks', (select jsonb_agg(to_jsonb(u)) from public.tc_unlocks u)) as export;
+with t as (select rank, trim(coalesce(name, '?')) as name, matches, titles, pid from public.tops_s4_standings('public.tops_saves_s4', 'public.tops_players_s4'))
+select 'same name' as why, lower(name) as who, string_agg('#' || rank || ' ' || name || ' (' || coalesce(matches, 0) || ' matches, ' || coalesce(titles, 0) || ' titles)', ' | ' order by rank) as entries from t group by lower(name) having count(*) > 1
+union all
+select 'same first name', split_part(lower(name), ' ', 1), string_agg('#' || rank || ' ' || name || ' (' || coalesce(matches, 0) || ' matches, ' || coalesce(titles, 0) || ' titles)', ' | ' order by rank) from t group by split_part(lower(name), ' ', 1) having count(distinct lower(name)) > 1;
+```
+### E: the export
+One line per table: every save, board row, card table, friend match, conflict copy and the wall. Download it all. `rows` is what the server has.
+```sql
+select 'tops_saves_s4' as what, (select count(*) from public.tops_saves_s4) as rows, (select jsonb_agg(to_jsonb(t)) from public.tops_saves_s4 t) as data
+union all select 'tops_players_s4' as what, (select count(*) from public.tops_players_s4) as rows, (select jsonb_agg(to_jsonb(t)) from public.tops_players_s4 t) as data
+union all select 'tops_s4_conflict' as what, (select count(*) from public.tops_s4_conflict) as rows, (select jsonb_agg(to_jsonb(t)) from public.tops_s4_conflict t) as data
+union all select 'tops_mp_results' as what, (select count(*) from public.tops_mp_results) as rows, (select jsonb_agg(to_jsonb(t)) from public.tops_mp_results t) as data
+union all select 'tc_owned' as what, (select count(*) from public.tc_owned) as rows, (select jsonb_agg(to_jsonb(t)) from public.tc_owned t) as data
+union all select 'tc_picks' as what, (select count(*) from public.tc_picks) as rows, (select jsonb_agg(to_jsonb(t)) from public.tc_picks t) as data
+union all select 'tc_pick_options' as what, (select count(*) from public.tc_pick_options) as rows, (select jsonb_agg(to_jsonb(t)) from public.tc_pick_options t) as data
+union all select 'tc_pick_state' as what, (select count(*) from public.tc_pick_state) as rows, (select jsonb_agg(to_jsonb(t)) from public.tc_pick_state t) as data
+union all select 'tc_unlocks' as what, (select count(*) from public.tc_unlocks) as rows, (select jsonb_agg(to_jsonb(t)) from public.tc_unlocks t) as data
+union all select 'tc_loadouts' as what, (select count(*) from public.tc_loadouts) as rows, (select jsonb_agg(to_jsonb(t)) from public.tc_loadouts t) as data
+union all select 'tc_trophies' as what, (select count(*) from public.tc_trophies) as rows, (select jsonb_agg(to_jsonb(t)) from public.tc_trophies t) as data
+union all select 'tc_reward_events' as what, (select count(*) from public.tc_reward_events) as rows, (select jsonb_agg(to_jsonb(t)) from public.tc_reward_events t) as data
+union all select 'tc_ach_awards' as what, (select count(*) from public.tc_ach_awards) as rows, (select jsonb_agg(to_jsonb(t)) from public.tc_ach_awards t) as data
+union all select 'tc_ach_progress' as what, (select count(*) from public.tc_ach_progress) as rows, (select jsonb_agg(to_jsonb(t)) from public.tc_ach_progress t) as data
+union all select 'tc_trades' as what, (select count(*) from public.tc_trades) as rows, (select jsonb_agg(to_jsonb(t)) from public.tc_trades t) as data
+union all select 'tc_trade_items' as what, (select count(*) from public.tc_trade_items) as rows, (select jsonb_agg(to_jsonb(t)) from public.tc_trade_items t) as data
+union all select 'tops_history' as what, (select count(*) from public.tops_history) as rows, (select jsonb_agg(to_jsonb(t)) from public.tops_history t) as data
+union all select 'tops_archive_meta' as what, (select count(*) from public.tops_archive_meta) as rows, (select jsonb_agg(to_jsonb(t)) from public.tops_archive_meta t) as data
+union all select 'tops_season' as what, (select count(*) from public.tops_season) as rows, (select jsonb_agg(to_jsonb(t)) from public.tops_season t) as data
+union all select 'tops_season_log' as what, (select count(*) from public.tops_season_log) as rows, (select jsonb_agg(to_jsonb(t)) from public.tops_season_log t) as data
+union all select 'tops_s3_provenance' as what, (select count(*) from public.tops_s3_provenance) as rows, (select jsonb_agg(to_jsonb(t)) from public.tops_s3_provenance t) as data;
+```
+### E2: is anything missing from the export?
+TOPS tables with players' things in them that E leaves out. Must be empty. (Left out on purpose: the catalogue, older seasons' archives, telemetry, tuning, release notes.)
+```sql
+select c.relname as not_in_the_export from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and c.relname ~ '^(tops_|tc_)' and c.relname not in ('tops_saves_s4', 'tops_players_s4', 'tops_s4_conflict', 'tops_mp_results', 'tc_owned', 'tc_picks', 'tc_pick_options', 'tc_pick_state', 'tc_unlocks', 'tc_loadouts', 'tc_trophies', 'tc_reward_events', 'tc_ach_awards', 'tc_ach_progress', 'tc_trades', 'tc_trade_items', 'tops_history', 'tops_archive_meta', 'tops_season', 'tops_season_log', 'tops_s3_provenance')
+  and c.relname not in ('tc_cards', 'tc_card_sets', 'tc_drop_tables', 'tops_darts', 'tops_log', 'tops_perf', 'tops_pipeline', 'tops_ref', 'tops_release_jti', 'tops_release_log', 'tops_tune', 'tops_tune_log', 'tops_players', 'tops_saves', 'tops_players_s3', 'tops_saves_s3', 'tops_hof_s3')
+  and c.relname !~ '(_preseason[0-9]|_final|_snap_[0-9]+b?|_undone_[0-9]+)$' and c.relname not in ('tops_saves_s5', 'tops_players_s5', 'tops_s5_conflict', 'tops_s4_late', 'tops_s5_steps') order by 1;
 ```
 ### V1: after A
 ```sql
 select state from public.tops_season;                                                                  -- S5_MAINTENANCE
-select count(*) as differs from public.tops_saves_s4 l full join public.tops_saves_s4_final f using (user_id) where l.user_id is null or f.user_id is null or l.data is distinct from f.data or l.sv is distinct from f.sv;   -- 0
+select count(*) as differs from public.tops_saves_s4 l full join public.tops_saves_s4_final f using (user_id) where l.user_id is null or f.user_id is null or row(l.*)::text is distinct from row(f.*)::text;   -- 0
 select count(*) as differs from public.tops_players_s4 l full join public.tops_players_s4_final f using (id) where l.id is null or f.id is null or row(l.*)::text is distinct from row(f.*)::text;   -- 0
 select count(*) as differs from public.tops_saves_s4_final s full join (select * from public.tops_archive_meta where season = 4 and kind = 'save') m on m.key = s.user_id where s.user_id is null or m.key is null or m.md5 <> md5(coalesce(s.data::text, '')) or m.sv is distinct from s.sv;   -- 0
 select count(*) as open_triggers from pg_trigger where not tgisinternal and tgrelid in ('public.tops_saves_s4'::regclass, 'public.tops_players_s4'::regclass);   -- 4
@@ -256,7 +315,7 @@ union all select 'tc_trade_items', (select count(*) from public.tc_trade_items_s
 ```
 ### VC: after C
 ```sql
-select (select count(*) from public.tc_owned) as left_over, (select count(*) from public.tc_owned_s4_final) as archived_cards, (select count(*) from public.tc_pick_state) as left_over_state, (select count(*) from public.tc_unlocks) as left_over_unlocks, (select count(*) from public.tc_cards) as catalogue;
+select (select count(*) from public.tc_owned) as left_over, (select count(*) from public.tc_owned_s4_final) as archived_cards, (select count(*) from public.tc_pick_state) as left_over_state, (select count(*) from public.tc_unlocks) as left_over_unlocks, (select count(*) from public.tc_cards) as catalogue, (select count(*) from pg_trigger where tgname = 'tops_card_gate' and tgenabled in ('O', 'A')) as gates;
 ```
 ### V2: open Season 5 (WRITE)
 ```sql

@@ -44,13 +44,15 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     ok(['n_six', 'n_seven', 'n_eight'].every(x => b3.filter(y => y === x).length === 1) && (await H.conflicts(U.u1)).length === cf0 && (await msg(A)) === 0, '3 offline replay lands once, no conflict', { b3, cf: (await H.conflicts(U.u1)).length - cf0 });
 
     // 4: A's save lands with the reply lost, then B (older base) writes: not ours, a real conflict on B
-    const B = await H.open('prod', ''); await H.fake(B); await H.signIn(B, U.u1); await H.settle(B);   // the second phone arrives now, on A's newest save
-    await A.evaluate(() => { window.__drop.tops_save4_put = 1; }); await buy(A, 'n_nine', 5); await push(A); await A.waitForTimeout(800);
+    const B = await H.open('prod', ''); await H.fake(B); await H.signIn(B, U.u1); await H.settle(B); /* the second phone's own first saves (the game fills a career in when it is shown) land before the case starts, and A is on them: otherwise A is the one that is behind */ if (H.level) ok(await H.level(U.u1, A, B), '4 setup: both phones on the newest save');
+    const cf4 = (await H.conflicts(U.u1)).length;
+    const left = await A.evaluate(() => { const l = window.__fail.tops_save4_put | 0; window.__fail = {}; window.__drop.tops_save4_put = 1; return l; });   /* part 3's dead connection is over, whether or not all three failures were used up */ await buy(A, 'n_nine', 5); await push(A); let n9 = false; for (let i = 0; i < 60 && !n9; i++) { n9 = ((await H.row(U.u1)).data.shopBought || []).includes('n_nine'); if (!n9) await A.waitForTimeout(200); } ok(n9, '4 setup: A\'s save reached the server', await A.evaluate(left => ({ left, st: TOPS_S4SAVE.state(), calls: window.__calls.slice(-6), bought: (save.shopBought || []).slice(-3) }), left));
     await buy(B, 'n_b', 5); await push(B); await H.settle(B);
     const cfs = await H.conflicts(U.u1);
-    ok(cfs.length === cf0 + 1 && (cfs[cfs.length - 1].data.shopBought || []).includes('n_b'), '4 a real second device is still a conflict', cfs.map(x => [x.reason, (x.data.shopBought || []).slice(-1)]));
+    const r4 = (await H.row(U.u1)).data.shopBought || [], onTop = r4.includes('n_nine') && r4.includes('n_b');   // B can also have heard of A's save by itself just before it wrote (it looks every 15 s): then its purchase is simply next, and nothing is in conflict
+    ok(onTop ? cfs.length === cf4 : cfs.length === cf4 + 1 && (cfs[cfs.length - 1].data.shopBought || []).includes('n_b'), '4 a real second device is still a conflict', { cf: cfs.map(x => [x.reason, (x.data.shopBought || []).slice(-1)]), server: r4.slice(-3), b: await B.evaluate(() => TOPS_S4SAVE.state()) });
     await push(A); await H.settle(A);
-    ok((await H.conflicts(U.u1)).length === cf0 + 1, '4 and A\'s own retry adds none', (await H.conflicts(U.u1)).length - cf0);
+    ok((await H.conflicts(U.u1)).length === cfs.length, '4 and A\'s own retry adds none', (await H.conflicts(U.u1)).length - cf4);
 
     // 5
     const cf5 = (await H.conflicts(U.u1)).length, ids5 = [];

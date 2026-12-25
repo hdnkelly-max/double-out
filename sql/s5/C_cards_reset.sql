@@ -2,17 +2,19 @@
 -- THE ONLY FILE THAT EMPTIES ANYTHING, and the last one before the season opens. Run C0_cards_copy.sql and block CC first.
 -- It checks again before it touches anything: every table must have its copy, equal by count and checksum, with writers locked out. One row different and nothing happens: run C0 again.
 -- Refuses at any other time, so it can never empty a Season 5 collection. ONE transaction. The cards themselves (the catalogue, sets, odds) are not touched.
--- An old page still open on a phone holds its Season 4 collection and would import it again: tc_import now takes only a Season 5 page's call.
+-- An old page still open on a phone holds its Season 4 collection and would import it again: the gate from C0 refuses it. C checks the gate is on every table.
+-- The count and checksum of every copy are written down (tops_s5_steps); the opening compares them again.
 
 begin;
+set local lock_timeout = '5s'; set local statement_timeout = '120s';   -- never waits long on a table somebody is using: it stops, changes nothing, and can be run again
 
 do $$ declare
   known text[] := array['tc_trade_items','tc_trades','tc_pick_options','tc_owned','tc_picks','tc_reward_events','tc_ach_awards','tc_ach_progress','tc_pick_state','tc_unlocks','tc_loadouts','tc_trophies'];   -- children before parents
   catalogue text[] := array['tc_cards','tc_card_sets','tc_drop_tables'];
-  t text; a bigint; b bigint; ha text; hb text; unknown text;
+  t text; a bigint; b bigint; ha text; hb text; unknown text; seen jsonb := '{}';
 begin
-  if (select state from public.tops_season where id = 1 for update) <> 'S5_MAINTENANCE' then raise exception 'Season 5 C runs only between migration A and the opening (state must be S5_MAINTENANCE)'; end if;
-  if to_regprocedure('public.tc_import(jsonb)') is null then raise exception 'Season 5 C: tc_import(jsonb) is not here'; end if;
+  if (select state from public.tops_season where id = 1 for update) is distinct from 'S5_MAINTENANCE' then raise exception 'Season 5 C runs only between migration A and the opening (state must be S5_MAINTENANCE)'; end if;
+  if exists (select 1 from public.tops_s5_steps where step = 'C') then raise exception 'Season 5 C has run already'; end if;
   select string_agg(c.relname, ', ') into unknown from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname like 'tc\_%' and c.relname not like '%\_s4\_final' and c.relname not like '%\_undone\_%' and not (c.relname = any (known || catalogue));
   if unknown is not null then raise exception 'Season 5 C: card tables this file does not know: %', unknown; end if;
@@ -25,25 +27,16 @@ begin
     if to_regclass('public.' || t || '_s4_final') is null then raise exception 'Season 5 C: % has no copy. Run C0_cards_copy.sql first', t; end if;
     execute format('select count(*), md5(string_agg(x::text, ''|'' order by x::text)) from public.%I x', t) into a, ha;
     execute format('select count(*), md5(string_agg(x::text, ''|'' order by x::text)) from public.%I x', t || '_s4_final') into b, hb;
-    if a <> b or ha is distinct from hb then raise exception 'Season 5 C: % has changed since it was copied (% rows, % copied). Run C0_cards_copy.sql again', t, a, b; end if;
+    if a is distinct from b or ha is distinct from hb then raise exception 'Season 5 C: % has changed since it was copied (% rows, % copied). Run C0_cards_copy.sql again', t, a, b; end if;
+    if not exists (select 1 from pg_trigger g where g.tgrelid = to_regclass('public.' || t) and g.tgname = 'tops_card_gate' and g.tgenabled in ('O', 'A')) then raise exception 'Season 5 C: % has no season gate. Run C0_cards_copy.sql again', t; end if;
+    seen := seen || jsonb_build_object(t, jsonb_build_object('n', b, 'md5', hb));
   end loop;
   foreach t in array known loop
     if to_regclass('public.' || t) is not null then execute format('delete from public.%I', t); end if;
   end loop;
+  if seen = '{}' then raise exception 'Season 5 C: no card tables here (wrong database?)'; end if;
+  insert into public.tops_s5_steps (step, detail) values ('C', seen);
 end $$;
-
--- the one-time import takes this season's pages only
-do $$ begin
-  if to_regprocedure('public._tc_import_core(jsonb)') is null then alter function public.tc_import(jsonb) rename to _tc_import_core; end if;
-end $$;
-revoke all on function public._tc_import_core(jsonb) from public, anon, authenticated;
-create or replace function public.tc_import(p jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
-begin
-  if coalesce(p ->> 'season', '') <> '5' then raise exception 'season closed' using errcode = 'P0001'; end if;
-  return public._tc_import_core(p - 'season');
-end $$;
-revoke all on function public.tc_import(jsonb) from public, anon, authenticated;
-grant execute on function public.tc_import(jsonb) to authenticated;
 insert into public.tops_season_log (from_state, to_state, note) values ('S5_MAINTENANCE', 'S5_MAINTENANCE', 'migration C: card collections emptied');
 
 commit;

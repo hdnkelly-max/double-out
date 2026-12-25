@@ -13,10 +13,11 @@
 -- Every function: security definer, search_path empty, fully qualified names, a null auth.uid() refused, ownership from auth.uid() only.
 
 begin;
+set local lock_timeout = '5s'; set local statement_timeout = '120s';   -- never waits long on a table somebody is using: it stops, changes nothing, and can be run again
 
 do $$ begin
   if to_regclass('public.tops_season') is null or to_regclass('public.tops_saves_s4') is null or to_regclass('public.tops_players_s4') is null then raise exception 'Season 5 B: the Season 4 objects are not here (wrong database?)'; end if;
-  if (select state from public.tops_season where id = 1) not in ('S4_ACTIVE', 'S4_PAUSED', 'S5_MAINTENANCE', 'S5_PAUSED', 'S5_ACTIVE') then raise exception 'Season 5 B: unexpected season state'; end if;
+  if coalesce((select state from public.tops_season where id = 1), '?') not in ('S4_ACTIVE', 'S4_PAUSED', 'S5_MAINTENANCE', 'S5_PAUSED', 'S5_ACTIVE') then raise exception 'Season 5 B: unexpected season state'; end if;
 end $$;
 
 -- ---------- the season switch, widened ----------
@@ -27,19 +28,62 @@ end $$;
 alter table public.tops_season add constraint tops_season_state_check
   check (state in ('S3_ACTIVE', 'MAINTENANCE', 'S4_ACTIVE', 'S4_PAUSED', 'S5_MAINTENANCE', 'S5_ACTIVE', 'S5_PAUSED'));
 
+-- what each launch step did, written in the step's own transaction. The opening asks for them, and the undo reads what was there before from them
+create table if not exists public.tops_s5_steps (step text primary key, at timestamptz not null default now(), detail jsonb not null default '{}');
+alter table public.tops_s5_steps enable row level security;
+revoke all on public.tops_s5_steps from anon, authenticated;
+
+-- ---------- which season is the page that is asking? ----------
+-- A Season 5 page says so on every call (x-client-info: tops-s5, set in game4.js netLoad from TOPS_LAUNCH.hdr). A page that says nothing is an older one: 4. No web request at all (the SQL editor): null.
+create or replace function public.tops_page_season() returns int language sql stable set search_path = '' as $$
+  select case when nullif(current_setting('request.headers', true), '') is null then null
+    when nullif(current_setting('request.headers', true), '')::jsonb ->> 'x-client-info' = 'tops-s5' then 5 else 4 end $$;
+revoke all on function public.tops_page_season() from public, anon, authenticated; grant execute on function public.tops_page_season() to anon, authenticated;
+
+-- THE CARD GATE: a trigger on every player card table (put there by C0). So it holds for every card function there is, also ones added later, and for a direct write to a table.
+-- Once Season 4 is closed, only a Season 5 page (or the referee, service_role) may write cards, and only while Season 5 is open. The SQL editor and an account being deleted are not web requests: they pass.
+create or replace function public.tops_card_gate() returns trigger language plpgsql security definer set search_path = '' as $$
+declare st text; cl text := nullif(current_setting('request.jwt.claims', true), '');
+begin
+  if nullif(current_setting('request.headers', true), '') is not null or cl is not null then
+    select s.state into st from public.tops_season s where s.id = 1;
+    if st is null or st not in ('S5_ACTIVE', 'S5_PAUSED') or not (public.tops_page_season() is not distinct from 5 or coalesce(cl::jsonb ->> 'role', '') = 'service_role') then
+      raise exception 'season closed' using errcode = 'P0001', hint = 'Season 4 cards are archived'; end if;
+  end if;
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end $$;
+revoke all on function public.tops_card_gate() from public, anon, authenticated;
+
 -- the owner flips the switch. The row lock (for update) waits for any write holding its share lock, so a save commits before a pause or is refused after it.
 -- Allowed moves only. S4_* -> S5_MAINTENANCE is migration A's own step; going back to Season 4 is only U_undo_s5.sql.
+-- THE OPENING checks everything once more itself: A and C ran, their locks are on, every copy is still what was written down, the card tables are empty. One thing off and it stays closed.
 create or replace function public.tops_season_set(p_state text, p_note text default null) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare cur text; a bigint; b bigint;
+declare cur text; a bigint; n int; h text; d jsonb; t text; trg text;
 begin
   select s.state into cur from public.tops_season s where s.id = 1 for update;
-  if not ((cur = 'S4_ACTIVE' and p_state = 'S4_PAUSED') or (cur = 'S4_PAUSED' and p_state = 'S4_ACTIVE')
-       or (cur = 'S5_MAINTENANCE' and p_state = 'S5_ACTIVE') or (cur = 'S5_ACTIVE' and p_state = 'S5_PAUSED') or (cur = 'S5_PAUSED' and p_state = 'S5_ACTIVE')) then
+  if not coalesce((cur = 'S4_ACTIVE' and p_state = 'S4_PAUSED') or (cur = 'S4_PAUSED' and p_state = 'S4_ACTIVE')
+       or (cur = 'S5_MAINTENANCE' and p_state = 'S5_ACTIVE') or (cur = 'S5_ACTIVE' and p_state = 'S5_PAUSED') or (cur = 'S5_PAUSED' and p_state = 'S5_ACTIVE'), false) then
     raise exception 'tops_season: % -> % is not allowed', cur, p_state; end if;
   if p_state = 'S5_ACTIVE' then
-    if to_regclass('public.tops_saves_s4_final') is null or to_regclass('public.tops_hof_s4') is null then raise exception 'tops_season: Season 4 is not archived'; end if;
-    execute 'select (select count(*) from public.tops_saves_s4), (select count(*) from public.tops_saves_s4_final)' into a, b;
-    if a <> b then raise exception 'tops_season: the Season 4 archive has % saves, the live table %', b, a; end if;
+    if to_regclass('public.tops_saves_s4_final') is null or to_regclass('public.tops_hof_s4') is null or not exists (select 1 from public.tops_s5_steps x where x.step = 'A') then raise exception 'tops_season: Season 4 is not archived'; end if;
+    foreach t in array array['tops_saves_s4', 'tops_players_s4'] loop
+      foreach trg in array array[t || '_closed', t || '_closed_t'] loop
+        if not exists (select 1 from pg_catalog.pg_trigger g where g.tgrelid = to_regclass('public.' || t) and g.tgname = trg and g.tgenabled in ('O', 'A')) then raise exception 'tops_season: % is not locked (trigger %)', t, trg; end if; end loop;
+      execute format('select count(*) from ((select x::text from public.%1$I x except all select x::text from public.%1$I_final x) union all (select x::text from public.%1$I_final x except all select x::text from public.%1$I x)) z', t) into a;
+      if a > 0 then raise exception 'tops_season: % rows of % are not what was archived', a, t; end if; end loop;
+    if to_regclass('public.tops_mp_results') is not null and not exists (select 1 from pg_catalog.pg_trigger g where g.tgrelid = to_regclass('public.tops_mp_results') and g.tgname = 'tops_mp_results_season' and g.tgenabled in ('O', 'A')) then raise exception 'tops_season: friend results do not know their season (trigger tops_mp_results_season)'; end if;
+  end if;
+  if cur = 'S5_MAINTENANCE' then
+    select x.detail into d from public.tops_s5_steps x where x.step = 'C';
+    if d is null then raise exception 'tops_season: the cards are not reset yet (run C0_cards_copy.sql, then C_cards_reset.sql)'; end if;
+    for t in select jsonb_object_keys(d) loop
+      if to_regclass('public.' || t || '_s4_final') is null then raise exception 'tops_season: % has no copy', t; end if;
+      execute format('select count(*)::int, md5(string_agg(x::text, ''|'' order by x::text)) from public.%I x', t || '_s4_final') into n, h;
+      if n is distinct from (d #>> array[t, 'n'])::int or h is distinct from (d #>> array[t, 'md5']) then raise exception 'tops_season: the copy of % has changed since the reset', t; end if;
+      execute format('select count(*) from public.%I', t) into a; if a > 0 then raise exception 'tops_season: % is not empty (% rows)', t, a; end if;
+      if not exists (select 1 from pg_catalog.pg_trigger g where g.tgrelid = to_regclass('public.' || t) and g.tgname = 'tops_card_gate' and g.tgenabled in ('O', 'A')) then raise exception 'tops_season: % has no season gate', t; end if;
+    end loop;
   end if;
   update public.tops_season set state = p_state, changed_at = now(), note = p_note where id = 1;
   insert into public.tops_season_log (from_state, to_state, note) values (cur, p_state, p_note);
@@ -271,9 +315,10 @@ declare uid uuid := auth.uid(); st text; n int; nid bigint;
 begin
   if uid is null then return jsonb_build_object('ok', false, 'err', 'signed out'); end if;
   select s.state into st from public.tops_season s where s.id = 1;
-  if st not in ('S5_ACTIVE', 'S5_PAUSED') then return jsonb_build_object('ok', false, 'err', 'not open', 'state', st); end if;
+  if st is null or st not in ('S5_ACTIVE', 'S5_PAUSED') then return jsonb_build_object('ok', false, 'err', 'not open', 'state', st); end if;
   if p_data is null or jsonb_typeof(p_data) <> 'object' or octet_length(p_data::text) > 1500000 then return jsonb_build_object('ok', false, 'err', 'bad save'); end if;
   if (p_data ->> 'owner') is distinct from uid::text then return jsonb_build_object('ok', false, 'err', 'wrong account'); end if;
+  perform pg_advisory_xact_lock(hashtextextended('tops_s5_conflict:' || uid::text, 0));   -- one at a time per player, so the limit holds
   select count(*) into n from public.tops_s5_conflict c where c.user_id = uid and c.resolved_at is null;
   if n >= 200 then return jsonb_build_object('ok', false, 'err', 'full'); end if;
   insert into public.tops_s5_conflict (user_id, reason, server_sv, data) values (uid, left(p_reason, 80), p_server_sv, p_data) returning id into nid;
@@ -285,7 +330,7 @@ declare uid uuid := auth.uid(); st text; n int;
 begin
   if uid is null then return jsonb_build_object('ok', false, 'err', 'signed out'); end if;
   select s.state into st from public.tops_season s where s.id = 1;
-  if st not in ('S5_ACTIVE', 'S5_PAUSED') then return jsonb_build_object('ok', false, 'err', 'not open', 'state', st); end if;
+  if st is null or st not in ('S5_ACTIVE', 'S5_PAUSED') then return jsonb_build_object('ok', false, 'err', 'not open', 'state', st); end if;
   if p_data is null or jsonb_typeof(p_data) <> 'object' or octet_length(p_data::text) > 1500000 then return jsonb_build_object('ok', false, 'err', 'bad save'); end if;
   if (p_data ->> 'owner') is distinct from uid::text then return jsonb_build_object('ok', false, 'err', 'wrong account'); end if;
   perform pg_advisory_xact_lock(hashtextextended('tops_s4_late:' || uid::text, 0));   -- one at a time per player: two tabs, or a retry after a lost reply, never make two
@@ -314,7 +359,7 @@ begin
   st := public.tops_s5_open(); if st is distinct from 'S5_ACTIVE' then raise exception 'season %', coalesce(st, '?'); end if;
   if v_id is null or length(v_token) < 16 then raise exception 'bad id or token'; end if;
   select pl.token into v_existing from public.tops_players_s5 pl where pl.id = v_id;
-  if v_existing is not null and v_existing <> v_token then raise exception 'token mismatch'; end if;
+  if v_existing is distinct from v_token and v_existing is not null then raise exception 'token mismatch'; end if;
   if v_leg is not null and (v_leg < 9 or v_leg > 200) then v_leg := null; end if;
   if jsonb_typeof(p->'trophy_ids') = 'array' and jsonb_array_length(p->'trophy_ids') > 0 then
     select array_agg(left(x, 32)) into v_ids from (select x from jsonb_array_elements_text(p->'trophy_ids') with ordinality a(x, o) order by o limit 3) s;
@@ -334,7 +379,9 @@ begin
     t180 = excluded.t180, hf = excluded.hf, season_avg = excluded.season_avg, title = excluded.title,
     n9 = greatest(coalesce(t.n9,0), excluded.n9),
     trophies = case when v_tr is not null then v_tr else t.trophies end,   -- an older page that does not send them leaves them alone
-    trophy_ids = case when v_ids is not null then v_ids else t.trophy_ids end, updated_at = now();
+    trophy_ids = case when v_ids is not null then v_ids else t.trophy_ids end, updated_at = now()
+    where t.token = excluded.token;   -- asked again in the write itself: two first posts at once with different tokens can't both win
+  if not found then raise exception 'token mismatch'; end if;
 end $$;
 
 create or replace view public.tops_bestleg_s5 as select name, best_leg as darts, best_leg_at as at, rank() over (order by best_leg) as rk
@@ -342,14 +389,26 @@ create or replace view public.tops_bestleg_s5 as select name, best_leg as darts,
 revoke all on public.tops_bestleg_s5 from anon, authenticated; grant select on public.tops_bestleg_s5 to anon, authenticated;
 
 -- ---------- friend results: each match belongs to the season it was played in ----------
--- rows before Season 5 have season null until migration A marks them; the view shows Season 5 only, so the head-to-heads start at 0-0
-do $$ begin
+-- The PAGE decides, not the clock: a match finished in an old tab after the change-over is a Season 4 match. There is no default season. Rows before this file have season null until A marks them.
+-- Season 5 pages read the view; it shows Season 5 only, so the head-to-heads start at 0-0. security_invoker: the table's own row rules hold for whoever reads it.
+create or replace function public.tops_mp_season() returns trigger language plpgsql security definer set search_path = '' as $$
+declare pg int := public.tops_page_season();
+begin
+  if pg is null then return new; end if;   -- not a web request
+  if pg = 5 and coalesce((select s.state from public.tops_season s where s.id = 1), '?') not in ('S5_ACTIVE', 'S5_PAUSED') then raise exception 'season closed' using errcode = 'P0001'; end if;
+  new.season := pg; return new;
+end $$;
+revoke all on function public.tops_mp_season() from public, anon, authenticated;
+do $$ declare r text; begin
   if to_regclass('public.tops_mp_results') is not null then
     alter table public.tops_mp_results add column if not exists season int;
-    create or replace view public.tops_mp_results_s5 as select created_at, players, winner from public.tops_mp_results where season = 5;
+    drop trigger if exists tops_mp_results_season on public.tops_mp_results;
+    create trigger tops_mp_results_season before insert on public.tops_mp_results for each row execute function public.tops_mp_season();
+    create or replace view public.tops_mp_results_s5 with (security_invoker = true) as select created_at, players, winner from public.tops_mp_results where season = 5;
     revoke all on public.tops_mp_results_s5 from anon, authenticated;
-    grant select on public.tops_mp_results_s5 to authenticated;
-    if has_any_column_privilege('anon', 'public.tops_mp_results', 'select') then grant select on public.tops_mp_results_s5 to anon; end if;   -- exactly who could read the results before
+    foreach r in array array['anon', 'authenticated'] loop   -- exactly who could read the results before
+      if has_any_column_privilege(r, 'public.tops_mp_results', 'select') then
+        execute format('grant select on public.tops_mp_results_s5 to %I', r); execute format('grant select (season) on public.tops_mp_results to %I', r); end if; end loop;
   end if;
 end $$;
 

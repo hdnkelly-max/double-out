@@ -56,9 +56,11 @@ module.exports = async function harness(dir, tag) {
     if (launch) { await own.query(sql5('A_close_s4.sql')); if (cards) { await own.query(sql5('C0_cards_copy.sql')); await own.query(sql5('C_cards_reset.sql')); } await own.query(`select public.tops_season_set('S5_ACTIVE', 'test')`); }
     return own;
   };
+  // every call is a web request, as through the live API: the headers say which page sent it. opt.hdr = a Season 5 page (TOPS_LAUNCH.hdr); without it, a Season 4 one
+  H.S5 = { hdr: { 'X-Client-Info': 'tops-s5' } };
   H.as = async (uid, kind, name, a, opt) => { const c = new pg.Client({ connectionString: url }); await c.connect();
-    try { if (uid === 'anon') await c.query('set role anon'); else { await c.query('set role authenticated'); await c.query(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify({ sub: uid, role: 'authenticated' })]); }
-      if (kind === 'rpc') { const names = Object.keys(a || {}); const r = await c.query(`select public.${name}(${names.map((k, i) => `${k} => $${i + 1}`).join(',')}) as r`, names.map(k => typeof a[k] === 'object' && a[k] !== null ? JSON.stringify(a[k]) : a[k])); return { data: r.rows[0].r, error: null }; }
+    try { await c.query(`select set_config('request.headers', $1, false)`, [JSON.stringify(Object.fromEntries(Object.entries(Object.assign({ 'X-Client-Info': 'supabase-js-web/2.49.1' }, opt && opt.hdr)).map(([k, v]) => [k.toLowerCase(), v])))]); if (uid === 'anon') await c.query('set role anon'); else { await c.query('set role authenticated'); await c.query(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify({ sub: uid, role: 'authenticated' })]); }
+      if (kind === 'rpc') { const names = Object.keys(a || {}); const r = await c.query(`select public.${name}(${names.map((k, i) => `${k} => $${i + 1}`).join(',')}) as r`, names.map(k => typeof a[k] === 'object' && a[k] !== null ? JSON.stringify(a[k]) : a[k])); return { data: r.rows[0] ? r.rows[0].r : null, error: null }; }
       if (kind === 'sel') { const r = await c.query(`select data, sv from public.${name} where user_id = $1`, [a.v]); return { data: r.rows[0] ? { data: r.rows[0].data, sv: +r.rows[0].sv } : null, error: null }; }
       if (kind === 'rest') { const r = await c.query(a.sql); return { data: r.rows, error: null }; }
     } catch (e) { return { data: null, error: { message: e.message } }; } finally { await c.end(); } };
@@ -84,7 +86,7 @@ module.exports = async function harness(dir, tag) {
   H.fake = p => p.evaluate(() => { window.__fail = {}; window.__delay = {}; window.__drop = {}; window.__calls = [];
     const call = async (kind, name, a) => { window.__calls.push(name); if (window.__fail[name] > 0) { window.__fail[name]--; throw new Error('net down'); }
       if (window.__delay[name]) { const d = window.__delay[name]; window.__delay[name] = 0; await new Promise(r => setTimeout(r, d)); }
-      const r = await window.__pg(NET.user && NET.user.id, kind, name, a);
+      const r = await window.__pg(NET.user && NET.user.id, kind, name, a, { hdr: (window.TOPS_LAUNCH && TOPS_LAUNCH.hdr) || null });
       if (window.__drop[name] > 0) { window.__drop[name]--; throw new Error('reply lost'); }   // the server did it; the phone never heard
       return r; };
     NET.sb = { rpc: (n, a) => call('rpc', n, a), from: t => ({ select: () => ({ eq: (c, v) => ({ maybeSingle: () => call('sel', t, { v }) }) }) }), auth: { getSession: async () => ({ data: {} }), signOut: async () => {} } }; });

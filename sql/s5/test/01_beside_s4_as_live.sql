@@ -5,8 +5,9 @@ create or replace function auth.role() returns text language sql stable as $$ se
 grant execute on function auth.role() to anon, authenticated, service_role;
 create table public.tops_mp_results (id bigserial primary key, created_at timestamptz not null default now(), room text, fmt jsonb, players jsonb, winner text);
 alter table public.tops_mp_results enable row level security;
-create policy mp_read on public.tops_mp_results for select using (true);
-create policy mp_insert on public.tops_mp_results for insert with check (true);
+-- as on live (inventory of 25 Dec): everyone reads, a phone inserts straight into the table
+create policy tops_mp_read on public.tops_mp_results for select to anon, authenticated using (true);
+create policy tops_mp_insert on public.tops_mp_results for insert to anon, authenticated with check (jsonb_array_length(players) between 2 and 4 and length(winner) between 1 and 80);
 -- TOPS collectibles, Phase 1 schema. DRAFT: do not apply while the build chat holds the Supabase lock
 -- (see claude/tops-coordination.md). Spec: claude/tops-collectibles-plan.md.
 -- Principles: server owns every roll and grant; every reward has a unique source key; picks are
@@ -165,7 +166,7 @@ create policy "own picks" on tc_picks for select using (auth.uid() = user_id);
 create policy "collections public to players" on tc_owned for select using (auth.role() = 'authenticated');
 create policy "unlocks public to players" on tc_unlocks for select using (auth.role() = 'authenticated');
 create policy "loadouts public to players" on tc_loadouts for select using (auth.role() = 'authenticated');
-create policy "own loadout write" on tc_loadouts for all using (auth.uid() = user_id) with check (
+create policy "own loadout write" on tc_loadouts for insert to authenticated with check (
   auth.uid() = user_id and exists (select 1 from tc_unlocks u where u.user_id = auth.uid() and u.cosmetic_id = tc_loadouts.cosmetic_id));
 create policy "trophies public to players" on tc_trophies for select using (auth.role() = 'authenticated');
 -- no insert/update/delete policies elsewhere: all writes go through the security definer functions
@@ -541,3 +542,14 @@ grant execute on function tc_my_trades, tc_trade_board to authenticated;
 insert into public.tc_card_sets (id, name, completion_cosmetic, sort) values ('regulars', 'The Regulars', null, 1), ('legends', 'Legends', null, 2), ('nineclub', 'Nine-Dart Club', null, 3);
 insert into public.tc_cards (id, set_id, no, name, rarity, art_key, cosmetic_id, exclusive) values ('deano','regulars',1,'Deano','common','a','wear_mullet',false), ('shazza','regulars',2,'Shazza','uncommon','a','wear_towel',false),
   ('jonno','regulars',3,'Jonno','rare','a',null,false), ('kev','regulars',4,'Kev','epic','a',null,false), ('power','legends',5,'The Power','legendary','a','title_power',false), ('ninex','nineclub',6,'Nine','legendary','a','flight_gold',true);
+
+-- Hayden's other projects live in the same database. The season's files must leave them exactly alone (tests/s5-launch-sql.js 8)
+create table public.grow_readings (id bigserial primary key, v numeric); insert into public.grow_readings (v) values (1), (2);
+create table public.mkt_items (id bigserial primary key, t text); insert into public.mkt_items (t) values ('a');
+create table public.pantry_state (id int primary key, d jsonb); insert into public.pantry_state values (1, '{}');
+create table public.holdings (user_id uuid, n int); create table public.profiles (id uuid primary key, name text); insert into public.profiles values ('11111111-1111-4111-8111-111111111111', 'x');
+alter table public.holdings enable row level security; alter table public.profiles enable row level security;
+create policy "own holdings" on public.holdings for all using (user_id = auth.uid()); create policy "own profile" on public.profiles for all using (id = auth.uid());
+create function public.pantry_state_touch() returns trigger language plpgsql set search_path = '' as $$ begin return new; end $$;
+create trigger pantry_state_touch before update on public.pantry_state for each row execute function public.pantry_state_touch();
+grant all on public.grow_readings, public.mkt_items, public.pantry_state, public.holdings, public.profiles to anon, authenticated;

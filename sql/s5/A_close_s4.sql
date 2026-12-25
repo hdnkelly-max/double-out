@@ -5,22 +5,27 @@
 --   1 take the season row and lock both Season 4 tables: a save already running finishes first and is archived; a later one waits, then meets the closed season
 --   2 a trigger refuses every write from now on, whoever asks (an old tab, an old phone, the owner by accident)
 --   3 the frozen copies, a hash of every row in tops_archive_meta, and a check that copy and original are the same row for row (a mismatch stops everything)
---   4 friend results so far are copied and marked Season 4; from here a new result is Season 5
+--   4 friend results so far are copied and marked Season 4; a new result belongs to the season of the page that sent it
 --   5 the final standings are worked out once into tops_hof_s4, and tops_history gains Season 4 (Seasons 1 to 3 unchanged)
 --   6 the switch goes to S5_MAINTENANCE: nobody can save until tops_season_set('S5_ACTIVE')
 -- Re-running it fails safely. Set the deploy commit first: set tops.commit = '<sha>';
 
 begin;
+set local lock_timeout = '5s'; set local statement_timeout = '120s';   -- never waits long on a table somebody is using: it stops, changes nothing, and can be run again
 
 do $$ begin
   if to_regprocedure('public.tops_s4_standings(regclass, regclass)') is null then raise exception 'Season 5 A needs migration B first'; end if;
-  if (select state from public.tops_season where id = 1) not in ('S4_ACTIVE', 'S4_PAUSED') then raise exception 'Season 5 A: Season 4 is not open (state %)', (select state from public.tops_season where id = 1); end if;
+  if coalesce((select state from public.tops_season where id = 1), '?') not in ('S4_ACTIVE', 'S4_PAUSED') then raise exception 'Season 5 A: Season 4 is not open (state %)', (select state from public.tops_season where id = 1); end if;
   if (select count(*) from public.tops_saves_s5) > 0 then raise exception 'Season 5 A: Season 5 already has saves'; end if;
 end $$;
 
 -- 1
 select state from public.tops_season where id = 1 for update;
 lock table public.tops_saves_s4, public.tops_players_s4 in exclusive mode;
+-- what was there before, for the undo: the season's state, and the wall's own definition, options and rights exactly as they are on this server
+insert into public.tops_s5_steps (step, detail) select 'A', jsonb_build_object('state', (select state from public.tops_season where id = 1), 'history', pg_get_viewdef(c.oid), 'options', to_jsonb(c.reloptions),
+    'grants', (select coalesce(jsonb_agg(jsonb_build_object('to', coalesce(r.rolname, 'public'), 'what', x.privilege_type)), '[]') from aclexplode(c.relacl) x left join pg_roles r on r.oid = x.grantee where x.grantee <> c.relowner))
+  from pg_class c where c.oid = 'public.tops_history'::regclass;
 
 -- 2
 create or replace function public.tops_s4_closed() returns trigger language plpgsql set search_path = '' as $$
@@ -47,7 +52,7 @@ insert into public.tops_archive_meta (season, cut_at, migration, commit, kind, k
 insert into public.tops_archive_meta (season, cut_at, migration, commit, kind, key, sv, md5)
   select 4, now(), 'A_close_s4 v1', nullif(current_setting('tops.commit', true), ''), 'player', p.id, null, md5(row(p.*)::text) from public.tops_players_s4_final p;
 do $$ declare n int; begin
-  select count(*) into n from public.tops_saves_s4 l full join public.tops_saves_s4_final f using (user_id) where l.user_id is null or f.user_id is null or l.data is distinct from f.data or l.sv is distinct from f.sv;
+  select count(*) into n from public.tops_saves_s4 l full join public.tops_saves_s4_final f using (user_id) where l.user_id is null or f.user_id is null or row(l.*)::text is distinct from row(f.*)::text;
   if n > 0 then raise exception 'Season 5 A: % saves differ from the archive', n; end if;
   select count(*) into n from public.tops_players_s4 l full join public.tops_players_s4_final f using (id) where l.id is null or f.id is null or row(l.*)::text is distinct from row(f.*)::text;
   if n > 0 then raise exception 'Season 5 A: % leaderboard rows differ from the archive', n; end if;
@@ -61,7 +66,7 @@ do $$ begin
     alter table public.tops_mp_results_s4_final enable row level security;
     revoke all on public.tops_mp_results_s4_final from anon, authenticated;
     update public.tops_mp_results set season = 4 where season is null;
-    alter table public.tops_mp_results alter column season set default 5;
+    alter table public.tops_mp_results alter column season drop default;   -- the page says it (tops_mp_season), never a default
   end if;
 end $$;
 
