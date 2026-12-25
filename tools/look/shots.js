@@ -1,4 +1,4 @@
-// Look-dev stills. usage: node tools/look/shots.js "<group>" <outdir>     groups: home[ 390|360|430|d] (Your Place, start to finish) | menus | desktop | title [all] | result | features | match <tier 0-6> | ui <360|390|430|d>  (every sub-screen and sheet of Circuit, Mates, Shop, Locker, Money, Calendar, Menu, with an audit per screen in audit_<w>.txt) | board <tier 0-6[,tier...]> (board close-ups at DPR 3)
+// Look-dev stills. usage: node tools/look/shots.js "<group>" <outdir>     groups: home[ 390|360|430|d] (Your Place, start to finish) | menus | desktop | title [all|s5] | result | features | match <tier 0-6> | ui <360|390|430|d>  (every sub-screen and sheet of Circuit, Mates, Shop, Locker, Money, Calendar, Menu, with an audit per screen in audit_<w>.txt) | board <tier 0-6[,tier...]> (board close-ups at DPR 3)
 // Serves the built page over http, blocks every live service, seeds a mid-career save, and writes real screenshots (390x844 @2 unless said).
 if (/^perf\b/.test(process.argv[2] || '')) return void require('./perf.js');   /* perf static | slow | fast | gpu | soak: speed and weight against budget.json */
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
@@ -129,7 +129,7 @@ if (grp === 'feel') { srv.close(); const w = (process.argv[2] || '').replace(/^f
   /* the first ten seconds (branch look-title): loader, sign-in (offline), new player, returning player, confirm, credits, at every shape. "title" = the three that matter most, "title all" = the rest too */
   if (grp === 'title') {
     const V6 = [['390', 390, 844, 2, true], ['360', 360, 640, 2, true], ['1568', 1568, 778, 1, false]].concat(arg === 'all' ? [['430', 430, 932, 3, true], ['land', 844, 390, 2, true], ['1280', 1280, 800, 1, false]] : []);
-    for (const [n, w, h, d, m] of V6) await safe('title ' + n, async () => { const p = await open(w, h, d, m);
+    for (const [n, w, h, d, m] of V6) await safe('title ' + n, async () => { const p = await open(w, h, d, m); if (arg === 's5') await p.addInitScript(() => { try { localStorage.setItem('tops_season_open', '5'); } catch (e) {} });   /* the phone's own mark for an open Season 5 (tc/s5/pick.js) */
       const nav = p.goto(url, { waitUntil: 'commit', timeout: 240000 }).catch(() => {}); await nav; for (const t of [150, 1500]) { await p.waitForTimeout(t); await shot(p, `t_${n}_0_loader_${t}`); }
       await boot(p); await p.evaluate(() => { const L = document.getElementById('loading'); L.style.transition = 'none'; L.classList.remove('gone', 'ld-done'); L.style.setProperty('--p', '.62'); $('ldBar').style.width = '62%'; $('ldTip').textContent = 'Getting the players ready\u2026'; }); await p.waitForTimeout(700); await shot(p, `t_${n}_0_loader`); await p.evaluate(() => { document.getElementById('loading').classList.add('gone'); });
       await p.waitForTimeout(5000); await shot(p, `t_${n}_1_signin`);

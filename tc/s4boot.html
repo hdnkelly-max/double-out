@@ -34,7 +34,7 @@ html.s4 #loading:not(.s4ld-on)::before{background:linear-gradient(180deg,rgba(7,
 html.s4 #loading:not(.s4ld-on) .ld-streak{display:none!important}
 html.s4 #loading:not(.s4ld-on) .ld-mid{flex:none;max-width:none;gap:8px}
 html.s4 #loading:not(.s4ld-on) .ld-logo{display:block!important;width:clamp(150px,44vw,196px);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.65))}
-html.s4 #loading:not(.s4ld-on) .ld-mid::after{content:"__SEASON__";order:1;font:600 13px/1 Barlow,sans-serif;color:#F4F0E8;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+html.s4 #loading:not(.s4ld-on) .ld-mid::after{content:var(--tops-season,"__SEASON__");order:1;font:600 13px/1 Barlow,sans-serif;color:#F4F0E8;text-shadow:0 1px 8px rgba(0,0,0,.9)}
 @media (max-aspect-ratio:4/5){html.s4.t-new #loading:not(.s4ld-on) .ld-mid::after{visibility:hidden}html.s4.t-new #loading:not(.s4ld-on)::before{background:linear-gradient(180deg,rgba(7,8,10,.93) 0,rgba(7,8,10,.80) 13%,rgba(7,8,10,.58) 18%,rgba(7,8,10,0) 26%,rgba(7,8,10,0) 52%,rgba(7,8,10,.72) 72%,rgba(7,8,10,.95) 88%,#07080a 100%)!important}}
 html.s4 #loading:not(.s4ld-on) .ld-next{order:2;margin-top:22vh;border:0;clip-path:none;background:none;text-shadow:0 2px 12px #000}
 html.s4 #loading:not(.s4ld-on) .ld-next small{font:600 13px/1 Barlow,sans-serif;letter-spacing:0;text-transform:none;color:#E8B84A}
