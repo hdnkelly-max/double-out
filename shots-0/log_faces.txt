@@ -1,0 +1,13 @@
+gate over time: ["13276: true no match","19503: true busy cur0 view0 arm idle","20600: true  cur0 view0 arm idle bull","26367: false  cur0 view0 arm idle bull","42981: false  cur0 view0 arm idle"]
+before the first throw | hayden: no face
+   faces ready at (page ms) {} stages {"hayden":{"asked":19646,"file":19878},"tbigmal":{"asked":37710,"fetched":40993}} {"adopt":0,"refit":0,"freed":0,"held":44,"turns":4} match state cur 0 busy false bull false now 48369
+aim | hayden: no face
+draw | hayden: no face
+180 +250 | hayden: no face
+180 +700 | hayden: geometry ours 111, parts drawn 111, moved 0.0327, mouth true, lids false, sent wideEye 0.82 browUp 0.88 wide 0.39 pucker 0.07 open 0.83 teeth 0.13, {"adopt":0,"refit":0,"freed":0,"held":191,"turns":4}
+180 +1300 | hayden: geometry ours 111, parts drawn 000, moved 0.0298, mouth true, lids false, sent browUp 0.70 wide 0.42 open 0.77, {"adopt":0,"refit":0,"freed":0,"held":191,"turns":4}
+   events: throw, hit 60, throw, hit 60, throw, hit 60, visit 180, react max, pull
+bust +200 | hayden: geometry ours 111, parts drawn 111, moved 0.0168, mouth true, lids true, sent blinkL 0.27 blinkR 0.27 wideEye 0.50 lookU 0.05 lookD 0.78 browUp 0.99 smile 0.03 frown 0.23 cheeks 0.70, {"adopt":0,"refit":0,"freed":0,"held":191,"turns":4}
+bust +500 | hayden: geometry ours 111, parts drawn 111, moved 0.0171, mouth false, lids true, sent blinkL 0.22 blinkR 0.22 wideEye 0.50 lookU 0.23 lookD 0.62 browUp 1.00 frown 0.25 cheeks 0.75, {"adopt":0,"refit":0,"freed":0,"held":191,"turns":4}
+bust +800 | hayden: geometry ours 111, parts drawn 111, moved 0.0171, mouth false, lids false, sent wideEye 0.50 lookU 0.61 browUp 1.00 frown 0.25 cheeks 0.75, {"adopt":0,"refit":0,"freed":0,"held":191,"turns":4}
+   events: throw, hit 60, bust 0, react bust
