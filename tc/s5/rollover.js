@@ -105,13 +105,24 @@
   function claim() {
     const m = lsGet(wKey()); if (m != null && m !== tabSeen) { let o = null; try { o = JSON.parse(lsGet(TOPS_SAVE_NS.key) || 'null'); } catch (e) {}
       if (o && hasCareer(o) && (o.unsent || L.who() === 'guest') && sig(o) !== sig(save)) { if (!lsSet(tabPre(L.who()) + String(m).split(':')[0], JSON.stringify(o))) { ev('s4_tab_keep_failed', {}); say('Two tabs open', 'Close the other TOPS tab: this phone couldn’t store both.'); return false; } ev('s4_tab_kept', { base: o.base, mine: save.base }); } }
-    const v = TAB + ':' + (++tabN); if (lsSet(wKey(), v)) tabSeen = v; return true; }
-  const writeLocal = () => claim() && lsSet(TOPS_SAVE_NS.key, JSON.stringify(save));
+    const v = TAB + ':' + (++tabN); if (!lsSet(wKey(), v) || lsGet(wKey()) !== v) { if (!claim.told) { claim.told = 1; say('This phone is full', 'Your progress can’t be stored here. Free some space, and stay online so it saves.'); ev('s5_mark_failed', {}); } try { window.TOPS_PERSIST_FAIL = { at: Date.now(), n: ((window.TOPS_PERSIST_FAIL && window.TOPS_PERSIST_FAIL.n) || 0) + 1, err: 'mark' }; } catch (e) {} return false; }
+    claim.told = 0; tabSeen = v; return true; }
+  /* A write can't wait for a lock: the game saves in one step, also while the page is closing. So two tabs can still read the same mark in the same moment and both write. The one that lost finds out here: a moment later, one tab at a time
+     (navigator.locks where the browser has it), it looks whether the slot still holds its own write. Another tab's mark, and another career: this tab's career is put aside, exactly as if the other had seen it. */
+  let confT = 0, wrote = null; const keepMine = () => { const w = wrote; if (!w) return; const now = lsGet(w.key); if (now === w.raw) return; let mine = null, o = null; try { mine = JSON.parse(w.raw); o = JSON.parse(now || 'null'); } catch (e) {}
+    if (mine && hasCareer(mine) && (mine.unsent || w.who === 'guest') && !(o && sig(o) === sig(mine))) { if (lsSet(tabPre(w.who) + TAB, w.raw)) ev('s5_tab_lost', { base: mine.base }); else say('Two tabs open', 'Close the other TOPS tab: this phone couldn’t store both.'); } wrote = null; };
+  function confirmSlot(raw) { if (wrote && wrote.key !== TOPS_SAVE_NS.key) keepMine(); wrote = { key: TOPS_SAVE_NS.key, who: L.who(), raw }; clearTimeout(confT);
+    confT = setTimeout(() => { const f = () => { try { keepMine(); } catch (e) {} }; try { if (navigator.locks && navigator.locks.request) { navigator.locks.request(P + 'slot', f).catch(f); return; } } catch (e) {} f(); }, 150); }
+  addEventListener('storage', e => { try { if (wrote && e.key === wrote.key) keepMine(); } catch (x) {} });   // the browser tells this tab when another one writes the slot, however much later
+  addEventListener('pagehide', () => { try { keepMine(); } catch (e) {} });
+  const writeLocal = () => { if (!claim()) return false; const raw = JSON.stringify(save); if (!lsSet(TOPS_SAVE_NS.key, raw)) return false; confirmSlot(raw); return true; };
   // the copies other tabs left, for this account: to the server's conflict box, then gone. Not reached: they stay for the next sign-in
   async function sendTabs(uid, gen) { for (const k of lsKeys(tabPre(uid))) { if (gen !== st.gen || uid !== st.uid) return; const raw = lsGet(k); let d = null; try { d = JSON.parse(raw); } catch (e) {} if (!d) continue;
       try { const { data, error } = await agRead(NET.sb.rpc(T.conflict, { p_data: Object.assign({}, d, { owner: uid }), p_reason: 'another tab', p_server_sv: num(d.base) })); if (!error && data && data.ok && lsGet(k) === raw) lsDel(k); } catch (e) { return; } } }
   // one at a time: sign-in, conflicts, coming back
-  const serial = fn => { const r = st.q.then(fn, fn); st.q = r.catch(() => {}); return r; };
+  let queued = 0; const serial = fn => { queued++; const r = st.q.then(fn, fn); st.q = r.catch(() => {}).then(() => { queued--; }); return r; };
+  /* MAY THE PAGE LOAD AGAIN NOW? The one answer, for whoever wants to reload (tc/s5/pick.js). Yes only when nothing here is half done: no sign-in, conflict or read in the queue, no save on its way, no question open, and what the player has is on the phone. */
+  const safe = () => !queued && !st.inflight && !st.pulling && !st.pendConflict && !st.guestRes && !st.asking && !st.stopped && (!(save && save.unsent) || writeLocal());
   const STALE = { stale: true };
   /* ?authguard=1: a cloud read that never answers must not hold the serial queue; it fails after 15 s and the normal retry runs it again. Guard off: the read is untouched. */
   const agRead = p => { if (!(typeof AUTHG !== 'undefined' && AUTHG.on)) return p; let t; return Promise.race([p, new Promise((_, j) => { t = setTimeout(() => j(new Error('read timeout')), 15000); })]).finally(() => clearTimeout(t)); };   // reads and writes of the save layer: a call that never answers fails after 15 s (timer cleared when it settles), so it cannot hold the serial queue
@@ -316,7 +327,7 @@
     /* pull-adopt r2 (?pulladopt=0 off): the window between switchSlot (the account's career is in play) and the sign-in read's verdict. Anything the player changes there (money, equipment, stat points, the creator)
        is unsent progress: the verdict then keeps it first (resume or a kept copy) and never adopts the cloud copy over it. Only a real change counts: the sign-in's own housekeeping writes do not. */
     else if (PA && st.sw && st.sw.gen === st.gen && !st.ready && !st.stopped) { try { if ((st.sw.had || hasCareer(save)) && wsig(save, st.sw.hadNext) !== st.sw.sig0) { save.unsent = true; st.edits++; } } catch (e) {} }   // a blank slot with no career yet has nothing to protect: its housekeeping writes are not progress
-    if (!claim()) { cloudPush(); return; } return _persist.apply(this, arguments); };   // NET.pullLate (the auth guard, ?authguard=1): the title opened on the device save while the sign-in read is still out. Changes made then count as unsent, so the read's verdict keeps them (resume or back up) and never adopts the cloud copy over them
+    if (!claim()) { if (NET.user) cloudPush(false); return; } const r = _persist.apply(this, arguments), raw = lsGet(TOPS_SAVE_NS.key); if (raw) confirmSlot(raw); return r; };   // NET.pullLate (the auth guard, ?authguard=1): the title opened on the device save while the sign-in read is still out. Changes made then count as unsent, so the read's verdict keeps them (resume or back up) and never adopts the cloud copy over them
   function push() {
     if (st.inflight) { st.again = true; return st.inflight; }
     if (st.behind) return Promise.resolve({ ok: false, err: 'server behind' });   // [save-v2] cloud writes are blocked until the server catches up
@@ -395,15 +406,19 @@
   const strip = o => { ['cloudUser', 'base', 'unsent', 'sv', 'pn', F.sum, F.reset].forEach(k => delete o[k]); return o; };
   const ownFirst = row => !!(hasCareer(save) && svOf(save.base) == null && save[F.born] && save[F.born].from === 'offline' && row && svOf(row.sv) === 1 && row.data && row.data[F.born] && row.data[F.born].at === save[F.born].at);
   /* last season's slot on this phone, once per account, after this season's save is safe. Progress it never sent goes to the server's late box (a person decides; nothing
-     reads it by itself). Then the spare copies of that slot go (its snapshots, its half-finished match); the slot itself stays, so nothing on the phone is lost. */
+     reads it by itself). The slot and its spare copies stay on the phone: they are small, and they are the last copy there is. */
+  const lateId = () => { const k = P + 'late_id'; let v = lsGet(k); if (!v) { v = TAB; lsSet(k, v); } return v; };   // this phone, so the server's box keeps its newest and not every one
   let lateP = null; const lastSeason = (uid, gen) => lateP || (lateP = lastOnce(uid, gen).finally(() => { lateP = null; }));   // one run at a time
+  // done = the fingerprint of the very career that was dealt with, never a yes for good: an old Season 4 tab can still finish a match after this. Looked at again on every sign-in, and when another tab changes that slot
   async function lastOnce(uid, gen) {
-    const k = L.slotOf(uid, N - 1), mark = P + 'late:' + uid; if (lsGet(mark) || lsGet(k) == null) return;
-    let d = null; try { d = JSON.parse(lsGet(k)); } catch (e) { return; }
-    if (d && d.unsent && hasCareer(d)) { let r; try { const { data, error } = await agRead(NET.sb.rpc('tops_s' + (N - 1) + '_late_put', { p_data: Object.assign({}, d, { owner: uid }) })); if (error) throw error; r = data || {}; } catch (e) { return; }   // not reached: the next open tries again
-      if (gen !== st.gen) return; if (!r.ok) { ev('s4_late_err', { err: r.err }); return; } ev('s4_late', { ok: true }); }   // only a yes ends it: refused or full, the slot and its spare copies stay and the next open asks again
-    lsSet(mark, new Date().toISOString()); [':snap1', ':snap2', ':snap3', ':live'].forEach(x => lsDel(k + x));
+    const k = L.slotOf(uid, N - 1), mark = P + 'late:' + uid;
+    for (let i = 0; i < 3; i++) { const raw = lsGet(k); if (raw == null) return; const h = hashOf(raw); if (lsGet(mark) === h) return;
+      let d = null; try { d = JSON.parse(raw); } catch (e) { return; }
+      if (d && d.unsent && hasCareer(d)) { let r; try { const { data, error } = await agRead(NET.sb.rpc('tops_s' + (N - 1) + '_late_put', { p_data: Object.assign({}, d, { owner: uid, lateId: lateId() }) })); if (error) throw error; r = data || {}; } catch (e) { return; }   // not reached: the next open tries again
+        if (gen !== st.gen) return; if (!r.ok) { ev('s4_late_err', { err: r.err }); return; } ev('s4_late', { ok: true }); }   // only a yes ends it: refused or full, the next open asks again
+      lsSet(mark, h); }   // round again: the slot may have changed while this one was on its way
   }
+  addEventListener('storage', e => { if (st.ready && st.uid && e.key === L.slotOf(st.uid, N - 1) && e.newValue) setTimeout(() => { if (st.ready && st.uid) lastSeason(st.uid, st.gen); }, 1500); });
   async function rollover(uid, gen) {
     const sb = NET.sb, chk = () => { if (gen !== st.gen) throw STALE; };
     // 1
@@ -455,7 +470,7 @@
     if (adoptHeld(false, true)) return { ok: false, why: 'busy' };   // same: the row is made, the seed is kept (pending), the retry adopts it at the title
     adopt(r.data, r.sv, 'init', gen); lsDel(pk); ev('s4_init', { from: seed[F.born].from, created: !!r.created }); return { ok: true, how: r.created ? 'created' : 'adopt' };
   }
-  function showFail(why) { st.why = why; if ((NET.pullLate || why === 'busy') && why !== 'keep' && why !== 'switch') return;   /* 'busy' (an adoption held for a match or an away screen) never throws the player to the login */   /* a storage failure (keep/switch) is told even when the title is already open on the device save */ /* late read (guard on): the title is open on the device save with the banner; never throw the player to the login */ try { showLogin(); const s = document.getElementById('loginStatus'); if (s) s.textContent = why === 'keep' || why === 'switch' ? 'Couldn’t keep this phone’s progress safely, so nothing was changed. Free some space or check your connection.' : 'Can’t load your Season ' + N + ' save. Check your connection; trying again…'; } catch (e) {} }
+  function showFail(why) { st.why = why; if ((NET.pullLate || why === 'busy') && why !== 'keep' && why !== 'switch') return;   /* 'busy' (an adoption held for a match or an away screen) never throws the player to the login */   /* a storage failure (keep/switch) is told even when the title is already open on the device save */ /* late read (guard on): the title is open on the device save with the banner; never throw the player to the login */ try { showLogin(); const s = document.getElementById('loginStatus'); if (s) s.textContent = why === 'keep' || why === 'switch' ? 'Couldn’t keep this phone’s progress safely, so nothing was changed. Free some space or check your connection.' : /^(paused|not open)/.test(why || '') ? 'Season ' + N + ' is paused for a short fix. Your career is safe and nothing is lost. It opens here by itself.' : 'Can’t load your Season ' + N + ' save. Check your connection; trying again…'; } catch (e) {} }
   // [r1-2] switch the local slot to an account (or guest): the current career is written to its own slot first
   function switchSlot(who) {
     if (L.who() === who) return true;
@@ -581,7 +596,7 @@
     }
   }
 
-  window.TOPS_S4SAVE = { active: () => st.ready, gen: () => st.gen, ready: () => !!(st.ready && NET.user && st.uid === NET.user.id), state: () => ({ ready: st.ready, uid: st.uid, who: L.who(), base: num(save.base), unsent: !!save.unsent, paused: st.paused, stopped: st.stopped, pendConflict: st.pendConflict, behind: st.behind ? { kind: st.behind.kind, server: st.behind.server, base: st.behind.base } : null, why: st.why, inflight: !!st.inflight }),
+  window.TOPS_S4SAVE = { safe, active: () => st.ready, gen: () => st.gen, ready: () => !!(st.ready && NET.user && st.uid === NET.user.id), state: () => ({ ready: st.ready, uid: st.uid, who: L.who(), base: num(save.base), unsent: !!save.unsent, paused: st.paused, stopped: st.stopped, pendConflict: st.pendConflict, behind: st.behind ? { kind: st.behind.kind, server: st.behind.server, base: st.behind.base } : null, why: st.why, inflight: !!st.inflight }),
     /* SIGNED_OUT from the sign-in library (token revoked, refresh failed, another tab): back to the guest slot, the account career first written to its own slot (switchSlot). 'wait' while the player is in a match or another away screen (the caller retries at the title or login); 'failed' shows the storage message and changes nothing. Called by game4.js's SIGNED_OUT listener after invalidate(); ?authguard=0 never calls it. */
     guestSwitch: () => { try { if (L.who() === 'guest') return 'noop'; if (NET.playerOn && NET.playerOn()) return 'wait'; const was = save.unsent; if (hasCareer(save)) save.unsent = true; /* the account career is left in its own slot as unsent: the next sign-in keeps it (resume or back up) and never adopts an older cloud copy over it */ if (!switchSlot('guest')) { save.unsent = was; st.why = 'signout'; showFail('switch'); ev('s4_signedout_switch_blocked', {}); return 'failed'; } st.behind = null; st.uid = null; st.ready = false; st.pendConflict = false; st.sw = null; clearTimeout(st.retryT); NET.signedOut = 0; notice(); ev('s4_signedout_guest', {}); return 'done'; } catch (e) { return 'failed'; } },
     invalidate: () => { ++st.gen; st.ready = false; st.pendConflict = false; st.sw = null; clearTimeout(st.retryT); clearTimeout(NET.pushT); },   /* an outside sign-out (token revoked, another tab) supersedes a sign-in still in flight */

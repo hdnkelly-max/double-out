@@ -133,7 +133,7 @@
       try {
         if (j.g) await rpc('tc_grant', { p_source_key: j.g, p_card: j.c, p_cosmetic: j.cos || null });
         else await rpc('tc_award', { p_source_key: j.a, p_kind: KIND[j.k] || 'achievement', p_reason: j.r });
-      } catch (e) { if (netErr(e)) throw e; console.warn('tc srv dropped', j, e); }
+      } catch (e) { if (netErr(e) || /season (closed|paused)/i.test(String((e && e.message) || ''))) throw e;   /* the season is paused: the card waits in the queue, it is not lost */ console.warn('tc srv dropped', j, e); }
       t.q.shift(); keep();
     }
     mirror(await rpc('tc_state'));
