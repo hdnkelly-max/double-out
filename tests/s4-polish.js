@@ -22,7 +22,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     .then(() => p.waitForTimeout(1800)).then(() => p.evaluate(() => { try { TOPS_TOWNVIEW.close('test'); } catch (e) {} try { delete TC_API.st().welPend; } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); }));
 
   // 1: the bug's name rule, straight from the shipped function (pure)
-  { const { ctx, p } = await open(390, 844); out.names = await p.evaluate(() => { const src = [...document.scripts].map(s => s.textContent).find(t => t.indexOf('const short = p =>') > 0) || '';
+  { const { ctx, p } = await open(390, 844); out.names = await p.evaluate(async () => { const src = (await Promise.all([...document.scripts].map(s => s.src && s.src.startsWith(location.origin) ? fetch(s.src).then(r => r.text()).catch(() => '') : s.textContent))).find(t => t.indexOf('const short = p =>') > 0) || '';   /* the page is split: its code is in files now */
       const f = new Function(src.match(/const nameOf = [^\n]*\n/)[0] + src.match(/const first = [^\n]*\n/)[0] + src.match(/const short = [^\n]*\n/)[0] + 'return short;')();
       return ['Pete the Plumber', 'Tama Rewiri', 'Big Mal the Bricklayer', 'Hayden'].map(n => f({ name: n })); });
     if (JSON.stringify(out.names) !== JSON.stringify(['Pete the Plumber', 'Tama Rewiri', 'Mal', 'Hayden'])) fail.push('#1 bug names ' + JSON.stringify(out.names));
