@@ -19,7 +19,7 @@
     const mine = me(name), n = mine ? ((() => { try { return save.name || 'You'; } catch (e) { return 'You'; } })()) : friend(name) ? first(name) : name;
     try { const C = window.TOPS_CASTART; if (C) { if (mine) { const u = C.me(kind); if (u) return u; } else { const k = C.keyFor(n, null); if (k && C.has(k, kind)) return C.url(k, kind); } } } catch (e) {}
     try { const lk = mine ? save.look : (typeof lookFor === 'function' ? lookFor(n) : null); if (!lk || typeof V === 'undefined') return ''; if (kind === 'face' || !V.heroShot) return V.portrait(lk, n, 0, 0) || ''; return V.heroShot(lk, n, 0, kind === 'hero' ? { stand: true, flight: '' } : '') || ''; } catch (e) { return ''; } }
-  const face = (name, kind, cls) => `<span class="lkf ${cls || ''}" data-lkf="${esc(name)}" data-k="${kind || 'bust'}"><em>${esc(ini(name))}</em></span>`;
+  const face = (name, kind, cls) => `<span class="lkf ${cls || ''}" data-lkf="${esc(name)}" data-k="${kind || 'bust'}" aria-hidden="true"><em>${esc(ini(name))}</em></span>`;
   function fill(root) { let miss = 0; (root || document).querySelectorAll('[data-lkf]').forEach(e => { if (!e.isConnected) return; const u = url(e.dataset.lkf, e.dataset.k); if (!u) { miss++; return; } let im = e.querySelector('img'); if (im && im.dataset.u === u) return; if (!im) { im = new Image(); im.alt = ''; e.appendChild(im); im.onload = () => e.classList.add('on'); } im.dataset.u = u; e.classList.toggle('fb', !/look\/cast/.test(u)); im.src = u; }); return miss; }
   let t = 0, n = 0; const later = () => { clearTimeout(t); t = setTimeout(() => { if (document.querySelector('[data-lkf]') && fill() && n++ < 40) later(); }, 700); };
   const soon = root => { n = 0; if (fill(root)) later(); };

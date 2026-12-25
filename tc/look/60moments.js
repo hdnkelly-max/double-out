@@ -29,7 +29,7 @@
   /* a phone-shaped view first. The Palace is the Great Hall from the walkway (venues-c, palace_title), with its light in the picture */
   const roomURLs = t => { const k = 's4/look/venues/' + KEYS[t]; return (t === 6 ? [ver(k + '_title.webp'), ver('s4/look/moments/hall.webp')] : []).concat([ver(k + '_walk.webp'), ver(k + '_card.webp'), ver('s3/img/v' + t + '.jpg')]); };
   const prop = (k, id, z) => { try { return (window.TOPS_PROPS && TOPS_PROPS.url(k, id, z)) || ''; } catch (e) { return ''; } };
-  const cupURLs = id => [prop('trophies', 'ev_' + id), 's4/home/trophies/tr_ev_' + (({ matchplay: 'grand_slam', champ_inv: 'pl_playoffs' })[id] || id) + '.webp'].filter(Boolean);
+  const cupURLs = id => [prop('trophies', 'ev_' + id)].filter(Boolean);
 
   /* ---------- people ---------- */
   const CA = () => window.TOPS_CASTART || null, sv = () => G.sv() || {};
@@ -195,14 +195,16 @@
   /* ================= 4. CARD PACK (tc/cards.js + s4rip.js) ================= */
   function pack(ov) { if (ov.dataset.mo) return; ov.dataset.mo = '1'; const st = stage(ov, { tier: tierNow(), mood: 'pack' }); st.querySelector('.mo-fig').remove();
     const n = (ov.querySelector('.tcpk__count') || {}).textContent || '', m = /of\s+(\d+)/.exec(n); ov.classList.toggle('mo-one', !m || +m[1] < 2);
-    const dress = () => { const pk = ov.querySelector('.s4rip .pk'); if (!pk || pk.querySelector('.mo-pk')) return !!pk; const c = m ? +m[1] : 1; pk.insertAdjacentHTML('beforeend', `<i class="mo-pk in"></i><i class="mo-pk body"></i><i class="mo-pk top"></i><i class="mo-pk foil"></i>${c > 1 ? `<span class="mo-ct"><b>${c}</b> picks inside</span>` : ''}`); return true; };
+    const dress = () => { const pk = ov.querySelector('.s4rip .pk'); if (!pk || pk.querySelector('.mo-pk')) return !!pk; const c = m ? +m[1] : 1; pk.insertAdjacentHTML('beforeend', `<i class="mo-pk in"></i><i class="mo-pk mo-pkb"></i><i class="mo-pk mo-pkt"></i><i class="mo-pk foil"></i>${c > 1 ? `<span class="mo-ct"><b>${c}</b> picks inside</span>` : ''}`); return true; };
     if (!dress()) { let k = 0; const iv = setInterval(() => { if (dress() || ++k > 20 || !ov.isConnected) clearInterval(iv); }, 50); }
     ov.addEventListener('click', ev => { if (ev.target.closest('.s4rip') && !RM()) { cue(st, 'win', 1500); } }, true);
     /* a rare pull gets the room: flashes for a rare, the lot for a legendary */
     new MutationObserver(() => { const b = ov.querySelector('.tc.is-hero.is-flipped'); if (!b || b.dataset.moR) return; b.dataset.moR = 1; const r = b.dataset.r; if (RM()) return; if (r === 'legendary') { st._fx.confetti(90, true, { delay: .5 }); st._fx.flashes(90, .04, .5, 2.2); cue(st, 'title', 3600); } else if (r === 'epic' || r === 'rare') { st._fx.flashes(r === 'epic' ? 36 : 12, .04, .5, 1.2); cue(st, 'win', 1600); } }).observe(ov, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
 
   /* ---------- wiring ---------- */
-  const app0 = () => { const a = $id('rbApp'), main = $id('rbMain'); if (!a || !main) return setTimeout(app0, 400); const go = () => { try { result(); } catch (e) { console.warn('look result', e); } }; new MutationObserver(go).observe(main, { childList: true }); new MutationObserver(go).observe(a, { attributes: true, attributeFilter: ['class'] }); go(); };
+  const app0 = () => { const a = $id('rbApp'), main = $id('rbMain'); if (!a || !main) return setTimeout(app0, 400); const go = () => { try { result(); } catch (e) { console.warn('look result', e); } }; new MutationObserver(go).observe(main, { childList: true }); new MutationObserver(go).observe(a, { attributes: true, attributeFilter: ['class'] }); go();
+    /* a result page still on show never falls back to the old page's look: it keeps this layout, with or without its pictures */
+    let gt = 0; new MutationObserver(() => { clearTimeout(gt); gt = setTimeout(() => { if (!a.hidden && !a.classList.contains('s4rs') && main.querySelector('.s4rs-scr[data-mo]')) { a.classList.add('rb-resmode', 's4rs'); document.body.classList.add('s4rs-on'); } }, 90); }).observe(a, { attributes: true, attributeFilter: ['class', 'hidden'] }); };
   app0();
   const kid = n => { if (n.nodeType !== 1) return; try { if (n.classList.contains('s4co') && !n.classList.contains('mx-opp') && window.TOPS_ROOM && !RM()) { TOPS_ROOM.pulse('b', 2.2, 900); }   /* your big out: the crowd's lights go (the strap itself is look-hud's) */
     if (n.classList.contains('tcpk')) setTimeout(() => pack(n), 0); if (n.id === 's3Sheet') setTimeout(() => promo(n), 0); } catch (e) { console.warn('look moment', e); } };

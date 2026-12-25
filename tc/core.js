@@ -925,6 +925,7 @@
     let seen = false; try { seen = sessionStorage.getItem('tcWalkSeen') === '1'; } catch (e) {}
     if (seen && !opts.tcExh && (opts.tier | 0) < 6) return;
     try { sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {}
+    if (window.TOPS_LOOK) return hallShot();
     const L = save.look || {}, title = L.title && D.COS[L.title], song = (window.TOPS_walk && save.walkon && TOPS_walk.WALK.find(w => w.id === save.walkon)) || null;
     /* Hayden 30 Nov (playtest): 'a bit fast': 4.8 s -> 6.5 s (35 % slower), the walk eased in and out below. The name is the one the match
        and the score bug use (S.p[0]); save.name can be empty for a player whose name lives on the match, which showed 'YOU'. */
@@ -939,9 +940,18 @@
     document.body.appendChild(ov);
     WK.ov = ov;
   }
+  /* S5 look (producer, 25 Dec: no walk-on film in this release): a moment of the empty room, no name on it, then the match-up poster. Nobody walks and nothing says somebody does.
+     Only when the room's own picture is in; if not, the poster comes straight up. A tap skips it. The clock on the wall ends it, drawn frames or not. */
+  const HALL_MS = 1400;
+  function hallShot() {
+    let room = false; try { room = !!(window.TOPS_LIT && TOPS_LIT.has(S.tier ? TIERS.indexOf(S.tier) : 0)); } catch (e) {} if (!room) return;
+    WK = { hall: 1, t0: performance.now(), hid: new Set() }; const w = WK; window.TOPS_WALKFULL = true; document.body.classList.add('tc-walking');
+    const ov = document.createElement('div'); ov.id = 'tcWalk'; ov.className = 'hall'; const end = () => { if (WK === w) walkAbort(); }; ov.onclick = end; document.body.appendChild(ov); WK.ov = ov; setTimeout(end, HALL_MS);
+  }
   // online: your mate's equipped walk-on plays on your screen too (banner + their effect), before yours
   function oppWalk(opts) {
     if (!opts || !opts.online || !S || !S.p || !S.p[1]) return 0;
+    if (window.TOPS_LOOK) return 0;   // S5 look: no "Now walking on" over a room nobody walks into
     if (window.TOPS_q20has && TOPS_q20has('nowalk')) return 0;   // #20 test switch
     const P = S.p[1], L = P.look || {}, cel = L.cel || {};
     if (!cel.walkon) return 0;
@@ -994,6 +1004,7 @@
   window.TOPS_WALKFX = function (_now, v) {
     const now = performance.now();
     if (!WK || !v.me) return null;
+    if (WK.hall) { /* the same camera the walk-on used to wait on, easing in */ v.me.visible = false; if (v.fpFig) { v.fpFig.visible = false; WK.fp = v.fpFig; } try { const o = V._qa.opp(); if (o && o.visible) WK.hid.add(o); } catch (e) {} const OZ = typeof OCHE_Z !== 'undefined' ? OCHE_Z : 2.37; v.pos.set(.6, 1.55, OZ + .08 + 3.4); v.look.set(0, 1.6, 0); return { fov: 52 - 2 * Math.min(1, (now - WK.t0) / HALL_MS) }; }
     let k = (now - WK.t0) / WK.dur; if (window.TC_WALK_FREEZE != null) k = window.TC_WALK_FREEZE;
     // EXP-1d (Q&D 22:46): never a T-pose. Until the walk clip plays (clipOn asks for anims.glb and returns null until the clip and a
     // mixer exist; a rebuilt figure starts without one) the figure stays hidden on an establishing shot. Held time doesn't count
