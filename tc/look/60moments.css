@@ -329,3 +329,5 @@ html.look:not(#_) .mo-fig.joy .in{-webkit-mask:linear-gradient(#000 43%,transpar
 html.look:not(#_) #rbApp .mo-won .mo-fig.joy.cast .in{height:190%;bottom:-66%}html.look:not(#_) #rbApp .mo-won.mo-open .mo-fig.joy.cast .in{height:138%;bottom:-48%}
 html.look:not(#_) #s4Lvl.mo-lv .mo-fig.joy.full .in{height:142%;bottom:-52%}
 html.look:not(#_) #s3Sheet.mo-up .mo-fig.joy.cast .in{height:200%;bottom:-97%}
+html.look:not(#_) #rbApp .mo-won.mo-open .mo-vg{background:linear-gradient(180deg,rgba(11,12,14,.45) 0,rgba(11,12,14,0) 20%,rgba(11,12,14,0) 50%,rgba(11,12,14,.9) 72%,#0B0C0E 80%)}html.look:not(#_) #rbApp .mo-won.mo-in .mo-vg{background:linear-gradient(180deg,rgba(11,12,14,.45) 0,rgba(11,12,14,0) 20%,rgba(11,12,14,0) 50%,rgba(11,12,14,.9) 74%,#0B0C0E 88%)}
+html.look:not(#_) #rbApp.s4rs .s4rs-scr .rbw-rw>.rbw-xp{gap:2px!important;padding:0!important;border:0!important}html.look:not(#_) #rbApp.s4rs .s4rs-scr .rbw-rw>.rbw-xp>b{margin:0!important;padding:0!important;min-height:0!important;font:400 50px/.95 var(--mo-d)!important}html.look:not(#_) #rbApp.s4rs .s4rs-scr .rbw-rw>.rbw-xp>small{margin:0!important;padding:0!important}
