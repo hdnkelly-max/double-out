@@ -105,6 +105,7 @@
   const sbOk = () => !!(window.NET && NET.sb && NET.user && NET.user.id);
   async function rpc(fn, args) { const { data, error } = await NET.sb.rpc(fn, args || {}); if (error) throw error; return data; }
   const netErr = e => /fetch|network|timeout|offline|Failed to/i.test(String((e && (e.message || e)) || ''));
+  const keepQ = () => { const Q = window.TOPS_S4SAVE && TOPS_S4SAVE.quiet; Q ? Q(() => keep()) : keep(); };   // the server's own list written down on this phone: not the player's progress (every open did this, and each time it moved the cloud save on)
   function mirror(s) {
     const t = st(), known = new Set(t.picks.map(p => p.sid).filter(Boolean));
     t.own = Object.assign({}, s.own || {});
@@ -113,7 +114,7 @@
     t.picks = (s.picks || []).map(p => t.picks.find(x => x.sid === p.id) || { id: 's' + p.id, sid: p.id, reason: p.reason, keepAll: !!p.keepAll, at: Date.now() });
     if (SRV.seeded) t.picks.forEach(p => { if (!known.has(p.sid) && !H.sess.includes(p.id)) H.sess.push(p.id); });
     SRV.seeded = true;
-    checkSets(); keep(); badge();
+    checkSets(); keepQ(); badge();
     try { if ($id('tcCareer') || $id('tcPlay')) hubTiles(); } catch (e) {}
   }
   async function srvRun() {
@@ -127,7 +128,7 @@
       const loc = t.picks.filter(p => !p.sid && p.chosen == null && p.opts).map(p => ({ reason: p.reason, opts: p.opts, keepAll: !!p.keepAll }));
       s = await rpc('tc_import', { p: { own: t.own, unl: Object.keys(t.unl), paid: Object.keys(t.paid), picks: loc, since: t.since } });   // the server takes a collection only from this season's page
     }
-    t.srv = NET.user.id; t.q = t.q || []; keep();
+    t.srv = NET.user.id; t.q = t.q || []; keepQ();
     while (t.q.length) {
       const j = t.q[0];
       try {

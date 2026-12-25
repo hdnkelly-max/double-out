@@ -438,7 +438,7 @@
       /* Producer 20:03 (Experience takes it): no once-only guard. The creator turns an empty name box into 'You' again (a new career, an
          edited look), and that must not bring YOU back; a player who really wants to be called 'You' is not a case worth the bug. */
       const n = (typeof netUserName === 'function' && netUserName()) || (save.cloudUser && save.cloudUser.name) || ''; if (blank(n)) return false; save.s4nameFrom = id;
-      save.name = String(n).trim().slice(0, 16); try { persist(); } catch (e) {}
+      save.name = String(n).trim().slice(0, 16); try { const Q = window.TOPS_S4SAVE && TOPS_S4SAVE.quiet; Q ? Q(() => persist()) : persist(); } catch (e) {}   /* stored here; not the player's progress, so it is never sent by itself */
       /* a match already set up with the old name (the walk-on strap and the pre-match card read the player's own entry) */
       try { if (typeof S !== 'undefined' && S && S.p && S.p[0] && !S.p[0].ai && blank(S.p[0].name)) { S.p[0].name = save.name; if (blank(S.p[0].disp)) S.p[0].disp = save.name; } } catch (e) {} try { window.TOPS_LOG && TOPS_LOG.log && TOPS_LOG.log('s4_name_adopt', { len: save.name.length }); } catch (e) {}
       try { if (window.TOPS_RB && TOPS_RB.render && document.getElementById('rbApp') && !document.getElementById('rbApp').hidden) TOPS_RB.render(); } catch (e) {} return true; } catch (e) { return false; } }

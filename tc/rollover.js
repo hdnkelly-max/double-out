@@ -126,6 +126,11 @@
   function repair(d) { if (d && !d.born4 && hasCareer(d)) { d.born4 = { at: new Date().toISOString(), from: 'repaired', v: 1 }; d.schema4 = 1; ev('s4_repaired', {}); } return d; }
 
   let settling = false;
+  /* A write that is not the player's progress: the server's own card list copied into the save (tc/core.js), the account's name put where it says 'You' (tc/s4house.js). It is stored on this phone and goes up with the next real save, never by itself: a phone that is
+     only opened must not move the cloud save on and put a match on another phone behind it. Before the sign-in has its verdict, the window's baseline moves with it, so it doesn't look like an edit there either. */
+  function quiet(fn) { const w = settling, clean = !save.unsent; settling = true; try { return fn(); } finally { settling = w; if (clean && !save.unsent && st.sw && !st.ready) st.sw.sig0 = wsig(save, st.sw.hadNext); } }
+  // did this write change anything? Only asked while the save is clean: then the slot holds what was last written. (drift: a push that landed while something had changed without being stored: the next write counts, as it always did)
+  const unchanged = () => { if (save.unsent || st.drift) { st.drift = false; return false; } const o = readSlot(); return !!o && !o.unsent && sig(o) === sig(save); };
   function adopt(data, sv, why, gen) {
     if (gen != null && gen !== st.gen) throw STALE;
     if (svOf(sv) == null) { ev('s4_adopt_refused', { why, sv: String(sv).slice(0, 20) }); return false; }   // never a save with a version we can't trust
@@ -298,6 +303,7 @@
     return sig(t); } catch (e) { return String(Math.random()); } };   /* a key is removed, not blanked: a baseline without it and a save that has it must compare equal */
   const _persist = persist;
   persist = function () { if (settling) { /* what the game itself writes while a career is being handed over */ }
+    else if (st.ready && !st.stopped && unchanged()) { /* the hub and other screens store on opening: nothing new, nothing to send */ }
     else if ((st.ready || NET.pullLate || NET.offline || (NET.signedOut && !NET.user && L.who() !== 'guest')) && !st.stopped) { save.unsent = true; st.edits++; }
     /* pull-adopt r2 (?pulladopt=0 off): the window between switchSlot (the account's career is in play) and the sign-in read's verdict. Anything the player changes there (money, equipment, stat points, the creator)
        is unsent progress: the verdict then keeps it first (resume or a kept copy) and never adopts the cloud copy over it. Only a real change counts: the sign-in's own housekeeping writes do not. */
@@ -321,7 +327,7 @@
         setConf(r.data, r.sv); save.base = num(r.sv); save.sv = num(r.sv); save.unsent = true; st.again = true; writeLocal(); NET.cloudAt = Date.now(); ev('s4_lost_ok', {}); return { ok: true, sv: r.sv, lost: true, ahead: true }; }
       if (r.ok && svOf(r.sv) == null) { ev('s4_save_err', { err: 'bad version' }); return { ok: false, err: 'bad version' }; }   // an ok we can't place: nothing is marked saved
       if (r.ok) { setConf(snap, r.sv); if (snap.reset4 != null && save.reset4 === snap.reset4) delete save.reset4; else if (save.reset4 != null && snap.reset4 == null && save.reset4 === snap.base) save.reset4 = num(r.sv);   // a reset asked for while this save was in flight now replaces the save that just landed
-        save.base = num(r.sv); save.sv = num(r.sv); if (st.edits === mark) save.unsent = false; writeLocal(); NET.cloudAt = Date.now(); if (st.paused) { st.paused = false; say('Season 4 is back', 'Your progress is saved.'); } return r; }
+        save.base = num(r.sv); save.sv = num(r.sv); if (st.edits === mark) { save.unsent = false; st.drift = !same(save, snap); } writeLocal(); NET.cloudAt = Date.now(); if (st.paused) { st.paused = false; say('Season 4 is back', 'Your progress is saved.'); } return r; }
       if (r.err === 'stale') {
         const rs = svOf(r.sv), b = svOf(snap.base);
         if (rs == null || (b != null && rs <= b)) {   // the server did not move forward of this device: never adopt from it
@@ -534,7 +540,7 @@
     }
   }
 
-  window.TOPS_S4SAVE = { safe, active: () => st.ready, gen: () => st.gen, ready: () => !!(st.ready && NET.user && st.uid === NET.user.id), state: () => ({ ready: st.ready, uid: st.uid, who: L.who(), base: num(save.base), unsent: !!save.unsent, paused: st.paused, stopped: st.stopped, pendConflict: st.pendConflict, behind: st.behind ? { kind: st.behind.kind, server: st.behind.server, base: st.behind.base } : null, why: st.why, inflight: !!st.inflight }),
+  window.TOPS_S4SAVE = { safe, quiet, active: () => st.ready, gen: () => st.gen, ready: () => !!(st.ready && NET.user && st.uid === NET.user.id), state: () => ({ ready: st.ready, uid: st.uid, who: L.who(), base: num(save.base), unsent: !!save.unsent, paused: st.paused, stopped: st.stopped, pendConflict: st.pendConflict, behind: st.behind ? { kind: st.behind.kind, server: st.behind.server, base: st.behind.base } : null, why: st.why, inflight: !!st.inflight }),
     /* SIGNED_OUT from the sign-in library (token revoked, refresh failed, another tab): back to the guest slot, the account career first written to its own slot (switchSlot). 'wait' while the player is in a match or another away screen (the caller retries at the title or login); 'failed' shows the storage message and changes nothing. Called by game4.js's SIGNED_OUT listener after invalidate(); ?authguard=0 never calls it. */
     guestSwitch: () => { try { if (L.who() === 'guest') return 'noop'; if (NET.playerOn && NET.playerOn()) return 'wait'; const was = save.unsent; if (hasCareer(save)) save.unsent = true; /* the account career is left in its own slot as unsent: the next sign-in keeps it (resume or back up) and never adopts an older cloud copy over it */ if (!switchSlot('guest')) { save.unsent = was; st.why = 'signout'; showFail('switch'); ev('s4_signedout_switch_blocked', {}); return 'failed'; } st.behind = null; st.uid = null; st.ready = false; st.pendConflict = false; st.sw = null; clearTimeout(st.retryT); NET.signedOut = 0; notice(); ev('s4_signedout_guest', {}); return 'done'; } catch (e) { return 'failed'; } },
     invalidate: () => { ++st.gen; st.ready = false; st.pendConflict = false; st.sw = null; clearTimeout(st.retryT); clearTimeout(NET.pushT); },   /* an outside sign-out (token revoked, another tab) supersedes a sign-in still in flight */
