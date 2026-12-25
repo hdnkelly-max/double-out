@@ -379,7 +379,7 @@ html.look:not(#_) #s4Intro .go{display:block;padding:6px 0 0}
 html.look:not(#_) #s4Intro .go span{display:flex;align-items:center;justify-content:center;min-height:58px;padding:3px 20px 0;border-radius:10px;background:var(--hu-red);color:#fff;font:400 26px/1 var(--hu-d);letter-spacing:.04em;box-sizing:border-box;box-shadow:none;opacity:1;animation:none!important;transition:none}
 html.look:not(#_) #s4Intro .pl.op .pt-n{animation-delay:calc(.24s + var(--fo-op,0ms))}
 /* an owned walk-on effect: its light is on the man as well as behind him */
-html.look:not(#_) #s4Intro .fo>#tcFx.fo-fx{position:absolute!important;inset:0!important;z-index:0!important}html.look:not(#_) #s4Intro .fo>#tcFx.low{transform:translateY(-34%)}
+html.look:not(#_) #s4Intro .fo>#tcFx.fo-fx{position:absolute!important;inset:0!important;z-index:0!important}
 html.look:not(#_) #s4Intro .pl.fxon .ph img{animation:foLit 1s ease-out both}@keyframes foLit{0%{filter:none}7%{filter:brightness(1.55)}15%{filter:brightness(1.02)}24%{filter:brightness(1.4)}100%{filter:brightness(1)}}
 /* in: the room settles, the title drops, they step in from their own sides, the names and the button land. All done by 0.66 s */
 html.look #s4Intro .fo-bg{animation:foBg .66s cubic-bezier(.2,.7,.2,1) both}@keyframes foBg{from{transform:scale(1.07)}}
