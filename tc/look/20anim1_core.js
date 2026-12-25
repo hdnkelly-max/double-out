@@ -334,7 +334,7 @@
   function byJoints(S, a, we, W) { byJ(S, a, we, W); for (let q = 0; q < 3; q++) _js[q] = _jw[q]; }
   function byJ(S, a, we, W) { const li = a[0] / we * D, ou = a[1] / we * D * S.m, ph = a[2] / we * D; _ju[0] = Math.sin(ou) * Math.cos(li); _ju[1] = Math.sin(li); _ju[2] = Math.cos(ou) * Math.cos(li); _jf[0] = Math.sin(ou * .35) * Math.sin(ph) - Math.sin(ou) * .45 * Math.cos(ph); _jf[1] = Math.cos(ph); _jf[2] = Math.sin(ph); nrm(_jf, 0);
     let d = 0; for (let k = 0; k < 3; k++) { _jp[k] = _ju[k] * S.a1; _jw[k] = (SHJ[k] + _ju[k] * S.a1 + _jf[k] * S.a2) * we; W[k] += _jw[k]; } _b[0] = _ju[0] * S.a1 + _jf[0] * S.a2; _b[1] = _ju[1] * S.a1 + _jf[1] * S.a2; _b[2] = _ju[2] * S.a1 + _jf[2] * S.a2; nrm(_b, 0); d = dot(_jp, 0, _b, 0); for (let k = 0; k < 3; k++) _jp[k] -= _b[k] * d; if (len(_jp, 0) < .004) { _jp[0] = S.m * .35; _jp[1] = -.9; _jp[2] = 0; } nrm(_jp, 0); }
-  const FWD = -.02; // the barrel's middle sits this far (metres, + toward the point) from where he pinches it: he holds the front half, so the flights stay clear of the base of the thumb
+  const FWD = -.017; // the barrel's middle sits this far (metres, + toward the point) from where he pinches it: he holds the front half, so the flights stay clear of the base of the thumb
   const AX = new F([-.23587, .69612, -.67807]); // the line of the dart in the gripping hand (fingers, palm, thumb side): look-chars' grip, the same on every figure
   /* the dart hand. gripOf: solved once a figure: thumb, index and middle pads on the barrel, ring and little finger tucked, from the hand's own bones. seat = the barrel's middle in the hand (x fingers, y palm, z across) */
   const BR = .0052;
