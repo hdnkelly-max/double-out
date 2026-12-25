@@ -1,6 +1,6 @@
-cast.py keys=hayden kinds=hero samples=128 chars=s4/look/chars
-cast.py keys=tdavid kinds=hero samples=128 chars=s4/look/chars
-cast.py keys=tlee kinds=hero samples=128 chars=s4/look/chars
-cast.py keys=tgene kinds=hero samples=128 chars=s4/look/chars
-cast.py keys=tpita kinds=hero samples=128 chars=s4/look/chars
-cast.py keys=tbigmal kinds=hero samples=128 chars=s4/look/chars
+cast.py keys=hayden kinds=bust,win samples=128 chars=s4/look/chars
+cast.py keys=tdavid kinds=bust,win samples=128 chars=s4/look/chars
+cast.py keys=tlee kinds=bust,win samples=128 chars=s4/look/chars
+cast.py keys=tgene kinds=bust,win samples=128 chars=s4/look/chars
+cast.py keys=tpita kinds=bust,win samples=128 chars=s4/look/chars
+cast.py keys=tbigmal kinds=bust,win samples=128 chars=s4/look/chars
