@@ -130,7 +130,7 @@
      only opened must not move the cloud save on and put a match on another phone behind it. Before the sign-in has its verdict, the window's baseline moves with it, so it doesn't look like an edit there either. */
   function quiet(fn) { const w = settling, clean = !save.unsent; settling = true; try { return fn(); } finally { settling = w; if (clean && !save.unsent && st.sw && !st.ready) st.sw.sig0 = wsig(save, st.sw.hadNext); } }
   // did this write change anything? Only asked while the save is clean: then the slot holds what was last written. (drift: a push that landed while something had changed without being stored: the next write counts, as it always did)
-  const unchanged = () => { if (save.unsent || st.drift) { st.drift = false; return false; } const o = readSlot(); return !!o && !o.unsent && sig(o) === sig(save); };
+  const unchanged = () => { if (save.unsent || st.drift || save.reset4 != null) { st.drift = false; return false; } const o = readSlot(); return !!o && !o.unsent && sig(o) === sig(save); };
   function adopt(data, sv, why, gen) {
     if (gen != null && gen !== st.gen) throw STALE;
     if (svOf(sv) == null) { ev('s4_adopt_refused', { why, sv: String(sv).slice(0, 20) }); return false; }   // never a save with a version we can't trust
