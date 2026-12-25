@@ -28,7 +28,7 @@
     else if (ph === 'pull') { if (st.ph !== 'pull') { const far = Math.abs(at - K.set) > .02; if (far) jump(t, c, K.set, at > K.near || before ? .16 : .3); } at = K.set + (K.back - K.set) * (p * .7 + sm(p) * .3); }
     else if (ph === 'throw') { if (st.ph !== 'throw') jump(t, c, K.go, .05); at = K.go + (K.leave - K.go) * k; }
     else { if (ph === 'follow' && st.ph !== 'follow') { if (at < K.leave || at > K.hold) at = K.leave; st.n++; st.rel = Math.min(3, st.rel + 1); } // from the release the arm runs on its own clock
-      if (resting) { if (last || !(landed === 0 && st.rel === 0)) at = Math.min(K.r1, at + dt * pace); else at = 0; } // arm down after the third dart; at the next visit it comes up from there (0 and r1 are the same pose)
+      if (resting) { at = Math.min(K.r1, at + dt * pace); if (at >= K.r1 && !last && landed === 0 && st.rel === 0) at = 0; /* the arm always finishes going down first: cutting to 0 from half way was a 46 cm jump with a dart in the hand */ } // arm down after the third dart; at the next visit it comes up from there (0 and r1 are the same pose)
       else if (at >= K.go - 1e-6) { at += dt * (at < K.down ? 1 : pace); if (last && at >= K.down) { const far = at - K.down > .06; at = K.r0 + (at - K.down); if (far) jump(t, c, at, .35); } else if (at >= K.end) at = K.set; } // down = r0 and end = set, pose for pose
       else if (last) { at = K.r1; jump(t, c, at, .5); }
       else if (at < K.set) at = Math.min(K.set, at + dt * pace); else { if (st.ph === 'pull') jump(t, c, K.set, .28); at = K.set; } }
@@ -45,7 +45,7 @@
   function jump(t, c, at, fade) { t.bt = at; A.join(t, fade); }
   // the dart in the fingers and the spares in the other fist
   function seat(t, target, at, c) { const g = t.g, h = t.h, fig = t.fig, u = fig.userData, S = t.S, cy = Math.cos(t.wy), sy = Math.sin(t.wy), dx = (target.x - t.wp[0]) / S, dz = (target.z - t.wp[2]) / S; aim[0] = cy * dx - sy * dz; aim[1] = (target.y - t.wp[1]) / S; aim[2] = sy * dx + cy * dz; const held = t.thr.phase === 'pull' ? 'grip' : M.heldAt(c.dt[1], at), left = t.thr.sp;
-    g.st.aim = aim; M.darts(g, g.st, held, left, aim); fig.updateMatrixWorld(true); const dt = u.dt; if (dt) { dt.visible = g.dart.on > 0 && t.thr.phase !== 'follow' && g.st.fw[M.NW + M.SN.indexOf('grip')] > .45; /* never in a hand that has not closed on it */ put(dt, fig, t, g.dart); }
+    g.st.aim = aim; M.darts(g, g.st, held, left, aim); fig.updateMatrixWorld(true); const dt = u.dt; if (dt) { dt.visible = g.dart.on > 0 && t.thr.phase !== 'follow' && g.st.fw[M.NW + M.SN.indexOf('grip')] > .45; /* never in a hand that has not closed on it */ t.thr.show = dt.visible; put(dt, fig, t, g.dart); }
     let n = 0; const L = t.B.LeftHand; if (L) for (let i = 0; i < L.children.length; i++) { const d = L.children[i]; if (d.userData.spare && n < 2) put(d, L, t, g.sp[n++]); } }
   function world(t, p, o) { const c = Math.cos(t.wy), s = Math.sin(t.wy); return o.set(t.wp[0] + (c * p[0] + s * p[2]) * t.S, t.wp[1] + p[1] * t.S, t.wp[2] + (-s * p[0] + c * p[2]) * t.S); }
   function put(d, parent, t, X) { world(t, X.p, _w); const c = Math.cos(t.wy), s = Math.sin(t.wy); _z.set(-(c * X.d[0] + s * X.d[2]), -X.d[1], -(-s * X.d[0] + c * X.d[2])).normalize(); _x.set(0, 1, 0).cross(_z); if (_x.lengthSq() < 1e-6) _x.set(1, 0, 0); _x.normalize(); _y.crossVectors(_z, _x); const k = SHOT.dart; _m.makeBasis(_x.multiplyScalar(k), _y.multiplyScalar(k), _z.multiplyScalar(k)).setPosition(_w); _m2.copy(parent.matrixWorld).invert().multiply(_m).decompose(d.position, d.quaternion, d.scale); }
