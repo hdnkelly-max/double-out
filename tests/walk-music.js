@@ -34,7 +34,7 @@ for(const c of [{track:'rock',ctx:'fresh'},{track:'rock',ctx:'suspended'},{track
   await p.evaluate(async cache=>{audioInit();if(cache&&window.TOPS_walk){TOPS_walk.playWalk(save.walkon);await new Promise(z=>setTimeout(z,2500));TOPS_walk.stopWalk();}await AU.ctx.suspend();},!!c.cache);}
  const n0=await p.evaluate(()=>__L.src.length);
  const tTap=await p.evaluate(()=>{window.__W=null;const f=()=>{if(V.walking&&V.walking()&&__W===null)__W=performance.now();if(__W===null)requestAnimationFrame(f);};requestAnimationFrame(f);return performance.now();});
- await p.locator('#rbGo, #rbApp .s4hh-go, #s3Go').first().tap();
+ await p.locator('#rbGo, #rbApp .s4hh-go, #s3Go').first().tap({noWaitAfter:true});
  for(let i=0;i<40;i++){await p.waitForTimeout(250);const ok=await p.evaluate(()=>__W!==null);if(ok)break;}
  await p.waitForTimeout(4000);
  const r=await p.evaluate(n0=>{const src=__L.src.slice(n0).filter(s=>!s.looping);const st=__L.st;const running=t=>{let s=null;for(const x of st)if(x.t<=t)s=x.s;return s;};const firstRunAfter=t=>{const x=st.find(y=>y.t>=t&&y.s==='running');return x?x.t:null;};

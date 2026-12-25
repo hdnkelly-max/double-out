@@ -96,7 +96,7 @@ const dir = path.resolve(process.argv[2] || path.resolve(__dirname, '..')), SH =
         if (cause === 'hidden') { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); await w(120); delete document.hidden; }
         if (cause === 'menu') { document.getElementById('hudTr').classList.add('open'); await w(400); document.getElementById('hudTr').classList.remove('open'); }
         if (cause === 'done') { S.done = true; await w(400); S.done = false; }
-        const pyGone = !document.querySelector('.s4py'); await w(16000); /* one at a time, 3.2 s each: a night with 'Back to back' in the queue needs 13 s */ clearInterval(iv);
+        const pyGone = !document.querySelector('.s4py'); const both = () => window.__pyNames.every(n => Object.keys(seen).some(k => k.toUpperCase().includes(n))); for (let i = 0; i < 350 && !both(); i++) await w(100); await w(3600); /* one at a time, 3.2 s each: with a 180, 'Back to back' and a tier notice in front the last one starts at about 15 s, so wait for it, then long enough to catch a second showing */ clearInterval(iv);
         const counts = {}; Object.keys(seen).forEach(k => { counts[k] = seen[k].size; }); return { queued, pyGone, counts, names: window.__pyNames }; })()`);
       const keys = Object.keys(got.counts); const find = n => keys.filter(k => k.toUpperCase().includes(n));
       const need = got.names; need.forEach(n => { const ks = keys.filter(k => k.toUpperCase().includes(n)); const c = ks.reduce((a, k) => a + got.counts[k], 0); if (c !== 1) fail.push('after ' + cause + ': the "' + n + '" achievement showed ' + c + ' times ' + JSON.stringify(got.counts)); });
