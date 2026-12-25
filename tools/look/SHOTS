@@ -1,14 +1,3 @@
-match 0
-match 6
-menus
-moments win,event,title,loss,lv5,promo
-online pair
-online modes
-cards
-rest pop
-feel match
+# online: the rules with drawing off, and The Run and Practice
 online rules
-film 0 me
-film 0 Pita_Lelei
-film 0 Big_Mal
-film 0 Shazza
+online modes
