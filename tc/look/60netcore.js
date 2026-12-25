@@ -14,8 +14,12 @@
   const RANK = { x: 0, b: 1, d: 2 };
   const cmp = (a, b) => a.n - b.n || RANK[a.t] - RANK[b.t] || a.s - b.s;
   const id = e => e.t + e.s + ':' + e.n;
-  /* add entries to a list; returns how many were new. The same place twice from one seat (a phone that forgot a dart): the same winner on every phone */
-  function merge(list, more) { let add = 0; const at = {}; list.forEach((e, i) => { at[id(e)] = i; }); (more || []).forEach(e => { if (!e || !(e.t in RANK) || !(e.n >= 0) || !(e.s >= 0)) return; const k = id(e), i = at[k]; if (i == null) { at[k] = list.length; list.push(e); add++; } else if (e.t === 'd' && (e.x < list[i].x || (e.x === list[i].x && e.y < list[i].y))) { list[i] = e; add++; } }); if (add) list.sort(cmp); return add; }
+  /* everything in an entry that can change the board or what is shown, as one string: the same dart sent by two phones gives the same string */
+  const num = v => Number.isFinite(+v) ? +v : 0; const key = e => [id(e), e.t === 'd' ? num(e.x) : '', e.t === 'd' ? num(e.y) : '', e.b ? 1 : 0, e.a || '', e.sl ? 1 : 0, e.fl ? 1 : 0, e.t === 'x' ? e.r || 'quit' : ''].join('|');
+  /* two different records of one place in the list (a phone that forgot a dart and threw it again): the smaller one wins, compared field by field to the very end, so every phone keeps the same one whatever order they came in */
+  const less = (a, b) => { const d = num(a.x) - num(b.x) || num(a.y) - num(b.y) || (a.b ? 1 : 0) - (b.b ? 1 : 0); if (d) return d < 0; return key(a) < key(b); };
+  /* add entries to a list; returns how many were new or changed */
+  function merge(list, more) { let add = 0; const at = {}; list.forEach((e, i) => { at[id(e)] = i; }); (more || []).forEach(e => { if (!e || !(e.t in RANK) || !(e.n >= 0) || !(e.s >= 0)) return; const k = id(e), i = at[k]; if (i == null) { at[k] = list.length; list.push(e); add++; } else if (less(e, list[i])) { list[i] = e; add++; } }); if (add) list.sort(cmp); return add; }
   const top = list => list.reduce((m, e) => Math.max(m, e.n), -1);
   const np = () => ({ score: 0, legs: 0, opened: false, pts: 0, darts: 0, f9pts: 0, f9darts: 0, t180: 0, coAtt: 0, coHit: 0, hf: 0, legDarts: 0, busts: 0, bestVisit: 0, bestLeg: 99, tons: 0, left: false, bull: null });
   function game(cfg, scorer) { const N = cfg.players.length, start = cfg.start || 501, need = Math.ceil((cfg.legs || 1) / 2), sc = scorer || hit;
@@ -65,6 +69,6 @@
   function table(rows) { const T = {}; rows.forEach(r => r.p.forEach(p => { const s = T[p.id] = T[p.id] || { id: p.id, name: p.name, p: 0, w: 0, legs: 0, av: 0, an: 0, t180: 0, hf: 0, bl: 0, bestAvg: 0, coA: 0, coH: 0, form: [], fig: '' }; s.p++; if (p.won) s.w++; s.legs += p.legs; if (p.avg > 0) { s.av += p.avg; s.an++; s.bestAvg = Math.max(s.bestAvg, p.avg); } s.t180 += p.t180; s.hf = Math.max(s.hf, p.hf); if (p.bl && (!s.bl || p.bl < s.bl)) s.bl = p.bl; s.coA += p.coA; s.coH += p.coH; if (s.form.length < 5) s.form.push(p.won); if (!s.fig && p.fig) s.fig = p.fig; }));
     return Object.values(T).map(s => Object.assign(s, { l: s.p - s.w, avg: s.an ? s.av / s.an : 0, pct: s.p ? s.w / s.p : 0 })); }
   const byWins = (a, b) => b.w - a.w || a.l - b.l || b.avg - a.avg; const byRate = (a, b) => (b.p >= 3) - (a.p >= 3) || b.pct - a.pct || b.w - a.w || b.avg - a.avg;
-  const API = { hit, merge, top, game, fold, people, clean, h2h, night, table, byWins, byRate, first, cmp, id };
+  const API = { hit, key, merge, top, game, fold, people, clean, h2h, night, table, byWins, byRate, first, cmp, id };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else if (root.TOPS_LOOK) root.TOPS_NETCORE = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,9 +1,3 @@
-match 0
-match 6
-menus
-moments win,event,title,loss,lv5,promo
-online pair
-online modes
-cards
-rest pop
-feel match
+# online: two phones in two halves (tools/look/online.js)
+online play
+online back
