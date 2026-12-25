@@ -1,0 +1,15 @@
+{"tag":"row on","on":{"label":"Test: no game audio (next match): on","stored":"mute"}}
+{"tag":"match, muted, at aim","a":{"ctx":"suspended","q20":"mute","tag":"TEST · no audio"}}
+{"tag":"after a real pad touch","a2":{"ctx":"suspended","q20":"mute","tag":"TEST · no audio"}}
+{"tag":"muted match 1 sounds started","n":43}
+{"tag":"hub","h":{"ctx":"running","q20":"mute","tag":null}}
+{"tag":"muted match 1 nodes still live 1 s after the hub resumed","s1":0}
+{"tag":"muted match 2 sounds started","n":43}
+{"tag":"muted match 2 nodes still live 1 s after the hub","s2":0}
+{"tag":"row off","off":{"label":"Test: no game audio (next match): off","stored":""}}
+{"tag":"match, not muted, after a pad touch","c":{"ctx":"running","q20":"","tag":null}}
+{"tag":"normal match: sounds started, live 0.4 s later","nn":43,"live":39}
+{"fails":[]}
+Q20-MUTE PASS
+
+exit 0
