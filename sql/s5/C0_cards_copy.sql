@@ -12,6 +12,10 @@ do $$ declare
   catalogue text[] := array['tc_cards','tc_card_sets','tc_drop_tables'];
   t text; a bigint; b bigint; ha text; hb text; unknown text;
 begin
+  if to_regclass('public.tops_s5_undone') is not null then raise exception 'Season 5 C0: this launch was undone. A second launch needs a new, reviewed set of files (docs/look/SEASON5.md)'; end if;
+  foreach t in array known loop   -- the tables before the season row, in the order a card write takes them
+    if to_regclass('public.' || t) is not null then execute format('lock table public.%I in share row exclusive mode', t); end if;
+  end loop;
   if (select state from public.tops_season where id = 1 for update) is distinct from 'S5_MAINTENANCE' then raise exception 'Season 5 C0 runs only between migration A and the opening (state must be S5_MAINTENANCE)'; end if;
   if exists (select 1 from public.tops_s5_steps where step = 'C') then raise exception 'Season 5 C0: file C has run already; the copies are final'; end if;
   select string_agg(c.relname, ', ') into unknown from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -19,7 +23,6 @@ begin
   if unknown is not null then raise exception 'Season 5 C: card tables this file does not know: %', unknown; end if;
   foreach t in array known loop
     if to_regclass('public.' || t) is null then continue; end if;
-    execute format('lock table public.%I in share row exclusive mode', t);
     execute format('drop trigger if exists tops_card_gate on public.%I', t);
     execute format('create trigger tops_card_gate before insert or update or delete on public.%I for each row execute function public.tops_card_gate()', t);
   end loop;

@@ -125,16 +125,19 @@
   const blank = () => Object.assign(JSON.parse(SAVE_FRESH), { season: SEASON, authSeen: true });
   function repair(d) { if (d && !d.born4 && hasCareer(d)) { d.born4 = { at: new Date().toISOString(), from: 'repaired', v: 1 }; d.schema4 = 1; ev('s4_repaired', {}); } return d; }
 
+  let settling = false;
   function adopt(data, sv, why, gen) {
     if (gen != null && gen !== st.gen) throw STALE;
     if (svOf(sv) == null) { ev('s4_adopt_refused', { why, sv: String(sv).slice(0, 20) }); return false; }   // never a save with a version we can't trust
     st.sw = null;   // the cloud copy is the baseline now: the migrations and the hub's own writes right after it are not the player's progress
     const keep = { authSeen: true, cloudUser: save.cloudUser }; setConf(data, sv);
     save = Object.assign({}, data, keep); save.base = num(sv); save.sv = num(sv); save.unsent = false; writeLocal();
-    try { window.TOPS_v11Migrate && TOPS_v11Migrate(); } catch (e) {}
+    /* what the game itself puts into a career it has just been handed (migrations, the one-off XP for matches from before the XP fix, which the title's level line used to trigger later) happens here, in one step, and is not the player's progress:
+       marked unsent, it could meet another phone's save as a conflict nobody caused */
+    settling = true; try { window.TOPS_v11Migrate && TOPS_v11Migrate(); } catch (e) {} try { window.TOPS_S3 && TOPS_S3.view && TOPS_S3.view(); } catch (e) {}
     ev('s4_adopt', { why, sv: num(sv) });
     try { if (document.querySelector('#hub:not([hidden])')) showHub(); else if (document.querySelector('#title:not([hidden])')) showTitle(); } catch (e) {}
-    return true;
+    settling = false; return true;
   }
   // ---------- SERVER BEHIND [save-v2, v3] ----------
   const vsig = o => sig(Object.assign({}, o, { s3sum: 0, born4: 0 }));   // the server carries s3sum and born4 itself: they don't tell versions apart
@@ -294,7 +297,8 @@
     if (!k.sp && t && 'sp' in t) { t = Object.assign({}, t); delete t.sp; }
     return sig(t); } catch (e) { return String(Math.random()); } };   /* a key is removed, not blanked: a baseline without it and a save that has it must compare equal */
   const _persist = persist;
-  persist = function () { if ((st.ready || NET.pullLate || NET.offline || (NET.signedOut && !NET.user && L.who() !== 'guest')) && !st.stopped) { save.unsent = true; st.edits++; }
+  persist = function () { if (settling) { /* the game's own writes inside adopt() */ }
+    else if ((st.ready || NET.pullLate || NET.offline || (NET.signedOut && !NET.user && L.who() !== 'guest')) && !st.stopped) { save.unsent = true; st.edits++; }
     /* pull-adopt r2 (?pulladopt=0 off): the window between switchSlot (the account's career is in play) and the sign-in read's verdict. Anything the player changes there (money, equipment, stat points, the creator)
        is unsent progress: the verdict then keeps it first (resume or a kept copy) and never adopts the cloud copy over it. Only a real change counts: the sign-in's own housekeeping writes do not. */
     else if (PA && st.sw && st.sw.gen === st.gen && !st.ready && !st.stopped) { try { if ((st.sw.had || hasCareer(save)) && wsig(save, st.sw.hadNext) !== st.sw.sig0) { save.unsent = true; st.edits++; } } catch (e) {} }   // a blank slot with no career yet has nothing to protect: its housekeeping writes are not progress
