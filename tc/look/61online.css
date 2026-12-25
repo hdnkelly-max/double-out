@@ -208,3 +208,7 @@ html.look:not(#_) #on6Dark{position:fixed;inset:0;z-index:150;display:grid;place
 html.look:not(#_) #on6Dark[hidden]{display:none}html.look:not(#_) #on6Dark.out{opacity:0}
 html.look:not(#_) #on6Dark p{margin:0;font:600 16px/1.3 var(--lk-body);animation:on6Say .2s 1.2s both}
 @keyframes on6Say{from{opacity:0}}
+
+/* a shout is a face and a bubble, nothing behind them */
+html.look:not(#_) body #on6Say>div{width:max-content;min-width:0;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html.look:not(#_) body #on6Say p,html.look:not(#_) body #on6Say small{letter-spacing:0!important;text-transform:none!important}

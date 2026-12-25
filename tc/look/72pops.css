@@ -18,7 +18,7 @@ html.look:not(#_) .s4s5.lkp .bg{inset:0 0 auto;height:62%;background-size:cover;
 html.look:not(#_) .s4s5.lkp .bg::after{background:linear-gradient(180deg,rgba(11,12,14,.3),rgba(11,12,14,0) 30%,rgba(11,12,14,.2) 66%,var(--lk-canvas) 100%)}
 html.look:not(#_) .lkv{position:absolute;left:0;right:0;top:calc(44px + env(safe-area-inset-top,0px));height:calc(62% - 60px);z-index:1;pointer-events:none;-webkit-mask:linear-gradient(#000 74%,transparent 98%);mask:linear-gradient(#000 74%,transparent 98%)}
 html.look:not(#_) .lkv .lkf{position:absolute;bottom:-30%;width:78%;height:130%}
-html.look:not(#_) .lkv .a{left:-12%}html.look:not(#_) .lkv .b{right:-12%}html.look:not(#_) .lkv .b>img{transform:scaleX(-1)}
+html.look:not(#_) .lkv .a{left:-12%}html.look:not(#_) .lkv .b{right:-12%}
 html.look:not(#_) .lkv.one .a{left:11%;bottom:-18%;height:118%}
 html.look:not(#_) .s4s5.lkp-up .lkv.one .a{left:-4%;right:-4%;width:auto;bottom:-52%;height:152%}
 html.look:not(#_) .s4s5.lkp.mm .lkv{height:calc(54% - 44px)}html.look:not(#_) .s4s5.lkp.s5exh .lkv{height:calc(45% - 44px)}html.look:not(#_) .s4s5.lkp.s5exh .lkv.one .a{bottom:-46%;height:146%}
