@@ -70,7 +70,7 @@ const sqlf = n => fs.readFileSync(path.join(dir, 'sql/s4', n), 'utf8'), sql5 = n
     await own.query(sqlf('B_s4_namespace.sql')); await own.query(sqlf('A_close_s3.sql')); await own.query(`select public.tops_season_set('S4_ACTIVE', 'test')`);
     await own.query(sqlf('D_players_s4_read_grant.sql')); await own.query(sqlf('E_players_s4_friends_board.sql')); await own.query(sql5('test/01_beside_s4_as_live.sql'));
     await own.query(`insert into public.tops_saves_s4 (user_id, data, sv) values ($1, $2, 41), ($3, $4, 5)`, [U.u1, save1, U.u4, save4]);
-    await own.query(sql5('B_s5_namespace.sql')); await own.query(sql5('A_close_s4.sql')); await own.query(sql5('C0_cards_copy.sql')); await own.query(sql5('C_cards_reset.sql')); await own.query(`select public.tops_season_set('S5_ACTIVE', 'test')`);
+    await own.query(sql5('B_s5_namespace.sql')); await require('./_s5sql.js')(dir).all(own);
     // this device's Season 3 save is OLDER than the archive (fewer titles) and the device has an old tester key '0'
     const local3 = Object.assign({}, save1, { sv: 30, career: { t180: 10, best: { leg: 20 }, circuit: { level: 5, history: [{ id: 'dpnz_akl', fin: 'W' }], titles: [{ ev: 'dpnz_akl', finish: 'W', season: 3 }] } } });
     const L3 = JSON.stringify(local3);

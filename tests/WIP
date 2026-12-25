@@ -1,4 +1,1 @@
-rel s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-pull-adopt-b.js
-rel s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v2-server-behind.js s4-v2-guards.js
-auto s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-quiet-save.js
-five s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-v3-recovery.js s4-name-adopt.js s4-quiet-save.js
+auto s5-launch-sql.js s5-launch-runbook.js

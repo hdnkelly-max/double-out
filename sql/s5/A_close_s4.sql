@@ -2,6 +2,7 @@
 -- Runs in the posted window, after migration B, as ONE transaction: either all of it happens or none of it. Needs Hayden's go-ahead through TOPS 0; never run by an agent.
 -- NOTHING IS DELETED. Season 4's tables stay where they are, closed, and a second full copy is made. That is what makes sql/s5/U_undo_s5.sql possible.
 -- Order inside the transaction:
+--   0 the season gate goes on all 12 card tables (tops_card_gate, file B): careers and cards stop at the same moment, not minutes apart. One table missing, or one this file doesn't know, and nothing happens
 --   1 take the season row and lock both Season 4 tables: a save already running finishes first and is archived; a later one waits, then meets the closed season
 --   2 a trigger refuses every write from now on, whoever asks (an old tab, an old phone, the owner by accident)
 --   3 the frozen copies, a hash of every row in tops_archive_meta, and a check that copy and original are the same row for row (a mismatch stops everything)
@@ -12,26 +13,48 @@
 
 begin;
 set local lock_timeout = '5s'; set local statement_timeout = '120s';   -- never waits long on a table somebody is using: it stops, changes nothing, and can be run again
+set local timezone = 'UTC'; set local datestyle = 'ISO, MDY';   -- checksums are made of text: the same in every session
 
 do $$ begin
   if to_regclass('public.tops_s5_undone') is not null then raise exception 'Season 5 A: this launch was undone. A second launch needs a new, reviewed set of files (docs/look/SEASON5.md)'; end if;
   if to_regprocedure('public.tops_s4_standings(regclass, regclass)') is null then raise exception 'Season 5 A needs migration B first'; end if;
+  if not exists (select 1 from public.tops_s5_steps where step = 'B2') then raise exception 'Season 5 A needs file B2 first'; end if;
   if coalesce((select state from public.tops_season where id = 1), '?') not in ('S4_ACTIVE', 'S4_PAUSED') then raise exception 'Season 5 A: Season 4 is not open (state %)', (select state from public.tops_season where id = 1); end if;
   if (select count(*) from public.tops_saves_s5) > 0 then raise exception 'Season 5 A: Season 5 already has saves'; end if;
 end $$;
 
--- 1 (the results table first: a phone sending a result holds that table while it asks for the season, so taking them in the same order never locks up)
-do $$ begin if to_regclass('public.tops_mp_results') is not null then lock table public.tops_mp_results in share row exclusive mode; end if; end $$;
+-- 0 (tables before the season row: a phone sending a result or a card holds its table while it asks for the season, so taking them in the same order never locks up)
+do $$ declare known text[] := array['tc_trade_items','tc_trades','tc_pick_options','tc_owned','tc_picks','tc_reward_events','tc_ach_awards','tc_ach_progress','tc_pick_state','tc_unlocks','tc_loadouts','tc_trophies']; catalogue text[] := array['tc_cards','tc_card_sets','tc_drop_tables']; t text; unknown text; begin
+  if to_regclass('public.tops_mp_results') is not null then lock table public.tops_mp_results in share row exclusive mode; end if;
+  select string_agg(x, ', ') into unknown from unnest(known) x where to_regclass('public.' || x) is null; if unknown is not null then raise exception 'Season 5 A: card tables that are missing: %', unknown; end if;
+  select string_agg(c.relname, ', ') into unknown from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname like 'tc\_%' and not (c.relname = any (known || catalogue));
+  if unknown is not null then raise exception 'Season 5 A: card tables this file does not know: %', unknown; end if;
+  foreach t in array known loop execute format('lock table public.%I in share row exclusive mode', t); end loop;
+  foreach t in array known loop
+    execute format('drop trigger if exists tops_card_gate on public.%I', t);
+    execute format('create trigger tops_card_gate before insert or update or delete on public.%I for each row execute function public.tops_card_gate()', t); end loop;
+end $$;
+
+-- 1
 select state from public.tops_season where id = 1 for update;
 lock table public.tops_saves_s4, public.tops_players_s4 in exclusive mode;
 -- what was there before, for the undo: the season's state, and the wall's own definition, options and rights exactly as they are on this server
-insert into public.tops_s5_steps (step, detail) select 'A', jsonb_build_object('state', (select state from public.tops_season where id = 1), 'history', pg_get_viewdef(c.oid), 'options', to_jsonb(c.reloptions),
-    'grants', (select coalesce(jsonb_agg(jsonb_build_object('to', coalesce(r.rolname, 'public'), 'what', x.privilege_type)), '[]') from aclexplode(c.relacl) x left join pg_roles r on r.oid = x.grantee where x.grantee <> c.relowner))
+insert into public.tops_s5_steps (step, detail) select 'A', jsonb_build_object('state', (select state from public.tops_season where id = 1), 'history', pg_get_viewdef(c.oid), 'options', to_jsonb(c.reloptions), 'owner', pg_get_userbyid(c.relowner),
+    'grants', (select coalesce(jsonb_agg(jsonb_build_object('to', coalesce(r.rolname, 'public'), 'what', x.privilege_type, 'pass_on', x.is_grantable)), '[]') from aclexplode(c.relacl) x left join pg_roles r on r.oid = x.grantee where x.grantee <> c.relowner))
   from pg_class c where c.oid = 'public.tops_history'::regclass;
 
 -- 2
-create or replace function public.tops_s4_closed() returns trigger language plpgsql set search_path = '' as $$
-begin raise exception 'season closed' using errcode = 'P0001', hint = 'Season 4 is archived; Season 5 saves go to tops_saves_s5'; end $$;
+-- One thing passes: a player's save going with their deleted account. That is the database's own cascade from auth.users, after the account itself is gone, and never a request from a phone. Without it the lock would refuse the deletion.
+create or replace function public.tops_s4_closed() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'DELETE' then
+    if tg_table_name = 'tops_saves_s4' and pg_catalog.pg_trigger_depth() > 1 and nullif(current_setting('request.headers', true), '') is null and nullif(current_setting('request.jwt.claims', true), '') is null then
+      if not exists (select 1 from auth.users u where u.id = old.user_id) then return old; end if;
+    end if;
+  end if;
+  raise exception 'season closed' using errcode = 'P0001', hint = 'Season 4 is archived; Season 5 saves go to tops_saves_s5';
+end $$;
+revoke all on function public.tops_s4_closed() from public, anon, authenticated;
 drop trigger if exists tops_saves_s4_closed on public.tops_saves_s4;
 create trigger tops_saves_s4_closed before insert or update or delete on public.tops_saves_s4 for each row execute function public.tops_s4_closed();
 drop trigger if exists tops_saves_s4_closed_t on public.tops_saves_s4;

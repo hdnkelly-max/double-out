@@ -1,0 +1,8 @@
+// Season 5's files run the way the runbook runs them, for the tests (not a test itself). q = a pg client on a throwaway database.
+//   close(q)  B2, then A        cards(q)  C0, the second export downloaded and checked with tools/launch/check_export.js, its word, then C        all(q)  both, then the opening
+const fs = require('fs'), path = require('path');
+module.exports = dir => { const f = n => fs.readFileSync(path.join(dir, 'sql/s5', n), 'utf8'), MD = () => fs.readFileSync(path.join(dir, 'docs/look/SEASON5.md'), 'utf8'), block = k => { const m = new RegExp('### ' + k + ':(?:(?!\\n###)[\\s\\S])*?\\n```sql\\n([\\s\\S]*?)```').exec(MD()); if (!m) throw new Error('no block ' + k); return m[1]; };
+  const last = r => (Array.isArray(r) ? r[r.length - 1] : r).rows, X = require(path.join(dir, 'tools/launch/check_export.js'));
+  const word = async q => { const e = JSON.stringify(last(await q.query(block('E3')))), s = JSON.stringify(last(await q.query(block('E4')))), r = X.check(e, s); if (!r.ok) throw new Error('the export is not whole: ' + r.bad.join('; ')); return r.word; };
+  const close = async q => { await q.query(f('B2_before_close.sql')); await q.query(f('A_close_s4.sql')); }, reset = async q => { await q.query(`select set_config('tops.export_ok', $1, false)`, [await word(q)]); await q.query(f('C_cards_reset.sql')); }, cards = async q => { await q.query(f('C0_cards_copy.sql')); await reset(q); };
+  return { f, block, last, word, close, reset, cards, X, all: async q => { await close(q); await cards(q); await q.query(`select public.tops_season_set('S5_ACTIVE', 'test')`); } }; };

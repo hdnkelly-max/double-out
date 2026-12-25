@@ -31,6 +31,7 @@ module.exports = async function harness(dir, tag) {
   const { chromium } = require('playwright'); const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
   let pg = null, admin = null, url = null, own = null, dbName = null;
   const H = { f, ok, U, b, PAGES, own: () => own, url: () => url, maintOk: () => H_MAINT_OK };
+  H.files = require('./_s5sql.js')(dir);   // the season's files in the runbook's order
   H.sql5 = n => fs.readFileSync(path.join(dir, 'sql/s5', n), 'utf8');
   // ---------- the database ----------
   H.db = async ({ s4saves = [], s4players = [], preseason = true, launch = true, namespace = true, cards = true, before = null } = {}) => {
@@ -53,7 +54,7 @@ module.exports = async function harness(dir, tag) {
       [p.id, p.token, p.name, p.tier, p.matches, p.wins || 0, p.avg || 0, p.best_avg || 0, p.best_leg || null, p.t180 || 0, p.hf || 0, p.title || '', p.trophies == null ? null : p.trophies]);
     if (before) await before(own);
     if (namespace !== false) await own.query(sql5('B_s5_namespace.sql'));
-    if (launch) { await own.query(sql5('A_close_s4.sql')); if (cards) { await own.query(sql5('C0_cards_copy.sql')); await own.query(sql5('C_cards_reset.sql')); } await own.query(`select public.tops_season_set('S5_ACTIVE', 'test')`); }
+    if (launch) { await H.files.close(own); if (cards) await H.files.cards(own); await own.query(`select public.tops_season_set('S5_ACTIVE', 'test')`); }
     return own;
   };
   // every call is a web request, as through the live API: the headers say which page sent it. opt.hdr = a Season 5 page (TOPS_LAUNCH.hdr); without it, a Season 4 one
