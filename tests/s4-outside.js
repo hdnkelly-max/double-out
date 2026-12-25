@@ -1,4 +1,4 @@
-// THE OUTSIDE VIEW, slice 1 (Career; tc/s4outside.js). One page, 390x844, ?s4=1. Hard cap 150 s.
+// (Season 5: this is the old house, drawn only with ?look=0) THE OUTSIDE VIEW, slice 1 (Career; tc/s4outside.js). One page, 390x844, ?s4=1. Hard cap 150 s.
 //  - the hub's Outside picture is Director's exterior composite: rundown at move-in (a new career's shack); the picture changes after a fix
 //  - "Fix up outside" on the Outside view opens the outside repairs: 6 shack jobs; Fix = one charge of that job, the reserve kept; a second
 //    tap charges nothing; the whole-house condition counts it; the save keeps it
@@ -19,7 +19,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'), shots = process.ar
   const home = async (p, o) => { await p.evaluate(o => { save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); const c = career(), k = c.circuit; Object.assign(k, o.k || {}); c.bank = o.bank; if (o.tier != null) c.home = { tier: o.tier }; save.tcWelSeen = 1; persist(); $('login').hidden = true; showHub(); }, o);
     await p.waitForTimeout(900); await p.evaluate(() => { document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); TOPS_RB.open('home'); }); await p.waitForFunction(() => document.querySelector('#rbApp .s4hh'), null, { timeout: 20000 }); await p.waitForTimeout(400); };
   try {
-    const p = await mk('?s4=1'); await home(p, { bank: 300 });
+    const p = await mk('?s4=1&look=0'); await home(p, { bank: 300 });
     await p.evaluate(() => document.querySelector('#rbApp .s4hh-strip [data-hh="ext"]').click());
     await p.waitForFunction(() => document.querySelector('#rbApp .s4hh-room.out .s4hh-pl[data-ext]') && document.querySelector('#rbApp .s4xo-btn'), null, { timeout: 30000 });
     const s0 = await p.evaluate(() => ({ src: document.querySelector('#rbApp .s4hh-room.out .s4hh-pl').src.slice(0, 40), btn: document.querySelector('#rbApp .s4xo-btn').innerText.trim(), jobs: TOPS_HOME.repairs(career(), { view: 'ext' }).map(j => j.id + ':' + j.price + ':' + j.done), cond: TOPS_HOME.condition(career()) }));

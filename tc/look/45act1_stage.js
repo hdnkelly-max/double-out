@@ -13,8 +13,8 @@
   /* one actor on the stage. act = { g: the figure as the solver knows it, M: TOPS_MOTION } */
   function Actor(M, g, perf, o) {
     o = o || {}; const src = M.LIB[perf]; if (!src) throw new Error('no performance called ' + perf);
-    p = M.compile(perf, o.mir ? M.mirrorSrc(src) : src), st = M.state(); g.st = st; const R = rng((o.seed || 7) * 7919 + 11), blinks = []; let b = .6 + R() * 2; while (b < 20) { blinks.push(b); b += 3 + R() * 3; }
-    const X = { g, p, src, perf, x: o.x || 0, z: o.z || 0, yaw: o.yaw || 0, t0: o.t0 || 0, hd: new Float64Array(6), nk: null, expr: {}, fx: {}, ext: { w: 0, p: 0, y: 0, r: 0, bp: 0, br: 0, by: 0 }, hit: [], u: 0, goal: null, soft: o.soft == null ? 1 : o.soft, look: o.look || null };
+    const p = M.compile(perf, o.mir ? M.mirrorSrc(src) : src), st = M.state(); g.st = st; const R = rng((o.seed || 7) * 7919 + 11), blinks = []; let b = .6 + R() * 2; while (b < 20) { blinks.push(b); b += 3 + R() * 3; }
+    const X = { g, st, p, src, perf, x: o.x || 0, z: o.z || 0, yaw: o.yaw || 0, t0: o.t0 || 0, hd: new Float64Array(6), nk: null, expr: {}, ext: { w: 0, p: 0, y: 0, r: 0, bp: 0, br: 0, by: 0 }, hit: [], u: 0, goal: null, soft: o.soft == null ? 1 : o.soft, look: o.look || null };
     X.step = (t, dt) => {
       const u = t - X.t0, tt = M.sample(p, u, st); X.u = tt; const c = st.c, CI = M.CI, ph = p.loop ? tt / p.dur * 2 * Math.PI : u * 1.55; // life under every hold: breath and a small drift, so nothing ever freezes
       c[CI.cp] += Math.sin(ph * (p.loop ? 1 : 1) + 1) * .7; c[CI.su] += Math.sin(ph) * .8; c[CI.ru] += Math.sin(ph) * .8; c[CI.hr] += Math.sin(ph * (p.loop ? 1 : .63) + 2) * .7; c[CI.py] += Math.sin(ph) * .003;
@@ -23,11 +23,11 @@
       const w = 2 * Math.PI * 2.7, z = .17; let q = dt; while (q > 1e-6) { const e = Math.min(q, 1 / 240); q -= e; for (let i = 0; i < 2; i++) { h[2 + i] += (-w * w * h[i] - 2 * z * w * h[2 + i]) * e; h[i] += h[2 + i] * e; if (Math.abs(h[i]) > 13) { h[i] = 13 * Math.sign(h[i]); h[2 + i] *= .5; } } }
       X.ext.bp = h[0]; X.ext.br = h[1]; st.goal = X.goal; M.solve(g, st, p, tt, X.ext); if (!X.nk) X.nk = [g.wp[n], g.wp[n + 1], g.wp[n + 2]];
       // the face: one expression at a time (docs/look/ANIM.md), reached in .13 s, a touch before the body lands; extras (tongue, puffed cheeks, eyes) ride on top; blinks by themselves
-      const E = X.expr; for (const k in E) E[k] = 0; const L = src.face || []; let i = 0; while (i < L.length - 1 && L[i + 1][0] <= tt) i++; if (L.length) { const k = i ? sm((tt - L[i][0]) / .13) : 1; E[L[i][1]] = (L[i][2] == null ? 1 : L[i][2]) * k; if (i && k < 1) E[L[i - 1][1]] = Math.max(E[L[i - 1][1]] || 0, (L[i - 1][2] == null ? 1 : L[i - 1][2]) * (1 - k)); }
-      for (const f in X.fx) E[f] = M.ev(X.fx[f], tt); let bl = E.blink || 0; for (const k of blinks) { const d = u - k; if (d >= 0 && d < .2) bl = Math.max(bl, d < .06 ? d / .06 : d < .1 ? 1 : 1 - (d - .1) / .1); } E.blink = bl;
+      const E = X.expr; for (const k in E) E[k] = 0; const L = src.face || []; let i = 0; while (i < L.length - 1 && L[i + 1][0] <= tt) i++; if (L.length) { const k = i ? sm((tt - L[i][0]) / .13) : 1; const add = (e, w) => { const a = (e[2] == null ? 1 : e[2]) * w; root.TOPS_FACE && root.TOPS_FACE.mix(e[1], a, E); }; add(L[i], k); if (i && k < 1) add(L[i - 1], 1 - k); }
+      let bl = 0; for (const k of blinks) { const d = u - k; if (d >= 0 && d < .24) bl = Math.max(bl, d < .06 ? d / .06 : d < .13 ? 1 : 1 - (d - .13) / .11); } if (bl) { E.blinkL = Math.max(E.blinkL || 0, bl); E.blinkR = Math.max(E.blinkR || 0, bl); }
     };
+    X.shapes = () => X.expr;
     X.bump = (pp, r) => { X.hd[2] += pp * 17; X.hd[3] += (r || 0) * 17; };
-    for (const f in src.fx || {}) X.fx[f] = M.track(Array.isArray(src.fx[f]) ? src.fx[f] : [[0, src.fx[f]]], p.dur, p.loop);
     // a point of the figure in the stage frame
     X.out = (v, o) => { const a = X.yaw * D, s = Math.sin(a), c = Math.cos(a); o = o || [0, 0, 0]; const x = v[0], z = v[2]; o[0] = X.x + x * c + z * s; o[1] = v[1]; o[2] = X.z - x * s + z * c; return o; };
     X.at = (i, o) => X.out([g.wp[i * 3], g.wp[i * 3 + 1], g.wp[i * 3 + 2]], o); X.H = g.top || 1.78; return X;
@@ -55,7 +55,7 @@
       const ox = -at[0] * hv * asp / 2, oy = -at[1] * hv / 2, lx = fx + Z * ox, lz = fz - X * ox, ly = cy + oy;
       C.look = [lx + hx * .4, ly + hy * .4, lz]; C.pos = [lx + X * Math.cos(el) * d + Z * hx, Math.max(.06, ly + Math.sin(el) * d + hy), lz + Z * Math.cos(el) * d - X * hx]; C.fov = fv / D; C.roll = pr(s.roll, k, 0); C.d = d;
       // the room behind: a fixed picture, so the lens and a little slide stand in for the move; a new shot looks at another part of it
-      const P = C.plate, pl = s.plate || {}; P.v = pl.v || 0; P.z = pr(pl.z, k, 1.12 * Math.pow(lens / 65, .5)) * (1 + (push - 1) * .5); P.x = pr(pl.x, k, [0, .16, -.14, .1, -.18][i % 5]) + (pr(s.az, k, 0) - pr(s.az, 0, 0)) * -.004; P.y = (pl.y || 0) + pr(s.el, k, 0) * .006; P.dim = pr(pl.dim, k, 1); P.bl = pl.bl == null ? 1.2 : pl.bl;
+      const P = C.plate, pl = s.plate || {}; P.v = pl.v || 0; P.z = pr(pl.z, k, 1.12 * Math.pow(lens / 65, .5)) * (1 + (push - 1) * .5); P.z = Math.max(1.06, P.z); P.x = pr(pl.x, k, [0, .16, -.14, .1, -.18][i % 5]) + (pr(s.az, k, 0) - pr(s.az, 0, 0)) * -.004; P.y = (pl.y || 0) + pr(s.el, k, 0) * .006; P.dim = pr(pl.dim, k, 1); P.bl = pl.bl == null ? 1.2 : pl.bl;
     };
     return C;
   }
@@ -63,16 +63,17 @@
   /* a whole moment: actors + camera + props + cues on one clock */
   function Stage(M, seq, figs, o) {
     o = o || {}; const q = typeof seq === 'string' ? SEQ[seq] : seq; if (!q) throw new Error('no sequence called ' + seq); const asp = o.asp || 1.3, A = [], ev = (q.ev || []).slice().sort((a, b) => a.t - b.t);
-    A.push(Actor(M, figs[0], q.perf, { mir: q.mir, seed: o.seed, yaw: q.yaw || 0 })); if (q.foe && figs[1]) A.push(Actor(M, figs[1], q.foe.perf, { x: q.foe.at[0], z: q.foe.at[1], yaw: q.foe.yaw, t0: q.foe.t || 0, seed: (o.seed || 7) + 5, mir: q.foe.mir }));
-    const S = q.shots.slice(); S.end = q.dur || A[0].p.dur; const cam = Camera(S, asp, { safe: o.safe }); let ei = 0, pul = { a: 0, t: 0, d: 1 }; const pr_ = (q.props || []).map(p => Object.assign({}, p, { m: new Float64Array(16), vis: 0 }));
+    // a moment may change performance on a cut: perf: [[name, from], ...]. The second one starts posed, so a new grip or a new place is free
+    const parts = (Array.isArray(q.perf) ? q.perf : [[q.perf, 0]]).map(([n, t]) => [Actor(M, figs[0], n, { mir: q.mir, seed: o.seed, yaw: q.yaw || 0, t0: t }), t]); let part = 0; A.push(parts[0][0]); if (q.foe && figs[1]) A.push(Actor(M, figs[1], q.foe.perf, { x: q.foe.at[0], z: q.foe.at[1], yaw: q.foe.yaw, t0: q.foe.t || 0, seed: (o.seed || 7) + 5, mir: q.foe.mir }));
+    const S = q.shots.slice(); S.end = q.dur || parts[parts.length - 1][1] + parts[parts.length - 1][0].p.dur; const cam = Camera(S, asp, { safe: o.safe }); let ei = 0, pul = { a: 0, t: 0, d: 1 }; const pr_ = (q.props || []).map(p => Object.assign({}, p, { m: new Float64Array(16), vis: 0 }));
     const G = { name: q.name, q, A, cam, dur: S.end, t: 0, props: pr_, pulse: 0, cues: [], done: false, dots: [] };
-    const run = (t, dt) => { G.t = t; G.cues.length = 0; while (ei < ev.length && ev[ei].t <= t + 1e-6) { const e = ev[ei++]; G.cues.push(e); if (e.bob) (A[e.who || 0] || A[0]).bump(e.bob[0], e.bob[1]); if (e.shake) cam.sh = Math.max(cam.sh, e.shake); if (e.pulse) pul = { a: e.pulse[1], t, d: (e.pulse[2] || 900) / 1000 }; }
+    const run = (t, dt) => { G.t = t; G.cues.length = 0; if (part + 1 < parts.length && t >= parts[part + 1][1] - 1e-6) { A[0] = parts[++part][0]; figs[0].st = A[0].st; } while (ei < ev.length && ev[ei].t <= t + 1e-6) { const e = ev[ei++]; G.cues.push(e); if (e.bob) (A[e.who || 0] || A[0]).bump(e.bob[0], e.bob[1]); if (e.shake) cam.sh = Math.max(cam.sh, e.shake); if (e.pulse) pul = { a: e.pulse[1], t, d: (e.pulse[2] || 900) / 1000 }; }
       { const u = (t - pul.t) / pul.d; G.pulse = u >= 0 && u < 1 && pul.a ? (u < .08 ? u / .08 : Math.pow(1 - (u - .08) / .92, 2)) * pul.a : 0; }
       for (const p of pr_) if (PROPS[p.k] && PROPS[p.k].pre) PROPS[p.k].pre(p, t, dt, G, M); A.forEach(a => a.step(t, dt)); for (const p of pr_) PROPS[p.k].put(p, t, dt, G, M); cam.step(t, dt, A); if (t >= S.end) G.done = true; };
     // fixed small steps, so the bobble and the props come out the same at any frame rate
     G.to = t => { let u = G.t; if (!G.on) { G.on = 1; run(0, 0); for (let k = 0; k < 12; k++) A.forEach(a => { a.nv = null; }); u = 0; } while (u < t - 1e-6) { const e = Math.min(t - u, 1 / 60); u += e; const keep = G.cues.slice(); run(u, e); if (keep.length) G.cues = keep.concat(G.cues); } return G; };
     G.flush = () => { const c = G.cues; G.cues = []; return c; }; return G;
   }
-  const API = { SEQ, PROPS, Actor, Camera, Stage, seq: (n, s) => { s.name = n; SEQ[n] = s; return s; }, util: { cl, sm, lerp, EZ, D, rng } };
+  const API = { SEQ, PROPS, Actor, Camera, Stage, seq: (n, s) => { if (SEQ[n]) throw new Error('two sequences called ' + n); s.name = n; SEQ[n] = s; return s; }, util: { cl, sm, lerp, EZ, D, rng } };
   root.TOPS_ACT = Object.assign(root.TOPS_ACT || {}, API); if (NODE) module.exports = root.TOPS_ACT;
 })(typeof window !== 'undefined' ? window : globalThis);

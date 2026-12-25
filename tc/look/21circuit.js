@@ -7,7 +7,7 @@
   const RN = r => (window.TOPS_S3_ROUND ? TOPS_S3_ROUND(r) : r) || '';
   /* 'DPNZ Tour · Auckland' = a series and a stop: the stop is the headline */
   /* the night's picture is the whole room; the ladder shows a detail of each room, so it is never the same photo twice */
-  const night = i => (X.night && X.night(i)) || venue(i)   /* a night with its own picture (look-career) keeps it */;
+  const night = i => (i !== 3 && X.night && X.night(i)) || venue(i)   /* a night with its own picture (look-career) keeps it; at the DPNZ the full stage reads better than the side of it */;
   const split = n => { const m = /^(.*?) · (.+)$/.exec(n || ''); return m ? [m[2], m[1]] : [n, '']; };
   const fmt = (C, e, L) => (e.kind === 'groupko' ? 'groups, then last ' + e.size / 2 : e.size + ' players') + ', best of ' + L.legs;
 

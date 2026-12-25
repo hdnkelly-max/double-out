@@ -1,2 +1,2 @@
-/* S5 LOOK flag (24 Dec): default ON; ?look=0 turns the whole new look off for that page load (never remembered). CSS files in tc/look scope every rule under html.look. */
-(function () { let on = true; try { on = new URLSearchParams(location.search).get('look') !== '0'; } catch (e) {} window.TOPS_LOOK = on; if (on) document.documentElement.classList.add('look'); })();
+/* S5 LOOK flag (24 Dec): default ON; ?look=0 turns the whole new look off for that page load (never remembered): the emergency switch. The Season 3 archive (?s4=0, the maintenance build) keeps its own old look. CSS files in tc/look scope every rule under html.look. */
+(function () { let on = true; try { on = new URLSearchParams(location.search).get('look') !== '0'; } catch (e) {} if (window.TOPS_LAUNCH && TOPS_LAUNCH.archive) on = false; window.TOPS_LOOK = on; if (on) document.documentElement.classList.add('look'); })();

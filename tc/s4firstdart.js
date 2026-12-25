@@ -131,7 +131,7 @@
   const opening = () => { try { return !!(matchOne() && !S.done && !(S.throwsMade | 0) && !((S.log || []).length)); } catch (e) { return false; } };
   function muteCutSfx() { ['sfxClap', 'sfxCheer'].forEach(n => { const f = window[n]; if (typeof f !== 'function' || f.__fd) return;
       const w = function () { try { const c = document.getElementById('bsCut'); if (c && !c.classList.contains('on') && !c.dataset.fdCut && opening()) return; } catch (e) {} return f.apply(this, arguments); }; w.__fd = 1; try { window[n] = w; } catch (e) {} }); }
-  muteCutSfx();
+  muteCutSfx(); window.TOPS_FD_GUARD = muteCutSfx;   // a later layer that replaces the two helpers (tc/look/40audio_wire.js) puts the guard back on
   function watchCut() {
     const kill = el => { if (!el || !el.isConnected || el.dataset.fdCut) return; if (!opening()) return; el.dataset.fdCut = '1'; el.style.display = 'none';
       try { if (window.TOPS_BIGSTAGE && TOPS_BIGSTAGE.close) TOPS_BIGSTAGE.close('firstdart'); LOG('fd_cut_skip', {}); } catch (e) { console.warn('firstdart cut', e); } };

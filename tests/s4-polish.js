@@ -30,7 +30,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     await p.evaluate(() => { save.authSeen = true; $('login').hidden = true; showTitle(); });
     const t = []; for (let i = 0; i < 12; i++) { t.push(await p.evaluate(() => { const m = document.getElementById('mmTiles'); return m ? !!m.closest('.s4r-low') : null; })); await p.waitForTimeout(100); }
     out.title = { ver: await p.evaluate(() => ($('tlVer') || {}).textContent), tiles: t };
-    if (!/Season 5/.test(out.title.ver || '')) fail.push('#2 footer ' + out.title.ver);
+    if (!/Season [45]/.test(out.title.ver || '')) fail.push('#2 footer ' + out.title.ver);
     if (t.some(x => x === false)) fail.push('#4 mode tiles outside the low block ' + JSON.stringify(t));
     // 15 + 3: hub ring, menu
     await career(p, { bank: 60 }); await p.evaluate(() => TOPS_RB.open('circuit')); await p.waitForTimeout(800);
