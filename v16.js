@@ -21,7 +21,7 @@ const paintOld=(p,tip)=>{const l=ld();if(!l)return;l.classList.remove('gone','ld
 const bar=(p,tip)=>{if(window.TOPS_RESETTING&&window.TOPS_LOAD)TOPS_LOAD.set(p,tip);else paintOld(p,tip);};
 /* requests to the game's server, so a reset waits for them and knows if one failed */
 const NQ={n:0,fail:0};
-if(window.fetch&&!window.fetch.__rs){const F=window.fetch;window.fetch=function(u){let url='';try{url=String((u&&u.url)||u);}catch(e){}if(!/supabase\.co/.test(url))return F.apply(this,arguments);NQ.n++;
+if(window.fetch&&!window.fetch.__rs){const F=window.fetch;window.fetch=function(u){let url='';try{url=String((u&&u.url)||u);}catch(e){}if(!/supabase\.co/.test(url)||/\/tops_log\b/.test(url))return F.apply(this,arguments);/* the recorder's own rows answer 409 when one was already kept: that is no reason to stay on a used page (26 Dec, Hayden's semi-final) */NQ.n++;
   return F.apply(this,arguments).then(r=>{NQ.n--;if(!r.ok)NQ.fail++;return r;},e=>{NQ.n--;NQ.fail++;throw e;});};window.fetch.__rs=1;}
 const off=()=>{try{return !!(window.TOPS_q20has&&TOPS_q20has('noreset'));}catch(e){return false;}};
 const live=()=>typeof S!=='undefined'&&S&&!S.done;
@@ -29,7 +29,17 @@ const live=()=>typeof S!=='undefined'&&S&&!S.done;
    whatever he was reading. Every match still starts on a fresh page, but the reload now waits for the next start (ENG-RESET-ALL below), where a loading screen with the next opponent
    on it belongs anyway. Same saves-first rules, same fallback. */
 const QUIET=(()=>{try{const v=new URLSearchParams(location.search).get('quietreset');if(v==='0'||v==='1')localStorage.setItem('tops_quietreset',v);return localStorage.getItem('tops_quietreset')!=='0';}catch(e){return true;}})();
-let played=false,lastOnline=false,busy=false,watchT=null;
+let played=false,lastOnline=false,busy=false,watchT=null,glLost=false;
+/* THE PHONE DROPPED THE GRAPHICS (26 Dec: Hayden's semi-final had black players and darts; the iPhone threw the WebGL context away at the end of the quarter-final and three.js could not put every picture back).
+   Nothing on this page can be trusted to look right again, so a fresh page comes at the first safe moment: from the hub without waiting for the next start, or, in a Circuit match that is kept (sgLive), at once: the
+   hub then offers to resume it. Never online. One mid-match reload in three minutes, so a phone that keeps losing it is not sent round in circles. */
+const LK='tops_gl_reload';
+function onLost(){glLost=true;try{if(live())setTimeout(midMatch,1200);}catch(e){}}
+function midMatch(){try{if(document.visibilityState!=='visible'){document.addEventListener('visibilitychange',()=>setTimeout(midMatch,600),{once:true});return;}
+ if(!live()||busy||off()||lastOnline||S.online||window.__noGL||(window.NET&&NET.room)||!S.s3)return;if(Date.now()-(+sessionStorage.getItem(LK)||0)<180000)return;
+ const rec=typeof sgLiveRead==='function'&&sgLiveRead();if(!rec||!rec.s3||!(window.TOPS_S3&&TOPS_S3._liveOk&&TOPS_S3._liveOk(rec)))return;sessionStorage.setItem(LK,String(Date.now()));busy=true;bar(.1,'Picking your match back up');
+ try{persist();}catch(e){}try{window.TOPS_LOG&&TOPS_LOG.log('gl_reload',{at:'match'});}catch(e){}setTimeout(()=>location.reload(),250);}catch(e){busy=false;}}
+setTimeout(()=>{try{const cv=V&&V._qa&&V._qa.canvas?V._qa.canvas():document.querySelector('canvas');if(cv)cv.addEventListener('webglcontextlost',onLost);}catch(e){try{const cv=document.querySelector('canvas');if(cv)cv.addEventListener('webglcontextlost',onLost);}catch(x){}}},0);
 const RS=window.TOPS_RESET={state:()=>({played:played&&(!QUIET||busy),/* what the hub's own pop-ups wait on: no reload is coming while the player is on it */owed:played,quiet:QUIET,busy,off:off(),pending:!!watchT}),progress:(p,t)=>bar(p,t),last:null};
 
 /* ---- after a match: wait for a clear hub, then save and reload ---- */
@@ -42,7 +52,7 @@ function watch(){if(watchT)clearInterval(watchT);const t0=Date.now();let clearSi
   /* Gene's phone (6 Dec): the hub counted as clear for 2.5 s before a slow result screen had drawn, so the reload came first and the recap, level-up and cards never showed. While the finished match is still the current one (the result Continue hands it on), wait for it: Continue, Quit and every other way out hand it on (S = null), and nothing reloads while a recap is still due. */
   if(typeof S!=='undefined'&&S&&S.done&&!S.online){clearSince=0;return;}
   if(Date.now()-t0>3600000||!played){clearInterval(watchT);watchT=null;return;}
-  if(hubClear()&&!(window.C3&&C3.pending&&C3.pending())){if(!clearSince)clearSince=Date.now();if(Date.now()-clearSince>=2500){clearInterval(watchT);watchT=null;if(QUIET){try{window.TOPS_LOG&&TOPS_LOG.log('reset_held',{});}catch(e){}}else go('match');}}else clearSince=0;}catch(e){}},300);}
+  if(hubClear()&&!(window.C3&&C3.pending&&C3.pending())){if(!clearSince)clearSince=Date.now();if(Date.now()-clearSince>=2500){clearInterval(watchT);watchT=null;if(QUIET&&!glLost){try{window.TOPS_LOG&&TOPS_LOG.log('reset_held',{});}catch(e){}}else go('match');}}else clearSince=0;}catch(e){}},300);}
 const hubClear=()=>{try{if(document.visibilityState!=='visible')return false;const rbOn=!!document.getElementById('rbApp')&&!document.getElementById('rbApp').hidden;if(!rbOn&&$('hub').hidden)return false;
   if(document.getElementById('rbMenuSheet'))return false;if(document.querySelector('#result:not([hidden]),#perk:not([hidden]),#msg:not([hidden]),#lvFirst,.tcpk,.tc-sheet,#c3rw:not([hidden]),#rbApp.rb-resmode'))return false;/* the reward card, and the rebrand's Result screen drawn inside #rbApp over it */const hp=document.getElementById('hubPop');if(hp&&!hp.hidden&&hp.getClientRects().length)return false;
   const W=innerWidth,H=innerHeight;return [[W/2,H/2],[W/2,H*.25],[W/2,H*.8]].every(([x,y])=>{const e=document.elementFromPoint(x,y);return !!(e&&(e.closest('#rbApp')||e.closest('#hub')));});}catch(e){return false;}};
