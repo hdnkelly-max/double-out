@@ -40,7 +40,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     const p2 = await H.open('prod', ''); await H.fake(p2); await H.signIn(p2, U.u6); await H.settle(p2);
     const d2 = await p2.evaluate(() => Object.assign((() => { const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a < b ? -1 : 1)) : x); const c = career(); return { bank: c.bank, tier: c.home && c.home.tier, hist: c.circuit.history.length, mlog: (c.circuit.mlog || []).length, live: canon(c.circuit.live || null), bets: canon({ b: c.circuit.bets || [], l: c.circuit.betlog || [] }) }; })(), { key: TOPS_SAVE_NS.key }));
     ok(JSON.stringify(Object.assign({}, d2, { key: undefined })) === JSON.stringify(server) && d2.key === 'doubleout_s5:' + U.u6, '7 the second device adopts the cloud copy, on its own account slot', { d2, server });
-    ok(!(await H.conflicts(U.u6)).length, '7 no conflict copies'); ok((await s3fp()) === fp0, '8 Season 3 unchanged');
+    ok(!(await H.conflicts(U.u6)).length, '7 no conflict copies', (await H.conflicts(U.u6)).map(x => [x.reason, Object.keys(x.data).length, x.data.career && x.data.career.bank, x.data.name])); ok((await s3fp()) === fp0, '8 Season 3 unchanged');
   } catch (e) { return H.crash(e); }
   return H.done('end to end: a new account starts Season 4, books, bets, plays a match to the end, buys a home step; the server matches the device; a reload and a second device get it all back; no conflicts; Season 3 unchanged');
 })();
