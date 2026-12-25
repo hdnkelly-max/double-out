@@ -67,7 +67,7 @@ html.look:not(#_) #rbApp{
   .s4h-skip{width:100%;min-height:48px;border:0;border-radius:var(--lk-r);background:var(--lk-raised);color:var(--lk-text);padding:8px 16px}
   .lk-cities button{justify-content:flex-start;gap:10px;min-height:76px;padding:6px 10px 6px 6px}.lk-cities img{flex:none;width:48px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}.lk-cities .t{display:flex;flex-direction:column;gap:5px;min-width:0;align-items:flex-start}.lk-cities small{font:600 14px/1 var(--lk-body);color:var(--lk-muted)}
   .lk-cup{flex:none;width:44px;height:56px;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}.lk-cup.no{filter:brightness(.62) saturate(.5)}
-  .lk-ev .cp{position:absolute;z-index:1;right:4px;bottom:-6px;height:214px;width:auto;filter:drop-shadow(0 12px 12px rgba(0,0,0,.7))}.lk-ev.has-cup .hd{right:128px}
+  .lk-ev .cp{position:absolute;z-index:1;right:4px;bottom:-6px;height:214px;width:auto;filter:drop-shadow(0 12px 12px rgba(0,0,0,.7))}.lk-ev.has-cup .hd{right:128px}.lk-ev.has-cup h2{font-size:49px}   /* CHAMPIONSHIP on one line beside the cup */
   /* sponsor row (tc/s4spons.js) */
   .s4sp{margin:0;padding:0;border:0;background:none}
   /* ---------- results ---------- */
@@ -228,7 +228,7 @@ html.look:not(#_) #rbApp{
   .lk-flow{display:flex;gap:6px;height:128px}.lk-flow span{flex:1;display:grid;grid-template-rows:var(--up) var(--dn);gap:2px}.lk-flow i{display:block;min-height:2px}.lk-flow .in{align-self:end;border-radius:3px 3px 0 0;background:var(--lk-green)}.lk-flow .out{align-self:start;border-radius:0 0 3px 3px;background:#4a4e57}
   .lk-money .net{flex:none;font:400 24px/1 var(--lk-disp)}.lk-v .net.pos{color:var(--lk-green)}.lk-v .net.neg{color:var(--lk-text)}
 }
-@media (max-width:374px){html.look:not(#_) #rbApp{.lk-lad .nm{font-size:32px}.lk-lad{height:156px}.lk-ev h2{font-size:48px}.lk-ev .pic{height:204px}.lk-me{height:330px}.lk-me h2{font-size:52px}.lk-me img{height:460px}.lk-me img.cast{height:334px;bottom:-22px}.lk-avg b,.lk-cash>b{font-size:84px}.lk-facts{gap:12px 20px}.lk-stage .cap b{font-size:34px}}}
+@media (max-width:374px){html.look:not(#_) #rbApp{.lk-lad .nm{font-size:32px}.lk-lad{height:156px}.lk-ev h2{font-size:48px}.lk-ev.has-cup h2{font-size:42px}.lk-ev .pic{height:204px}.lk-me{height:330px}.lk-me h2{font-size:52px}.lk-me img{height:460px}.lk-me img.cast{height:334px;bottom:-22px}.lk-avg b,.lk-cash>b{font-size:84px}.lk-facts{gap:12px 20px}.lk-stage .cap b{font-size:34px}}}
 /* ---------- wide: two columns, pictures keep to their column ---------- */
 @media (min-width:1000px) and (min-height:560px){
   html.look:not(#_) #rbApp{

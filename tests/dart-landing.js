@@ -116,6 +116,7 @@ for(const [lab,seq,rr,ang,td] of irr){
 if(n&&checked/n<.9)fails.push('only '+checked+' of '+n+' throws were continuity-checked (need >= 90%)');
 if(pe.length)fails.push('page errors: '+pe.slice(0,2).join(' | '));
 const mx=k=>Math.max(...res.filter(r=>r[k]!==undefined).map(r=>r[k]));
+{const bad=await p.evaluate(()=>window.TOPS_BADHAND||null).catch(()=>null);/* the landing is right either way, but a hand that reads as no number is a fault of the figure's pose: said here, and a failure */if(bad)fails.push('a hand position was not a number: '+bad);}
 console.log('dart-landing',fails.length?'FAIL':'PASS','throws:',n,'continuity-checked:',checked+'/'+n,'unchecked(<'+MINFR+' frames):',skipped,'thresholds:',JSON.stringify({tipMm:TIP_MM,poseDeg:POSE_DEG,endSpeedX:SPEED_X,minFrames:MINFR,dtMs:DT,flightMs:FLY_MS}),'worst:',JSON.stringify({handoffMm:mx('handoffMm'),handoffDeg:mx('handoffDeg'),lastAng:mx('lastAng'),lastMm:mx('lastMm'),ratioAng:mx('ratioAng'),ratioMm:mx('ratioMm'),maxFrameMm:mx('maxFrameMm'),maxFrameDeg:mx('maxFrameDeg'),minSteps:Math.min(...res.map(r=>r.steps))}));
 if(fails.length){const cat={};fails.forEach(f=>{const k=f.replace(/^[^:]*: /,'').replace(/[-0-9.]+/g,'#').slice(0,60);(cat[k]=cat[k]||[]).push(f);});for(const k in cat)console.log(cat[k].length+' x '+k+'  e.g. '+cat[k][0]);}
 await b.close();process.exit(fails.length?1:0);})()

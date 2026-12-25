@@ -169,7 +169,7 @@
     add({ kind: 'numbers', k: 'The numbers', t: `${won} won, ${Math.max(0, played - won)} lost`, rows: [['Titles', tt.length], ['Best leg', s.bl ? s.bl + ' darts' : null], ['Biggest finish', s.hc || null], ['180s', Math.max(s.t180, cc.t180 | 0) || null], ['Best night', s.best ? s.best.ma.toFixed(1) : null], ['Longest run', s.run > 1 ? s.run + ' wins' : null]].filter(r => r[1] != null) });
     add({ kind: 'money', k: 'The money', t: '$' + Math.round(prize).toLocaleString('en-NZ'), x: `$${Math.round(cost).toLocaleString('en-NZ')} of it went on entries, petrol, ferries and flights.` });
     add({ kind: 'cast', k: 'With thanks to', t: plural(beat.length, 'person', 'people') + ' you had to beat', rows: beat.slice(0, 24).map((n, i) => ({ n, r: ROLE[(hash(n) + i) % ROLE.length] })) });
-    if (last) add({ kind: 'final', k: 'Alexandra Palace', t: 'World Champion', x: fl ? `${fl.opp}, in the final, ${(fl.sets || fl.lg).join(' to ')}.` : 'Nobody left.', opp: fl ? fl.opp : null, n: out.n });
+    if (last) add({ kind: 'final', k: 'Alexandra Palace', t: 'World Champion', x: fl ? `${fl.opp}, in the final, ${(fl.sets || fl.lg).join(' to ')}. Jonno: “From a Thursday fill-in at the Kauri. Unreal.”` : 'Nobody left.', opp: fl ? fl.opp : null, n: out.n });
     add({ kind: 'next', k: 'What now', t: 'Champion’s Year', x: 'They all lift their game for you now. There is an invitational only champions get asked to, four other majors, and in 52 weeks somebody comes to take this off you.' });
     return out;
   }

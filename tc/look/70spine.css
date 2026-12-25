@@ -77,3 +77,34 @@ html.look .lk-lad{cursor:pointer}
 @media (prefers-reduced-motion:reduce){html.look .sp *{animation:none!important}html.look .sp-roll{overflow-y:auto}}
 /* The Run (three lives, draft a card, the old Season 2 ladder) leaves the front door in Season 5: one career, one way in. Its code stays for the archive. */
 html.look #btnRun{display:none!important}
+
+/* parcels, offers and invitations wait for the story to finish (70spine.js, gate) */
+html.look.sp-story :is(#s4spParcel,#s4spSheet,.tc-poster){display:none!important}
+
+/* the stat points page in the season's own clothes: the room at the top, cream numbers, one red button (words, numbers and taps: tc/s4form.js) */
+html.look:not(#_) #perk.s4fm{padding:0;align-items:stretch;overflow:auto;background:#0B0C0E}
+html.look:not(#_) #perk.s4fm::before{content:"";position:absolute;inset:0 0 auto;height:46vh;background:linear-gradient(180deg,rgba(11,12,14,.35),#0B0C0E 96%),var(--sp-room,none) 50% 30%/cover no-repeat;pointer-events:none}
+html.look:not(#_) #perk.s4fm .panel{--hd:var(--lk-disp);--hb:var(--lk-body);--gain:#3FBF7F;position:relative;width:100%;max-width:640px!important;max-height:none;min-height:100dvh;margin:0 auto;padding:calc(26px + env(safe-area-inset-top,0px)) 20px 0!important;border:0;border-radius:0;box-shadow:none;background:none!important;overflow:visible}
+html.look:not(#_) #perk.s4fm .fm-big{align-items:flex-start;text-align:left;margin:0 0 8px}
+html.look:not(#_) #perk.s4fm :is(.fm-kick,.fm-big .fm-kick){font:600 15px/1.2 var(--lk-body);letter-spacing:0;text-transform:none;color:#A6A8AE}
+html.look:not(#_) #perk.s4fm .fm-n{font:400 104px/.84 var(--lk-disp);color:#F4F0E8;text-shadow:none}html.look:not(#_) #perk.s4fm .fm-n.done{color:#3FBF7F}
+html.look:not(#_) #perk.s4fm .fm-nl{font:400 34px/1 var(--lk-disp);letter-spacing:.01em;color:#F4F0E8}
+html.look:not(#_) #perk.s4fm :is(.fm-hint,.fm-eff,.fm-sub,.fm-cap,.fm-fire,.fm-hot,.fm-gotl,.fm-mx){font-family:var(--lk-body);font-size:14px;letter-spacing:0;text-transform:none}
+html.look:not(#_) #perk.s4fm .fm-hint{max-width:34ch;font-weight:400;color:#A6A8AE}
+html.look:not(#_) #perk.s4fm .fm-cards{display:block}
+html.look:not(#_) #perk.s4fm .fm-card{margin:0;padding:0;border:0;border-top:1px solid rgba(255,255,255,.08);border-radius:0;background:none;box-shadow:none}
+html.look:not(#_) #perk.s4fm .fm-tap{width:100%;padding:16px 0;border:0;border-radius:0;background:none;box-shadow:none}
+html.look:not(#_) #perk.s4fm .fm-ct b{font:400 26px/1 var(--lk-disp);letter-spacing:.01em;color:#F4F0E8}
+html.look:not(#_) #perk.s4fm .fm-g{padding:0;border-radius:0;background:none;box-shadow:none;font:400 28px/1 var(--lk-disp);color:#3FBF7F}
+html.look:not(#_) #perk.s4fm .fm-vn{font:400 22px/1 var(--lk-disp);color:#A6A8AE}html.look:not(#_) #perk.s4fm .fm-vn b{color:#F4F0E8;font-weight:400}
+html.look:not(#_) #perk.s4fm .fm-svg [stroke="#f3d77a"]{stroke:#F4F0E8}
+html.look:not(#_) #perk.s4fm .row2{position:sticky;bottom:0;margin:12px -20px 0;padding:10px 20px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(11,12,14,0),#0B0C0E 26%)}
+html.look:not(#_) #perk.s4fm #btnPerkLater{min-height:56px;border:0;border-radius:var(--lk-r);background:#1D2025;color:#F4F0E8;font:400 24px/1 var(--lk-disp)!important;letter-spacing:.02em}
+html.look:not(#_) #perk.s4fm #btnPerkLater[data-fm="go"]{background:#E2232A}
+
+/* achievements slid half off the left edge: the older centring (translateX) was still on under the new left and right */
+html.look:not(#_) #achToasts{transform:none;width:auto}
+html.look .sp .sp-tx .sp-go{margin-top:20px}
+/* Continue stands on a solid strip down to the edge of the screen: no words showing above or under it */
+html.look:not(#_) #rbApp.s4rs .s4rs-scr .rbw-pin{padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px))!important;background:#0B0C0E!important;box-shadow:0 -1px 0 rgba(255,255,255,.08),0 80px 0 80px #0B0C0E!important;clip-path:inset(-1px 0 -160px 0)}
+html.look:not(#_) #perk.s4fm:not([hidden]){display:block}   /* it was centred, which cut the number off the top of a long page */
