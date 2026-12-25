@@ -58,17 +58,17 @@ function createNet(opt) {
     let b = null; try { b = q.postDataJSON(); } catch (e) {} const pth = u.pathname; N.calls.push({ who: phone.id, m: q.method(), p: pth.replace('/rest/v1', ''), b });
     await new Promise(r => setTimeout(r, opt.latency));
     if (/\/realtime\/v1\/api\/broadcast/.test(pth)) { ((b && b.messages) || []).forEach(m => cast('realtime:' + m.topic, { type: 'broadcast', event: m.event, payload: m.payload }, null, phone)); return out(202); }
-    if (/\/auth\/v1\//.test(pth)) return /user/.test(pth) && phone.user ? out(200, session(phone.user).user) : out(200, phone.user ? session(phone.user) : {});
+    if (/\/auth\/v1\/token/.test(pth) && phone.expired) return out(400, { code: 400, error_code: 'refresh_token_not_found', msg: 'Invalid Refresh Token: Refresh Token Not Found' }); /* his sign-in ran out */ if (/\/auth\/v1\//.test(pth)) return /user/.test(pth) && phone.user ? out(200, session(phone.user).user) : out(200, phone.user ? session(phone.user) : {});
     const rpc = /\/rpc\/(\w+)/.exec(pth); if (rpc) { const f = RPC[rpc[1]]; if (!f || (/^tops_ref/.test(rpc[1]) && !opt.ref)) return out(404, { message: 'no function' }); return out(200, clone(f(b || {}, phone.user && phone.user.id) || null)); }
     const tb = pth.split('/').pop();
     if (tb === 'tops_mp_results') { if (q.method() === 'POST') { (Array.isArray(b) ? b : [b]).forEach(r => { if (opt.uniq && r.mid && N.tables.tops_mp_results.some(x => x.mid === r.mid)) return; N.tables.tops_mp_results.unshift(Object.assign({ created_at: new Date().toISOString() }, r)); }); return out(201); } return out(200, N.tables.tops_mp_results.slice(0, 500)); }
     if (tb === 'tops_saves_s4') { const id = (u.searchParams.get('user_id') || '').replace('eq.', ''), r = N.tables.saves[id]; const one = /vnd\.pgrst\.object/.test(q.headers().accept || ''); return one && !r ? out(406, { code: 'PGRST116', details: 'The result contains 0 rows', message: 'none' }) : out(200, one ? r : r ? [r] : []); }
     if (/^tops_players/.test(tb)) return out(200, opt.lb); if (q.method() === 'GET') return out(200, []); return out(201); }
   // ---------- one phone ----------
-  N.attach = async (ctx, o) => { const phone = N.phones[o.id] = { id: o.id, user: o.user || null, cut: false, dead: false, socks: new Set(), ctx };
+  N.attach = async (ctx, o) => { const phone = N.phones[o.id] = { id: o.id, user: o.user || null, expired: !!o.expired, cut: false, dead: false, socks: new Set(), ctx };
     await ctx.route(u => !/^(127\.0\.0\.1|localhost)$/.test(u.hostname) && /^https?:$/.test(u.protocol), async r => { const u = r.request().url(); if (/jsdelivr.*supabase-js/.test(u)) return r.fulfill({ status: 200, contentType: 'text/javascript', body: LIB }); if (/supabase\.co/.test(u)) return rest(phone, r); if (!/fonts\.g|cdnjs|youtube|ytimg|jsdelivr/.test(u)) N.blocked.push(u.slice(0, 160)); return r.abort(); });
     await ctx.routeWebSocket(/.*/, ws => { if (!/supabase\.co\/realtime/.test(ws.url())) { N.blocked.push(ws.url()); ws.close(); return; } if (phone.cut || phone.dead || N.down) { ws.close({ code: 1006 + 2000, reason: 'cut' }); return; } sock(phone, ws); });
-    if (phone.user) { const s = JSON.stringify(session(phone.user)); await ctx.addInitScript(s => { try { if (!localStorage.getItem('sb-thyirfwoqkshsaqowdpe-auth-token')) localStorage.setItem('sb-thyirfwoqkshsaqowdpe-auth-token', s); } catch (e) {} }, s); }
+    if (phone.user) { const s = JSON.stringify(phone.expired ? Object.assign(session(phone.user), { expires_at: 1.6e9, expires_in: 0 }) : session(phone.user)); await ctx.addInitScript(s => { try { if (!localStorage.getItem('sb-thyirfwoqkshsaqowdpe-auth-token')) localStorage.setItem('sb-thyirfwoqkshsaqowdpe-auth-token', s); } catch (e) {} }, s); }
     return phone; };
   N.cut = id => { const p = N.phones[id]; p.cut = true; [...p.socks].forEach(s => { s.gone(); try { s.ws.close({ code: 3001, reason: 'cut' }); } catch (e) {} }); };
   N.mend = id => { const p = N.phones[id]; p.cut = false; p.dead = false; };

@@ -14,7 +14,7 @@ async function rig(o) {
   // one phone. user: a USERS key (signed in with Google) or null; name: the saved name; fresh: nothing stored at all (a mate who has never opened the game)
   R.phone = async (id, p) => { p = Object.assign({ user: null, name: null, fresh: false, w: o.w, h: o.h }, p || {});
     const ctx = await b.newContext({ viewport: { width: p.w, height: p.h }, deviceScaleFactor: o.dsf, hasTouch: true, isMobile: p.w < 700, serviceWorkers: 'block' });
-    await net.attach(ctx, { id, user: p.user ? USERS[p.user] : null });
+    await net.attach(ctx, { id, user: p.user ? USERS[p.user] : null, expired: p.expired });
     if (!p.fresh) await ctx.addInitScript(() => { try { ['tops_s3_welcome', 'tops_s3_firstnight'].forEach(k => localStorage.setItem(k, '1')); sessionStorage.setItem('tcWalkSeen', '1'); } catch (e) {} });
     await ctx.addInitScript(() => { window.TOPS_DEBUGHOOKS = true; });
     /* nodraw: the whole game runs as it is, page, engine, network and frame loop, and only the calls that paint triangles do nothing. The rules then run at a phone's speed on a machine with no graphics card. It proves nothing about how anything looks or how fast it draws */
