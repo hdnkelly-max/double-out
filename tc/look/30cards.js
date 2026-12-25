@@ -12,14 +12,15 @@
   const D = root.TC_DATA; if (!D) return;
   const BASE = 's4/look/cards/', BY = {}, FILE = { power: 'taylor', nuke: 'littler', green: 'mvg', kev_s4: 'kev' };
   D.CARDS.forEach(c => { BY[c.id] = c; });
-  /* the build lists every file under s4/look (TOPS_LOOK_FILES). A card not re-shot yet keeps its old picture inside the new frame, so the binder is one set of cards either way */
+  /* the build lists every file under s4/look (TOPS_LOOK_FILES). A card not re-shot yet shows the new card back over its name plate, never its old picture (critic, 24 Dec) */
+  const BACK = 's4/look/props/misc/card_back.webp', OLDOK = !(root.TOPS_LOOK_FILES || []).includes('props/misc/card_back.webp');
   const F = new Set((root.TOPS_LOOK_FILES || []).filter(f => /^cards\//.test(f))), at = (id, k) => 'cards/' + (k ? k + '/' : '') + id + '.webp';
   const has = id => !!BY[id] && F.has(at(id, 't'));
   /* pictures shot with the moulding and the brass plate already in them (epic and legendary finals); the others get a plate drawn over them */
   const BOXED = new Set([]), boxed = d => BOXED.has(d.id);
   const ver = f => { const h = (root.TOPS_LV || {})['s4/look/' + f]; return 's4/look/' + f + (h ? '?v=' + h : ''); };
   /* k: 't' thumb, '' full size (falls back to the thumb until the big one has landed), 'd' nearness mask or null */
-  const url = (id, k) => { if (!has(id)) return k === 'd' ? null : root.TOPS_S3_IMG ? root.TOPS_S3_IMG(BY[id].art) : BY[id].art; const f = at(id, k); return F.has(f) ? ver(f) : k === 'd' ? null : ver(at(id, 't')); };
+  const url = (id, k) => { if (!has(id)) return k === 'd' ? null : !OLDOK ? ver(BACK.slice(8)) : root.TOPS_S3_IMG ? root.TOPS_S3_IMG(BY[id].art) : BY[id].art; const f = at(id, k); return F.has(f) ? ver(f) : k === 'd' ? null : ver(at(id, 't')); };
   const RAR = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary' };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -126,6 +127,6 @@
   }
   /* every place that asks for a card picture by its old address gets the new one (small screens' wall frames, shelves, recaps) */
   const M = /^(?:s3\/(?:v3\/)?)?assets\/cards\/art\/([\w-]+)\.webp(?:\?.*)?$/;
-  root.TOPS_CARD_URL = p => { const m = M.exec(p); if (!m) return null; const id = FILE[m[1]] || m[1]; return has(id) ? url(id, 't') : null; };
+  root.TOPS_CARD_URL = p => { const m = M.exec(p); if (!m) return null; const id = FILE[m[1]] || m[1]; return has(id) ? url(id, 't') : BY[id] && !OLDOK ? ver(BACK.slice(8)) : null; };
   root.TOPS_CARD = { on: true, render, html, make, fill, url, has, live, SET, stamp };
 })(window);

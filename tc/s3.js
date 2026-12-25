@@ -10,6 +10,7 @@
   const L=(k,d)=>{try{window.TOPS_LOG&&TOPS_LOG.log(k,d);}catch(e){}};
   const START_BANK=60;
   const SS=()=>(typeof S!=='undefined'&&S)||null;/* S is a top-level let in game4, not a window property */
+  const S5=!!(window.TOPS_LAUNCH&&TOPS_LAUNCH.season>=5),SNO=S5?TOPS_LAUNCH.season:3;/* the season a result belongs to (tc/s5/launch.js); Season 4 stamped 3, and the live saves are full of it */
   function circ(){const c=career();if(!c||c.run)return null;if(!c.circuit){c.circuit=C().newCareer({bank:c.bank||START_BANK});c.bank=c.circuit.bank;c.tier=0;}return c.circuit;}
   // the game's bank is the one bank: copy in before an engine call, back out after
   function sync(fn){const c=career(),k=circ();if(!k)return null;k.bank=c.bank||0;try{/* sponsor retainers (doc 153, ?spret=1): the engine reads who is signed from here; derived each call, never saved as truth */if(C().retOn&&C().retOn())k.ret=save&&save.sponsor?{id:String(save.sponsor)}:null;}catch(e){}const r=fn(k);c.bank=k.bank;c.tier=k.level;return r;}
@@ -97,7 +98,7 @@
     try{recordBests();}catch(e){}try{checkFeats();}catch(e){}
     const was=c.circuit.level;const r=sync(k=>C().result(k,!!S.won))||{};
     if(r.done){/* trophy records from day one (Overseer 08:12, for the trophy cabinet later): every finished event keeps its date; wins and finals also go in titles */
-      try{const k=c.circuit,h=k.history[k.history.length-1];if(h){h.date=new Date().toISOString();h.season=3;}if(r.fin==='W'||r.fin==='F'){const e=C().eventOf(S.s3.id);(k.titles=k.titles||[]).push({ev:e.id,n:e.n,level:e.level,season:3,finish:r.fin,prize:r.prize||0,date:new Date().toISOString()});}}catch(e){}
+      try{const k=c.circuit,h=k.history[k.history.length-1];if(h){h.date=new Date().toISOString();h.season=SNO;}if(r.fin==='W'||r.fin==='F'){const e=C().eventOf(S.s3.id);(k.titles=k.titles||[]).push({ev:e.id,n:e.n,level:e.level,season:SNO,finish:r.fin,prize:r.prize||0,date:new Date().toISOString()});}}catch(e){}
       if(r.ret){try{const d={amount:r.ret,sponsor:r.retBy,week:c.circuit.week-1,level:was,total:c.circuit.retTotal|0};/* through TOPS_EVENTS so it is also in recent()/last() for a UI that mounts late (Quality, 10 Dec); the bare window event only when the events module is absent */if(window.TOPS_EVENTS&&TOPS_EVENTS._emit)TOPS_EVENTS._emit('tops-retainer-paid',d);else window.dispatchEvent(new CustomEvent('tops-retainer-paid',{detail:d}));}catch(e){}}
       S.earned=r.prize||0;if(r.up&&r.up.to>was)S.after='promo';if(r.up&&r.up.champion)S.after='champion';}
     try{S.s3xp=(window.C3&&C3.s3MatchXP)?C3.s3MatchXP():null;}catch(e){S.s3xp=null;}/* CAR-XP: player XP + levels, no cash (career3.js) */
@@ -110,8 +111,9 @@
   // ---- Best Leg, Season 3: the board's best_leg (fewest darts in a won leg) lives in tops_players_s3; the view tops_bestleg_s3 ranks it
   const rest=async(path)=>{const r=await fetch(LB.url+'/rest/v1/'+path,{headers:{'apikey':LB.key,'Authorization':'Bearer '+LB.key}});if(!r.ok)throw new Error(path+' '+r.status);return r.json();};
   let recCache=null;
-  const BESTLEG={async table(){const me=(save.lb&&save.lb.id)||null;const rows=await rest('tops_bestleg_s3?select=name,darts,at&order=darts.asc,at.asc&limit=50');const myName=(typeof lbName==='function'?lbName():save.name)||'';return rows.map(r=>({name:r.name,you:r.name===myName,darts:r.darts,at:r.at}));},
-    async record(){const rows=await rest('tops_bestleg_s3?select=name,darts,at&order=darts.asc,at.asc&limit=1');recCache=rows[0]||null;return recCache;}};
+  const BLV=(window.TOPS_SAVE_NS&&TOPS_SAVE_NS.bestleg)||'tops_bestleg_s3';/* this season's own table, from Season 5 on */
+  const BESTLEG={async table(){const me=(save.lb&&save.lb.id)||null;const rows=await rest(BLV+'?select=name,darts,at&order=darts.asc,at.asc&limit=50');const myName=(typeof lbName==='function'?lbName():save.name)||'';return rows.map(r=>({name:r.name,you:r.name===myName,darts:r.darts,at:r.at}));},
+    async record(){const rows=await rest(BLV+'?select=name,darts,at&order=darts.asc,at.asc&limit=1');recCache=rows[0]||null;return recCache;}};
   // fetch the record at match start; when a won 501 leg beats or equals it, tell the screens (Experience draws the moment)
   if(typeof beginMatch==='function'){const _bm=beginMatch;beginMatch=function(o){const r=_bm.apply(this,arguments);try{if(on()&&o&&o.mode==='career')BESTLEG.record().catch(()=>{});}catch(e){}return r;};}
   if(typeof endLeg==='function'){const _el=endLeg;endLeg=function(){try{if(on()&&SS()&&!S.practice&&!S.drill&&(S.start||501)===501&&(typeof ui!=='undefined'&&ui.mode==='career')&&S.lastLegWinner&&S.lastLegWinner!==S._s3leg){const me=S.p[0],w=S.lastLegWinner;S._s3leg=w;
@@ -121,9 +123,11 @@
 
   // ---- Season 1 and 2 history between the mates (view tops_history); null = "no data"
   const HISTORY={async rows(){const rows=await rest('tops_history?select=who,season,tier,title,best_avg,best_leg');const me=(typeof lbName==='function'?lbName():save.name)||'';const by={};
-    rows.forEach(r=>{const p=by[r.who]=by[r.who]||{name:r.who,you:r.who===me,s1:null,s2:null};const lv=r.tier==null?null:{level:r.tier,n:r.title||(typeof TIERS!=='undefined'&&TIERS[r.tier]?TIERS[r.tier].n:'Tier '+(r.tier+1))};
+    rows.forEach(r=>{const p=by[r.who]=by[r.who]||Object.assign({name:r.who,you:r.who===me},Object.fromEntries(Array.from({length:S5?SNO-1:2},(_,i)=>['s'+(i+1),null])));const lv=r.tier==null?null:{level:r.tier,n:r.title||(typeof TIERS!=='undefined'&&TIERS[r.tier]?TIERS[r.tier].n:'Tier '+(r.tier+1))};
       p['s'+r.season]={furthest:lv,bestAvg:r.best_avg!=null?+r.best_avg:null,bestLeg:r.best_leg!=null?+r.best_leg:null};});
-    return Object.values(by).sort((a,b)=>((b.s2&&b.s2.furthest?b.s2.furthest.level:-1)-(a.s2&&a.s2.furthest?a.s2.furthest.level:-1))||((b.s2&&b.s2.bestAvg||0)-(a.s2&&a.s2.bestAvg||0)));}};
+    const top=(p,k)=>Math.max(-1,...Object.keys(p).filter(x=>/^s\d+$/.test(x)).map(x=>{const v=p[x]&&p[x][k];return v==null?-1:k==='furthest'?v.level:+v;}));/* a player's best over every finished season */
+    if(!S5)return Object.values(by).sort((a,b)=>((b.s2&&b.s2.furthest?b.s2.furthest.level:-1)-(a.s2&&a.s2.furthest?a.s2.furthest.level:-1))||((b.s2&&b.s2.bestAvg||0)-(a.s2&&a.s2.bestAvg||0)));
+    return Object.values(by).filter(p=>p.name).sort((a,b)=>(top(b,'furthest')-top(a,'furthest'))||(top(b,'bestAvg')-top(a,'bestAvg')));}};
 
   // the match result's main button: in Season 3 it carries on the Circuit (next round of this event, or back to the Circuit screen),
   // never the Season 2 league's "Next fixture · Week n of 8". Experience restyles it; this keeps the flow right until then.

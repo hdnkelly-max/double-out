@@ -7,7 +7,13 @@ if(process.env.TOPS_GAME4_LAUNCH==='1'||process.env.TOPS_MAINT==='1')g4=require(
 const g=g4.replace('ENGINE',()=>eng);
 const head0=fs.readFileSync('head3.html','utf8'),body=fs.readFileSync('body4.html','utf8');
 /* S4 first open (Experience): the flag and the Season 4 loader/hold go in before the loader markup, so the first frame is already Season 4 */
-const s4boot=fs.existsSync('tc/s4boot.html')?fs.readFileSync('tc/s4boot.html','utf8').replace('__S4LOGO__',fs.existsSync('assets/ui/logo_tops.webp')?'data:image/webp;base64,'+fs.readFileSync('assets/ui/logo_tops.webp').toString('base64'):'assets/ui/logo_tops.webp'):'';
+/* THE SEASON 5 SWITCH is the next line, SEASON5_ON. ON for the release Hayden ordered (25 Dec: the season goes out with the look). ONE-LINE OFF: make it false and release.
+   ON: the page carries Season 4's launch and save files and Season 5's, and tc/s5/pick.js picks one pair: Season 4, as today, until the server says Season 5 is open. So a release can go
+   live before, during or after the launch steps (docs/look/SEASON5.md). OFF: Season 4's two files only, byte for byte.
+   For tests: TOPS_SEASON5=1 a page that is always Season 5, 0 the OFF page, auto the ON page. */
+const SEASON5_ON=true;
+const S5M=process.env.TOPS_SEASON5||(SEASON5_ON?'auto':'0'),SEASON5=S5M!=='0';
+const s4boot=fs.existsSync('tc/s4boot.html')?fs.readFileSync('tc/s4boot.html','utf8').replace('"__SEASON__"',SEASON5?'var(--ssn,"Season 4")':'"Season 4"').replace('__S4LOGO__',fs.existsSync('assets/ui/logo_tops.webp')?'data:image/webp;base64,'+fs.readFileSync('assets/ui/logo_tops.webp').toString('base64'):'assets/ui/logo_tops.webp'):'';
 const BUILD=String(Date.now());
 // ENG-RIGCACHE (Engine 19:40 + Experience): the update check used to re-download the whole page (6.5 MB, no-store) on every load and every
 // between-match reset. It now reads version.json (a few bytes, written by this build, so it always matches TOPS_BUILD), 3 s after the page
@@ -123,8 +129,12 @@ if(process.env.TOPS_MAINT==='1'&&(!launchSrc.trim()||!fs.existsSync('tc/rollover
 if(/const LAUNCH_ON = true;/.test(launchSrc)&&(!fs.existsSync('tc/rollover.js')||!fs.readFileSync('tc/rollover.js','utf8').trim()))throw new Error('build: the launch needs tc/rollover.js');
 /* fail closed (ChatGPT impl r1 P1-6): tools/launch/game4_launch.js gate() */
 if(launchSrc)launchSrc=require('./tools/launch/game4_launch.js').gate(launchSrc,g4,process.env.TOPS_GAME4_LAUNCH==='1',process.env.TOPS_MAINT==='1');
-const s4lh=launchSrc?`<script>${launchSrc}</script>\n`:'';
-const s4l=fs.existsSync('tc/rollover.js')?`<script>${fs.readFileSync('tc/rollover.js','utf8')}</script>\n`:'';
+/* Season 5's pair beside Season 4's, each through the same gate */
+const s5two=(five,four)=>SEASON5?`if(window.TOPS_GO5){\n${five}\n}else{\n${four}\n}`:four;
+const s5launch=SEASON5?require('./tools/launch/game4_launch.js').gate(fs.readFileSync('tc/s5/launch.js','utf8'),g4,process.env.TOPS_GAME4_LAUNCH==='1',process.env.TOPS_MAINT==='1'):'';
+const s5pick=SEASON5?(()=>{const m=g4.match(/const LB=\{url:'([^']+)',key:'([^']+)'/);if(!m)throw new Error('build: no server address for tc/s5/pick.js');return `<script>${fs.readFileSync('tc/s5/pick.js','utf8').replace('__LBURL__',()=>m[1]).replace('__LBKEY__',()=>m[2]).replace('var FORCE = null;',()=>S5M==='1'?'var FORCE = true;':'var FORCE = null;')}</script>\n`;})():'';
+const s4lh=launchSrc?s5pick+`<script>${s5two(s5launch,launchSrc)}</script>\n`:'';
+const s4l=fs.existsSync('tc/rollover.js')?`<script>${s5two(SEASON5?fs.readFileSync('tc/s5/rollover.js','utf8'):'',fs.readFileSync('tc/rollover.js','utf8'))}</script>\n`:'';
 /* S4 older screens, set 1 (Engine; Experience wip/s4/redesign/set1): Title, Login, Play online, Menu, behind ?s4=1; last, so it wraps showTitle/showLogin/openMultiplayer after every other layer */
 const s4s1=fs.existsSync('tc/s4set1.js')?`<style>${fs.readFileSync('tc/s4set1.css','utf8')}</style>\n<script>${fs.readFileSync('tc/s4set1.js','utf8')}</script>\n`:'';
 const s4ev=fs.existsSync('tc/s4events.js')?`<script>${fs.readFileSync('tc/s4events.js','utf8')}</script>\n`:'';

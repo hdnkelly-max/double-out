@@ -231,7 +231,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     // one name, two players: Season 3 rows carry an opaque pid, so a second player with a name already on the wall gets their own frame
     const keyOf = r => { const k = slug(r.who), m = by[k]; if (!r.pid || !m || !m.pid || m.pid === r.pid) return k; let i = 2; while (by[k + '-' + i] && by[k + '-' + i].pid !== r.pid) i++; return k + '-' + i; };
     (rows || []).forEach(r => { if (!r || !r.who || !(r.matches > 0)) return; const key = keyOf(r); const m = by[key] = by[key] || { id: key, name: r.who, head: null, seasons: [] }; if (r.pid && !m.pid) m.pid = r.pid;
-      m.seasons.push({ s: r.season | 0, mixed: r.mixed === true, level: r.tier == null ? null : r.tier | 0, title: r.title || null, titles: r.titles != null ? r.titles | 0 : null, bestLeg: r.best_leg > 0 ? r.best_leg | 0 : null, n180: r.t180 != null ? r.t180 | 0 : null, hiCheckout: r.hf > 0 ? r.hf | 0 : null, worldsFurthest: r.worlds || (/^World Champ/i.test(r.title || '') ? 'W' : null),
+      m.seasons.push({ s: r.season | 0, mixed: r.mixed === true, level: r.tier == null ? null : r.tier | 0, title: r.title || null, titles: r.titles != null ? r.titles | 0 : null, bestLeg: r.best_leg > 0 ? r.best_leg | 0 : null, n180: r.t180 != null ? r.t180 | 0 : null, hiCheckout: r.hf > 0 ? r.hf | 0 : null, worldsFurthest: r.worlds || ((r.season | 0) < 4 && /^World Champ/i.test(r.title || '') ? 'W' : null), rank: r.rank > 0 ? r.rank | 0 : null, trophies: r.trophies != null ? r.trophies | 0 : null, worldsWon: r.worlds_won | 0,
         matches: r.matches | 0, wins: r.wins != null ? r.wins | 0 : null, avg: r.avg > 0 ? r1(+r.avg) : null, bestAvg: r.best_avg > 0 ? r1(+r.best_avg) : null }); });
     if (me.name) { const id = slug(me.name); const m = by[id] = by[id] || { id, name: me.name, head: null, seasons: [] }; m.you = true;
       (me.seasons || []).forEach(s => { const i = m.seasons.findIndex(x => x.s === s.s); const row = Object.assign({ level: null, title: null, titles: null, bestLeg: null, n180: null, hiCheckout: null, worldsFurthest: null }, i >= 0 ? m.seasons[i] : {}, Object.fromEntries(Object.entries(s).filter(([kk, v]) => v != null && !(v === 0 && i >= 0 && m.seasons[i][kk] > 0)))   // a 0 from the save never hides the server's count
@@ -263,7 +263,7 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
     return { name: name || null, level, levelName: LEVEL_NAME[level] || null, titles: wins, bestLeg: b.leg > 0 && b.leg < 99 ? b.leg : null, n180: c.t180 | 0, worldsFurthest: wf, worldsName: wf ? FIN_NAME[wf] : null, events: hist.length }; }
   // the server's Season 3 summary (tops_s3_mine) in s3Summary's shape
   const fromArchive = a => a ? { name: a.name || null, level: a.level | 0, levelName: LEVEL_NAME[a.level | 0] || null, titles: a.titles | 0, bestLeg: a.bestLeg || null, n180: a.n180 | 0,
-    worldsFurthest: a.worldsFurthest || null, worldsName: a.worldsFurthest ? FIN_NAME[a.worldsFurthest] : null, events: a.events | 0, mixed: !!a.mixed } : null;
+    worldsFurthest: a.worldsFurthest || null, worldsName: a.worldsFurthest ? FIN_NAME[a.worldsFurthest] : null, events: a.events | 0, mixed: !!a.mixed, hiCheckout: a.hf || null, matches: a.matches | 0, rank: a.rank || null, of: a.of || null, pid: a.pid || null } : null;
   const firstNight = sv => { const c = sv && sv.career; const played = !!(c && c.circuit && (c.circuit.history || []).length); return { show: !!(played && !(sv.s4 && sv.s4.firstNightSeen)), played }; };
   function markFirstNight(sv) { if (!sv) return false; sv.s4 = Object.assign({}, sv.s4 || {}, { firstNightSeen: true, firstNightAt: sv.s4 && sv.s4.firstNightAt || new Date().toISOString() }); return true; }
 
@@ -325,25 +325,26 @@ const quote = (kind, seed, players) => { const not = (players || []).map(p => St
         try { persist(); } catch (e) {} try { window.dispatchEvent(new CustomEvent('tops:living', { detail: { week: wk, edition: k.gazetteNew, rivals: k.rivals } })); } catch (e) {} } } catch (e) { console.warn('living', e); }
     return r; }; }
   const rest = async q => { const r = await fetch(LB.url + '/rest/v1/' + q, { headers: { apikey: LB.key, Authorization: 'Bearer ' + LB.key } }); if (!r.ok) throw new Error(q + ' ' + r.status); return r.json(); };
+  // the season in play and where the save keeps last season's summary (tc/launch.js); without a launch: Season 4's test flag, as before
+  const TL = root.TOPS_LAUNCH, SN = (TL && TL.season) || 4, LF = (TL && TL.f) || { born: 'born4', sum: 's3sum' };
+  const archSum = () => (typeof save !== 'undefined' && save && save[LF.sum]) || null;
   root.TOPS_LIVING = Object.assign({}, API, {
     caption: opp => caption(k0(), opp),
     log: () => (k0() || {}).mlog || [], rivals: () => { const k = k0() || {}, r = k.rivals || null; try { const g = window.TOPS_S4RIVALG && TOPS_S4RIVALG.get && TOPS_S4RIVALG.get(); if (g && !(r && ['nemesis', 'banker', 'shadow'].some(q => r[q] && r[q].oppId === g.id))) { const o = oppStats(k.mlog || []).by[g.id]; if (o) return Object.assign({ nemesis: null, banker: null, shadow: null }, r || {}, { emerging: rivalRecord(o, 'emerging', k.mlog, { event: g.since.ev, week: g.since.wk }) }); } } catch (e) {} return r; }, editions: () => (k0() || {}).gazette || [], latest: () => ((k0() || {}).gazette || []).slice(-1)[0] || null,
     seenEdition() { const k = k0(); if (k) { k.gazetteNew = null; try { persist(); } catch (e) {} } },
     rivalFor: opp => rivalOf((k0() || {}).rivals, opp), sledge: opp => { const k = k0(); const r = k && rivalOf(k.rivals, opp); const s = r ? sledgeFor(r, k.mlog) : null; if (s) try { persist(); } catch (e) {} return s; },
-    // S4 launch: a Season 4 save carries its Season 3 summary (save.s3sum, written by the server from the frozen archive), so these read it
-    // instead of the live career (which is the fresh Season 4 one)
-    summary: () => { try { return (typeof save !== 'undefined' && save.s3sum) ? fromArchive(save.s3sum) : s3Summary(career(), save.name); } catch (e) { return null; } },
-    first: () => (typeof save !== 'undefined' && save.born4) ? { show: !!(save.s3sum && save.s3sum.events > 0 && !(save.s4 && save.s4.firstNightSeen)), played: !!(save.s3sum && save.s3sum.events > 0) } : firstNight(save),
+    // a save carries last season's summary (written by the server from the frozen archive), so these read it instead of the live career, which is this season's
+    summary: () => { try { const a = archSum(); return a ? fromArchive(a) : SN > 4 ? null : s3Summary(career(), save.name); } catch (e) { return null; } },
+    first: () => { const a = archSum(); return typeof save !== 'undefined' && save[LF.born] ? { show: !!(a && a.events > 0 && !(save.s4 && save.s4.firstNightSeen)), played: !!(a && a.events > 0) } : firstNight(save); },
     markFirst: () => { markFirstNight(save); try { persist(); } catch (e) {} },
-    async hof() { let rows = []; try { rows = await rest('tops_history?select=who,season,tier,title,best_leg,matches,titles,worlds,t180,hf,mixed'); } catch (e) {   // the S4 launch's columns
-        try { rows = await rest('tops_history?select=who,season,tier,title,best_leg,matches'); } catch (e2) {} }
-      // Season 3's leaderboard: before migration A it is Season 3's only readable source (rows added); after it, tops_history has Season 3
-      // and the leaderboard adds what the archive rows don't carry (W-L, averages) to them. n9 is left out (its meaning is unclear).
+    async hof() { let rows = []; const base = 'tops_history?select=who,season,tier,title,best_leg,matches', s4 = ',titles,worlds,t180,hf,mixed';
+      for (const q of [SN > 4 ? base + s4 + ',pid,best_avg,wins,avg,trophies,rank,worlds_won' : '', base + s4, base].filter(Boolean)) { try { rows = await rest(q); break; } catch (e) {} }   // Season 5's columns, then Season 4's, then the first ones: whatever the server has
+      // Season 3's leaderboard adds what its archive rows don't carry (W-L, averages); before Season 3 was archived it was the only readable source
       try { const has3 = rows.some(r => r.season === 3); (await rest('tops_players_s3?select=name,tier,title,best_leg,matches,wins,avg,best_avg,t180,hf')).forEach(p => {
         const h = has3 && rows.find(r => r.season === 3 && r.who === p.name); if (h) Object.assign(h, { wins: p.wins, avg: p.avg, best_avg: p.best_avg });
-        else if (!has3) rows.push({ who: p.name, season: 3, tier: p.tier, title: p.title, best_leg: p.best_leg, matches: p.matches, wins: p.wins, avg: p.avg, best_avg: p.best_avg, t180: p.t180, hf: p.hf }); }); } catch (e) {}                                        // before migration A
-      const arch = typeof save !== 'undefined' && save.s3sum ? fromArchive(save.s3sum) : null;
-      let s3 = arch; try { if (!s3) s3 = s3Summary(career(), save.name); } catch (e) {} const c = career() || {}, k = c.circuit || {}, b = c.best || {};
-      const seasons = []; if (s3) seasons.push({ s: 3, level: s3.level, titles: s3.titles, bestLeg: s3.bestLeg, n180: s3.n180, hiCheckout: arch ? null : (b.hf > 0 ? b.hf : null), worldsFurthest: s3.worldsFurthest, mixed: arch ? !!arch.mixed : undefined });
-      return hallOfFame(rows, { name: (typeof lbName === 'function' ? lbName() : save.name), current: 4, seasons }); } });
+        else if (!has3) rows.push({ who: p.name, season: 3, tier: p.tier, title: p.title, best_leg: p.best_leg, matches: p.matches, wins: p.wins, avg: p.avg, best_avg: p.best_avg, t180: p.t180, hf: p.hf }); }); } catch (e) {}
+      // your own last season comes from your save too (the server wrote it there), so your plaque is right even when the wall can't load
+      const arch = archSum() ? fromArchive(archSum()) : null; let last = arch; try { if (!last && SN <= 4) last = s3Summary(career(), save.name); } catch (e) {} const b = (career() || {}).best || {};
+      const seasons = []; if (last) seasons.push({ s: SN - 1, level: last.level, titles: last.titles, bestLeg: last.bestLeg, n180: last.n180, hiCheckout: arch ? last.hiCheckout || null : (b.hf > 0 ? b.hf : null), worldsFurthest: last.worldsFurthest, mixed: arch ? !!arch.mixed : undefined });
+      return hallOfFame(rows, { name: (typeof lbName === 'function' ? lbName() : save.name), current: SN, seasons }); } });
 })(typeof window !== 'undefined' ? window : this);
