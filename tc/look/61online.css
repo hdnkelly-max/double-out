@@ -118,7 +118,7 @@ html.look:not(#_) #onLobby .on-lhead>div:first-child{display:grid;grid-template-
 html.look:not(#_) #onLobby .on-lhead small{display:none}
 html.look:not(#_) #onLobby #onCode{margin:0;padding:4px 0 0;border:0;background:none;font:400 48px/1 var(--lk-disp);letter-spacing:.08em;color:var(--lk-text)}
 html.look:not(#_) #onLobby .on-lhead #onFmt{display:block;margin:0;text-align:right;font:500 14px/1.35 var(--lk-body);letter-spacing:0;text-transform:none;color:#C9C8C6}
-html.look:not(#_) #onLobby .on-acts{display:none}
+html.look:not(#_) #onLobby.s4f .on-acts{display:none}   /* with the invite card off (?friend=0) the game's own Share button is the invite */
 html.look:not(#_) #onWait{order:5;display:block;padding:0;border:0;background:none;text-align:center;font:500 15px/1.35 var(--lk-body);color:#C9C8C6}
 html.look:not(#_) #onWait[hidden]{display:none}html.look:not(#_) #onWait b{display:none}html.look:not(#_) #onWait span{font:inherit;color:inherit}
 html.look:not(#_) :is(#btnOnStart,#btnOnReady){order:6}html.look:not(#_) :is(#btnOnStart,#btnOnReady)[hidden]{display:none}
