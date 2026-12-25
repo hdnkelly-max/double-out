@@ -1,0 +1,329 @@
+{
+ "venue": "tt",
+ "season": 5,
+ "curve": {
+  "type": "exp",
+  "p": 0.5
+ },
+ "groups": {
+  "rest": "full",
+  "a": {
+   "name": "beams",
+   "rate": 0.3
+  },
+  "b": {
+   "name": "crowd",
+   "rate": 1.4
+  }
+ },
+ "envGain": 1.0,
+ "env": {
+  "file": "tt_env.webp",
+  "encoding": "curve",
+  "mean_linear": [
+   0.0488,
+   0.0475,
+   0.0406
+  ]
+ },
+ "key": {
+  "dir": [
+   -0.6118,
+   0.5015,
+   0.6118
+  ],
+  "color": [
+   1,
+   0.86,
+   0.7
+  ],
+  "intensity": 2.7
+ },
+ "fill": {
+  "dir": [
+   0.5496,
+   0.0999,
+   0.8294
+  ],
+  "color": [
+   1,
+   0.9,
+   0.8
+  ],
+  "intensity": 0.94
+ },
+ "rim": {
+  "dir": [
+   0.699,
+   0.4194,
+   -0.5792
+  ],
+  "color": [
+   1,
+   0.66,
+   0.16
+  ],
+  "intensity": 1.76
+ },
+ "rim2": {
+  "dir": [
+   -0.6786,
+   0.499,
+   -0.5389
+  ],
+  "color": [
+   0.2,
+   1,
+   0.42
+  ],
+  "intensity": 1.35
+ },
+ "shadow": {
+  "color": [
+   0.012,
+   0.01,
+   0.012
+  ],
+  "opacity": 0.62
+ },
+ "exposure": 1.0,
+ "key_to_fill": 0.35,
+ "key_kelvin": 4500,
+ "stand": {
+  "walk": {
+   "from_camera_m": 2.9
+  }
+ },
+ "walk_lights": {
+  "key": {
+   "dir": [
+    -0.6,
+    0.42,
+    0.68
+   ],
+   "color": [
+    1,
+    0.9,
+    0.78
+   ],
+   "intensity": 4.0
+  },
+  "rim": {
+   "dir": [
+    0.75,
+    0.48,
+    -0.45
+   ],
+   "color": [
+    1,
+    0.64,
+    0.22
+   ],
+   "intensity": 4.0
+  },
+  "rim2": {
+   "dir": [
+    -0.75,
+    0.48,
+    -0.45
+   ],
+   "color": [
+    1,
+    0.64,
+    0.22
+   ],
+   "intensity": 4.0
+  }
+ },
+ "haze": {
+  "color": [
+   0.034,
+   0.044,
+   0.026
+  ],
+  "amount": 0.1
+ },
+ "white": 0.515,
+ "camera": {
+  "walk": {
+   "vfov": 57.0,
+   "aspect": 0.5625,
+   "height": 1.02,
+   "lensEq": 33,
+   "shiftY": -0.045,
+   "pitch": 0,
+   "horizon": 0.455,
+   "focus": 9.0,
+   "fstop": 5.6,
+   "projection": [
+    [
+     3.27405,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.84177,
+     -0.09,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.001,
+     -0.2001
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "note": "camera is level; the horizon is moved by lens shift. projection is a row-major OpenGL matrix, near .1, far 200"
+  },
+  "oche": {
+   "vfov": 62.0,
+   "aspect": 0.5625,
+   "height": 1.46,
+   "lensEq": 30,
+   "shiftY": -0.1,
+   "pitch": 0,
+   "horizon": 0.4,
+   "focus": 3.9,
+   "fstop": 4.0,
+   "projection": [
+    [
+     2.95853,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.66428,
+     -0.2,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.001,
+     -0.2001
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "note": "camera is level; the horizon is moved by lens shift. projection is a row-major OpenGL matrix, near .1, far 200"
+  },
+  "pane": {
+   "vfov": 27.0,
+   "aspect": 1.1416,
+   "height": 1.42,
+   "lensEq": 75,
+   "shiftY": 0.02,
+   "pitch": 0,
+   "horizon": 0.52,
+   "focus": 2.55,
+   "fstop": 1.9,
+   "projection": [
+    [
+     3.64867,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     4.1653,
+     0.04,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.001,
+     -0.2001
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "note": "camera is level; the horizon is moved by lens shift. projection is a row-major OpenGL matrix, near .1, far 200"
+  }
+ },
+ "walkway": {
+  "walk": {
+   "mask": "tt_walk_m.webp",
+   "default_light": "tt_walk_c.webp",
+   "default_content": "tt_walkway.webp",
+   "gain": 0.6998,
+   "size_m": [
+    2.24,
+    61.9
+   ],
+   "H": [
+    [
+     -0.5627777,
+     -1.098901,
+     0.7813889
+    ],
+    [
+     -0.0,
+     -1.295957,
+     0.5563102
+    ],
+    [
+     -0.0,
+     -2.197801,
+     1.0
+    ]
+   ],
+   "corners_cam": [
+    [
+     -1.12,
+     -1.02,
+     36.5
+    ],
+    [
+     1.12,
+     -1.02,
+     36.5
+    ],
+    [
+     1.12,
+     -1.02,
+     -25.4
+    ],
+    [
+     -1.12,
+     -1.02,
+     -25.4
+    ]
+   ],
+   "how": "p = H * (x, y, 1), x and y the picture position 0..1 (y down); u = p.x/p.z across the walkway left to right, v = p.y/p.z from the hall end (0) to the stage steps (1). The base picture already carries default_light (default content plus the light it throws). To run your own: lin = lin(base) - lin(default_light) + mask*gain*lin(content(u, v)) + the same spill tinted, then the curve once. corners_cam are the walkway corners in camera space (metres), order hall-left, hall-right, steps-right, steps-left."
+  }
+ },
+ "sum_error": {
+  "walk": {
+   "mean": 1.6,
+   "p99": 14.3
+  },
+  "oche": {
+   "mean": 1.22,
+   "p99": 9.3
+  },
+  "pane": {
+   "mean": 1.1,
+   "p99": 4.5
+  }
+ }
+}
