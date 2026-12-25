@@ -149,7 +149,7 @@
     let c = null, over = false; const home = () => { if (over) return; over = true; window.removeEventListener('s4intro:done', home); F.stop(); if (c) { c.classList.remove('fo-fx', 'low'); c.style.webkitMaskImage = c.style.maskImage = ''; if (c.parentNode !== document.body) document.body.appendChild(c); } };
     window.addEventListener('s4intro:done', home);   /* the canvas belongs to the match: it goes back before the poster leaves the page */
     J.forEach(([i, k], n) => setTimeout(() => { if (over || !el.isConnected) return home(); F.stop(); c = F.node(); if (c.parentNode !== card) card.insertBefore(c, vs); c.classList.add('fo-fx'); c.classList.toggle('low', k === 'walk_smoke');
-      const a = i / N * 100, b = (i + 1) / N * 100, m = `linear-gradient(90deg,${i ? `transparent ${a - 6}%,#000 ${a + 6}%` : '#000 0'},${i < N - 1 ? `#000 ${b - 6}%,transparent ${b + 6}%` : '#000 100%'})`; c.style.webkitMaskImage = m; c.style.maskImage = m;
+      const a = i / N * 100, b = (i + 1) / N * 100, m = `linear-gradient(90deg,${i ? `transparent ${a - 14}%,#000 ${a + 14}%` : '#000 0'},${i < N - 1 ? `#000 ${b - 14}%,transparent ${b + 14}%` : '#000 100%'})`; c.style.webkitMaskImage = m; c.style.maskImage = m;
       F.run(k, ''); const f = pl[i]; if (f) { f.classList.add('fxon'); setTimeout(() => f.classList.remove('fxon'), FXMS); } if (n === J.length - 1) setTimeout(home, FXMS); }, FXAT + n * (N === 2 ? wait : FXMS)));
   }
   window.TOPS_FACEOFF = {
