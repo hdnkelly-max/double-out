@@ -1,2 +1,9 @@
-test title-taps.js,s4-firstopen.js,login-retry.js,s4-set1.js,ld-screen.js
-title s5
+match 0
+match 6
+menus
+moments win,event,title,loss,lv5,promo
+online pair
+online modes
+cards
+rest pop
+feel match
