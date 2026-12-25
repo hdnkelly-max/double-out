@@ -86,6 +86,8 @@
      live, as this screen sees them, with the same sums as the full shader: colour, shade and slope of each point against a flat fibre */
   const FACE2_F = LIGHT + `uniform sampler2D tB,tB2,tA,tD;uniform float uWear,uFade,uSat;varying vec2 vUv,vD,vR;varying vec3 vP;
   vec3 alb(vec3 a,float lum,float g,float heat){a*=mix(1.,g,.62);a+=vec3(.017,.0148,.012)*smoothstep(1.1,1.6,g)*(1.-smoothstep(.02,.25,lum));a*=mix(.62,1.,smoothstep(.008,.06,lum));a=mix(vec3(dot(a,vec3(.3,.6,.1))),a,uSat);a=mix(a,a*vec3(.88,.77,.58)+vec3(.010,.008,.006),uFade);return mix(a,mix(a*1.05,vec3(.33,.25,.155),.6),uWear*heat*(.35+.65*smoothstep(.75,1.25,g))*.82);}
+  /* tone() with the sRGB curve built from square roots: within .11 of one step of 255, and far cheaper than a power on every pixel */
+  vec3 tone2(vec3 x){if(uLin>.5)return x;x=mix(x,.62+.38*(1.-exp((.62-x)/.38)),step(vec3(.62),x));x=mix(x,x*x*(3.-2.*x),.16);vec3 a=sqrt(max(x,vec3(0.))),b=sqrt(a);return mix(.55697*a+.8951*b-.4858*sqrt(b)+.03414,x*12.92,step(x,vec3(.0031308)));}
   vec3 slope(vec2 t){t=t*2.-1.;return normalize(vec3(vec2(vR.x*t.x+vR.y*t.y,-vR.y*t.x+vR.x*t.y)*.85,1.));}
   void main(){vec3 x=texture2D(tB,vUv,-.5).rgb;x*=x*2.;vec3 s=texture2D(tB2,vUv).rgb;vec2 p=vP.xy,w=vec2(vD.y,-vD.x)*.47+.31;vec3 A=uL[0].xyz-vP,C=uL[1].xyz-vP;
     vec3 d=texture2D(tD,vD,-.7).rbg*.62+texture2D(tD,w,-.5).rbg*.38;
@@ -95,7 +97,7 @@
     vec3 f=vec3(oa*oa,vec2(max(dot(N,La)*.86+.14*La.z,0.)/max(La.z,.05),max(dot(N,Lb)*.86+.14*Lb.z,0.)/max(Lb.z,.05))*(.5+.5*oa));float dim=0.;
     if(uDa[0].w>.5){for(int i=0;i<${ND};i++){if(uDa[i].w<.5)break;if(uDa[i].z<3.)dim=max(dim,1.-smoothstep(.9,1.7,length(p-uDa[i].xy)));}f*=vec3(dartAO(p),dartSh(p,A.xy/A.z),dartSh(p,C.xy/C.z));}
     x*=((1.-s.x-s.y)*f.x+s.x*f.y+s.y*f.z)*(1.-.8*dim);
-    gl_FragColor=vec4(tone(x)+(grit(gl_FragCoord.xy)-.5)*.006,1.);}`;
+    gl_FragColor=vec4(tone2(x)+(grit(gl_FragCoord.xy)-.5)*.006,1.);}`;
   const mat = (v, f, o) => new T.ShaderMaterial(Object.assign({ uniforms: Object.assign({}, U), vertexShader: v, fragmentShader: f, toneMapped: false, fog: false }, o || {}));
 
   /* ---------- geometry, from engine.js numbers */
