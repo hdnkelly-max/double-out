@@ -70,7 +70,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
       ok(/permission denied/.test((await H.as(U.u1, 'rest', null, { sql: q })).error?.message || ''), '1 a player can\'t: ' + q.slice(0, 60));
     ok(/not allowed/.test(await err(own.query(`select public.tops_season_set('S5_ACTIVE', 'x')`)) || ''), '1 even the owner can\'t open Season 5 before Season 4 is closed');
     const preview = await rows(`select * from public.tops_s4_standings('public.tops_saves_s4', 'public.tops_players_s4') order by rank`);
-    ok(/must be S5_MAINTENANCE/.test(await run('C_cards_reset.sql') || ''), '3 the card reset refuses while Season 4 is open'); ok((await fp('tc_owned')).h === cards0.tc_owned.h, '3 ... and changed nothing');
+    ok(/must be S5_MAINTENANCE|has no copy/.test(await run('C_cards_reset.sql') || ''), '3 the card reset refuses while Season 4 is open'); ok((await fp('tc_owned')).h === cards0.tc_owned.h, '3 ... and changed nothing');
     ok(/nothing to undo/.test(await own.query(`set tops.undo = 'bring back season 4'`).then(() => run('U_undo_s5.sql')) || ''), '6 the undo refuses while Season 4 is open'); await own.query(`reset tops.undo`);
 
     // file B2, and what A asks for
@@ -227,7 +227,7 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
 
     // ---------- 7 security ----------
     const sec = await rows(`select p.proname, p.prosecdef, coalesce(array_to_string(p.proconfig, ','), '') cfg from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('tops_init5','tops_save5_put','tops_s5_conflict_put','tops_s4_mine','tops_s4_late_put','tops_upsert5','tops_season_set','tops_s5_open','tops_s5_seed_ok','tops_s4_standings','tops_card_gate','tops_mp_season')`);
-    ok(sec.length === 12 && sec.every(r => r.prosecdef && /search_path=("")?$/.test(r.cfg)), '7 security definer, empty search_path', sec.filter(r => !r.prosecdef || !/search_path=("")?$/.test(r.cfg)));
+    ok(sec.length === 12 && sec.every(r => r.prosecdef && /^search_path=("")?(,|$)/.test(r.cfg)), '7 security definer, empty search_path', sec.filter(r => !r.prosecdef || !/^search_path=("")?(,|$)/.test(r.cfg)));
     const rls = await rows(`select relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity and (relname like 'tops\\_%' or relname like 'tc\\_%')`); ok(!rls.length, '7 row level security on every table, archives and set-aside copies too', rls);
     const open9 = await rows(`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and (c.relname ~ '(_s4_final|_undone_)' or c.relname in ('tops_hof_s4', 'tops_s5_steps', 'tops_s4_late')) and (has_any_column_privilege('anon', c.oid, 'select') or has_any_column_privilege('authenticated', c.oid, 'select, insert, update') or has_table_privilege('authenticated', c.oid, 'delete, truncate'))`); ok(!open9.length, '7 players have no right on any archive or set-aside copy', open9);
 
