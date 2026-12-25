@@ -136,7 +136,8 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     ok(L.st.behind && L.st.behind.kind === 'diverged', '10b only the number of events differs: diverged', L.st.behind);
     L = await legacy(U.x3, d => { d.career.pts = 987654; d.name = 'Somebody else'; d.look = { other: 1 }; d.career.circuit.week = d.career.circuit.week; });
     ok(!L.st.behind, '10c only fields that are NOT compared differ (pts, name, look): not detected (documented limit in docs/save-v3-notes.md)', L.st.behind);
-    const late = await p.evaluate(() => (window.__tr || []).filter(x => x[2] === 'CLEAN NOW UNSENT' || (x[1] === 'sent' && x[4] === 'clean'))); console.log('    LATE ' + JSON.stringify(late));
+    // only what the test does itself may turn a clean save into an unsent one, and a clean save is never sent by a clock: anything else would put another phone's match behind a save nobody made
+    const late = await p.evaluate(() => (window.__tr || []).filter(x => (x[2] === 'CLEAN NOW UNSENT' || (x[1] === 'sent' && x[4] === 'clean')) && !/eval|newCareer/.test(x[x.length - 1]))); ok(!late.length, '11 nothing in the game marks or sends a clean save by itself', late); console.log('    LATE ' + JSON.stringify(late));
     (await Promise.all(tails)).forEach(t => console.log('    TAIL ' + t));
   } catch (e) { return H.crash(e); }
   return H.done('save v3 recovery: a deciding pull blocks pushes, a higher sv is no proof, a failed copy leaves writes blocked, an in-flight reply changes nothing, recovery needs the confirmed row, legacy equal-sv is caught, sv boundaries hold, a switch drops the scheduled push');

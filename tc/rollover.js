@@ -134,7 +134,7 @@
     save = Object.assign({}, data, keep); save.base = num(sv); save.sv = num(sv); save.unsent = false; writeLocal();
     /* what the game itself puts into a career it has just been handed (migrations, the one-off XP for matches from before the XP fix, which the title's level line used to trigger later) happens here, in one step, and is not the player's progress:
        marked unsent, it could meet another phone's save as a conflict nobody caused */
-    settling = true; try { window.TOPS_v11Migrate && TOPS_v11Migrate(); } catch (e) {} try { window.TOPS_S3 && TOPS_S3.view && TOPS_S3.view(); } catch (e) {}
+    settling = true; try { window.TOPS_v11Migrate && TOPS_v11Migrate(); } catch (e) {} try { window.TOPS_S3 && TOPS_S3.view && TOPS_S3.view(); } catch (e) {} try { window.TOPS_S4NAME && TOPS_S4NAME.adopt(); } catch (e) {}   // the name last: tc/s4house.js puts the account's first name where the save says 'You', on a 2 s clock
     ev('s4_adopt', { why, sv: num(sv) });
     try { if (document.querySelector('#hub:not([hidden])')) showHub(); else if (document.querySelector('#title:not([hidden])')) showTitle(); } catch (e) {}
     settling = false; return true;
@@ -336,7 +336,7 @@
     })().finally(() => { st.inflight = null; if (st.again && !st.pulling) { st.again = false; push(); } });
     return st.inflight;
   }
-  cloudPush = function (now) { if (!st.ready || !NET.user || st.behind) return; clearTimeout(NET.pushT); if (now) push(); else NET.pushT = setTimeout(push, 2500); };
+  cloudPush = function (now) { if (!st.ready || !NET.user || st.behind) return; clearTimeout(NET.pushT); if (now) push(); else NET.pushT = setTimeout(() => { if (save.unsent) push(); }, 2500); };   // a clean save has nothing to send: sending it anyway moved the server on and put another phone's match behind it
   async function pushNow() { clearTimeout(NET.pushT); if (st.inflight) { st.again = false; await st.inflight; } return push(); }
 
   // ---------- coming back to the app ----------
