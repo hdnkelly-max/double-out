@@ -125,7 +125,7 @@ class Face:
         grain = lumi / np.maximum(gaussian_filter(lumi, 2.2 * mm / res), 1) - 1
         smp = lambda A, x, y: map_coordinates(A, s.px(np.c_[np.ravel(x), np.ravel(y)]), order=1, mode='nearest').reshape(np.shape(x))
         nz = (gaussian_filter(s.Zf, 2.5 * mm / res),); s.skin_patch(w, mm)
-        hi_ = s.Zf if s.k in ('hayden', 'tdavid', 'tlee', 'tgene') else gaussian_filter(maximum_filter(np.where(s.cov, s.Zf, -1), size=2 * int(np.ceil(tn.get('over', 3.2) * mm / res)) + 1), 1.1 * mm / res)   # modelled lashes and lid edges stand proud: go over the highest point nearby (the four that passed the critic keep what passed)
+        hi_ = s.Zf if s.k in ('hayden', 'tdavid', 'tlee') else gaussian_filter(maximum_filter(np.where(s.cov, s.Zf, -1), size=2 * int(np.ceil(tn.get('over', 3.2) * mm / res)) + 1), 1.1 * mm / res)   # modelled lashes and lid edges stand proud: go over the highest point nearby (the four that passed the critic keep what passed)
         for si, sd_ in enumerate('RL'):
             E = s.eyes[sd_]; e0, e1 = E['e0'], E['e1']; oc = -1 if sd_ == 'R' else 1; f = lambda k, x: np.interp(x, E['X'], E[k]); xo, xi = (e0, e1) if oc < 0 else (e1, e0); io_ = (0, -1) if oc < 0 else (-1, 0); yo, yi = (E['yu'][io_[0]] + E['yd'][io_[0]]) / 2, (E['yu'][io_[1]] + E['yd'][io_[1]]) / 2; A_, B_ = np.array([xo + oc * 15 * mm, yo - .5 * mm]), np.array([xi - oc * 8 * mm, yi]); u = np.linspace(0, 1, nx); u = u - .06 * np.sin(2 * np.pi * u)
             def col(u): # one column of the lid: x, and the heights of its top, open edge and shut edge

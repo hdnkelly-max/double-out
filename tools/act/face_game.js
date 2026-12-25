@@ -4,13 +4,13 @@
 module.exports = async ({ p, scene, step, shot, throwAt, pull, let_go, waitFree, log, out }) => {
   const fs = require('fs'), path = require('path'), probe = who => p.evaluate(who => { const f = who ? TOPS_DBG.opp() : TOPS_LP.figs.me; return f ? f.userData.ck + ': ' + TOPS_FACE.probe(f) : 'no figure'; }, who), note = async (l, who) => { log.push(l + ' | ' + await probe(who || 0)); };
   await p.evaluate(() => { window.__fe = []; window.addEventListener('tops:feel', e => window.__fe.push(Object.assign({ t: Math.round(performance.now()) }, e.detail))); });
-  if (scene === 'faces') {
+  if (scene === 'faces' || scene === 'facewin') { const WIN = scene === 'facewin';
     const events = async l => log.push('   events: ' + await p.evaluate(() => { const s = window.__fe.map(e => e.kind + (e.mood ? ' ' + e.mood : '') + (e.score != null ? ' ' + e.score : '')).join(', '); window.__fe.length = 0; return s; }));
     // run to the reaction the game itself starts, then look at it at three moments
     const react = async (tag, at) => { let ok = false; for (let i = 0; i < 160 && !ok; i++) { await step(33, i % 3 === 0); ok = await p.evaluate(() => window.__fe.some(e => e.kind === 'react')); } if (!ok) log.push(tag + ': the game started no reaction'); let t = 0; for (const x of at) { await step(x - t); t = x; await step(17); await shot(tag + ' +' + x); await note(tag + ' +' + x); } await events(); };
-    await step(1200, false); await step(17); await shot('aim'); await note('aim'); { const D = await pull(); await step(D * .7); await step(17); await shot('draw'); await note('draw'); await step(D * .3); await let_go(-6, -103); }
-    await step(700, false); await waitFree(); await throwAt(5, -102.5); await step(700, false); await waitFree(); await throwAt(0, -104); await react('180', [250, 700, 1300]);
-    for (const [tag, set, to, at] of [['bust', () => { S.p[0].score = 32; S.visitStart = 32; updateUI(); }, [0, -103], [200, 500, 800]], ['win', () => { S.p[0].legs = Math.ceil(S.bestOf / 2) - 1; S.p[0].score = 40; S.p[0].legDarts = 15; S.visitStart = 40; autoAim(); updateUI(); }, [1, -166], [300, 900, 1800, 3200]]]) {
+    await step(1200, false); await step(17); if (!WIN) { await shot('aim'); await note('aim'); { const D = await pull(); await step(D * .7); await step(17); await shot('draw'); await note('draw'); await step(D * .3); await let_go(-6, -103); }
+    await step(700, false); await waitFree(); await throwAt(5, -102.5); await step(700, false); await waitFree(); await throwAt(0, -104); await react('180', [250, 700, 1300]); }
+    for (const [tag, set, to, at] of [['bust', () => { S.p[0].score = 32; S.visitStart = 32; updateUI(); }, [0, -103], [200, 500, 800]], ['win', () => { S.p[0].legs = Math.ceil(S.bestOf / 2) - 1; S.p[0].score = 40; S.p[0].legDarts = 15; S.visitStart = 40; autoAim(); updateUI(); }, [1, -166], [150, 450, 800, 1300, 1900, 2500]]].slice(WIN ? 1 : 0, WIN ? 2 : 1)) {
       await step(2500, false); await p.evaluate(() => { clearTimeout(S.aiT); S.busy = false; S.cur = 0; startTurn(); window.__fe.length = 0; }); await step(1200, false); await waitFree(); await p.evaluate('(' + set + ')()'); await step(600, false); let D = 0; for (let i = 0; i < 40; i++) { await waitFree(); D = await pull(); if (await p.evaluate(() => !!S.lock)) break; await step(120, false); } if (!(await p.evaluate(() => !!S.lock))) { log.push(tag + ': the game would not let me throw'); continue; } await step(D); await let_go(...to); await react(tag, at); }
     return;
   }
