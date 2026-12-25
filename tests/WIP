@@ -1,4 +1,3 @@
-auto s5-launch-sql.js s5-launch-runbook.js s5-launch-save2.js s5-launch-build.js s5-switch-off.js s4-lostreply.js s4-living.js s4-launch-hof.js s4-launch-sql.js
-auto s5-pick.js s5-launch-conflict.js s5-launch-old.js s5-launch-accounts.js s5-opening.js s5-launch-guards.js
-auto s5-launch-rollover.js s5-launch-e2e.js s5-launch-rollback.js s5-launch-flag.js s5-launch-boot.js s5-launch-maint.js s5-launch-pause.js s5-launch-landing.js look-split.js
-five s4-offline.js s4-pull-adopt-b.js s4-pull-adopt-c.js s4-pull-adopt-d.js s4-pull-adopt-e.js s4-pull-adopt-f.js s4-pull-adopt-g.js s4-pull-adopt-h.js s4-pull-adopt-i.js s4-pull-adopt.js s4-push-nonce.js s4-signedout.js s4-v2-server-behind.js s4-v3-recovery.js save-net.js 
+auto s5-launch-save2.js s5-pick.js
+five s4-pull-adopt-f.js s4-push-nonce.js
+auto s4-pull-adopt-f.js s5-launch-conflict.js

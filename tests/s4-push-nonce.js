@@ -48,9 +48,10 @@ const path = require('path'); const dir = path.resolve(process.argv[2] || path.r
     await A.evaluate(() => { window.__drop.tops_save4_put = 1; }); await buy(A, 'n_nine', 5); await push(A); await A.waitForTimeout(800);
     await buy(B, 'n_b', 5); await push(B); await H.settle(B);
     const cfs = await H.conflicts(U.u1);
-    ok(cfs.length === cf0 + 1 && (cfs[cfs.length - 1].data.shopBought || []).includes('n_b'), '4 a real second device is still a conflict', cfs.map(x => [x.reason, (x.data.shopBought || []).slice(-1)]));
+    const r4 = (await H.row(U.u1)).data.shopBought || [], onTop = r4.includes('n_nine') && r4.includes('n_b');   // B can also have heard of A's save by itself just before it wrote (it looks every 15 s): then its purchase is simply next, and nothing is in conflict
+    ok(onTop ? cfs.length === cf0 : cfs.length === cf0 + 1 && (cfs[cfs.length - 1].data.shopBought || []).includes('n_b'), '4 a real second device is still a conflict', { cf: cfs.map(x => [x.reason, (x.data.shopBought || []).slice(-1)]), server: r4.slice(-3), b: await B.evaluate(() => TOPS_S4SAVE.state()) });
     await push(A); await H.settle(A);
-    ok((await H.conflicts(U.u1)).length === cf0 + 1, '4 and A\'s own retry adds none', (await H.conflicts(U.u1)).length - cf0);
+    ok((await H.conflicts(U.u1)).length === cfs.length, '4 and A\'s own retry adds none', (await H.conflicts(U.u1)).length - cf0);
 
     // 5
     const cf5 = (await H.conflicts(U.u1)).length, ids5 = [];
