@@ -14,7 +14,7 @@ module.exports=HS=>(async()=>{await new Promise(r=>srv.listen(0,r));const port=s
  await p.addInitScript(()=>{window.TOPS_DEBUGHOOKS=true;try{localStorage.setItem('tops_s3_welcome','1');localStorage.setItem('tops_s3_firstnight','1');localStorage.setItem('tops_s4hh_v','9');sessionStorage.setItem('tcWalkSeen','1');}catch(e){}});
  await p.route(/jsdelivr|supabase\.co|googleapis|gstatic/,r=>r.abort());
  const url=`http://localhost:${port}/index.html?s3=1&s4=1`;const boot=async()=>{await p.goto(url,{timeout:180000});await p.waitForFunction(()=>typeof V!=='undefined'&&V._qa&&V._qa.rigReady&&V._qa.rigReady(),null,{timeout:240000});};
- const F=(m)=>fail.push(H+': '+m);
+ const F=(m)=>(console.log('FAILED '+m),fail.push(H+': '+m));
  await boot();
  await p.evaluate(()=>{save.authSeen=true;save.lessonDone=true;save.name='Hayden';save.tcWelSeen=1;try{$('login').hidden=true;}catch(e){}newCareer();persist();});
  const K=await p.evaluate(()=>TOPS_SAVE_NS.key);
@@ -28,9 +28,9 @@ module.exports=HS=>(async()=>{await new Promise(r=>srv.listen(0,r));const port=s
  const qf=await p.evaluate(k=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(a,v){if(/:snap\d$/.test(a))throw new Error('quota');return o.call(this,a,v);};window.TOPS_SG_GAP=0;let thrown=null;try{save.name='QuotaTest';persist();}catch(e){thrown=e.message;}Storage.prototype.setItem=o;let m=null;try{m=JSON.parse(localStorage.getItem(k)).name;}catch(e){m='BAD';}return {thrown,m};},K);
  if(qf.thrown||qf.m!=='QuotaTest')F('persist broke when a snapshot write failed '+JSON.stringify(qf));
  // E7 restored notice
- await p.evaluate(k=>{localStorage.setItem(k,'garbage');},K);await boot();
+ await p.evaluate(k=>{localStorage.setItem(k,'garbage');const o=Storage.prototype.setItem;Storage.prototype.setItem=function(a,v){if(a===k)sessionStorage.setItem('__w',(sessionStorage.getItem('__w')||'')+String(new Error().stack).split('\n').slice(2,7).map(x=>x.trim().slice(0,110)).join(' < ')+' || ');return o.call(this,a,v);};},K);await boot();console.log('PROBE restored '+await p.evaluate(()=>JSON.stringify([window.TOPS_SAVE_RESTORED,save.name,sessionStorage.getItem('__w')])));
  await p.evaluate(()=>{save.authSeen=true;save.lessonDone=true;save.name='Hayden';try{$('login').hidden=true;}catch(e){}showHub();});
- await p.waitForSelector('#sgNote',{timeout:15000}).catch(()=>F('restored notice not shown'));
+ console.log('PROBE hub '+await p.evaluate(async()=>{const t=Date.now(),L=[];let was='';while(Date.now()-t<9000){const e=document.getElementById('sgNote'),v=(e?1:0)+'/'+(window.__sgNote|0);if(v!==was){L.push(v+' at '+(Date.now()-t));was=v;}await new Promise(r=>setTimeout(r,50));}return L.join(', ')}));await p.waitForSelector('#sgNote',{timeout:15000}).catch(()=>F('restored notice not shown'));
  const nt=await p.evaluate(()=>{const e=document.querySelector('#sgNote');if(!e)return null;const x=e.getBoundingClientRect(),bb=e.querySelector('button').getBoundingClientRect();return {w:Math.round(x.width),h:Math.round(x.height),btn:[Math.round(bb.width),Math.round(bb.height)],ovf:x.right>innerWidth||x.left<0};});
  out['notice'+H]=nt;if(nt&&(nt.btn[0]<44||nt.btn[1]<44||nt.ovf))F('restored notice small or overflowing '+JSON.stringify(nt));
  // E1 bad live records are ignored

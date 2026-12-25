@@ -1,14 +1,5 @@
-match 0
-match 6
-menus
-moments win,event,title,loss,lv5,promo
-online pair
-online modes
-cards
-rest pop
-feel match
-online rules
-film 0 me
-film 0 Pita_Lelei
-film 0 Big_Mal
-film 0 Shazza
+test look-chars.js
+test s4-bigstage.js
+test s4-lift2h.js
+test save-net-edge.js
+test save-net-edge.js 
