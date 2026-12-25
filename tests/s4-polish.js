@@ -79,7 +79,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
   { const { ctx, p } = await open(360, 740);
     await p.evaluate(() => localStorage.setItem('tops_s4p_bestleg', JSON.stringify({ at: Date.now() - 3600e3, rows: [{ name: 'David Fraser', darts: 9 }, { name: 'Hayden', you: true, darts: 12 }] })));
     await career(p, { bank: 60 }); await p.evaluate(() => TOPS_RB.open('circuit')); await p.waitForTimeout(2500);
-    out.circ = await p.evaluate(() => { const b = [...document.querySelectorAll('#rbMain button')].find(x => /book it/i.test(x.textContent)); const nav = document.querySelector('#rbApp .rb-nav, #rbApp nav'); const bl = document.getElementById('s3Bl');
+    out.circ = await p.evaluate(() => { const b = [...document.querySelectorAll('#rbMain button')].find(x => /book it/i.test(x.textContent) || (x.matches('[data-s3book]') && /^\s*Enter/.test(x.textContent)));   /* the new Circuit says Enter */ const nav = document.querySelector('#rbApp .rb-nav, #rbApp nav'); const bl = document.getElementById('s3Bl');
       return { book: b ? Math.round(b.getBoundingClientRect().bottom) : null, nav: nav ? Math.round(nav.getBoundingClientRect().top) : null, bl: bl ? bl.textContent : null }; });
     if (out.circ.book == null || out.circ.book > out.circ.nav) fail.push('#11 BOOK IT under the tab bar ' + JSON.stringify(out.circ));
     if (!/David Fraser/.test(out.circ.bl || '') || !/Offline · the table as of/.test(out.circ.bl || '')) fail.push('best leg offline ' + JSON.stringify(out.circ.bl));
