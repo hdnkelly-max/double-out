@@ -17,6 +17,8 @@ def fit(geo, key, pics, log=print):
     G = np.linalg.lstsq(np.c_[raw, np.ones(len(raw))], P, rcond=None)[0].T; G = np.vstack([G, [0, 0, 0, 1]]); Gi = np.linalg.inv(G); C = G @ np.linalg.inv(A)      # raw -> canonical, and node world -> canonical
     B = m['bones']; Jn, Wt = m['J'], m['W'] / m['W'].sum(1, keepdims=True); N = m['N'].copy(); I = m['I']; wn = np.zeros((len(P), len(names))); np.add.at(wn, (np.arange(len(P))[:, None], Jn), Wt); sidx = {}; out = dict(shapes={}, frame={}); T = {}
     add = []; keep = np.ones(len(I), bool); nw = [n + t for n in ('Left', 'Right') for t in ('ForeArmTwist', 'ArmTwist')]; allw = np.hstack([wn, np.zeros((len(P), 4))]); names2 = names + nw; ix = {n: i for i, n in enumerate(names2)}; bones = {}; prims = m['prim']; U = m['U'].copy()
+    if 'neutral_bone' in ix:      # an exporter's leftover joint that never moves: one point of David's hair hung on it and stood out of his head like a needle. Such a point follows its nearest neighbour
+        nb = ix['neutral_bone']; q = np.flatnonzero(allw[:, nb] > 0); g_ = np.flatnonzero(allw[:, nb] == 0); _, n_ = cKDTree(P[g_]).query(P[q]) if len(q) else (0, []); allw[q] = allw[g_[n_]] if len(q) else allw[q]; log(key, 'points taken off neutral_bone', len(q)) if len(q) else None
     import bpy
     from mathutils.bvhtree import BVHTree
     from mathutils import Vector

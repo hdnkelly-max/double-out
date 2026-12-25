@@ -57,7 +57,7 @@ def tailor(b, L, ao, hx):
         rgb = np.where(al[..., None] > .02, smp[..., :3] / np.maximum(smp[..., 3:], .02), 0); lb = charseg.lab(np.clip(rgb, 0, 1).astype('f4')); th = np.sin((xs + Y * .35) * 2 * np.pi / .0016); lb[..., 0] += th * 3 + shade * .4; over(L, lb, al); H += al * (1.5 + .35 * th)
     crest_x = .052 * (np.percentile(np.abs(X[(torso > .8) & (np.abs(Y - crest_y) < .01) & (Z > 0)]), 95) / .095 if ((torso > .8) & (np.abs(Y - crest_y) < .01)).sum() > 200 else 1); dark = base[0] < 26 and abs(base[1]) < 8
     if not b.kit: embroider('crest.png', crest_x, crest_y, .024, False, None if dark else lab('#0E1413'))
-    if b.key not in ('tfallon', 'trangi', 'tdave', 'tpriya'): embroider('word_dark.png', 0, neck - (.108 if cut == 'yoke' else .085), .115, True, None)
+    if b.key not in ('tfallon', 'trangi', 'tdave', 'tpriya', 'tblair'): embroider('word_dark.png', 0, neck - (.108 if cut == 'yoke' else .085), .115, True, None)
     b.hgt = H; return L
 def _near(P, src, q, lim, S):
     o = np.full(S * S, 9.)
