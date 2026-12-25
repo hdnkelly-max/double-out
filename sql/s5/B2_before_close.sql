@@ -75,12 +75,14 @@ begin
   if (p_data ->> 'owner') is distinct from uid::text then return jsonb_build_object('ok', false, 'err', 'wrong account'); end if;
   perform pg_advisory_xact_lock(hashtextextended('tops_s4_late:' || uid::text, 0));   -- one at a time per player: two tabs, or a retry after a lost reply, never make two
   if exists (select 1 from public.tops_s4_late l where l.user_id = uid and l.data = p_data - 'owner') then return jsonb_build_object('ok', true, 'had', true); end if;
-  -- the same phone again (an old tab played on): one row, its newest career. A slow upload of an older one, arriving after it, changes nothing: base is the server version it was played on, darts only ever grow
-  select l.id, l.data into r from public.tops_s4_late l where l.user_id = uid and l.data ->> 'lateId' = nullif(p_data ->> 'lateId', '') for update;
-  if found and (coalesce(public.tops_int(r.data ->> 'base'), 0), coalesce(public.tops_int(r.data ->> 'darts'), 0), coalesce(public.tops_int(r.data ->> 'matches'), 0))
-      > (coalesce(public.tops_int(p_data ->> 'base'), 0), coalesce(public.tops_int(p_data ->> 'darts'), 0), coalesce(public.tops_int(p_data ->> 'matches'), 0)) then return jsonb_build_object('ok', true, 'older', true); end if;
-  update public.tops_s4_late l set data = p_data - 'owner', at = now() where l.id = r.id;
-  if found then return jsonb_build_object('ok', true, 'newer', true); end if;
+  -- the same phone again (an old tab played on): its row takes the newer career. base is the server version it was played on, darts and matches only ever grow, so more of them is newer and fewer is older.
+  -- The same counters and another career (gear bought, no dart thrown): nobody can say which is newer, so both are kept
+  select l.id, (coalesce(public.tops_int(l.data ->> 'base'), 0), coalesce(public.tops_int(l.data ->> 'darts'), 0), coalesce(public.tops_int(l.data ->> 'matches'), 0)) > (coalesce(public.tops_int(p_data ->> 'base'), 0), coalesce(public.tops_int(p_data ->> 'darts'), 0), coalesce(public.tops_int(p_data ->> 'matches'), 0)) as ahead,
+      (coalesce(public.tops_int(l.data ->> 'base'), 0), coalesce(public.tops_int(l.data ->> 'darts'), 0), coalesce(public.tops_int(l.data ->> 'matches'), 0)) < (coalesce(public.tops_int(p_data ->> 'base'), 0), coalesce(public.tops_int(p_data ->> 'darts'), 0), coalesce(public.tops_int(p_data ->> 'matches'), 0)) as behind
+    into r from public.tops_s4_late l where l.user_id = uid and l.data ->> 'lateId' = nullif(p_data ->> 'lateId', '')
+    order by coalesce(public.tops_int(l.data ->> 'base'), 0) desc, coalesce(public.tops_int(l.data ->> 'darts'), 0) desc, coalesce(public.tops_int(l.data ->> 'matches'), 0) desc, l.id desc limit 1 for update;
+  if found and r.ahead then return jsonb_build_object('ok', true, 'older', true); end if;
+  if found and r.behind then update public.tops_s4_late l set data = p_data - 'owner', at = now() where l.id = r.id; return jsonb_build_object('ok', true, 'newer', true); end if;
   select count(*) into n from public.tops_s4_late l where l.user_id = uid;
   if n >= 5 then return jsonb_build_object('ok', false, 'err', 'full'); end if;   -- one per phone; five phones is plenty
   insert into public.tops_s4_late (user_id, data) values (uid, p_data - 'owner');

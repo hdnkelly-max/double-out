@@ -22,6 +22,12 @@ begin
   select state into st from public.tops_season where id = 1 for update;
   if st is null or st not like 'S5\_%' then raise exception 'Season 5 undo: the season is % (nothing to undo)', st; end if;
   if to_regclass('public.tops_saves_s4_final') is null or to_regclass('public.tops_players_s4_final') is null then raise exception 'Season 5 undo: no Season 4 archive'; end if;
+  -- nothing outside TOPS may feel the emptying (the same check as in C, asked again now: another project can have changed since), the friend results included
+  select string_agg(x, '; ') into w from (
+    select 'foreign key ' || k.conname || ' from ' || k.conrelid::regclass::text || ' to ' || k.confrelid::regclass::text from pg_constraint k join pg_class f on f.oid = k.conrelid join pg_namespace fn on fn.oid = f.relnamespace
+      where k.contype = 'f' and k.confrelid in (select to_regclass('public.' || q) from unnest(cards || array['tops_mp_results']) q) and not (fn.nspname = 'public' and f.relname = any (cards))
+    union all select 'trigger ' || g.tgname || ' on ' || g.tgrelid::regclass::text from pg_trigger g where not g.tgisinternal and g.tgname not in ('tops_card_gate', 'tops_mp_results_season') and g.tgrelid in (select to_regclass('public.' || q) from unnest(cards || array['tops_mp_results']) q)) y(x);
+  if w is not null then raise exception 'Season 5 undo: something else hangs on the card tables: %', w; end if;
   select detail into mark from public.tops_s5_steps where step = 'C';
   if mark is not null then
     if not (mark ?& cards) or (select count(*) from jsonb_object_keys(mark)) <> 12 then raise exception 'Season 5 undo: C''s mark does not name exactly the 12 card tables'; end if;
