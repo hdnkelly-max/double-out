@@ -107,3 +107,4 @@ html.look:not(#_) #achToasts{transform:none;width:auto}
 html.look .sp .sp-tx .sp-go{margin-top:20px}
 /* Continue stands on a solid strip down to the edge of the screen: no words showing above or under it */
 html.look:not(#_) #rbApp.s4rs .s4rs-scr .rbw-pin{padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px))!important;background:#0B0C0E!important;box-shadow:0 -1px 0 rgba(255,255,255,.08),0 80px 0 80px #0B0C0E!important;clip-path:inset(-1px 0 -160px 0)}
+html.look:not(#_) #perk.s4fm:not([hidden]){display:block}   /* it was centred, which cut the number off the top of a long page */
