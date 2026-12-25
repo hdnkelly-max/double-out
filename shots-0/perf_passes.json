@@ -1,0 +1,884 @@
+{
+ "mode": "passes",
+ "sha": "0e1313c",
+ "rows": [
+  {
+   "k": "the new board is up",
+   "v": 1,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "the governor steps down when frames are slow",
+   "v": 1,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "no step during a pull",
+   "v": 1,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "the readout shows",
+   "v": 1,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "a match frame, times the live one",
+   "v": 1.3,
+   "unit": "",
+   "budget": 1.2,
+   "bad": true
+  },
+  {
+   "k": "missing files",
+   "v": 0,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  },
+  {
+   "k": "page errors",
+   "v": 0,
+   "unit": "",
+   "budget": null,
+   "bad": false
+  }
+ ],
+ "notes": [
+  "live canvas 585x1266, quality step -",
+  "now canvas 877x1899, quality step 1",
+  "governor (time ms, step, pulling): [[5659,1,false],[25132,2,false],[31542,3,false]]; readout: \"2 fps now   2 this match\\n100% slow   longest 1367 ms   step 3 (2 moves)\\n682x1477   25 draws   3.8 ms code\"",
+  "| | ms a frame | draws | frames in 9 s |\n|---|---|---|---|\n| live as shipped, 9 s free run |  |  | 18 |\n| live as shipped | 524.6 | 98 |  |\n| live nothing drawn in 3D, 9 s free run |  |  | 535 |\n| live canvas at 2 | 800 | 98 |  |\n| now as shipped, 9 s free run |  |  | 14 |\n| now as shipped | 679.8 | 28 |  |\n| now nothing drawn in 3D, 9 s free run |  |  | 467 |\n| now 24 shadow taps everywhere | 674.2 | 28 |  |\n| now shadows every frame | 686.4 | 29 |  |\n| now pane at full sharpness | 845.1 | 28 |  |\n| now no edge smoothing in the pane | 675 | 28 |  |\n| now glow on | 679.3 | 31 |  |\n| now no final pass | 816.5 | 27 |  |\n| now no board | 451 | 24 |  |\n| now no board5 surround | 662.5 | 27 |  |\n| now no board5 steel | 647.3 | 27 |  |\n| now no board5 print | 676.4 | 27 |  |\n| now no board5 face | 360.4 | 27 |  |\n| now no lkBack | 599.4 | 27 |  |\n| now canvas at 3 | 946.2 | 28 |  |\n| now canvas at 2.5 | 759 | 28 |  |\n| now canvas at 2 | 603 | 28 |  |\n| now canvas at 1.75 | 539 | 28 |  |\n| now canvas at 1.5 | 461 | 28 |  |\n| now canvas at 1.5, 9 s free run |  |  | 21 |",
+  "Console warnings: 7x now Failed to load resource: net::ERR_CONNECTION_REFUSED | 3x live [.WebGL-0x5d4000c8e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels | 2x live Service Worker registration blocked by Playwright | 2x now Service Worker registration blocked by Playwright | 2x governor Failed to load resource: net::ERR_CONNECTION_REFUSED | 1x live [.WebGL-0x5d4000c8e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat) | 1x live Failed to load resource: net::ERR_CONNECTION_REFUSED | 1x governor Service Worker registration blocked by Playwright"
+ ],
+ "raw": {
+  "passes": {
+   "live as shipped, 9 s free run": {
+    "frames": 18
+   },
+   "live as shipped": {
+    "ms": 524.6,
+    "draws": 98
+   },
+   "live nothing drawn in 3D, 9 s free run": {
+    "frames": 535
+   },
+   "live canvas at 2": {
+    "ms": 800,
+    "draws": 98
+   },
+   "now as shipped, 9 s free run": {
+    "frames": 14
+   },
+   "now as shipped": {
+    "ms": 679.8,
+    "draws": 28
+   },
+   "now nothing drawn in 3D, 9 s free run": {
+    "frames": 467
+   },
+   "now 24 shadow taps everywhere": {
+    "ms": 674.2,
+    "draws": 28
+   },
+   "now shadows every frame": {
+    "ms": 686.4,
+    "draws": 29
+   },
+   "now pane at full sharpness": {
+    "ms": 845.1,
+    "draws": 28
+   },
+   "now no edge smoothing in the pane": {
+    "ms": 675,
+    "draws": 28
+   },
+   "now glow on": {
+    "ms": 679.3,
+    "draws": 31
+   },
+   "now no final pass": {
+    "ms": 816.5,
+    "draws": 27
+   },
+   "now no board": {
+    "ms": 451,
+    "draws": 24
+   },
+   "now no board5 surround": {
+    "ms": 662.5,
+    "draws": 27
+   },
+   "now no board5 steel": {
+    "ms": 647.3,
+    "draws": 27
+   },
+   "now no board5 print": {
+    "ms": 676.4,
+    "draws": 27
+   },
+   "now no board5 face": {
+    "ms": 360.4,
+    "draws": 27
+   },
+   "now no lkBack": {
+    "ms": 599.4,
+    "draws": 27
+   },
+   "now canvas at 3": {
+    "ms": 946.2,
+    "draws": 28
+   },
+   "now canvas at 2.5": {
+    "ms": 759,
+    "draws": 28
+   },
+   "now canvas at 2": {
+    "ms": 603,
+    "draws": 28
+   },
+   "now canvas at 1.75": {
+    "ms": 539,
+    "draws": 28
+   },
+   "now canvas at 1.5": {
+    "ms": 461,
+    "draws": 28
+   },
+   "now canvas at 1.5, 9 s free run": {
+    "frames": 21
+   }
+  },
+  "governor": {
+   "moves": [
+    [
+     5659,
+     1,
+     false
+    ],
+    [
+     25132,
+     2,
+     false
+    ],
+    [
+     31542,
+     3,
+     false
+    ]
+   ],
+   "stats": {
+    "avg": 538.9,
+    "slow": 1,
+    "n": 5,
+    "changes": [
+     [
+      25132,
+      1,
+      2,
+      "test"
+     ],
+     [
+      31542,
+      2,
+      3,
+      "test"
+     ]
+    ]
+   },
+   "first": true,
+   "box": "2 fps now   2 this match\n100% slow   longest 1367 ms   step 3 (2 moves)\n682x1477   25 draws   3.8 ms code"
+  },
+  "console": [
+   [
+    "now Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    7
+   ],
+   [
+    "live [.WebGL-0x5d4000c8e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    3
+   ],
+   [
+    "live Service Worker registration blocked by Playwright",
+    2
+   ],
+   [
+    "now Service Worker registration blocked by Playwright",
+    2
+   ],
+   [
+    "governor Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    2
+   ],
+   [
+    "live [.WebGL-0x5d4000c8e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    1
+   ],
+   [
+    "live Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    1
+   ],
+   [
+    "governor Service Worker registration blocked by Playwright",
+    1
+   ]
+  ],
+  "quota": {
+   "quota": 92996203314,
+   "usage": 5865984,
+   "usageDetails": {
+    "caches": 5865984
+   }
+  },
+  "req": [
+   [
+    "live",
+    "/index.html",
+    2436
+   ],
+   [
+    "live",
+    "/s3/plates/mb/palace_walk.webp",
+    59
+   ],
+   [
+    "live",
+    "/ajax/libs/three.js/r128/three.min.js",
+    146
+   ],
+   [
+    "live",
+    "/assets/ui/logo_tops.webp",
+    33
+   ],
+   [
+    "live",
+    "/img/menu_0.jpg",
+    178
+   ],
+   [
+    "live",
+    "/assets/m/chars/leonard.glb",
+    669
+   ],
+   [
+    "live",
+    "/s3/img/menu_0.jpg",
+    188
+   ],
+   [
+    "live",
+    "/assets/m/pub2.glb",
+    1407
+   ],
+   [
+    "live",
+    "/s3/town/art/title/title_tunnel.webp",
+    51
+   ],
+   [
+    "live",
+    "/s3/assets/rb/venue_t0.jpg",
+    78
+   ],
+   [
+    "live",
+    "/s3/assets/rb/venue_t2.jpg",
+    84
+   ],
+   [
+    "live",
+    "/s3/assets/ui/th_practice.webp",
+    67
+   ],
+   [
+    "live",
+    "/assets/m/chars/hayden.glb",
+    1174
+   ],
+   [
+    "live",
+    "/s3/plates/mb/pub_walk.webp",
+    57
+   ],
+   [
+    "live",
+    "/s3/plates/mb/pub_oche.webp",
+    57
+   ],
+   [
+    "live",
+    "/assets/anims.glb",
+    2749
+   ],
+   [
+    "live",
+    "/s3/assets/venue/pub_1.webp",
+    65
+   ],
+   [
+    "live",
+    "/s3/assets/venue/pub_2.webp",
+    55
+   ],
+   [
+    "live",
+    "/s3/assets/venue/pub_3.webp",
+    63
+   ],
+   [
+    "live",
+    "/s3/assets/venue/pub_4.webp",
+    68
+   ],
+   [
+    "live",
+    "/index.html",
+    2436
+   ],
+   [
+    "live",
+    "/img/menu_0.jpg",
+    178
+   ],
+   [
+    "live",
+    "/s3/img/menu_0.jpg",
+    188
+   ],
+   [
+    "live",
+    "/assets/m/club2.glb",
+    1212
+   ],
+   [
+    "live",
+    "/s3/plates/mb/club_walk.webp",
+    74
+   ],
+   [
+    "live",
+    "/s3/plates/mb/club_oche.webp",
+    60
+   ],
+   [
+    "live",
+    "/assets/m/pub2.glb",
+    1407
+   ],
+   [
+    "live",
+    "/assets/ui/noise.png",
+    31
+   ],
+   [
+    "live",
+    "/s3/assets/venue/club_raffle.webp",
+    69
+   ],
+   [
+    "live",
+    "/s3/assets/venue/club_throw.webp",
+    43
+   ],
+   [
+    "live",
+    "/s3/assets/venue/club_team.webp",
+    76
+   ],
+   [
+    "live",
+    "/s3/assets/venue/club_brew.webp",
+    69
+   ],
+   [
+    "live",
+    "/s3/assets/rb/venue_t1.jpg",
+    91
+   ],
+   [
+    "live",
+    "/assets/voice/pub_1.mp3",
+    352
+   ],
+   [
+    "live",
+    "/assets/voice/pub_2.mp3",
+    352
+   ],
+   [
+    "live",
+    "/assets/voice/pub_3.mp3",
+    352
+   ],
+   [
+    "live",
+    "/assets/voice/pub_4.mp3",
+    352
+   ],
+   [
+    "live",
+    "/assets/voice/pub_5.mp3",
+    352
+   ],
+   [
+    "live",
+    "/assets/voice/lee_180.mp3",
+    57
+   ],
+   [
+    "live",
+    "/assets/voice/crowd_1.mp3",
+    206
+   ],
+   [
+    "live",
+    "/assets/voice/pub_4.mp3",
+    352
+   ],
+   [
+    "live",
+    "/assets/m/chars/tmaree.glb",
+    887
+   ],
+   [
+    "live",
+    "/s3/music/walkon/arena.mp3",
+    229
+   ],
+   [
+    "live",
+    "/assets/m/chars/tpriya.glb",
+    1350
+   ],
+   [
+    "live",
+    "/assets/m/chars/taroha.glb",
+    1302
+   ],
+   [
+    "live",
+    "/s3/assets/venue/pub_1.webp",
+    65
+   ],
+   [
+    "live",
+    "/s3/assets/venue/pub_2.webp",
+    55
+   ],
+   [
+    "live",
+    "/s3/assets/venue/pub_3.webp",
+    63
+   ],
+   [
+    "live",
+    "/s3/assets/venue/pub_4.webp",
+    68
+   ],
+   [
+    "now",
+    "/assets/ui/app-css-main-515a2f58.js",
+    163
+   ],
+   [
+    "now",
+    "/assets/ui/app-css-look-6739f774.js",
+    72
+   ],
+   [
+    "now",
+    "/assets/ui/app-three-9274bbce.js",
+    146
+   ],
+   [
+    "now",
+    "/assets/ui/app-game-41db86fc.js",
+    326
+   ],
+   [
+    "now",
+    "/assets/ui/app-career-d27f9167.js",
+    85
+   ],
+   [
+    "now",
+    "/assets/ui/app-rules-73b92905.js",
+    126
+   ],
+   [
+    "now",
+    "/assets/ui/app-cards-c5449672.js",
+    67
+   ],
+   [
+    "now",
+    "/assets/ui/app-menus-049c34ea.js",
+    68
+   ],
+   [
+    "now",
+    "/assets/ui/app-season-0f2fc779.js",
+    61
+   ],
+   [
+    "now",
+    "/assets/ui/app-screens2-f55bd712.js",
+    35
+   ],
+   [
+    "now",
+    "/assets/ui/app-home-e22bd544.js",
+    92
+   ],
+   [
+    "now",
+    "/assets/ui/app-moments-9e8ca562.js",
+    100
+   ],
+   [
+    "now",
+    "/assets/ui/app-extras-5d9828cf.js",
+    88
+   ],
+   [
+    "now",
+    "/assets/ui/app-look-b385d733.js",
+    268
+   ],
+   [
+    "now",
+    "/s4/look/title/palace_tall.webp",
+    50
+   ],
+   [
+    "now",
+    "/assets/m/chars/leonard.glb",
+    669
+   ],
+   [
+    "now",
+    "/s3/town/art/title/title_tunnel.webp",
+    51
+   ],
+   [
+    "now",
+    "/s4/look/cast/hayden_bust.webp",
+    55
+   ],
+   [
+    "now",
+    "/s4/look/board/flights.webp",
+    73
+   ],
+   [
+    "now",
+    "/s4/look/title/palace_tall.webp",
+    50
+   ],
+   [
+    "now",
+    "/s4/look/brand/tops_logo.webp",
+    68
+   ],
+   [
+    "now",
+    "/s4/look/title/hero_hayden.webp",
+    48
+   ],
+   [
+    "now",
+    "/s4/look/chars/m/hayden.glb",
+    868
+   ],
+   [
+    "now",
+    "/assets/ui/app-dartgeo-99e82a91.js",
+    197
+   ],
+   [
+    "now",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "now",
+    "/s4/look/anim/hands.json",
+    31
+   ],
+   [
+    "now",
+    "/s4/look/board/face.webp",
+    108
+   ],
+   [
+    "now",
+    "/s4/look/board/normal.webp",
+    45
+   ],
+   [
+    "now",
+    "/s4/look/board/holes.webp",
+    40
+   ],
+   [
+    "now",
+    "/s4/look/board/sisal.webp",
+    541
+   ],
+   [
+    "now",
+    "/s4/look/board/ao.webp",
+    128
+   ],
+   [
+    "now",
+    "/s4/look/snd/core.mp3",
+    238
+   ],
+   [
+    "now",
+    "/s4/look/perf/anims.glb",
+    799
+   ],
+   [
+    "now",
+    "/s3/town/art/title/title_tunnel.webp",
+    51
+   ],
+   [
+    "now",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "now",
+    "/assets/ui/app-dartgeo-99e82a91.js",
+    197
+   ],
+   [
+    "now",
+    "/s4/look/snd/core.mp3",
+    238
+   ],
+   [
+    "now",
+    "/s4/look/snd/room.mp3",
+    132
+   ],
+   [
+    "now",
+    "/assets/ui/noise.png",
+    31
+   ],
+   [
+    "now",
+    "/s4/look/anim/hands.json",
+    31
+   ],
+   [
+    "now",
+    "/s4/look/snd/moment.mp3",
+    574
+   ],
+   [
+    "now",
+    "/assets/voice/pub_1.mp3",
+    352
+   ],
+   [
+    "now",
+    "/assets/voice/pub_4.mp3",
+    352
+   ],
+   [
+    "now",
+    "/s4/look/cast/tmaree_bust.webp",
+    31
+   ],
+   [
+    "now",
+    "/s4/look/venues/pub_walk.webp",
+    284
+   ],
+   [
+    "now",
+    "/s4/look/venues/pub_walk.webp",
+    284
+   ],
+   [
+    "now",
+    "/s4/look/snd/core.mp3",
+    238
+   ],
+   [
+    "now",
+    "/s3/music/walkon/arena.mp3",
+    229
+   ],
+   [
+    "now",
+    "/s4/look/venues/pub_oche.webp",
+    287
+   ],
+   [
+    "now",
+    "/s4/look/venues/pub_walk.webp",
+    284
+   ],
+   [
+    "now",
+    "/s4/look/venues/pub_env.webp",
+    34
+   ],
+   [
+    "now",
+    "/s4/look/chars/m/tmaree.glb",
+    681
+   ],
+   [
+    "now",
+    "/s4/look/faces/hayden.bin",
+    199
+   ],
+   [
+    "now",
+    "/s4/look/perf/anims.glb",
+    799
+   ],
+   [
+    "now",
+    "/s4/look/chars/m/tpriya.glb",
+    882
+   ],
+   [
+    "now",
+    "/s4/look/chars/m/taroha.glb",
+    852
+   ],
+   [
+    "now",
+    "/assets/voice/lee_180.mp3",
+    57
+   ],
+   [
+    "now",
+    "/s4/look/venues/pub_oche_a.webp",
+    75
+   ],
+   [
+    "now",
+    "/s4/look/venues/pub_oche_b.webp",
+    41
+   ],
+   [
+    "now",
+    "/s4/look/faces/tmaree.bin",
+    151
+   ],
+   [
+    "now",
+    "/s4/look/venues/pub_walk_a.webp",
+    89
+   ],
+   [
+    "now",
+    "/s4/look/venues/pub_pane.webp",
+    74
+   ],
+   [
+    "governor",
+    "/s3/town/art/title/title_tunnel.webp",
+    51
+   ],
+   [
+    "governor",
+    "/assets/ui/app-env-pub-31c62c03.bin",
+    98
+   ],
+   [
+    "governor",
+    "/assets/ui/app-dartgeo-99e82a91.js",
+    197
+   ],
+   [
+    "governor",
+    "/s4/look/anim/hands.json",
+    31
+   ],
+   [
+    "governor",
+    "/s4/look/snd/core.mp3",
+    238
+   ],
+   [
+    "governor",
+    "/s4/look/snd/room.mp3",
+    132
+   ],
+   [
+    "governor",
+    "/s4/look/snd/moment.mp3",
+    574
+   ],
+   [
+    "governor",
+    "/assets/voice/pub_1.mp3",
+    352
+   ],
+   [
+    "governor",
+    "/assets/voice/pub_4.mp3",
+    352
+   ],
+   [
+    "governor",
+    "/s4/look/cast/tmaree_bust.webp",
+    31
+   ],
+   [
+    "governor",
+    "/s4/look/snd/core.mp3",
+    238
+   ],
+   [
+    "governor",
+    "/s4/look/venues/pub_walk.webp",
+    284
+   ],
+   [
+    "governor",
+    "/s4/look/venues/pub_walk.webp",
+    284
+   ],
+   [
+    "governor",
+    "/s3/music/walkon/arena.mp3",
+    229
+   ],
+   [
+    "governor",
+    "/s4/look/faces/hayden.bin",
+    199
+   ],
+   [
+    "governor",
+    "/assets/voice/lee_180.mp3",
+    57
+   ],
+   [
+    "governor",
+    "/s4/look/faces/tmaree.bin",
+    151
+   ]
+  ]
+ }
+}
