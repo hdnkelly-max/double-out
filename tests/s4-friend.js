@@ -147,7 +147,7 @@ const f = [];
   for (const [w, h] of SIZES) {
     const tag = 'G ' + w + 'x' + h + ' ';
     // 3 players: the board You tag at this size, then the real endMatch
-    let p = await open(w, h, ''); await host(p); await peers(p, 2); await p.waitForTimeout(300); await begin(p);
+    let p = await open(w, h, '&look=0'); /* the old board and result page: with the look on, a match ends only when the match list says so (tests/online-core.js, tests/online-sync.js) and has its own result page */ await host(p); await peers(p, 2); await p.waitForTimeout(300); await begin(p);
     const bd = await p.evaluate(() => { const b = document.getElementById('mpBoard'), r = b.getBoundingClientRect(), y = b.querySelectorAll('.mpb-row.me .s4f-you'); return { hidden: b.hidden, you: y.length, other: b.querySelectorAll('.mpb-row:not(.me) .s4f-you').length, r: r.right, l: r.left, vw: innerWidth, sx: document.documentElement.scrollWidth > innerWidth, fs: y[0] && parseFloat(getComputedStyle(y[0]).fontSize), over: [...b.querySelectorAll('.mpb-row')].some(x => x.scrollWidth > x.clientWidth + 1) }; });
     if (bd.hidden || bd.you !== 1 || bd.other || bd.r > bd.vw + 0.5 || bd.l < 0 || bd.sx || bd.fs < 12 || bd.over) f.push(tag + '3p board You tag: ' + JSON.stringify(bd));
     await p.evaluate(() => { S.p[0].legs = 2; S.p[1].legs = 1; S.p[2].legs = 0; endMatch(); }); await p.waitForTimeout(1800);
@@ -158,7 +158,7 @@ const f = [];
     await p.context().close();
   }
   { // 2 players, real endMatch, then a forfeit in the next match of the same room
-    const p = await open(390, 844, ''); await host(p); await peers(p, 1); await begin(p);
+    const p = await open(390, 844, '&look=0'); await host(p); await peers(p, 1); await begin(p);
     await p.evaluate(() => { S.p[0].legs = 2; S.p[1].legs = 1; endMatch(); }); await p.waitForTimeout(1800);
     let r = await ser(p); if (r.games !== 1 || r.rows !== '1,0' || r.t !== 'Series \u00b7 Hayden 1 \u2013 0 Joel') f.push('G real endMatch 1v1: ' + JSON.stringify(r));
     await p.evaluate(() => { const rb = document.getElementById('btnResultNext'); rb.click(); }); await p.waitForTimeout(500);
@@ -175,7 +175,7 @@ const f = [];
     await p.context().close();
   }
   { // teams: seats 0 and 2 are one side
-    const p = await open(390, 844, ''); await host(p); await p.evaluate(() => { const bt = document.querySelector('#mpMode button[data-v="1"]'); bt.click(); }); await peers(p, 3); await p.waitForTimeout(400); await begin(p);
+    const p = await open(390, 844, '&look=0'); await host(p); await p.evaluate(() => { const bt = document.querySelector('#mpMode button[data-v="1"]'); bt.click(); }); await peers(p, 3); await p.waitForTimeout(400); await begin(p);
     const tm = await p.evaluate(() => S.teams); if (!tm) f.push('G teams: the match did not start as teams (test setup)');
     await p.evaluate(() => { S.p[0].legs = 2; S.p[2].legs = 2; S.p[1].legs = 1; S.p[3].legs = 1; endMatch(); }); await p.waitForTimeout(1800);
     const r = await ser(p); if (r.games !== 1 || r.rows !== '1,0,1,0') f.push('G teams real endMatch: ' + JSON.stringify(r));
@@ -186,6 +186,10 @@ const f = [];
     const t = await p.evaluate(() => ({ css: typeof window.TOPS_S4FRIEND_CSS, inst: window.__s4fInstalled, el: !!document.querySelector('#s4f-css,#s4fInv,#s4fGo,#s4fSerLobby,#s4fSerRes,.s4f-you,.s4f-inv'), st: typeof window.TOPS_S4FRIEND_STATE, wrap: /s4f|record\(\)/.test(String(endMatch)), ls: localStorage.getItem('tops_friend') }));
     if (t.inst || t.el || t.st !== 'undefined' || t.wrap || t.ls === '1') f.push('G ' + w + 'x' + h + ' flag off left more than the css string: ' + JSON.stringify(t));
     await p.context().close();
+  }
+  { // the look on: the engine asking to end a match the list says is still going does nothing, and throws nothing
+    const p = await open(390, 844, ''); await host(p); await peers(p, 1); await begin(p); await p.evaluate(() => { S.p[0].legs = 2; endMatch(); }); await p.waitForTimeout(2500);
+    const r = await p.evaluate(() => ({ done: !!(S && S.done), res: !!(document.getElementById('on6Res') && !document.getElementById('on6Res').hidden), legs: S && S.p[0].legs })); if (r.done || r.res || r.legs !== 0) f.push('H a match ended before the list said so: ' + JSON.stringify(r)); if (p._pe.length) f.push('H page errors ' + p._pe.slice(0, 2).join(' | ')); await p.context().close();
   }
   await b.close(); done();
 })().catch(e => { f.push('test crashed: ' + (e && e.stack || e)); done(); });

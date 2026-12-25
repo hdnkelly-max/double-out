@@ -44,8 +44,10 @@
   /* the dress goes on in the same task as the screen, then again whenever an older layer moves a piece */
   let q = 0; const run = () => { q = 0; try { const l = $id('login'), t = $id('title'), w = $id('s3Wel'); if (w) { shade(w); TOPS_STAGE.show(w, { scene: 'kauri', who: null, name: 'TOPS' }); } else if (vis(l)) login(); else if (vis(t)) title(); else { if (t) delete t.dataset.lkIn; TOPS_STAGE.hide(); } } catch (e) { console.warn('look title', e); } };
   const soon = () => { if (!q) q = requestAnimationFrame(run); };
+  /* a piece moved by an older layer is put back before that frame is painted: one frame with New career in the wrong block pushed Continue 81 px up, and the tap on it was lost (25 Dec, title-taps on a slow phone). At most twice in 60 ms, then the frame clock takes over, so two layers can never spin. */
+  let nowT = 0, nowN = 0; const atOnce = () => { const t = performance.now(); if (t - nowT > 60) { nowT = t; nowN = 0; } if (++nowN > 2) return soon(); if (q) { cancelAnimationFrame(q); q = 0; } run(); };
   ['showTitle', 'showLogin'].forEach(n => { if (typeof window[n] !== 'function') return; const f = window[n], w = function () { const r = f.apply(this, arguments); run(); return r; }; Object.keys(f).forEach(k => { w[k] = f[k]; }); window[n] = w; try { if (n === 'showTitle') showTitle = w; else showLogin = w; } catch (e) {} });
-  ['title', 'login'].forEach(id => { const e = $id(id); if (e) new MutationObserver(m => { if (m.some(x => !(x.target.closest && x.target.closest('.lkt-stage')))) soon(); }).observe(e, { attributes: true, attributeFilter: ['hidden', 'class'], childList: true, subtree: true }); });
+  ['title', 'login'].forEach(id => { const e = $id(id); if (e) new MutationObserver(m => { const k = m.filter(x => !(x.target.closest && x.target.closest('.lkt-stage'))); if (k.some(x => x.type === 'childList' && x.target.closest && x.target.closest('.s4r-low'))) atOnce(); else if (k.length) soon(); }).observe(e, { attributes: true, attributeFilter: ['hidden', 'class'], childList: true, subtree: true }); });
 
   try { new MutationObserver(m => { if (m.some(x => [...x.addedNodes, ...x.removedNodes].some(n => n.id === 's3Wel'))) soon(); }).observe(document.body, { childList: true }); } catch (e) {}
   /* the player's own figure can be named a moment after the title opens (the save arrives, a look is chosen) */

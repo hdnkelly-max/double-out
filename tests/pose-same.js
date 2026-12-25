@@ -24,7 +24,7 @@ const run=async(b,dir)=>{const ctx=await b.newContext({viewport:{width:390,heigh
  await p.evaluate(()=>{const T=THREE,o=V._qa.opp();const tgt=new T.Vector3(0,1.73,.045);const st={phase:'pull',pull:.5};for(let i=0;i<2000;i++)(V._qa.poseFigure||V.poseFigure)(o,st,tgt);});
  const {profile}=await cdp.send('HeapProfiler.stopSampling');let tot=0;const walk=n=>{if(/pose|setW|dartPhase|restAxis|boneW/i.test(n.callFrame.functionName||''))tot+=n.selfSize;(n.children||[]).forEach(walk);};walk(profile.head);
  await ctx.close();return {res,pe,bytesPerCall:Math.round(tot/2000)};};
-(async()=>{const [A,B]=[process.argv[2],process.argv[3]];const b=await chromium.launch({args:['--use-gl=swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files']});
+(async()=>{const [A,B]=[process.argv[2],process.argv[3]];if(!A||!B){console.log('SKIP pose-same: a tool that compares two builds, usage: node tests/pose-same.js <dirA> <dirB>');return;}const b=await chromium.launch({args:['--use-gl=swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files']});
  const ra=await run(b,A),rb=await run(b,B);await b.close();
  let worst=0,where=null,mism=0;for(let i=0;i<ra.res.length;i++){const x=ra.res[i],y=rb.res[i];if(!y||x.length!==y.length){mism++;continue;}for(let j=0;j<x.length;j++){if(typeof x[j]==='number'){const d=Math.abs(x[j]-y[j]);if(d>worst){worst=d;where=[i,x[j-1]];}}else if(x[j]!==y[j])mism++;}}
  console.log(JSON.stringify({poses:ra.res.length,values:ra.res[0]&&ra.res[0].length,worst,where,mism,bytesPerCall:{A:ra.bytesPerCall,B:rb.bytesPerCall},pe:[ra.pe,rb.pe]}));
