@@ -1,0 +1,14 @@
+== look-moments-flow.js exit 0 49s
+look-moments-flow PASS
+
+== s4-cash.js exit 1 38s
+s4-cash FAIL
+ - A about 1 to 2.5 s 3703
+ - F reduced motion: end numbers at once, no coins {"cash":"+$1,500","bank":"$4,200","coins":0,"on":true,"lv":false,"done":0,"ms":675}
+{"Amid":{"cash":"+$422","bank":"$2,700","coins":2,"on":true,"lv":false,"done":0,"ms":1854},"A":{"cash":"+$1,500","bank":"$4,200","coins":0,"on":false,"lv":false,"done":1,"ms":3703},"B":{"cash":"+$25,000","bank":"$31,000","coins":0,"on":true,"lv":false,"done":0,"ms":559},"C1":{"cash":"+$471","bank":"$1,200","coins":4,"on":true,"lv":false,"done":0,"ms":706},"C2":{"cash":"+$800","bank":"$2,000","coins":0,"on":false,"lv":true,"done":3,"ms":2382},"Hmid":{"r":[276,4,102,44],"pill":true,"vis":true,"hdr":"none"},"H":{"pill":"$4,200","cash":"+$1,500"},"Idash":"+$–","I":{"coins":0,"pill":false,"on":true},"F":{"cash":"+$1,500","bank":"$4,200","coins":0,"on":true,"lv":false,"done":0,"ms":675}}
+
+== s4-best.js exit 1 32s
+s4-best FAIL
+ - B the NEW BEST line should show
+ - E the level-up plays straight away
+{"A":{"all":["leg","avg","hf","visit"],"none":[],"same":[],"lowVisit":[],"shown":[]},"B":{"line":true,"its":["Best leg 15 dartswas 18 darts","Average 55.0was 50.0","+2 more"],"tags":["Average","High out"],"on":false,"cash":false,"lv":false,"ev":["s4best:done"]},"C1":{"line":false,"its":[],"tags":[],"on":false,"cash":true,"lv":false,"ev":[]},"C2":{"line":true,"its":["Average 55.0was 50.0","High finish 96was 80","+1 more"],"tags":["Average","High out"],"on":true,"cash":false,"lv":false,"ev":["s4cash:done","s4cash:done"]},"D":["s4best:done","s4best:done","s4best:done","s4best:done","s4best:done","s4best:done"],"G":{"line":true,"all":true}}
