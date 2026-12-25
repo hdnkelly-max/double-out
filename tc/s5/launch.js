@@ -27,6 +27,7 @@
 (function () {
   'use strict';
   const SEASON_NO = 5, SEASON_NAME = 'The Great Hall';
+  const GEN = '';   // '' the first launch. Launching Season 5 AGAIN after an undo: 'b', then 'c' (docs/look/SEASON5.md, "Launching again"). The phone's slot and notes get a new name, so a career from the undone launch can't meet the new one
   const LAUNCH_ON = true;   // launch day: true (Q&D, one line)
   const STAGING = false;     // build.js sets true only for TOPS_GAME4_LAUNCH=1 builds
   const MAINT = false;       // build.js sets true only for TOPS_MAINT=1 builds (the maintenance build)
@@ -35,10 +36,10 @@
   if (!on) { window.TOPS_LAUNCH = null; return; }
   let s4 = true;   // ?s4=0 opens the Season 3 archive for THIS page load only (never sticky: no one can get stuck in it)
   try { s4 = !MAINT && new URLSearchParams(location.search).get('s4') !== '0'; } catch (e) { s4 = !MAINT; }
-  const N = SEASON_NO, PRE = 'tops_s' + N + '_', WHOK = PRE + 'who', IDRE = /^[0-9a-f-]{36}$|^guest$/;
+  const N = SEASON_NO, PRE = 'tops_s' + N + GEN + '_', WHOK = PRE + 'who', IDRE = /^[0-9a-f-]{36}$|^guest$/;
   // whose slot: this season's own mark, else whoever last used last season's game on this phone (so a signed-in player isn't taken for a guest on the first open)
   let who = 'guest'; try { who = localStorage.getItem(WHOK) || localStorage.getItem('tops_s' + (N - 1) + '_who') || 'guest'; if (!IDRE.test(who)) who = 'guest'; } catch (e) {}
-  const slotOf = (w, n) => 'doubleout_s' + (n || N) + ':' + w;
+  const slotOf = (w, n) => 'doubleout_s' + (n && n !== N ? n : N + GEN) + ':' + w;
   const NS4 = { table: 'tops_saves_s' + N, rpc: 'tops_save' + N + '_put', init: 'tops_init' + N, mine: 'tops_s' + (N - 1) + '_mine', conflict: 'tops_s' + N + '_conflict_put', bak: 'tops_career_bak_s' + N,
     lb: 'tops_players_s' + N, lbRpc: 'tops_upsert' + N, bestleg: 'tops_bestleg_s' + N, mp: 'tops_mp_results_s' + N, season: N };
   Object.defineProperty(NS4, 'key', { enumerable: true, get: () => slotOf(who) });
@@ -47,8 +48,8 @@
   // the archive: Season 3's server objects (read-only after migration A), a separate local slot seeded from the Season 3 local save
   const NS3 = { key: 'tops_s3_archive_play', table: 'tops_saves_s3', rpc: 'tops_save3_put', bak: 'tops_career_bak_s3_archive', lb: 'tops_players_s3', lbRpc: 'tops_upsert3', bestleg: 'tops_bestleg_s3', mp: 'tops_mp_results', season: 3, readOnly: true };
   if (!s4) { try { if (localStorage.getItem(NS3.key) == null && localStorage.getItem('doubleout_s3') != null) localStorage.setItem(NS3.key, localStorage.getItem('doubleout_s3')); } catch (e) {} }
-  const setWho = id => { if (!s4) return false; const w = id ? String(id) : 'guest'; if (!IDRE.test(w)) return false; who = w; try { localStorage.setItem(WHOK, w); } catch (e) {} return true; };
-  window.TOPS_LAUNCH = Object.freeze({ on: true, staging: STAGING && !LAUNCH_ON && !MAINT, maint: MAINT, season: s4 ? N : 3, now: N, name: SEASON_NAME, title: 'Season ' + N + ': ' + SEASON_NAME, f: F, pre: PRE, slotOf, s4, archive: !s4, ns: Object.freeze(s4 ? NS4 : NS3), who: () => who, setWho });
+  const setWho = id => { if (!s4) return false; const w = id ? String(id) : 'guest'; if (!IDRE.test(w)) return false; try { localStorage.setItem(WHOK, w); if (localStorage.getItem(WHOK) !== w) return false; } catch (e) { return false; } who = w; return true; };   // stored and read back, or nothing changes: a mark that isn't there would open another account's slot on the next load
+  window.TOPS_LAUNCH = Object.freeze({ on: true, staging: STAGING && !LAUNCH_ON && !MAINT, maint: MAINT, season: s4 ? N : 3, now: N, name: SEASON_NAME, title: 'Season ' + N + ': ' + SEASON_NAME, f: F, pre: PRE, slotOf, s4, archive: !s4, ns: Object.freeze(s4 ? NS4 : NS3), who: () => who, setWho, hdr: s4 ? Object.freeze({ 'X-Client-Info': 'tops-s' + N }) : null });   // hdr: every call to the server says which season this page plays (sql/s5/B tops_page_season). A header the library sends anyway, so nothing new for a browser to ask about
   window.TOPS_S4FLAG = s4;
   /* a page of an earlier season can be the one that leads here (a tab left open, a match about to start when the release lands). What it left behind belongs to
      that season: the match hand-over in this tab, and the little notes on this phone (last match, best leg notice, new-card count). They are dropped once per tab and

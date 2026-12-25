@@ -38,7 +38,7 @@
   /* ---------- the standings ---------- */
   let rows = null, asked = null;
   const rest = async q => { const r = await fetch(LB.url + '/rest/v1/' + q, { headers: { apikey: LB.key, Authorization: 'Bearer ' + LB.key } }); if (!r.ok) throw new Error('standings ' + r.status); return r.json(); };
-  const standings = () => asked || (asked = rest('tops_history?season=eq.' + PREV + '&select=who,rank,tier,titles,worlds,worlds_won,avg,best_leg,matches,wins,t180,hf,trophies,face,pid&order=rank.asc&limit=12').then(r => { rows = (r || []).filter(x => x && x.who); return rows; }).catch(e => { asked = null; LOG('s5_open_standings', { err: String(e && e.message || e).slice(0, 60) }); return null; }));
+  const standings = () => asked || (asked = rest('tops_history?season=eq.' + PREV + '&select=who,rank,tier,titles,worlds,worlds_won,avg,best_leg,matches,wins,t180,hf,trophies,face,pid&order=rank.asc&limit=12').then(r => { const had = new Set(); rows = (r || []).filter(x => x && x.who && !had.has(String(x.who).trim().toLowerCase()) && had.add(String(x.who).trim().toLowerCase())).map((x, i) => Object.assign({}, x, { rank: i + 1 })); return rows; }).catch(e => { asked = null; LOG('s5_open_standings', { err: String(e && e.message || e).slice(0, 60) }); return null; }));
   const isMe = r => { const s = sum(); if (s && s.pid) return r.pid === s.pid; try { return r.who === lbName(); } catch (e) { return false; } };
 
   /* ---------- pictures ---------- */
