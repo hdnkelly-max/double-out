@@ -122,5 +122,5 @@ window.TC_FX = (function () {
     } catch (e) {}
   }
   function stop() { parts = []; beams = []; flashes = []; if (cx) cx.clearRect(0, 0, innerWidth, innerHeight); }   /* ends whatever is playing: the match-up poster gives an effect a second and is skippable */
-  return { run, MAP, play, kick, stop, node: () => { ensure(); return cv; } };
+  return { run, MAP, play, kick, stop, lines: () => { flashes = flashes.filter(f => f.kind === 'bolt'); parts = parts.filter(p => p.kind !== 'smoke'); }, /* only the lightning and the beams of what was just started: no white-out, no smoke */ node: () => { ensure(); return cv; } };
 })();

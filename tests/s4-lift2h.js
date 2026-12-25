@@ -1,3 +1,4 @@
+// 25 Dec: the new title page (tc/look/60moments.js) replaced this lift in the new look; the off switch (?look=0) still plays it, so it is checked there
 // Director (dir-s4-faces, doc 100): the two-hand overhead trophy lift in Engine's finals ceremony, behind ?s4=1.
 // node tests/s4-lift2h.js [dir] [outdir]. Plays a Palace final and a mid-level final to the winning double with ?s4=1, holds the ceremony
 // clock (TOPS_S4T) at the lift and checks, from TOPS_S4.l2(): both fists on the plinth ends (within 3 cm of their targets, fist spread
@@ -13,7 +14,7 @@ const dir = process.argv[2] || path.resolve(__dirname, '..'), outd = process.arg
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); const p = await ctx.newPage(); const pe = []; p.on('pageerror', e => pe.push(e.message));
     await p.addInitScript(flag => { try { localStorage.setItem('tops_s3_welcome', '1'); localStorage.setItem('tops_s3_firstnight', '1'); sessionStorage.setItem('tcWalkSeen', '1'); localStorage.setItem('tops_s4', flag ? '1' : '0'); } catch (e) {} }, flag);
     await p.route(/jsdelivr|googleapis|gstatic|supabase\.co/, r => r.abort());
-    await p.goto(base, { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API && window.C3 && window.TOPS_S3, null, { timeout: 240000 }); await p.waitForTimeout(1200);
+    await p.goto(base + (base.includes('?') ? '&' : '?') + 'look=0', { timeout: 180000 }); await p.waitForFunction(() => typeof V !== 'undefined' && V._qa && V._qa.rigReady && V._qa.rigReady() && window.TC_API && window.C3 && window.TOPS_S3, null, { timeout: 240000 }); await p.waitForTimeout(1200);
     await p.evaluate(LV => { localStorage.removeItem('tops_s3_seen'); save.authSeen = true; save.lessonDone = true; save.name = 'Hayden'; newCareer(); save.tcWelSeen = 1; const c = career(), k = c.circuit;
       if (LV) { k.level = LV; c.tier = LV; k.week = 52; c.bank = 50000; k.grants = { [LV]: 1 }; k.pts = { dpnz: 500 }; k.res = { dpnz: [300, 200] }; k.dpnzEv = 8; } persist(); $('login').hidden = true; showHub('play'); }, LV);
     await p.waitForTimeout(1500); await p.evaluate(() => { try { delete TC_API.st().welPend; } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-b,.tc-scrim').forEach(e => e.remove()); });

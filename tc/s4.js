@@ -619,11 +619,14 @@ window.TOPS_S4CER = (() => { try { const q = new URLSearchParams(location.search
       return r;
     };
   }
+  /* 25 Dec: the two-hand lift put the cup in front of his face, in the old room. With the new title page in the build (tc/look/60moments.js) that page IS the celebration:
+     straight from the last dart to it. The Kauri Cup's photo hung on the old pub picture, which the new look no longer shows. ?s4cer=1 shows the old lift for a test. */
+  const titlePage = s => { try { return !!window.TOPS_LOOK && !!window.TOPS_MO && !/[?&]s4cer=1/.test(location.search) && !!s.s3; } catch (e) { return false; } };
   // after the match is decided (money, points, titles, save all done inside endMatch): a won final gets its ceremony
   if (typeof endMatch === 'function') {
     const _em = endMatch; window.endMatch = endMatch = function () {
       const s0 = S, fin = isFinal(s0); const r = _em.apply(this, arguments);
-      try { if (fin && s0 === S && s0.won && s0.s3res && s0.s3res.fin === 'W') { hookRender(); start(s0); } else if (fin) stageDrop(); } catch (e) { console.warn('s4 start', e); try { finish('error'); } catch (x) {} }
+      try { if (fin && s0 === S && s0.won && s0.s3res && s0.s3res.fin === 'W' && !titlePage(s0)) { hookRender(); start(s0); } else if (fin) stageDrop(); } catch (e) { console.warn('s4 start', e); try { finish('error'); } catch (x) {} }
       return r;
     };
   }

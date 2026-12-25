@@ -170,6 +170,8 @@
   // chip overlaps nothing wherever the hub has room, and never sits over a control. The player stands bottom-left; the chip is bottom-right (narrower on small phones, CSS).
   function spots() {
     const cu = document.querySelector('#rbApp [data-hh="renovate"]'), strip = cu && (cu.closest('.s4hh-strip') || cu.parentElement), h = el.offsetHeight || 46, out = [];
+    /* 25 Dec: on Your Place (tc/look/40home.js) the only empty picture is the sky over the house, right under the header; below it are rooms, price tags and tonight's card */
+    if (document.querySelector('#rbApp .ypl-room')) { const h0 = document.querySelector('#rbApp .rb-hd'), y0 = h0 ? h0.getBoundingClientRect().bottom : 56; out.push(Math.round(y0 + 8), Math.round(y0 + 34)); }
     let top = Infinity, bot = -Infinity; [strip, document.querySelector('#rbApp .hs-prep'), document.querySelector('#rbApp .s4hh-go')].forEach(n => { const r = n && n.getBoundingClientRect(); if (r && r.height > 0) { if (r.top < top) top = r.top; if (r.bottom > bot) bot = r.bottom; } });
     if (bot > -Infinity && bot + 8 + h <= innerHeight - 12) out.push(Math.round(bot + 8));
     const tn = document.querySelector('#rbApp .s4hh-tn'), hd = document.querySelector('#rbApp .rb-hd'), tr = tn && tn.getBoundingClientRect(), hb = hd ? hd.getBoundingClientRect().bottom : 56;
@@ -182,7 +184,7 @@
   // free(): the first thing under each corner and centre of the chip (ignoring the chip itself) is the hub's own scene, not a hotspot or
   // button: a reward card, level-up, phone sheet or any other layer above the hub (whatever its class) keeps the chip away, so it never competes with them
   const free = () => { if (!el) return false; const r = el.getBoundingClientRect(); if (!(r.width > 0)) return false;
-    return [[.5, .5], [.04, .12], [.96, .12], [.04, .88], [.96, .88], [.25, .5], [.75, .5]].every(([fx, fy]) => { const t = document.elementsFromPoint(r.left + r.width * fx, r.top + r.height * fy).find(n => !el.contains(n)); return !!t && !!t.closest('.s4hh, #hub') && !t.closest('button, a, [role=button], .s4ld, .s4oh, [data-hh]:not(.s4hh-pl):not(.s4hh-stage):not(.s4hh-room)'); }); };
+    return [[.5, .5], [.04, .12], [.96, .12], [.04, .88], [.96, .88], [.25, .5], [.75, .5]].every(([fx, fy]) => { const t = document.elementsFromPoint(r.left + r.width * fx, r.top + r.height * fy).find(n => !el.contains(n)); return !!t && !!t.closest('.s4hh, #hub') && !t.closest('button, a, [role=button], .s4ld, .s4oh, .s4hh-tn, .ypl-nx, [data-hh]:not(.s4hh-pl):not(.s4hh-stage):not(.s4hh-room)'); }); };
   function tick() {
     try {
       if (lsGet(NK) !== '1') { clearInterval(iv); iv = 0; if (el) el.classList.remove('on'); return; }
