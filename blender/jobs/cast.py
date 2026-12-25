@@ -195,7 +195,7 @@ def material(F):
 
 def mouth(m, me):
     """teeth and the inside of the mouth: painted colours, wet; it answers the studio's switches like every other material and is never shirt"""
-    m.use_nodes = True; nt = m.node_tree; N, K = nt.nodes, nt.links; N.clear(); a = N.new('ShaderNodeVertexColor'); a.layer_name = me.color_attributes[0].name; p = N.new('ShaderNodeBsdfPrincipled'); K.new(a.outputs[0], p.inputs['Base Color']); p.inputs['Roughness'].default_value = .30; p.inputs['Specular IOR Level'].default_value = .35
+    m.use_nodes = True; nt = m.node_tree; N, K = nt.nodes, nt.links; N.clear(); a = N.new('ShaderNodeVertexColor'); a.layer_name = me.color_attributes[0].name; p = N.new('ShaderNodeBsdfPrincipled'); K.new(a.outputs[0], p.inputs['Base Color']); p.inputs['Roughness'].default_value = .30; lu = N.new('ShaderNodeRGBToBW'); K.new(a.outputs[0], lu.inputs[0]); mr = N.new('ShaderNodeMapRange'); K.new(lu.outputs[0], mr.inputs[0]); mr.inputs[1].default_value = .05; mr.inputs[2].default_value = .35; mr.inputs[4].default_value = .35; K.new(mr.outputs[0], p.inputs['Specular IOR Level'])      # teeth and lips are wet, the throat is not
     p.subsurface_method = 'RANDOM_WALK'; p.inputs['Subsurface Weight'].default_value = .25; p.inputs['Subsurface Radius'].default_value = (1., .8, .6); p.inputs['Subsurface Scale'].default_value = .003
     for n in ('GREY', 'MASK'): v = N.new('ShaderNodeValue'); v.name = n; v.outputs[0].default_value = 0.
     e = N.new('ShaderNodeEmission'); e.inputs[0].default_value = (0, 0, 0, 1); mx = N.new('ShaderNodeMixShader'); K.new(N['MASK'].outputs[0], mx.inputs[0]); K.new(p.outputs[0], mx.inputs[1]); K.new(e.outputs[0], mx.inputs[2]); o = N.new('ShaderNodeOutputMaterial'); K.new(mx.outputs[0], o.inputs[0])

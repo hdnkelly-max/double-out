@@ -1,3 +1,7 @@
+cast.py keys=hayden kinds=roar,gut,face samples=128 chars=s4/look/chars
+cast.py keys=tdavid kinds=roar,gut,face samples=128 chars=s4/look/chars
+cast.py keys=tlee kinds=roar,gut,face samples=128 chars=s4/look/chars
+cast.py keys=tgene kinds=roar,gut,face samples=128 chars=s4/look/chars
 cast.py keys=tshazza kinds=bust,hero,win,face samples=128 chars=s4/look/chars
 cast.py keys=tgaz kinds=bust,hero,win,face samples=128 chars=s4/look/chars
 cast.py keys=ttama kinds=bust,hero,win,face samples=128 chars=s4/look/chars
@@ -10,3 +14,15 @@ cast.py keys=ttane kinds=bust,hero,win,face samples=128 chars=s4/look/chars
 cast.py keys=tpriya kinds=bust,hero,win,face samples=128 chars=s4/look/chars
 cast.py keys=tkayden kinds=bust,hero,win,face samples=128 chars=s4/look/chars
 cast.py keys=tjosh kinds=bust,hero,win,face samples=128 chars=s4/look/chars
+cast.py keys=tbenrobb kinds=bust,hero,win,face samples=128 chars=s4/look/chars
+cast.py keys=thaupai kinds=bust,hero,win,face samples=128 chars=s4/look/chars
+cast.py keys=tjonny kinds=bust,hero,win,face samples=128 chars=s4/look/chars
+cast.py keys=thone kinds=bust,hero,win,face samples=128 chars=s4/look/chars
+cast.py keys=tblair kinds=bust,hero,win,face samples=128 chars=s4/look/chars
+cast.py keys=tscott kinds=bust,hero,win,face samples=128 chars=s4/look/chars
+cast.py keys=trangi kinds=bust,hero,win,face samples=128 chars=s4/look/chars
+cast.py keys=tcody kinds=bust,hero,win,face samples=128 chars=s4/look/chars
+cast.py keys=tkane kinds=bust,hero,win,face samples=128 chars=s4/look/chars
+cast.py keys=tfallon kinds=bust,hero,win,face samples=128 chars=s4/look/chars
+cast.py keys=tmaree kinds=bust,hero,win,face samples=128 chars=s4/look/chars
+cast.py keys=tpita,tbigmal kinds=face samples=128 chars=s4/look/chars
