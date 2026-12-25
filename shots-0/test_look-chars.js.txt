@@ -1,0 +1,8 @@
+files: 29 figures, desktop 40.0 MB, phone 22.4 MB
+Big Mal {"ck":"tbigmal","draw":0.123,"elbow":0.071,"reach":0.182,"peak":3,"speed":1.9,"thumb":0.037,"index":0.025,"middle":0.016,"open90":0.93,"head":0.376,"launch":0}
+Shazza {"ck":"tshazza","draw":0.097,"elbow":0.058,"reach":0.165,"peak":3,"speed":1.8,"thumb":0.032,"index":0.023,"middle":0.015,"open90":0.93,"head":0.331,"launch":0}
+FAIL Shazza: no follow-through 0.165
+look-chars: FAIL
+Shazza: no follow-through 0.165
+
+exit 1

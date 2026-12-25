@@ -1,0 +1,8 @@
+PROBE restored [null,"QuotaTest","at persist (http://localhost:37413/assets/ui/app-game-89a69173.js:1:55060) < at persist (http://localhost:37413/assets/ui/app-career2-e9e0d6dc.js:9:3278) < at persist (http://localhost:37413/assets/ui/app-season-65348abe.js:3:66862) < at lbId (http://localhost:37413/assets/ui/app-game-89a69173.js:1:724287) < at mpPid (http://localhost:37413/assets/ui/app-game-89a69173.js:1:862172) || "]
+PROBE hub 0/0 at 0
+FAILED restored notice not shown
+{"throttle844":[true,null,null],"notice844":null,"offer844":{"yes":[358,56,768],"no":[358,48,824],"vh":844},"resume844":{"mode":"career","bank":5000,"bull":false,"opp":"Joel","sc":[200,260]},"offline844":{"lost":true,"told":true}}
+save-net-edge: FAIL
+844: restored notice not shown
+
+exit 1

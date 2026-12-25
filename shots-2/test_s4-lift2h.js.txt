@@ -1,0 +1,9 @@
+FAIL
+palace_s4: only 0.033 m above the head (want 0.05)
+opens_s4: only 0.033 m above the head (want 0.05)
+palace_off: two-hand lift without the flag
+palace_s4 {"k":1,"w":1,"sep":0.435,"want":0.434,"clear":0.033,"pad":0.05,"off":0,"fwd":0.131,"miss":0.024}
+opens_s4 {"k":1,"w":1,"sep":0.333,"want":0.327,"clear":0.033,"pad":0.05,"off":0,"fwd":0.131,"miss":0.024}
+palace_off {"k":1,"w":1,"sep":0.435,"want":0.434,"clear":0.033,"pad":0.05,"off":0,"fwd":0.131,"miss":0.024}
+
+exit 1
