@@ -22,9 +22,9 @@ const dir = process.argv[2] || path.resolve(__dirname, '..');
     .then(() => p.waitForTimeout(1800)).then(() => p.evaluate(() => { try { TOPS_TOWNVIEW.close('test'); } catch (e) {} try { delete TC_API.st().welPend; } catch (e) {} document.querySelectorAll('.tc-sheet,.tc-poster,.tcpk,.tc-back,.tc-scrim').forEach(e => e.remove()); }));
 
   // 1: the bug's name rule, straight from the shipped function (pure)
-  { const { ctx, p } = await open(390, 844); out.names = await p.evaluate(async () => { const src = (await Promise.all([...document.scripts].map(s => s.src && s.src.startsWith(location.origin) ? fetch(s.src).then(r => r.text()).catch(() => '') : s.textContent))).find(t => t.indexOf('const short = p =>') > 0) || '';   /* the page is split: its code is in files now */
+  { const { ctx, p } = await open(390, 844); out.names = await p.evaluate(all => { const src = all.indexOf('const short = p =>') > 0 ? all : '';   /* from the one-file build beside it: the split page's files are squeezed and have other names */
       const f = new Function(src.match(/const nameOf = [^\n]*\n/)[0] + src.match(/const first = [^\n]*\n/)[0] + src.match(/const short = [^\n]*\n/)[0] + 'return short;')();
-      return ['Pete the Plumber', 'Tama Rewiri', 'Big Mal the Bricklayer', 'Hayden'].map(n => f({ name: n })); });
+      return ['Pete the Plumber', 'Tama Rewiri', 'Big Mal the Bricklayer', 'Hayden'].map(n => f({ name: n })); }, fs.readFileSync(path.join(dir, 'double-out.html'), 'utf8').split('\n').filter(l => /const (nameOf|first|short) = p =>/.test(l)).join('\n') + '\n');
     if (JSON.stringify(out.names) !== JSON.stringify(['Pete the Plumber', 'Tama Rewiri', 'Mal', 'Hayden'])) fail.push('#1 bug names ' + JSON.stringify(out.names));
     // 2 + 4: title
     await p.evaluate(() => { save.authSeen = true; $('login').hidden = true; showTitle(); });
