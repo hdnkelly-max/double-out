@@ -68,7 +68,7 @@
     P.classList.add('s4fm'); let html = '';
     const litUp = M.lit.filter(f => f.up), litMax = M.lit.filter(f => !f.up), N = id => M.rows.find(r => r.id === id);
     const fireX = M.lit.map(f => N(f.id)).filter(r => !r.maxed && r.fl && r.g > r.base);
-    const fireLine = M.lit.length ? `<p class="fm-fire">🔥 <b>On fire this match:</b> ${esc(list(M.lit.map(f => N(f.id).n + (f.up ? ' +1' : ''))))}.${fireX.length ? ` Your next point in ${esc(list(fireX.map(r => r.n)))} adds ${fireX.length > 1 ? 'extra' : '+' + (fireX[0].g - fireX[0].base) + ' extra'}.` : ''}</p>` : '';
+    const fireLine = M.lit.length ? `<p class="fm-fire"><b>On fire this match:</b> ${esc(list(M.lit.map(f => N(f.id).n + (f.up ? ' +1' : ''))))}.${fireX.length ? ` Your next point in ${esc(list(fireX.map(r => r.n)))} adds ${fireX.length > 1 ? 'extra' : '+' + (fireX[0].g - fireX[0].base) + ' extra'}.` : ''}</p>` : '';
     if (M.canSpend || STATE.log.length) {   /* Producer 22:03 (Hayden: "much easier to understand"): one big header, a big card per stat with what a
          point does in plain words and a picture of it, ONE tap applies it, and every point can be undone until you leave this screen */
       const rows = M.rows.filter(r => !r.maxed || STATE.log.some(x => x.id === r.id));
@@ -80,7 +80,7 @@
                 <div class="fm-ct"><b>${esc(r.n)}</b>${can ? `<span class="fm-g">+${gain}</span>` : r.maxed ? '<span class="fm-mx">Max here</span>' : ''}</div>
                 <p class="fm-eff">${can ? `+${gain} = ` : ''}${esc(r.mean.charAt(0).toLowerCase() + r.mean.slice(1))}</p>
                 <div class="fm-viz">${viz(r.id, r.v, r.v + gain, M.cap)}<span class="fm-vn">${r.v}${gain ? ` → <b>${r.v + gain}</b>` : ''}<small> / ${M.cap}</small></span></div>
-                ${r.fl && r.g > r.base && can ? `<em class="fm-hot">🔥 +${r.g - r.base} extra, in form</em>` : ''}</button>
+                ${r.fl && r.g > r.base && can ? `<em class="fm-hot">+${r.g - r.base} extra, in form</em>` : ''}</button>
               ${g0 ? `<div class="fm-gotl"><span>Added +${g0}</span><button type="button" class="fm-undo" data-undo="${r.id}">Undo</button></div>` : ''}</div>`; }).join('')}</div>`
         + cappedLine(M) + (M.bank ? '' : nextPoint(M));
       btn.textContent = M.bank ? (STATE.log.length ? 'Done · save the rest' : 'Save for later') : 'Continue'; btn.dataset.fm = M.bank ? 'later' : 'go';
